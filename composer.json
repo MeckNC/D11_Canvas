@@ -102,7 +102,6 @@
         "drupal/redirect": "^1.13",
         "drupal/reroute_email": "^2.3@RC",
         "drupal/responsive_preview": "^2.1",
-        "drupal/samlauth": "^3.4",
         "drupal/scheduler": "2.x-dev@dev",
         "drupal/scheduler_content_moderation_integration": "^3.0",
         "drupal/schema_metatag": "^3.0",

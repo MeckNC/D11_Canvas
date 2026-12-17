@@ -40,7 +40,7 @@ final class Timezones extends ResourceBundle
                 new \DateTimeZone($timezone);
 
                 return true;
-            } catch (\Exception) {
+            } catch (\Exception|\ValueError) {
                 return false;
             }
         }
@@ -78,7 +78,7 @@ final class Timezones extends ResourceBundle
         $offset = self::getRawOffset($timezone, $timestamp);
         $abs = abs($offset);
 
-        return \sprintf(self::readEntry(['Meta', 'GmtFormat'], $displayLocale), \sprintf(self::readEntry(['Meta', 'HourFormat'.(0 <= $offset ? 'Pos' : 'Neg')], $displayLocale), $abs / 3600, $abs / 60 % 60));
+        return \sprintf(self::readEntry(['Meta', 'GmtFormat'], $displayLocale), \sprintf(self::readEntry(['Meta', 'HourFormat'.(0 <= $offset ? 'Pos' : 'Neg')], $displayLocale), $abs / 3600, intdiv($abs, 60) % 60));
     }
 
     /**

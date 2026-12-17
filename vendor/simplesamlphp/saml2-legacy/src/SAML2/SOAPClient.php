@@ -13,6 +13,7 @@ use SAML2\Exception\InvalidArgumentException;
 use SAML2\Exception\UnparseableXmlException;
 use SimpleSAML\Configuration;
 use SimpleSAML\XML\DOMDocumentFactory;
+use SimpleSAML\XMLSchema\Type\AnyURIValue;
 use SimpleSAML\Utils\Config;
 use SimpleSAML\Utils\Crypto;
 use SoapClient as BuiltinSoapClient;
@@ -47,7 +48,6 @@ class SOAPClient
         $ctxOpts = [
             'ssl' => [
                 'capture_peer_cert' => true,
-                'allow_self_signed' => true
             ],
         ];
 
@@ -266,7 +266,8 @@ class SOAPClient
     public static function validateSSL(string $data, XMLSecurityKey $key): void
     {
         $container = ContainerSingleton::getInstance();
-        $keyInfo = openssl_pkey_get_details($key->key);
+        $publicKey = openssl_pkey_get_public($key->key);
+        $keyInfo = openssl_pkey_get_details($publicKey);
         if ($keyInfo === false) {
             throw new Exception('Unable to get key details from XMLSecurityKey.');
         }

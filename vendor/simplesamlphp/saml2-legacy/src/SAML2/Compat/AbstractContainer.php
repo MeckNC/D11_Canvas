@@ -79,6 +79,8 @@ abstract class AbstractContainer
      * A limit on how much data can be returned gzinflate() when processing a message.
      *
      * @return int max bytes to decode before considering the message an attack
+     *
+     * @deprecated  Implementation for backwards compatibility - will become abstract in a future release
      */
     public function getInflateSizeLimit(): int
     {

@@ -7,6 +7,7 @@ namespace SimpleSAML\SAML2\Compat;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use SimpleSAML\XMLSecurity\TestUtils\PEMCertificatesMock;
 
 use function chmod;
 use function file_put_contents;
@@ -93,9 +94,18 @@ class MockContainer extends AbstractContainer
     /**
      * @inheritDoc
      */
-    public function setBlacklistedAlgorithms(?array $algos): void
+    public function setBlacklistedEncryptionAlgorithms(array $algos): void
     {
-        $this->blacklistedEncryptionAlgorithms = [];
+        $this->blacklistedEncryptionAlgorithms = $algos;
+    }
+
+
+    /**
+     * @inheritDoc
+     */
+    public function setBlacklistedSignatureAlgorithms(array $algos): void
+    {
+        $this->blacklistedSignatureAlgorithms = $algos;
     }
 
 
@@ -118,6 +128,17 @@ class MockContainer extends AbstractContainer
     public function getClock(): ClockInterface
     {
         return $this->clock;
+    }
+
+
+    /**
+     * @returns \SimpleSAML\XMLSecurity\Key\PublicKey[]
+     */
+    public function getPublicSigningKeysForEntity(string $entity): array
+    {
+        $ret = [];
+        $ret[] = PEMCertificatesMock::getPublicKey(PEMCertificatesMock::SELFSIGNED_PUBLIC_KEY);
+        return $ret;
     }
 
 

@@ -19,7 +19,7 @@
         "ext-pcre": "*",
         "ext-spl": "*",
 
-        "guzzlehttp/psr7": "~2.8",
+        "guzzlehttp/psr7": "~2.8 || ^3.0",
         "webmozart/assert": "~2.1"
     },
     "require-dev": {
@@ -40,7 +40,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "v1.10.x-dev"
+            "dev-master": "v2.1.x-dev"
         }
     },
     "config": {
@@ -48,7 +48,8 @@
             "composer/package-versions-deprecated": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "simplesamlphp/composer-module-installer": false,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "simplesamlphp/composer-xmlprovider-installer": true
         }
     }
 }

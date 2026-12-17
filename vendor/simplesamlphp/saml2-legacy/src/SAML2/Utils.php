@@ -54,6 +54,7 @@ class Utils
     {
         /* Create an XML security object. */
         $objXMLSecDSig = new XMLSecurityDSig();
+        $objXMLSecDSig->enableLegacyMode();
 
         /* Both SAML messages and SAML assertions use the 'ID' attribute. */
         $objXMLSecDSig->idKeys[] = 'ID';
@@ -176,7 +177,7 @@ class Utils
             throw new Exception('Unsupported signing algorithm.');
         }
 
-        $keyInfo = openssl_pkey_get_details($key->key);
+        $keyInfo = openssl_pkey_get_details(openssl_pkey_get_public($key->key));
         if ($keyInfo === false) {
             throw new Exception('Unable to get key details from XMLSecurityKey.');
         }
@@ -411,6 +412,9 @@ class Utils
         array &$blacklist
     ): DOMElement {
         $enc = new XMLSecEnc();
+
+        // Enable support for RSA 1.5 in the library. If it's blacklisted, we will throw an exception below.
+        $enc->enableLegacyMode();
 
         $enc->setNode($encryptedData);
         $enc->type = $encryptedData->getAttribute("Type");

@@ -37,6 +37,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         '2cffec82183ee1cea088009cef9a6fc3' => __DIR__ . '/..' . '/ezyang/htmlpurifier/library/HTMLPurifier.composer.php',
         'ace6d88241f812b4accb2d847454aef6' => __DIR__ . '/..' . '/halaxa/json-machine/src/functions.php',
         'c7b4a5d8b94d270f0f9a84f81e1dd63d' => __DIR__ . '/..' . '/open-telemetry/api/Trace/functions.php',
+        'decc78cc4436b1292c6c0d151b19445c' => __DIR__ . '/..' . '/phpseclib/phpseclib/phpseclib/bootstrap.php',
         'fbeead2280a8f3911a1fe6dd034f7d5e' => __DIR__ . '/..' . '/mkalkbrenner/php-htmldiff-advanced/src/HtmlDiffAdvancedInterface.php',
         '96f8d8288528d52059397cad6ec61f17' => __DIR__ . '/..' . '/mkalkbrenner/php-htmldiff-advanced/src/HtmlDiffAdvanced.php',
         '6124b4c8570aa390c21fafd04a26c69f' => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php',
@@ -60,6 +61,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
     public static $prefixLengthsPsr4 = array (
         'p' =>
         array (
+            'phpseclib3\\' => 11,
             'phpowermove\\docblock\\' => 21,
             'phpDocumentor\\Reflection\\' => 25,
             'phootwork\\lang\\' => 15,
@@ -139,6 +141,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'Symfony\\Component\\Routing\\' => 26,
             'Symfony\\Component\\Process\\' => 26,
             'Symfony\\Component\\PasswordHasher\\' => 33,
+            'Symfony\\Component\\OptionsResolver\\' => 34,
             'Symfony\\Component\\Mime\\' => 23,
             'Symfony\\Component\\Mailer\\' => 25,
             'Symfony\\Component\\Lock\\' => 23,
@@ -215,6 +218,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'PhpTuf\\ComposerStager\\' => 22,
             'PhpParser\\' => 10,
             'Peast\\' => 6,
+            'ParagonIE\\ConstantTime\\' => 23,
             'PHPStan\\PhpDocParser\\' => 21,
             'PHPStan\\ExtensionInstaller\\' => 27,
             'PHPStan\\' => 8,
@@ -230,7 +234,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
             'OpenTelemetry\\Context\\' => 22,
             'OpenTelemetry\\API\\' => 18,
             'OpenAI\\' => 7,
-            'OneLogin\\' => 9,
         ),
         'N' =>
         array (
@@ -378,6 +381,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
     );
 
     public static $prefixDirsPsr4 = array (
+        'phpseclib3\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/phpseclib/phpseclib/phpseclib',
+        ),
         'phpowermove\\docblock\\' =>
         array (
             0 => __DIR__ . '/..' . '/phpowermove/docblock/src',
@@ -575,6 +582,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'Symfony\\Component\\PasswordHasher\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/password-hasher',
+        ),
+        'Symfony\\Component\\OptionsResolver\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/options-resolver',
         ),
         'Symfony\\Component\\Mime\\' =>
         array (
@@ -857,6 +868,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         array (
             0 => __DIR__ . '/..' . '/mck89/peast/lib/Peast',
         ),
+        'ParagonIE\\ConstantTime\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/paragonie/constant_time_encoding/src',
+        ),
         'PHPStan\\PhpDocParser\\' =>
         array (
             0 => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src',
@@ -905,10 +920,6 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'OpenAI\\' =>
         array (
             0 => __DIR__ . '/..' . '/openai-php/client/src',
-        ),
-        'OneLogin\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/onelogin/php-saml/src',
         ),
         'Nyholm\\Psr7\\' =>
         array (

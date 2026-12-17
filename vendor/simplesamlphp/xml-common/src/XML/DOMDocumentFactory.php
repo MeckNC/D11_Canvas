@@ -7,6 +7,7 @@ namespace SimpleSAML\XML;
 use DOMDocument;
 use DOMElement;
 use SimpleSAML\XML\Assert\Assert;
+use SimpleSAML\XML\Constants as C;
 use SimpleSAML\XML\Exception\IOException;
 use SimpleSAML\XML\Exception\RuntimeException;
 use SimpleSAML\XML\Exception\UnparseableXMLException;
@@ -30,6 +31,22 @@ final class DOMDocumentFactory
      * TODO: Add LIBXML_NO_XXE to the defaults when PHP 8.4.0 + libxml 2.13.0 become generally available
      */
     public const int DEFAULT_OPTIONS = \LIBXML_COMPACT | \LIBXML_NONET | \LIBXML_NSCLEAN;
+
+
+    /**
+     * @return non-negative-int
+     */
+    public static function getDefaultOptions(): int
+    {
+        $options = self::DEFAULT_OPTIONS;
+
+        // Add LIBXML_NO_XXE to the defaults when available (libxml >= 2.13.0)
+        if (defined('LIBXML_NO_XXE')) {
+            $options |= \LIBXML_NO_XXE;
+        }
+
+        return $options;
+    }
 
 
     /**
@@ -170,21 +187,15 @@ final class DOMDocumentFactory
      * @param \DOMElement $elt
      * @param string $prefix
      */
-    public static function lookupNamespaceURI(DOMElement $elt, string $prefix): ?string
+    public static function lookupNamespaceURI(\DOMElement $elt, ?string $prefix): ?string
     {
-        // Collect all xmlns attributes from the document
-        $xpath = XPath::getXPath($elt->ownerDocument);
-
-        // Register all namespaces to ensure XPath can handle them
-        $xmlnsAttributes = [];
-        foreach ($xpath->query('//namespace::*') as $node) {
-            $xmlnsAttributes[$node->localName] = $node->nodeValue;
+        // Reserved namespace, so we don't have to look for long
+        if ($prefix === 'xml') {
+            return C::NS_XML;
+        } elseif ($prefix === 'xmlns') {
+            return C::NS_XMLNS;
         }
 
-        if (array_key_exists($prefix, $xmlnsAttributes)) {
-            return $xmlnsAttributes[$prefix];
-        }
-
-        return null;
+        return $elt->lookupNamespaceURI($prefix);
     }
 }

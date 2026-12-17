@@ -1,6 +1,0 @@
-parameters:
-  ignoreErrors:
-    # Only available in PHPUnit >=11 (Core >= D11)
-    - "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\DataProvider does not exist\\.$#"
-    - "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\Group does not exist\\.$#"
-    - "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"

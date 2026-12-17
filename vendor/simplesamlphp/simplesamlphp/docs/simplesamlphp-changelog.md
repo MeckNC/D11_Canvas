@@ -5,9 +5,26 @@
 This document lists the changes between versions of SimpleSAMLphp.
 See the [upgrade notes](https://simplesamlphp.org/docs/stable/simplesamlphp-upgrade-notes.html) for specific information about upgrading.
 
-## Version 2.5.5
+## Version 2.5.7
 
 Released TBD
+
+## Version 2.5.6
+
+Released 2026-12-15
+
+* Prevent creating a new session until necessary (#2685)
+* Bump dependencies, fixing many vulnerabilities.
+* NOTE: This update requires that you remove all existing sessions from your session store.
+
+## Version 2.5.5
+
+* Fix: MDQ metadata source does not bind the returned entity to the requested one (GHSA-f5r3-7fq4-pmfw)
+* Bump dependencies (several twig-advisories)
+
+`saml2`
+
+* Fix defect error-handling on malformed XML-input (GHSA-48pv-rhh3-85qr)
 
 ## Version 2.5.4
 
@@ -20,6 +37,10 @@ Released 2026-11-09
 * Fix SPProvidedID array key casing typo when configuring Subject NameID in SP (#2686)
 * Add container-method to limit gzinflate
 * Several chores, deprecation fixes and dependency bumps
+
+`saml2`
+
+* Fix a possible DoS in the HTTPRedirect-binding by limiting the input-size of payloads passed to gzinflate()
 
 ## Version 2.5.3
 
