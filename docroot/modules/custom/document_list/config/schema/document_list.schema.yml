@@ -129,6 +129,9 @@ document_list.docs_item:
 block.settings.document_list:
   type: block_settings
   label: 'Document list block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: document_list.data

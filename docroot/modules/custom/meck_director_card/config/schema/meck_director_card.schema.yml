@@ -1,6 +1,9 @@
 block.settings.meck_director_card:
   type: block_settings
   label: 'Department director card'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: mapping

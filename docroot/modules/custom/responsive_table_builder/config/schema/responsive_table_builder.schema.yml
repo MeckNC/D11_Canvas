@@ -7,30 +7,39 @@ responsive_table_builder.table:
     caption:
       type: label
       label: 'Caption'
+      requiredKey: false
     caption_display:
       type: string
       label: 'Caption display (visible or hidden)'
+      requiredKey: false
     description:
       type: text
       label: 'Description'
+      requiredKey: false
     header_row:
       type: boolean
       label: 'First row is a header row'
+      requiredKey: false
     header_col:
       type: boolean
       label: 'First column is a header column'
+      requiredKey: false
     mobile_mode:
       type: string
       label: 'Small-screen mode (stack or scroll)'
+      requiredKey: false
     breakpoint:
       type: integer
       label: 'Breakpoint in pixels (container width)'
+      requiredKey: false
     header_style:
       type: string
       label: 'Header color style (key in responsive_table_builder.settings:header_styles, empty for the default)'
+      requiredKey: false
     header_style_target:
       type: string
       label: 'Header cells that get the style (both, col or row)'
+      requiredKey: false
     cell_format:
       type: string
       label: 'Text format of cells that do not name their own (compact storage, 1.7.1)'
@@ -42,6 +51,7 @@ responsive_table_builder.table:
     rows:
       type: sequence
       label: 'Rows'
+      requiredKey: false
       sequence:
         type: sequence
         label: 'Cells'
@@ -50,30 +60,39 @@ responsive_table_builder.table:
 
 responsive_table_builder.cell:
   type: mapping
-  label: 'Table cell'
+  label: 'Table cell (settings left out use the table''s own)'
   mapping:
     text:
       type: text
       label: 'Content (HTML, filtered on output by its text format)'
+      requiredKey: false
     format:
       type: string
       label: 'Text format ID (empty: content from version 1.0, limited inline HTML)'
+      requiredKey: false
     type:
       type: string
       label: 'Cell type (auto, td or th)'
+      requiredKey: false
     scope:
       type: string
       label: 'Header scope (auto, col or row)'
+      requiredKey: false
     align:
       type: string
       label: 'Horizontal alignment of the row (empty for the theme default, left, center or right)'
+      requiredKey: false
     valign:
       type: string
       label: 'Vertical alignment of the row (empty for the theme default, top, middle or bottom)'
+      requiredKey: false
 
 block.settings.responsive_table_builder:
   type: block_settings
   label: 'Responsive Table Builder block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label

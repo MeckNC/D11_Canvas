@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.5.1 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.5.0 – Dec. 11, 2026
 
 - Every map (block and field) uses Google's keyless embed, as the Meck property maps have since

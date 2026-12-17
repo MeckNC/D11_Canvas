@@ -1,6 +1,9 @@
 block.settings.meck_ordinance_listing:
   type: block_settings
   label: 'Ordinance listing block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -23,6 +26,7 @@ block.settings.meck_ordinance_listing:
     heading_hidden:
       type: boolean
       label: 'Legacy hide-heading checkbox (mapped to Hidden display style)'
+      requiredKey: false
     search_hint:
       type: label
       label: 'Search box hint'
@@ -35,3 +39,4 @@ block.settings.meck_ordinance_listing:
     card_bar:
       type: string
       label: 'Card top bar color (1.0.9; only saved when not the default)'
+      requiredKey: false

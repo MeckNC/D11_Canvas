@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.3.1 – Dec. 10, 2026
 
 - Editoria11y: the facade poster image is decorative (`role="presentation"`); the play button names the video.

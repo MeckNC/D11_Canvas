@@ -3,7 +3,7 @@ type: module
 description: 'Layout Builder block: type an item and see how to recycle or dispose of it (the CheckMeck Waste Search from wipeoutwaste.mecknc.gov), with a labeled field, a Search button and announced results.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.1'
+version: '1.1.2'
 dependencies:
   - drupal:block
   - meck_component_base:meck_component_base

@@ -3,7 +3,7 @@ type: module
 description: 'Logs every “page not found” (404) hit with the broken address and the page that linked to it (internal, external or none), and adds a “Page not found” block with search, editable popular links and an optional “What were you looking for?” comment (personal information removed before saving). Includes a Broken links report under Reports with Edit page and Create redirect shortcuts, CSV export, ignore patterns, retention and an optional weekly summary. Stores hits in its own table; no new entity or media types; no IP addresses or user IDs.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.5'
+version: '1.1.6'
 configure: meck_not_found_feedback.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.1)

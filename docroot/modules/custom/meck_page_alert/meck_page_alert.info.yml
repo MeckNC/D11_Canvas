@@ -3,7 +3,7 @@ type: module
 description: 'An alert box inside one page (USWDS alert, Figma "Alert Banners": Success, Warning, Info, Warning - Yellow) for department editors and less urgent notices. Layout Builder block. County-wide alerts across the top of every site are Meck Global Alerts.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.2.1'
+version: '1.2.2'
 dependencies:
   # Phone side gutter for component blocks (meck_component_base Gutter).
   - meck_component_base:meck_component_base

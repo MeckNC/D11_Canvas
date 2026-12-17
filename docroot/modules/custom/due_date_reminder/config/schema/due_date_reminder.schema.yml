@@ -94,6 +94,9 @@ due_date_reminder.deadlines_item:
 block.settings.due_date_reminder:
   type: block_settings
   label: 'Due date reminder block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: due_date_reminder.data

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.1.6 – Nov. 26, 2026
 
 - The Search and Apply buttons are Meck Buttons (Solid Orange).

@@ -204,6 +204,8 @@ final class LayoutConverter {
     if ($data !== NULL && class_exists($data)) {
       $c['data'] = $data::normalize((array) ($c['data'] ?? []));
     }
+    // Blocks saved with the title off have "", FALSE or 0 here.
+    $c['label_display'] = empty($c['label_display']) ? '0' : 'visible';
     $settings = $this->described($c, $this->typedConfig->getDefinition("block.settings.$id"));
     unset($settings['id'], $settings['provider'], $settings['context_mapping']);
     $this->add("block.$id", $settings, $parent, $slot);
@@ -626,6 +628,10 @@ final class LayoutConverter {
     }
     if ($value === NULL && ($definition['nullable'] ?? FALSE)) {
       return NULL;
+    }
+    if (in_array($definition['type'] ?? '', ['label', 'required_label'], TRUE)) {
+      // Labels are one line.
+      return trim((string) preg_replace('/\s*[\x00-\x1F\x7F]+\s*/', ' ', (string) $value));
     }
     return match ($definition['class'] ?? '') {
       BooleanData::class => (bool) $value,

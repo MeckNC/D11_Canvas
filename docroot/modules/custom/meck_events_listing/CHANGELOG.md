@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.1 – Dec. 14, 2026
 
 - The listing carries the `meck_remote_events` cache tag, so a change to an event on any site

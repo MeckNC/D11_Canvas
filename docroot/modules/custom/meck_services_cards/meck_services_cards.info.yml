@@ -3,7 +3,7 @@ type: module
 description: 'Services as wide list cards or regular cards, from the shared services listing search (this site or all county sites) and its taxonomy filters.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.7.3'
+version: '1.7.4'
 dependencies:
   - drupal:field
   - drupal:taxonomy

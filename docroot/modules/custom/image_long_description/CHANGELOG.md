@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.2.4 – Nov. 19, 2026
 
 - The image picker is the DAM image picker (meck_component_base 1.5.7,

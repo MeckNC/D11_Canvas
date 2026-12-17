@@ -1,6 +1,9 @@
 block.settings.meck_contact_info:
   type: block_settings
   label: 'Meck contact info block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     name:
       type: label
@@ -15,6 +18,9 @@ block.settings.meck_contact_info:
 block.settings.meck_office_location:
   type: block_settings
   label: 'Meck office location block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     title:
       type: label

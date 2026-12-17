@@ -2,6 +2,10 @@
 
 
 
+## 1.7.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.1 – Dec. 7, 2026
 
 - **Layout could not be saved with many tables** (AQ /forms, node 61, Dec. 7). Layout Builder

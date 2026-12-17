@@ -64,6 +64,9 @@ responsive_youtube.display:
 block.settings.responsive_youtube:
   type: block_settings
   label: 'Responsive YouTube block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -93,6 +96,7 @@ block.settings.responsive_youtube:
     place:
       type: string
       label: 'Place the block (left, center or right)'
+      requiredKey: false
 
 field.formatter.settings.responsive_youtube:
   type: responsive_youtube.display

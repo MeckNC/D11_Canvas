@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.2.2 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).

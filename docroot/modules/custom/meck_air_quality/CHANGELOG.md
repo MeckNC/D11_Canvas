@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.2.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.2.1 – Dec. 7, 2026
 
 - #570: "Last checked" and "Last successful retrieval" read in AP style, "Dec. 7, 1:20 a.m." (no

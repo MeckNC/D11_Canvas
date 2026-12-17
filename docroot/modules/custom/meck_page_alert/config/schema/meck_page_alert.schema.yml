@@ -1,6 +1,9 @@
 block.settings.meck_page_alert:
   type: block_settings
   label: 'Meck page alert block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     type:
       type: string
@@ -17,3 +20,11 @@ block.settings.meck_page_alert:
     text:
       type: text_format
       label: Message
+    width:
+      type: string
+      label: 'Width in the column (full, 75, 67 or 50)'
+      requiredKey: false
+    place:
+      type: string
+      label: 'Placement of a narrower block (left, center or right)'
+      requiredKey: false

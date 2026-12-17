@@ -3,7 +3,7 @@ type: module
 description: 'The Meck Park content type (turn on at parkandrec.mecknc.gov only): address, hours, region, amenities with icons, alert, contacts and buttons, laid out as the Figma Park Details page (turns on Meck Property Page with it). Parks are listed and filtered by Meck Listing Filter.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.4.0'
+version: '1.4.1'
 dependencies:
   # Phone side gutter for component blocks (meck_component_base Gutter).
   - meck_component_base:meck_component_base

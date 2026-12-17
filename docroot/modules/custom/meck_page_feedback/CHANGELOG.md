@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.4.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.4.1 – Dec. 12, 2026
 
 - #986: the question and thank-you headings are H2s at the MeckNC Typography H2 size (they were

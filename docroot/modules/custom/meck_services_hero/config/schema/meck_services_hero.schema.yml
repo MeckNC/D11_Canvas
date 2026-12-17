@@ -1,6 +1,9 @@
 block.settings.meck_services_hero:
   type: block_settings
   label: 'Meck services hero settings'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     eyebrow:
       type: label

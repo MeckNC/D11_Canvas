@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.8.1 – Dec. 15, 2026
 
 - Cropped images keep the image's focal point in view, when an editor set one.

@@ -62,7 +62,7 @@ board_vacancies.data:
       type: label
       label: 'Tag next to the heading (optional)'
     summary:
-      type: text_format
+      type: board_vacancies.text
       label: 'Intro (optional)'
     contact_text:
       type: label
@@ -100,6 +100,9 @@ board_vacancies.data:
 block.settings.board_vacancies:
   type: block_settings
   label: 'Board and commission vacancies block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: board_vacancies.data
@@ -128,3 +131,13 @@ board_vacancies.heading_settings:
     heading_none:
       type: boolean
       label: 'No heading'
+
+# Formatted text whose format is empty until an editor picks one.
+board_vacancies.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

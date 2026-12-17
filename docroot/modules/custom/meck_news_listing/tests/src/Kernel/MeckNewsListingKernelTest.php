@@ -506,4 +506,18 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertStringContainsString('<p class="meck-listing-count">Displaying 1 - 6 of 36</p>', $html);
   }
 
+  /**
+   * The "View all" checkbox is saved, on and off.
+   */
+  public function testShowLinkIsSaved(): void {
+    foreach ([0 => FALSE, 1 => TRUE] as $value => $expected) {
+      $block = $this->block(['show_link' => !$expected]);
+      $form_state = (new FormState())->setValues([
+        'link' => ['show_link' => $value, 'link_title' => '', 'link_url' => ''],
+      ]);
+      $block->blockSubmit([], $form_state);
+      $this->assertSame($expected, $block->getConfiguration()['show_link']);
+    }
+  }
+
 }

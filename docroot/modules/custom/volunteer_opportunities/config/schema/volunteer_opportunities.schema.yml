@@ -106,6 +106,9 @@ volunteer_opportunities.items_item:
 block.settings.volunteer_opportunities:
   type: block_settings
   label: 'Volunteer opportunities block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: volunteer_opportunities.data

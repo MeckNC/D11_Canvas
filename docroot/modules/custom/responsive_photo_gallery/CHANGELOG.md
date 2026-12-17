@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.4 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.3 – Dec. 15, 2026
 
 - Collection covers and cropped gallery photos keep the image's focal point in view.

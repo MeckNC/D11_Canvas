@@ -36,7 +36,7 @@ pdf_alternative.data:
       type: label
       label: 'Department (optional)'
     body:
-      type: text_format
+      type: pdf_alternative.text
       label: 'Document text'
     toc:
       type: boolean
@@ -78,6 +78,9 @@ pdf_alternative.data:
 block.settings.pdf_alternative:
   type: block_settings
   label: 'Accessible PDF alternative block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: pdf_alternative.data
@@ -103,3 +106,13 @@ pdf_alternative.heading_settings:
     heading_center:
       type: boolean
       label: 'Text align center'
+
+# Formatted text whose format is empty until an editor picks one.
+pdf_alternative.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

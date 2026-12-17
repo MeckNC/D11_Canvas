@@ -3,7 +3,7 @@ type: module
 description: 'A "Was this page helpful?" widget with an optional comment after Yes, or reasons and a comment after No (personal information is removed before saving), added automatically to the bottom of chosen content types or placed as a block. Includes a site-wide report under Reports, a "Page feedback" tab on each page with its helpful %, CSV export, an optional weekly digest email and a retention purge. Stores responses in its own table; no new entity or media types.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.1'
+version: '1.4.2'
 configure: meck_page_feedback.settings
 dependencies:
   - drupal:node

@@ -148,6 +148,9 @@ location_map_card.data:
 block.settings.location_map_card:
   type: block_settings
   label: 'Location and map card block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: location_map_card.data

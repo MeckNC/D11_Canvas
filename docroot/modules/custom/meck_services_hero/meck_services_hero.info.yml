@@ -3,7 +3,7 @@ type: module
 description: 'Provides a Layout Builder block and a core Single Directory Component listed in Drupal Canvas.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.5'
+version: '1.1.6'
 dependencies:
   - drupal:layout_builder
   - drupal:media_library

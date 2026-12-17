@@ -1,6 +1,9 @@
 block.settings.meck_department_listing:
   type: block_settings
   label: 'Meck Department Listing'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label

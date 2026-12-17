@@ -8,4 +8,4 @@ dependencies:
   - meck_colors:meck_colors (>=1.0.2)
   - drupal:image
 configure: rammer_jammer_panorammer.settings
-version: '1.2.12'
+version: '1.2.13'

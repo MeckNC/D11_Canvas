@@ -18,34 +18,46 @@ responsive_google_map.map:
     source:
       type: string
       label: 'Google Maps link, embed URL or address (validated and normalized)'
+      requiredKey: false
     title:
       type: label
       label: 'Map title (iframe title)'
+      requiredKey: false
     location:
       type: text
       label: 'Location text shown below the map'
+      requiredKey: false
     zoom:
       type: integer
       label: 'Zoom (0 = automatic)'
+      requiredKey: false
     map_type:
       type: string
       label: 'Map type (roadmap or satellite)'
+      requiredKey: false
     aspect:
       type: string
       label: 'Shape (16x9, 4x3, 1x1, 21x9 or fixed)'
+      requiredKey: false
     height:
       type: integer
       label: 'Fixed height in pixels'
+      requiredKey: false
     directions:
       type: boolean
       label: 'Show a Get directions link'
+      requiredKey: false
     click_to_load:
       type: boolean
       label: 'Load the map only after a click'
+      requiredKey: false
 
 block.settings.responsive_google_map:
   type: block_settings
   label: 'Responsive Google Map block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -73,6 +85,7 @@ block.settings.responsive_google_map:
     place:
       type: string
       label: 'Place the block (left, center or right)'
+      requiredKey: false
     info_position:
       type: string
       label: 'Location text and links: below (default) or above the map'
@@ -115,6 +128,7 @@ responsive_google_map.heading:
     title:
       type: label
       label: 'Title'
+      requiredKey: false
     level:
       type: string
       label: 'Heading level (1-6)'

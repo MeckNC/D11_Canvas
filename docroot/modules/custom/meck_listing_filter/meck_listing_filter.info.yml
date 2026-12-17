@@ -3,7 +3,7 @@ type: module
 description: 'Listing filters (not a whole-site search) for services, historic properties and parks (Figma "Services Search" and "Park Search"): Keyword box, facet groups with counts, Apply and Clear All buttons, sort and numbered pages. Works on a saved copy of the search index, refreshed on a schedule (Appearance > Meck Listing Filter), so visitors never cause SearchStax queries.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.8.1'
+version: '1.8.2'
 configure: meck_listing_filter.settings
 dependencies:
   # Phone side gutter for component blocks (meck_component_base Gutter).

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 – Dec. 17, 2026
+
+- Every Meck block that can stand alone is offered in Drupal Canvas, and the converter keeps its
+  saved settings (checked with about 1,000 saved blocks from the Stage sites).
+- `patches/canvas-block-settings.patch`: editing a page in Canvas keeps every block setting. Without
+  it, Canvas dropped rows (videos, cards, facilities) and settings that have no field of their own.
+- Block titles saved as off in older ways convert, and labels saved with line breaks are cleaned.
+
 ## 0.5.2 – Dec. 16, 2026
 
 - Fixed: section pages lost their title band (breadcrumb, summary, title buttons and title color) in

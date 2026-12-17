@@ -3,7 +3,7 @@ type: module
 description: 'Accessible current AQI and today/tomorrow ozone and PM2.5 forecast block (Layout Builder). Server-side cached feeds; no jQuery or remote widget scripts.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.1'
+version: '1.2.2'
 configure: meck_air_quality.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.4.2)

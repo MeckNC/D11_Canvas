@@ -91,6 +91,9 @@ language_access_notice.languages_item:
 block.settings.language_access_notice:
   type: block_settings
   label: 'Language access notice block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: language_access_notice.data

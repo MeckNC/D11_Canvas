@@ -199,6 +199,9 @@
             "drupal/default_content": {
                 "2698425 - Duplicate content issues in default content": "https://www.drupal.org/files/issues/2024-08-30/2698425-do-not-re-import-existing-entities--acquia-starter-kit--2-0-0alpha3-2024-08-30.patch"
             },
+            "drupal/canvas": {
+                "Keep every block setting when a block is edited in Canvas": "patches/canvas-block-settings.patch"
+            },
             "drupal/focal_point": {
                 "Skip focal point effects for Acquia DAM cloud-hosted assets": "patches/focal_point-skip-acquia-dam.patch"
             },

@@ -3,7 +3,7 @@ type: module
 description: 'Accessible, responsive photo galleries (grid, masonry, featured with thumbnails, big first tile, carousel) with an optional overlay and full-size download: a Single Directory Component, image and media field formatters, and a Layout Builder block. Works with every image media type, including core Image media and Acquia DAM (Widen) images in embed or "Download and sync assets" mode. No external libraries.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.3'
+version: '1.7.4'
 configure: responsive_photo_gallery.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.6.9)

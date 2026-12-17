@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.1.5 – Dec. 10, 2026
 
 - Meck Buttons (Mike, Dec. 10, style guide 9.6): Search is a solid orange Meck button and

@@ -103,6 +103,9 @@ road_closures.items_item:
 block.settings.road_closures:
   type: block_settings
   label: 'Road closures block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: road_closures.data

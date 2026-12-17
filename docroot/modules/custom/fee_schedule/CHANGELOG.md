@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.5.0 – Dec. 11, 2026
 
 Fees from a CSV file, for long schedules such as the Public Health fee schedule (472 fees),

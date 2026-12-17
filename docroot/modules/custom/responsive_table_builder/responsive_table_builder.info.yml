@@ -3,7 +3,7 @@ type: module
 description: 'Build accessible data tables (caption, th/td per cell, header row/column, scope) in a form, then show them as a Layout Builder block or a content field. On narrow containers each table becomes stacked cards or a keyboard-scrollable region. Rendered by a Single Directory Component.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.1'
+version: '1.7.2'
 configure: responsive_table_builder.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.1)

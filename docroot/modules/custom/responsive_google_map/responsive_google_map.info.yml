@@ -3,7 +3,7 @@ type: module
 description: 'Accessible, responsive Google Maps embeds as a Layout Builder block or a content field. Editors paste a Google Maps link, the "Embed a map" code, or an address; the module validates it, rebuilds a safe embed URL, and adds a required map title, a skip link, a visible address with "Open in Google Maps" and "Get directions" links, and an optional click-to-load placeholder. Rendered by a Single Directory Component.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.5.0'
+version: '1.5.1'
 configure: responsive_google_map.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.6.9)

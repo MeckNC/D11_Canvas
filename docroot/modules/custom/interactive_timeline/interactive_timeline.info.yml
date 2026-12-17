@@ -3,7 +3,7 @@ type: module
 description: 'An accessible history/milestone timeline block for Layout Builder: vertical (scroll reveal, line fill, dot pulse) or horizontal (year picker with arrow keys and swipe). Ordered list without JavaScript, respects reduced motion, optional Acquia DAM (Widen) images. No entity or media types.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.5'
+version: '1.1.6'
 dependencies:
   - drupal:filter
   - drupal:media

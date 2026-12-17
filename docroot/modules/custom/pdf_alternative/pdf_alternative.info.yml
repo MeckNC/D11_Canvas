@@ -3,7 +3,7 @@ type: module
 description: 'Shows a PDF as an accessible web page first: dates and department, an automatic "On this page" list built from the headings, and an "Other formats" panel with the original download and a request-another-format link. Layout Builder block, no JavaScript, no entity or media types.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.1.1'
 dependencies:
   - meck_component_base:meck_component_base
   - drupal:filter

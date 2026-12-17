@@ -1,6 +1,9 @@
 block.settings.tournament_bracket:
   type: block_settings
   label: 'Tournament Bracket block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     tournament_id:
       type: integer

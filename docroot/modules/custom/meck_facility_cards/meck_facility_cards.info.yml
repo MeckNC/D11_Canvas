@@ -3,7 +3,7 @@ type: module
 description: 'Facilities as wide list cards or regular cards, exactly like Meck Services Cards, with each facility''s address and Directions link, place, categories and the services offered there: every county site''s facilities live from the shared search index, one card per building.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.4.0'
+version: '1.4.1'
 dependencies:
   # Phone side gutter for component blocks (meck_component_base Gutter).
   - meck_component_base:meck_component_base

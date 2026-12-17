@@ -1,6 +1,9 @@
 block.settings.meck_budget_book_page:
   type: block_settings
   label: 'Budget book (whole book) block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     year:
       type: string
@@ -21,6 +24,9 @@ block.settings.meck_budget_book_page:
 block.settings.meck_budget_book:
   type: block_settings
   label: 'Budget book block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     page:
       type: string
@@ -74,3 +80,14 @@ meck_budget_book.settings:
     title_band_color:
       type: string
       label: 'Page title band color (Meck palette ref; empty = the standard pages default, 1.10.0)'
+
+block.settings.meck_budget_book_department:
+  type: block_settings
+  label: 'Department budget block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
+  mapping:
+    department:
+      type: string
+      label: 'Agency slug'

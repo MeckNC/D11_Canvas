@@ -50,7 +50,7 @@ job_listings.data:
       type: label
       label: 'Tag next to the heading (optional)'
     summary:
-      type: text_format
+      type: job_listings.text
       label: 'Intro (optional)'
     source:
       type: string
@@ -124,6 +124,9 @@ job_listings.data:
 block.settings.job_listings:
   type: block_settings
   label: 'Job openings block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: job_listings.data
@@ -194,3 +197,13 @@ job_listings.settings:
         description:
           type: string
           label: 'Short description'
+
+# Formatted text whose format is empty until an editor picks one.
+job_listings.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

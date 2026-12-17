@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.1.0 – Dec. 1, 2026
 
 - Color settings use the Meck color picker (CLAUDE.md), not plain lists of

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.0 – Dec. 12, 2026
 
 - Documents from an Acquia DAM collection (Mike, Dec. 12). "Where the documents come from":

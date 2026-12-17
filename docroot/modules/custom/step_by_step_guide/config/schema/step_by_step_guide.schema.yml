@@ -112,6 +112,9 @@ step_by_step_guide.steps_item:
 block.settings.step_by_step_guide:
   type: block_settings
   label: 'Step-by-step guide block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: step_by_step_guide.data

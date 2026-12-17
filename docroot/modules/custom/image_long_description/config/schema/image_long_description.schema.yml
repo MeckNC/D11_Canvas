@@ -24,7 +24,7 @@ image_long_description.data:
       type: label
       label: 'Tag next to the title (optional)'
     summary:
-      type: text_format
+      type: image_long_description.text
       label: 'Intro (optional)'
     image:
       type: string
@@ -45,7 +45,7 @@ image_long_description.data:
       type: label
       label: 'Button text'
     description:
-      type: text_format
+      type: image_long_description.text
       label: 'Long description'
     open:
       type: boolean
@@ -69,6 +69,9 @@ image_long_description.data:
 block.settings.image_long_description:
   type: block_settings
   label: 'Image with long description block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: image_long_description.data
@@ -105,3 +108,13 @@ image_long_description.settings:
     picker_browser:
       type: string
       label: 'Entity browser for picking the image (empty for Media Library)'
+
+# Formatted text whose format is empty until an editor picks one.
+image_long_description.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

@@ -56,6 +56,7 @@ office_hours_card.data:
     map_position:
       type: string
       label: 'Map position (removed in 1.2.0; ignored)'
+      requiredKey: false
     map_zoom:
       type: string
       label: 'Zoom'
@@ -68,6 +69,7 @@ office_hours_card.data:
     notice_days:
       type: string
       label: 'Closure notice days (removed in 1.2.0; ignored)'
+      requiredKey: false
     label_open:
       type: label
       label: 'Open label'
@@ -92,15 +94,19 @@ office_hours_card.data:
     primary_text:
       type: label
       label: 'Primary button text (removed in 1.2.0; ignored)'
+      requiredKey: false
     primary_url:
       type: string
       label: 'Primary button link (removed in 1.2.0; ignored)'
+      requiredKey: false
     secondary_text:
       type: label
       label: 'Secondary button text (removed in 1.2.0; ignored)'
+      requiredKey: false
     secondary_url:
       type: string
       label: 'Secondary button link (removed in 1.2.0; ignored)'
+      requiredKey: false
     button_color:
       type: string
       label: 'Button color'
@@ -221,6 +227,9 @@ office_hours_card.closures_item:
 block.settings.office_hours_card:
   type: block_settings
   label: 'Office hours and contact card block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: office_hours_card.data

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.5 – Dec. 17, 2026
+
+- Turning off "Show the View all link" is saved. Before, the box came back checked.
+
 ## 1.5.4 – Dec. 16, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

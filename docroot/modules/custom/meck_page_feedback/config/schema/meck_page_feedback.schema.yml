@@ -65,6 +65,9 @@ meck_page_feedback.settings:
 block.settings.meck_page_feedback:
   type: block_settings
   label: 'Page feedback block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     display_only:
       type: boolean

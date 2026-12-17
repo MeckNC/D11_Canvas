@@ -71,6 +71,9 @@ block.settings.meck_hero_search:
 block.settings.meck_hero_dept:
   type: block.settings.meck_hero_search
   label: 'Hero, department home block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
 
 meck_hero_search.site_pills:
   type: config_object

@@ -1,6 +1,9 @@
 block.settings.league_schedule_block:
   type: block_settings
   label: 'League schedule and standings block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     league_id:
       type: integer

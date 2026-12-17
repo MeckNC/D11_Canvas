@@ -3,6 +3,9 @@
 block.settings.meck_facility_cards:
   type: block.settings.meck_services_cards
   label: 'Meck Facility Cards block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     show_address:
       type: boolean
@@ -22,11 +25,13 @@ block.settings.meck_facility_cards:
     amenities:
       type: sequence
       label: 'Amenities filter'
+      requiredKey: false
       sequence:
         type: string
     regions:
       type: sequence
       label: 'Region filter'
+      requiredKey: false
       sequence:
         type: string
     parent_location:

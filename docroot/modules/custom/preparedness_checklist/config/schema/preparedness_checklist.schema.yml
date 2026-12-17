@@ -76,6 +76,9 @@ preparedness_checklist.groups_item:
 block.settings.preparedness_checklist:
   type: block_settings
   label: 'Preparedness checklist block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: preparedness_checklist.data

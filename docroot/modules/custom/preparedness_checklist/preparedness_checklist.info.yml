@@ -3,7 +3,7 @@ type: module
 description: 'Emergency kit checklist: groups of checkboxes remembered in the visitor''s browser, an announced progress count, Print and Clear all. Layout Builder block.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.5'
+version: '1.1.6'
 dependencies:
   - drupal:filter
   - meck_component_base:meck_component_base (>=1.5.3)

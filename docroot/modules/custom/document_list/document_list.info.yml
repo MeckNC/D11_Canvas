@@ -3,7 +3,7 @@ type: module
 description: 'A list of documents (PDF, Word, Excel, PowerPoint and more) with a file icon by extension, and file type, size and Updated date read from the file or from Acquia DAM (no typing), an optional link to an accessible HTML version, a "Filter documents" box that suggests matching titles as you type (it filters only the listed documents), a category list and sort (including Category A to Z). List, Grid cards or Compact cards; one list or grouped by category. Layout Builder block; documents come from Acquia DAM (Widen) or the Media Library.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.0'
+version: '1.7.1'
 dependencies:
   - drupal:media
   - drupal:file

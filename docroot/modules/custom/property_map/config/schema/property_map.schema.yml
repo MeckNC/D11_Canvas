@@ -10,6 +10,9 @@ property_map.settings:
 block.settings.property_map:
   type: block_settings
   label: 'Location directory'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     instance: { type: string, label: 'Instance UUID' }
     data:
@@ -36,6 +39,7 @@ block.settings.property_map:
         category_colors:
           type: sequence
           label: 'Category colors (1.1.4): category key => palette ref, or legacy:#hex for a kept color with no palette entry'
+          requiredKey: false
           sequence:
             type: string
             label: 'Color'

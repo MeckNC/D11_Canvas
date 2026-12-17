@@ -16,6 +16,7 @@ use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Render\PlainTextOutput;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Block\BlockPluginInterface;
 use Drupal\Core\Block\MessagesBlockPluginInterface;
@@ -43,6 +44,7 @@ use Drupal\Core\Routing\RouteMatch;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\system\Plugin\Block\SystemBreadcrumbBlock;
@@ -77,6 +79,14 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
 
   public const SOURCE_PLUGIN_ID = 'block';
   public const EXPLICIT_INPUT_NAME = 'settings';
+
+  /**
+   * The client model key that carries the saved settings, signed.
+   *
+   * The client never changes it. It lets ::clientModelToInput() rebuild the
+   * block form the client model came from.
+   */
+  private const SAVED = '_saved';
 
   /**
    * Constructs a new BlockComponent.
@@ -370,6 +380,7 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
     $values = self::filterClientInput($form_state->getValues(), $form);
     return [
       'resolved' => ($values['settings'] ?? []) +
+        ($explicit_input === [] ? [] : [self::SAVED => self::sign($explicit_input)]) +
         // We always pass along the explicit input for label and label_display
         // as we've removed these from the form in
         // ::buildAnonymousFormForBlockPlugin.
@@ -378,6 +389,113 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
         'label_display',
       ])),
     ];
+  }
+
+  /**
+   * Packs settings for the client, signed so they can't be changed there.
+   */
+  private static function sign(array $settings): string {
+    $json = \json_encode($settings, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION);
+    return Crypt::hmacBase64($json, \Drupal::service('private_key')->get() . Settings::getHashSalt()) . '.' . $json;
+  }
+
+  /**
+   * Reads settings packed by ::sign(); NULL when missing or changed.
+   */
+  private static function verify(mixed $signed): ?array {
+    if (!\is_string($signed) || !\str_contains($signed, '.')) {
+      return NULL;
+    }
+    [$signature, $json] = \explode('.', $signed, 2);
+    $expected = Crypt::hmacBase64($json, \Drupal::service('private_key')->get() . Settings::getHashSalt());
+    return \hash_equals($expected, $signature) ? \json_decode($json, TRUE) : NULL;
+  }
+
+  /**
+   * Whether two client models hold the same values, as the client sees them.
+   */
+  private static function sameModel(array $a, array $b): bool {
+    $sort = static function (mixed $value) use (&$sort): mixed {
+      if (\is_array($value)) {
+        \ksort($value);
+        return \array_map($sort, $value);
+      }
+      return $value;
+    };
+    unset($a[self::SAVED], $b[self::SAVED]);
+    return \json_encode($sort(\json_decode((string) \json_encode($a), TRUE))) === \json_encode($sort(\json_decode((string) \json_encode($b), TRUE)));
+  }
+
+  /**
+   * Makes the rows in form values match the submitted rows.
+   *
+   * A block form has fields for the rows that are saved. Rows added since have
+   * no field yet, and rows removed since still do.
+   */
+  public static function syncRows(array $values, array $input): array {
+    foreach ($input as $key => $item) {
+      if (!\array_key_exists($key, $values)) {
+        if (\is_int($key)) {
+          $values[$key] = self::rowValues($item);
+        }
+      }
+      elseif (\is_array($item) && \is_array($values[$key])) {
+        $values[$key] = self::syncRows($values[$key], $item);
+      }
+    }
+    foreach ($values as $key => $item) {
+      if (\is_int($key) && \is_array($item) && !\array_key_exists($key, $input)) {
+        unset($values[$key]);
+      }
+    }
+    return $values;
+  }
+
+  /**
+   * The values of a row that has no fields yet, with real booleans.
+   */
+  private static function rowValues(mixed $value): mixed {
+    return match (TRUE) {
+      \is_array($value) => \array_map(self::rowValues(...), $value),
+      $value === 'true' => TRUE,
+      $value === 'false' => FALSE,
+      default => $value,
+    };
+  }
+
+  /**
+   * Gives checkboxes the input values Form API expects.
+   */
+  private static function checkboxInput(array $element, array $input): array {
+    foreach (Element::children($element) as $child) {
+      $item = $element[$child];
+      if (($item['#type'] ?? NULL) === 'checkbox' && isset($item['#parents'])) {
+        $value = NestedArray::getValue($input, $item['#parents'], $exists);
+        if ($exists) {
+          NestedArray::setValue($input, $item['#parents'], empty($value) || $value === 'false' ? NULL : ($item['#return_value'] ?? 1));
+        }
+      }
+      $input = self::checkboxInput($item, $input);
+    }
+    return $input;
+  }
+
+  /**
+   * Moves elements with fixed "settings" parents to where the form really is.
+   */
+  private static function moveFixedParents(array &$element, array $parents): void {
+    if (isset($element['#parents']) && ($element['#parents'][0] ?? NULL) === 'settings') {
+      $element['#parents'] = \array_merge($parents, \array_slice($element['#parents'], 1));
+    }
+    if (isset($element['#states'])) {
+      $name = $parents[0] . '[' . \implode('][', \array_slice($parents, 1)) . '][';
+      $element['#states'] = \json_decode(\str_replace('settings[', $name, (string) \json_encode($element['#states'])), TRUE);
+    }
+    foreach (Element::children($element) as $child) {
+      if (\is_array($element[$child])) {
+        self::moveFixedParents($element[$child], $parents);
+      }
+    }
   }
 
   protected static function filterClientInput(array $input, array $element): array {
@@ -423,6 +541,9 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
     foreach (['label', 'admin_label', 'label_display'] as $field) {
       unset($form['settings'][$field]);
     }
+    if ($form['#parents'] !== ['settings']) {
+      self::moveFixedParents($form['settings'], $form['#parents']);
+    }
     return $form;
   }
 
@@ -456,10 +577,19 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
     // @todo Make this less confusing in https://www.drupal.org/project/canvas/issues/3521041
     if ($client_model === ['resolved' => []]) {
       // This is the default case for a new component, initialize with defaults.
+      // The form fills them in: its fields need not be named like the settings.
       // @see addNewComponentToLayout AppThunk in layoutModelSlice.ts
-      $client_model['resolved'] = $defaults;
+      $client_model['resolved'] = \array_intersect_key($defaults, \array_flip(['label', 'label_display']));
     }
     $input = $client_model['resolved'] ?? [];
+    $saved = self::verify($input[self::SAVED] ?? NULL);
+    unset($input[self::SAVED]);
+    if ($saved !== NULL && self::sameModel($this->inputToClientModel($saved)['resolved'], $input)) {
+      // Nothing was changed in the form: keep the settings exactly as saved.
+      $this->autoSaveManager->saveComponentInstanceFormViolations($component_instance_uuid);
+      unset($saved['provider'], $saved['id']);
+      return $saved;
+    }
     $label_input = \array_intersect_key($input, \array_flip([
       // We remove these from the form in ::submitBlockConfigurationForm and
       // ::buildConfigurationForm, so let's make note of their values before
@@ -469,6 +599,10 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
     ]));
 
     $block_plugin = $this->getBlockPlugin();
+    if ($saved !== NULL) {
+      $block_plugin->setConfiguration($saved);
+    }
+    $described = $this->typedConfigManager->getDefinition('block.settings.' . $block_plugin->getPluginId())['mapping'] ?? [];
     $this->submitBlockConfigurationForm($block_plugin, $component_instance_uuid, $input);
     $input = $label_input + \array_intersect_key(
       // Ignore any keys from configuration that don't exist in configuration.
@@ -476,7 +610,7 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
       // But also ignore any submitted values for label/label_display as we
       // don't show those fields to the user and will fill them from
       // $label_input.
-      \array_diff_key($defaults, \array_flip(['label', 'label_display']))
+      \array_diff_key($defaults + $described, \array_flip(['label', 'label_display']))
     );
 
     // We don't need to store these as they can be recalculated based on the
@@ -522,6 +656,11 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
     // plugin form in a sub-form and submit it with the values from the client
     // model.
     $form_object = $this->buildAnonymousFormForBlockPlugin($component_instance_uuid, $block_plugin);
+    // Form API reads an unchecked checkbox from NULL, not from FALSE, 0 or
+    // "false". Checkboxes can be inside composite elements, so they are only
+    // known once the form is built.
+    $built_state = (new FormState())->setFormObject($form_object);
+    $input = self::checkboxInput($this->formBuilder->buildForm($form_object, $built_state), ['settings' => $input])['settings'];
     $form_state = ClientFormSubmissionHelper::prepareProgrammedFormStateForFormObject($form_state, $form_object)
       // With the values provided from the front-end.
       ->setValues(['settings' => $input]);
@@ -577,6 +716,19 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
           // the component's default_settings in ::clientModelToInput.
           unset($form['settings'][$field]);
         }
+        // Without this, Form API takes the only button of a form as clicked,
+        // and "Add another" buttons limit the submitted values to themselves.
+        $form['#after_build'][] = static function (array $form, FormStateInterface $form_state): array {
+          $form_state->setButtons([]);
+          // A composite element copies its input first, so an unchecked
+          // checkbox inside it is still NULL here instead of 0.
+          foreach (ClientFormSubmissionHelper::spotCheckboxesParents($form['settings']) as $parents) {
+            if (NestedArray::getValue($form_state->getValues(), $parents, $exists) === NULL && $exists) {
+              $form_state->setValue($parents, 0);
+            }
+          }
+          return $form;
+        };
         return $form;
       }
 
@@ -586,19 +738,17 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
         $checkboxes = ClientFormSubmissionHelper::spotCheckboxesParents($form['settings']);
         $input = $form_state->getUserInput();
         foreach ($checkboxes as $parents) {
-          $value = NestedArray::getValue($input, $parents);
-          // Unchecked checkboxes are expected to be set with value NULL. For
-          // a normal form submission, this is done for us by the Form
-          // Builder. But for a programmatic form submission, this needs to be
-          // done manually. However, in this case we're not dealing with a
-          // programmatic form submission so it is appropriate to set the value
-          // directly to a boolean both in the form state values and user input.
-          // We use empty as this covers NULL, FALSE, 0 and '0' by design.
-          // @see \Drupal\Core\Form\FormBuilder::handleInputElement
-          NestedArray::setValue($input, $parents, !empty($value) && $value !== 'false');
-          $form_state->setValue($parents, !empty($value) && $value !== 'false');
+          // Single checkboxes are stored as booleans. The options of a
+          // "checkboxes" element keep their own values, and a composite
+          // element may have moved its values during its own validation.
+          // @see ::checkboxInput()
+          $value = NestedArray::getValue($form_state->getValues(), $parents, $exists);
+          if ($exists && \in_array($value, [NULL, 0, 1, '0', '1', TRUE, FALSE], TRUE)) {
+            $form_state->setValue($parents, !empty($value));
+          }
         }
         $form_state->setUserInput($input);
+        $form_state->setValue('settings', BlockComponent::syncRows($form_state->getValue('settings') ?? [], $input['settings'] ?? []));
         $this->getPluginForm($this->blockPlugin)->validateConfigurationForm(
           $form['settings'],
           SubformState::createForSubform($form['settings'], $form, $form_state),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.5.0 – Dec. 7, 2026
 
 Reading order: number first (Mike, Dec. 7).

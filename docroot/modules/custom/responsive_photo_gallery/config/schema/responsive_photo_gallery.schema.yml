@@ -138,19 +138,26 @@ field.formatter.settings.responsive_photo_gallery_media:
 block.settings.responsive_photo_gallery:
   type: block_settings
   label: 'Responsive photo gallery block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     width:
       type: string
       label: 'Width in the column (full, 75, 67 or 50)'
+      requiredKey: false
     place:
       type: string
       label: 'Place the block (left, center or right)'
+      requiredKey: false
     image_source:
       type: string
       label: 'Photos: media or dam_collection (1.6.0)'
+      requiredKey: false
     dam_collection:
       type: string
       label: 'Acquia DAM collection ID (1.6.0)'
+      requiredKey: false
     media_uuids:
       type: sequence
       label: 'Media items'
@@ -194,13 +201,18 @@ block.settings.responsive_photo_gallery:
 block.settings.responsive_photo_collection_grid:
   type: block_settings
   label: 'Photo collection grid block (1.7.0)'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     width:
       type: string
       label: 'Width in the column (full, 75, 67 or 50)'
+      requiredKey: false
     place:
       type: string
       label: 'Place the block (left, center or right)'
+      requiredKey: false
     items:
       type: sequence
       label: 'Collections'

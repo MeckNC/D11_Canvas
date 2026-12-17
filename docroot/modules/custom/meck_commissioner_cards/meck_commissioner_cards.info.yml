@@ -3,7 +3,7 @@ type: module
 description: 'Cards for elected officials in Layout Builder: photo, name, seat, short text and a link, with a colored band showing party (name, icon and color). Everything is typed into the block; photos come from Acquia DAM or the Media Library. 2, 3 or 4 cards per row, stacking on phones.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.8.1'
+version: '1.8.2'
 dependencies:
   - drupal:media
   - meck_buttons:meck_buttons (>=1.1.0)

@@ -63,6 +63,9 @@ meck_listing_filter.settings:
 block.settings.meck_listing_filter:
   type: block_settings
   label: 'Meck Listing Filter block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     source:
       type: string
@@ -113,6 +116,9 @@ block.settings.meck_listing_filter:
 block.settings.meck_listing_explorer:
   type: block_settings
   label: 'Meck Listing Explorer block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     source:
       type: string
@@ -149,6 +155,26 @@ block.settings.meck_listing_explorer:
     popular_heading_display:
       type: string
       label: 'Popular heading style (empty, 1-6 or hidden)'
+    popular_count:
+      type: integer
+      label: 'How many popular items'
+      requiredKey: false
+    popular_columns:
+      type: integer
+      label: 'Popular list columns'
+      requiredKey: false
+    popular_days:
+      type: integer
+      label: 'Days of visits that count'
+      requiredKey: false
+    popular_override:
+      type: boolean
+      label: 'Choose the popular items by hand'
+      requiredKey: false
+    popular_items:
+      type: ignore
+      label: 'Popular items chosen by hand'
+      requiredKey: false
     tone:
       type: string
       label: 'Button tone'

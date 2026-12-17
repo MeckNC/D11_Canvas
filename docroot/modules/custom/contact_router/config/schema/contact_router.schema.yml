@@ -53,12 +53,15 @@ contact_router.data:
     interpreter_lead:
       type: label
       label: 'Old interpreter text before the number (kept for update)'
+      requiredKey: false
     interpreter_tail:
       type: label
       label: 'Old interpreter text after the number (kept for update)'
+      requiredKey: false
     tty_label:
       type: label
       label: 'Old relay text before the number (kept for update)'
+      requiredKey: false
     button_color:
       type: string
       label: 'Button color'
@@ -115,6 +118,9 @@ contact_router.topics_item:
 block.settings.contact_router:
   type: block_settings
   label: 'Contact us router block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: contact_router.data

@@ -3,7 +3,7 @@ type: module
 description: 'A searchable list of the published Ordinance pages on this site: keyword search over title and summary with highlighted matches, Topic filter, Sort (recently updated or A to Z), result count, shareable URLs and pagination. Layout Builder block. Reads the Ordinance content type from Mecklenburg Ordinance (meck_ordinance) as is; adds no fields or config.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.6'
+version: '1.1.7'
 dependencies:
   - drupal:node
   - drupal:taxonomy

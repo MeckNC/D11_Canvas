@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.2.1 – Dec. 16, 2026
 
 - Sizes, spacing, corners and white come from the Meck design tokens. Looks the same.

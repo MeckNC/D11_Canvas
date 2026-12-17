@@ -104,7 +104,7 @@ project_status_tracker.data:
       type: label
       label: 'Tag next to the name (optional)'
     summary:
-      type: text_format
+      type: project_status_tracker.text
       label: 'Summary'
     show_badge:
       type: boolean
@@ -181,6 +181,9 @@ project_status_tracker.data:
 block.settings.project_status_tracker:
   type: block_settings
   label: 'Project status tracker block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: project_status_tracker.data
@@ -206,3 +209,13 @@ project_status_tracker.heading_settings:
     heading_center:
       type: boolean
       label: 'Text align center'
+
+# Formatted text whose format is empty until an editor picks one.
+project_status_tracker.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

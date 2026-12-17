@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.2.3 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.2.2 – Dec. 10, 2026
 
 - Buttons look like Meck buttons again (Mike, Dec. 10): the component's link rule

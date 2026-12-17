@@ -100,6 +100,9 @@ budget_at_a_glance.categories_item:
 block.settings.budget_at_a_glance:
   type: block_settings
   label: 'Budget at a glance block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: budget_at_a_glance.data

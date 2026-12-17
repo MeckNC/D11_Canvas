@@ -3,7 +3,7 @@ type: module
 description: 'One Layout Builder hero for the home page (1.6.0: photo design with a full-width photo, Meck color tint and curved wave, or the classic flat design): heading and intro, a labeled site search box (GET /search?keyword= by default), editor-approved Popular searches pills, Meck Colors background, pill and button colors with blocked failing contrast, and an optional right-hand feature card that stacks under the search on phones. Pill suggestions from site-search data (GA4 and, with Search suggest, SearchStax popular searches) never go live until an editor approves them. With Search suggest on, the search box shows SearchStax suggestions as visitors type.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.15.3'
+version: '1.15.4'
 configure: meck_hero_search.suggestions
 dependencies:
   - drupal:media

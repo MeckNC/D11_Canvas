@@ -133,6 +133,9 @@ fee_schedule.fees_item:
 block.settings.fee_schedule:
   type: block_settings
   label: 'Fee schedule block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: fee_schedule.data

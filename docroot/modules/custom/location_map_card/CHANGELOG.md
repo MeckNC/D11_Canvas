@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.2.9 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.2.8 – Dec. 9, 2026
 
 - Buttons (Mike, Dec. 9, style guide): with Meck Buttons on, the buttons (Get directions,

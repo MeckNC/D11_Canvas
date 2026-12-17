@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.7 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.4.6 – Dec. 16, 2026
 
 - Location photos offer the small size they are shown at.

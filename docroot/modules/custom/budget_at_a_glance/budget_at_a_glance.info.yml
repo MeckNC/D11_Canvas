@@ -3,7 +3,7 @@ type: module
 description: 'Shows a budget total and how it splits across categories in a stat card and as brand-color horizontal bars in a chart card, each with a text label (amount and share), with a data table, a full budget button and an optional CSV download. Layout Builder block.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.4'
+version: '1.2.5'
 dependencies:
   - drupal:filter
   - meck_component_base:meck_component_base (>=1.5.1)

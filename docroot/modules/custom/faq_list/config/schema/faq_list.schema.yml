@@ -91,6 +91,9 @@ faq_list.questions_item:
 block.settings.faq_list:
   type: block_settings
   label: 'FAQ list (all answers visible) block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: faq_list.data

@@ -399,6 +399,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     $values['news_categories'] = array_keys(array_filter((array) $form_state->getValue('news_categories')));
     $values['facilities'] = $this->terms->uuidsForNodeValues($form_state->getValue('facilities'));
     $values['departments'] = array_keys(array_filter((array) $form_state->getValue('departments')));
+    $values['show_link'] = (bool) $form_state->getValue(['link', 'show_link']);
     $values['link_title'] = $form_state->getValue(['link', 'link_title']);
     $values['link_url'] = $form_state->getValue(['link', 'link_url']);
     // per_page is set by Meck Tabbed only; the form keeps a saved value.

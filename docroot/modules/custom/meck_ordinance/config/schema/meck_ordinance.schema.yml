@@ -12,6 +12,9 @@ meck_ordinance.settings:
 block.settings.meck_ordinance_list:
   type: block_settings
   label: 'Ordinance list block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -49,6 +52,7 @@ block.settings.meck_ordinance_list:
     card_bar:
       type: string
       label: 'Card top bar color (1.1.10; only saved when not the default)'
+      requiredKey: false
 
 field.storage_settings.meck_ordinance_section:
   type: mapping

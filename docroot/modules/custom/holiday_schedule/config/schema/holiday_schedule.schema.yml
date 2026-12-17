@@ -77,7 +77,7 @@ holiday_schedule.data:
       type: label
       label: 'Tag next to the heading (optional)'
     summary:
-      type: text_format
+      type: holiday_schedule.text
       label: 'Intro (optional)'
     caption:
       type: label
@@ -107,7 +107,7 @@ holiday_schedule.data:
       type: label
       label: 'Callout heading'
     callout_body:
-      type: text_format
+      type: holiday_schedule.text
       label: 'Callout text'
     callout_icon:
       type: string
@@ -139,6 +139,9 @@ holiday_schedule.data:
 block.settings.holiday_schedule:
   type: block_settings
   label: 'Holiday and closure schedule block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: holiday_schedule.data
@@ -167,3 +170,13 @@ holiday_schedule.heading_settings:
     heading_none:
       type: boolean
       label: 'No heading'
+
+# Formatted text whose format is empty until an editor picks one.
+holiday_schedule.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

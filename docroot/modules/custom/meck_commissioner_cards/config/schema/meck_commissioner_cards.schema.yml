@@ -1,6 +1,9 @@
 block.settings.meck_commissioner_cards:
   type: block_settings
   label: 'Commissioner cards block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     title_intro:
       type: mapping
@@ -8,9 +11,9 @@ block.settings.meck_commissioner_cards:
       mapping:
         heading: { type: label, label: 'Title' }
         heading_level: { type: string, label: 'Heading level' }
-        heading_display: { type: string, label: 'Heading display' }
-        heading_highlight: { type: string, label: 'Heading highlight' }
-        heading_center: { type: boolean, label: 'Center the heading' }
+        heading_display: { type: string, label: 'Heading display', requiredKey: false }
+        heading_highlight: { type: string, label: 'Heading highlight', requiredKey: false }
+        heading_center: { type: boolean, label: 'Center the heading', requiredKey: false }
         intro: { type: text, label: 'Intro' }
     data:
       type: mapping
@@ -28,6 +31,7 @@ block.settings.meck_commissioner_cards:
         heading_display:
           type: string
           label: 'Name style'
+          requiredKey: false
         button_text:
           type: label
           label: 'Button text'

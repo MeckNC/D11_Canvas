@@ -1,6 +1,9 @@
 block.settings.maq_current:
   type: block_settings
   label: 'Current AQI indicator'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -26,6 +29,9 @@ block.settings.maq_current:
 block.settings.maq_stations:
   type: block_settings
   label: 'Monitoring-site AQI'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -45,9 +51,15 @@ block.settings.maq_stations:
     display_style:
       type: string
       label: 'Display style'
+    intro:
+      type: text
+      label: 'Explanatory text'
 block.settings.maq_weather:
   type: block_settings
   label: 'Meteorological data'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -67,9 +79,15 @@ block.settings.maq_weather:
     display_style:
       type: string
       label: 'Display style'
+    intro:
+      type: text
+      label: 'Explanatory text'
 block.settings.maq_camera:
   type: block_settings
   label: 'Visibility camera'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -89,9 +107,15 @@ block.settings.maq_camera:
     display_style:
       type: string
       label: 'Display style'
+    intro:
+      type: text
+      label: 'Explanatory text'
 block.settings.maq_map:
   type: block_settings
   label: 'Air quality station map'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -111,9 +135,15 @@ block.settings.maq_map:
     display_style:
       type: string
       label: 'Display style'
+    intro:
+      type: text
+      label: 'Explanatory text'
 block.settings.maq_recent:
   type: block_settings
   label: 'Recent AQI calendar and Highest Daily AQIs'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
@@ -133,3 +163,6 @@ block.settings.maq_recent:
     display_style:
       type: string
       label: 'Display style'
+    intro:
+      type: text
+      label: 'Explanatory text'

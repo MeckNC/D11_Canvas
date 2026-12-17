@@ -108,6 +108,9 @@ field.formatter.settings.rammer_jammer_panorammer_media:
 block.settings.rammer_jammer_panorammer:
   type: block_settings
   label: 'Rammer Jammer Panorammer (360 viewer) block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     media_uuid:
       type: string

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.1.5 – Dec. 14, 2026
 
 - On ordinary pages ("Only on page not found") the empty block is cacheable. Its max-age 0

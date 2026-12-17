@@ -12,10 +12,10 @@ interactive_timeline.entries_item:
       type: label
       label: 'Entry title'
     summary:
-      type: text_format
+      type: interactive_timeline.text
       label: 'Summary'
     more:
-      type: text_format
+      type: interactive_timeline.text
       label: 'More detail (optional)'
     image:
       type: string
@@ -59,7 +59,7 @@ interactive_timeline.data:
       type: boolean
       label: 'No heading'
     intro:
-      type: text_format
+      type: interactive_timeline.text
       label: 'Intro text (optional)'
     layout:
       type: string
@@ -85,6 +85,9 @@ interactive_timeline.data:
 block.settings.interactive_timeline:
   type: block_settings
   label: 'Interactive timeline block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: interactive_timeline.data
@@ -118,3 +121,13 @@ interactive_timeline.settings:
     picker_browser:
       type: string
       label: 'Entity browser for picking the image (empty for Media Library)'
+
+# Formatted text whose format is empty until an editor picks one.
+interactive_timeline.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

@@ -3,7 +3,7 @@ type: module
 description: 'Office hours and contact card: address with a Get directions button, phone, email and TTY, a weekly hours table (several time ranges per day for a lunch break) and an Open now / Closing soon / Closed / Closed today (holiday) badge worked out in the visitor''s browser in Eastern time. Single card (map on the left, like the Location and map card), compact sidebar or multi-location grid with a Town filter and "Open now only". Optional map (image or embedded Google map). Closed days come from the block or a Holiday and Closure Schedule page and only drive the status badge. Layout Builder block; works without JavaScript.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.9'
+version: '1.4.10'
 dependencies:
   - drupal:filter
   - meck_component_base:meck_component_base (>=1.5.7)

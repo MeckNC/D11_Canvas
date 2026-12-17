@@ -8,6 +8,9 @@ meck_air_quality.settings:
 block.settings.meck_air_quality:
   type: block_settings
   label: 'Air quality block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label

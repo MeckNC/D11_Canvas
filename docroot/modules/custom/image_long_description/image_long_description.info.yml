@@ -4,7 +4,7 @@ description: 'A chart, map or complex image (Acquia DAM/Widen or local media) wi
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 configure: image_long_description.settings
-version: '1.2.4'
+version: '1.2.5'
 dependencies:
   - drupal:filter
   - drupal:media

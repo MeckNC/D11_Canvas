@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.4.0 – Dec. 15, 2026
 
 - Park contact block: choose the heading level and the heading style. Contact titles sit one level

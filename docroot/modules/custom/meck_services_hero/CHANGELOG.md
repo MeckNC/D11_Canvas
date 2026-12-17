@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.1.5 – Dec. 16, 2026
 
 - Acquia DAM photos are asked for at quality 80 (`ImageSizes::HERO_QUALITY`).

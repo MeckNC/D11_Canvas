@@ -3,7 +3,7 @@ type: module
 description: 'Shows the next upcoming deadline (taxes, permits, registrations) with a date tile and how many days are left, primary and secondary buttons, rich text details and "What if I''m late?" text, plus an optional list of the deadlines after it. Block or compact banner. Layout Builder block; the countdown updates in the browser and works without JavaScript.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.3'
+version: '1.2.4'
 dependencies:
   - drupal:filter
   - meck_component_base:meck_component_base (>=1.5.1)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.3.1 – Dec. 10, 2026
 
 - The block is in the "Meck Listings" category in Layout Builder (was MeckNC Components).

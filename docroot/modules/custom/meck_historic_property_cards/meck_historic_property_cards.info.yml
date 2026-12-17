@@ -3,7 +3,7 @@ type: module
 description: 'Historic properties as wide list cards or regular cards, exactly like Meck Services Cards: hl.mecknc.gov landmarks live from the shared county search index, plus this site''s Meck Historic Property pages, grouped or filtered by town or area.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.3.1'
+version: '1.3.2'
 dependencies:
   # Phone side gutter for component blocks (meck_component_base Gutter).
   - meck_component_base:meck_component_base

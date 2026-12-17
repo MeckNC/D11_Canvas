@@ -33,6 +33,9 @@ meck_not_found_feedback.settings:
 block.settings.meck_not_found_feedback:
   type: block_settings
   label: 'Page not found (404 feedback) block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: mapping

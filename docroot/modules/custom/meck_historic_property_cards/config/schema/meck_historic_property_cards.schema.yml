@@ -3,7 +3,11 @@
 block.settings.meck_historic_property_cards:
   type: block.settings.meck_services_cards
   label: 'Meck Historic Property Cards block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     show:
       type: string
       label: 'Show: properties or areas'
+      requiredKey: false

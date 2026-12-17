@@ -1,6 +1,9 @@
 block.settings.meck_events_listing:
   type: block_settings
   label: 'Meck Events Listing block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     display_title:
       type: boolean

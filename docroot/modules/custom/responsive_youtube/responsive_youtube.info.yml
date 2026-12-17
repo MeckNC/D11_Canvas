@@ -3,7 +3,7 @@ type: module
 description: 'Accessible, responsive YouTube embeds from a plain URL: a Layout Builder block and a field (no media types). Click-to-load privacy facade with a locally cached poster, youtube-nocookie.com, captions on by default, required accessible title, transcript and audio-described links. Rendered by a Single Directory Component.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.3.1'
+version: '1.3.2'
 configure: responsive_youtube.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.6.9)

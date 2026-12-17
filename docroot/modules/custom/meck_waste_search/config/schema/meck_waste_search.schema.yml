@@ -1,6 +1,9 @@
 block.settings.meck_waste_search:
   type: block_settings
   label: 'CheckMeck Waste Search block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.3.1 – Dec. 12, 2026
 
 - Fix: pages stopped with a PHP error after Meck Services Listing 1.6.0, which added a Where offered argument to `ServiceSource::cards()`. This module's `cards()` now takes the same argument (not used here). No update hook: run `drush cr`.

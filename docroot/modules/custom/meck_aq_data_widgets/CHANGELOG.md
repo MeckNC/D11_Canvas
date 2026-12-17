@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.1.2 – Dec. 14, 2026
 
 - Images load lazily. The current camera image starts loading when the widget comes within

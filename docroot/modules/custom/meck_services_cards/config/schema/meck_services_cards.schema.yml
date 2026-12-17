@@ -1,6 +1,9 @@
 block.settings.meck_services_cards:
   type: block_settings
   label: 'Meck Services Cards block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     title:
       type: label

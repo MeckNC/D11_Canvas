@@ -75,11 +75,13 @@ data_stat_cards.section:
     heading:
       type: label
       label: 'Section heading (1.0.x; moved to the block heading by update 10101)'
+      requiredKey: false
     heading_level:
       type: string
       label: 'Heading level (1.0.x; moved to the block heading by update 10101)'
+      requiredKey: false
     intro:
-      type: text_format
+      type: data_stat_cards.text
       label: 'Intro text'
     columns:
       type: string
@@ -102,13 +104,18 @@ data_stat_cards.section:
 block.settings.data_stat_cards:
   type: block_settings
   label: 'Data stat cards block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label
       label: 'Title (optional)'
+      requiredKey: false
     heading_level:
       type: string
       label: 'Heading level (1-6)'
+      requiredKey: false
     heading_display:
       type: string
       label: 'Display heading style (empty, 1-6 or hidden)'
@@ -143,3 +150,13 @@ data_stat_cards.heading:
     align_center:
       type: boolean
       label: 'Text align center'
+
+# Formatted text whose format is empty until an editor picks one.
+data_stat_cards.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

@@ -3,7 +3,7 @@ type: module
 description: 'A list of road closures and projects with status badges (icon and words), dates, detours and links, plus an optional map image with numbered pins that can be shown or hidden. Ended closures drop off on their own. Layout Builder block; the map image comes from Acquia DAM (Widen) or the Media Library.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.5'
+version: '1.2.6'
 dependencies:
   - drupal:media
   - drupal:image

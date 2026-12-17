@@ -1,6 +1,9 @@
 block.settings.meck_park_contact:
   type: block_settings
   label: 'Park contact'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading_level:
       type: string

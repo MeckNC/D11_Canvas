@@ -3,7 +3,7 @@ type: module
 description: 'A location card Layout Builder block: address with a Get directions button (Google Maps), Hours and Contact sections, a map (an embedded Google map, a map image from Acquia DAM (Widen) or the Media Library, or none) with a required text description, and optional Parking, Transit and Building accessibility sections.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.8'
+version: '1.2.9'
 dependencies:
   - drupal:media
   - drupal:image

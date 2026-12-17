@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.4 – Dec. 17, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.3 – Dec. 16, 2026
 
 - Card and department images offer several sizes, so phones load a small one (also the Meck

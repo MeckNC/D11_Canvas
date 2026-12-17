@@ -1,6 +1,9 @@
 block.settings.meck_icon_cta_card:
   type: block_settings
   label: 'Icon CTA'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: mapping

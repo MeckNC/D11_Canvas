@@ -33,7 +33,7 @@ plain_language.data:
       type: label
       label: 'Summary heading'
     plain_body:
-      type: text_format
+      type: plain_language.text
       label: 'Summary'
     link_text:
       type: label
@@ -48,7 +48,7 @@ plain_language.data:
       type: label
       label: 'Full text heading'
     full_body:
-      type: text_format
+      type: plain_language.text
       label: 'Full text (optional)'
     full_collapsed:
       type: boolean
@@ -66,6 +66,9 @@ plain_language.data:
 block.settings.plain_language_summary:
   type: block_settings
   label: 'Plain language summary block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: plain_language.data
@@ -94,3 +97,13 @@ plain_language.heading_settings:
     heading_none:
       type: boolean
       label: 'No heading'
+
+# Formatted text whose format is empty until an editor picks one.
+plain_language.text:
+  type: text_format
+  label: 'Text with text format'
+  mapping:
+    format:
+      type: string
+      label: 'Text format'
+      nullable: true

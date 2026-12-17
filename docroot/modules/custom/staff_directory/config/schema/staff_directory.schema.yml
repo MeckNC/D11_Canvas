@@ -83,6 +83,7 @@ staff_directory.data:
     people_z:
       type: string
       label: 'People, compressed (1.6.0: long lists)'
+      requiredKey: false
     people:
       type: sequence
       label: 'People'
@@ -144,6 +145,9 @@ staff_directory.people_item:
 block.settings.staff_directory:
   type: block_settings
   label: 'Staff directory block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: staff_directory.data
