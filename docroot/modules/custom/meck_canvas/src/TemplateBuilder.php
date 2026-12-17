@@ -26,7 +26,21 @@ final class TemplateBuilder {
   /**
    * Content types whose pages are built from sections.
    */
-  public const PAGES = ['meck_page', 'meck_global', 'meck_service'];
+  public const PAGES = [
+    'meck_page',
+    'meck_global',
+    'meck_service',
+    'meck_facility',
+    'meck_historic_property',
+    'meck_style_guide',
+  ];
+
+  /**
+   * Content types with one standard layout, then sections of their own.
+   *
+   * The standard part comes from the site's Layout Builder display.
+   */
+  public const STANDARD = ['meck_event', 'meck_park'];
 
   /**
    * Content types shown from their fields.
@@ -37,7 +51,15 @@ final class TemplateBuilder {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly PropSourceSuggester $suggester,
     private readonly ComponentPluginManager $components,
+    private readonly LayoutConverter $converter,
   ) {}
+
+  /**
+   * Every content type that can have a template.
+   */
+  public static function types(): array {
+    return [...self::PAGES, ...self::STANDARD, ...self::FIELDS];
+  }
 
   /**
    * The template of a content type, or NULL.
@@ -52,11 +74,11 @@ final class TemplateBuilder {
    */
   public function build(string $bundle): ContentTemplate {
     $page = in_array($bundle, self::PAGES, TRUE);
-    if (!$page && !in_array($bundle, self::FIELDS, TRUE)) {
+    if (!in_array($bundle, self::types(), TRUE)) {
       throw new \InvalidArgumentException("There is no template for $bundle yet.");
     }
     $this->viewMode();
-    if ($page) {
+    if (!in_array($bundle, self::FIELDS, TRUE)) {
       $this->field($bundle);
     }
     $template = $this->load($bundle) ?? $this->entityTypeManager->getStorage('content_template')->create([
@@ -65,7 +87,11 @@ final class TemplateBuilder {
       'content_entity_type_view_mode' => 'full',
       'component_tree' => [],
     ]);
-    [$tree, $slots] = $page ? $this->pageTree() : [$this->newsTree($bundle), []];
+    [$tree, $slots] = match (TRUE) {
+      $page => $this->pageTree(),
+      in_array($bundle, self::STANDARD, TRUE) => $this->standardTree($bundle),
+      default => [$this->newsTree($bundle), []],
+    };
     // Slots first: a saved slot must point at a component in the new tree.
     $template->set('exposed_slots', []);
     $template->set('component_tree', $tree);
@@ -141,6 +167,22 @@ final class TemplateBuilder {
         self::FIELD => ['component_uuid' => $area, 'slot_name' => 'content', 'label' => 'Page content'],
       ],
     ];
+  }
+
+  /**
+   * Events and parks: the standard layout, then the page's own sections.
+   *
+   * @return array{0: array, 1: array}
+   *   The components and the exposed area.
+   */
+  private function standardTree(string $bundle): array {
+    $result = $this->converter->convertSections($this->converter->standardSections($bundle));
+    if ($result['problems'] || !$result['tree']) {
+      throw new \RuntimeException("The standard $bundle layout can't be used: " . (implode('; ', $result['problems']) ?: 'it has no sections') . '.');
+    }
+    [$area, $slots] = $this->pageTree();
+    $tree = array_map(static fn(array $item): array => ['inputs' => $item['inputs']] + array_filter($item), $result['tree']);
+    return [[...$tree, ...$area], $slots];
   }
 
   /**

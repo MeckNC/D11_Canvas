@@ -1,0 +1,40 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Page details
+status: experimental
+group: MeckNC Components
+description: "Shows part of the page's own information, such as an event's dates or a park's amenities. It follows the page's fields and their translations, and shows nothing when those fields are empty."
+props:
+  type: object
+  required:
+    - part
+  properties:
+    part:
+      type: string
+      title: What to show
+      enum:
+        - about
+        - address
+        - location
+        - event_banner
+        - event_info
+        - event_contacts
+        - event_dates
+        - event_related
+        - property_header
+        - property_details
+        - property_map
+      meta:enum:
+        about: About (the Details field)
+        address: Address
+        location: Location
+        event_banner: 'Event: banner'
+        event_info: 'Event: message and locations'
+        event_contacts: 'Event: contacts'
+        event_dates: 'Event: future dates'
+        event_related: 'Event: related events'
+        property_header: 'Park or property: header'
+        property_details: 'Park or property: amenities and details'
+        property_map: 'Park or property: map'
+      default: about
+      examples:
+        - about

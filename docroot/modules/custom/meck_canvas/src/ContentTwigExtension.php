@@ -8,6 +8,8 @@ use Drupal\Component\Render\MarkupInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Block\BlockManagerInterface;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Plugin\ContextAwarePluginInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -50,6 +52,7 @@ final class ContentTwigExtension extends AbstractExtension {
   public function getFunctions(): array {
     return [
       new TwigFunction('meck_canvas_page_title', $this->pageTitle(...)),
+      new TwigFunction('meck_canvas_page_part', $this->pagePart(...)),
       new TwigFunction('meck_canvas_heading', $this->heading(...)),
       new TwigFunction('meck_canvas_hero', $this->hero(...)),
       new TwigFunction('meck_canvas_gradient_hero', $this->gradientHero(...)),
@@ -166,6 +169,29 @@ final class ContentTwigExtension extends AbstractExtension {
       '#component' => 'meck_layouts:meck_page_title',
       '#props' => ['title' => $title],
     ];
+  }
+
+  /**
+   * Part of the page's own information, from its fields.
+   */
+  public function pagePart(?string $part): array {
+    $node = ShownPage::get($this->routeMatch);
+    $cache = (new CacheableMetadata())->addCacheContexts(ShownPage::CONTEXTS);
+    $build = [];
+    if ($node && isset(PagePart::BLOCKS[$part]) && $this->blockManager->hasDefinition(PagePart::BLOCKS[$part])) {
+      $block = $this->blockManager->createInstance(PagePart::BLOCKS[$part]);
+      if ($block instanceof ContextAwarePluginInterface) {
+        $block->setContextValue('entity', $node);
+      }
+      $build = $block->build();
+    }
+    elseif ($node && isset(PagePart::FIELDS[$part]) && $node->hasField(PagePart::FIELDS[$part]['field'])) {
+      $build = $node->get(PagePart::FIELDS[$part]['field'])->view(['label' => 'hidden'] + PagePart::FIELDS[$part]['formatter']);
+    }
+    $cache->addCacheableDependency($node ?? new CacheableMetadata())
+      ->merge(CacheableMetadata::createFromRenderArray($build))
+      ->applyTo($build);
+    return $build;
   }
 
   /**

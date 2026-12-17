@@ -10,6 +10,7 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
 use Drupal\filter\Entity\FilterFormat;
+use Drupal\layout_builder\Entity\LayoutBuilderEntityViewDisplay;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\media\Entity\Media;
@@ -86,7 +87,7 @@ class ConversionTest extends CanvasKernelTestBase {
    * Adds a field to a content type.
    */
   private function addField(string $bundle, string $name, string $type, array $storage = [], array $settings = []): void {
-    FieldStorageConfig::create([
+    FieldStorageConfig::loadByName('node', $name) ?? FieldStorageConfig::create([
       'field_name' => $name,
       'entity_type' => 'node',
       'type' => $type,
@@ -357,6 +358,129 @@ class ConversionTest extends CanvasKernelTestBase {
     // The old layout is untouched.
     $this->assertCount(2, Node::load($node->id())->get('layout_builder__layout')->getSections());
 
+  }
+
+  /**
+   * Turns on Layout Builder for a content type with a standard layout.
+   */
+  private function standard(string $bundle, array $sections): void {
+    $display = \Drupal::service('entity_display.repository')->getViewDisplay('node', $bundle);
+    assert($display instanceof LayoutBuilderEntityViewDisplay);
+    $display->enableLayoutBuilder()->setOverridable()->save();
+    $display->removeAllSections();
+    foreach ($sections as $section) {
+      $display->appendSection($section);
+    }
+    $display->save();
+    \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  }
+
+  /**
+   * A field placed as in the standard layouts.
+   */
+  private function placedField(string $bundle, string $field, string $formatter, int $weight): SectionComponent {
+    return $this->placed("field_block:node:$bundle:$field", [
+      'formatter' => ['type' => $formatter, 'label' => 'hidden', 'settings' => [], 'third_party_settings' => []],
+      'context_mapping' => ['entity' => 'layout_builder.entity'],
+    ], $weight);
+  }
+
+  /**
+   * Events and parks: the site's standard layout, then a page's own sections.
+   */
+  public function testStandardLayout(): void {
+    NodeType::create(['type' => 'meck_event', 'name' => 'Event'])->save();
+    $this->addField('meck_event', 'field_details', 'text_with_summary');
+    $this->addField('meck_event', 'field_event_datetime', 'string');
+    \Drupal::service('module_installer')->install(['meck_event_page']);
+    $map = ['context_mapping' => ['entity' => 'layout_builder.entity']];
+    $sections = [
+      new Section('meck_full_width', [], [$this->placed('meck_event_banner', $map)]),
+      new Section('meck_one_column', [], [
+        $this->placed('meck_event_info', $map),
+        $this->placedField('meck_event', 'field_details', 'text_default', 1),
+        $this->placed('meck_event_contacts', $map, 2),
+      ]),
+    ];
+    $this->standard('meck_event', $sections);
+    $own = new Section('meck_one_column', [], [
+      $this->placed('meck_text', ['data' => ['text' => ['value' => '<p>Bring water.</p>', 'format' => 'full_html']]]),
+    ]);
+    $event = [
+      'type' => 'meck_event',
+      'field_details' => ['value' => '<p>Walk the greenway.</p>', 'format' => 'full_html'],
+      'field_event_dates' => [['start' => 2100000000, 'end' => 2100003600, 'place' => 'Library Room']],
+      'field_event_contacts' => [['name' => 'Pat Lee', 'email' => 'parks@example.org']],
+    ];
+    $node = Node::create(['title' => 'Nature walk'] + $event);
+    $node->save();
+    $more = Node::create(['title' => 'Night walk'] + $event);
+    $more->set('layout_builder__layout', [...$sections, $own])->save();
+    $changed = Node::create(['title' => 'Odd walk'] + $event);
+    $changed->set('layout_builder__layout', [$own])->save();
+
+    $template = \Drupal::service('meck_canvas.template_builder')->build('meck_event');
+    $this->assertEntityIsValid($template);
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $storage->resetCache();
+    $converter = \Drupal::service('meck_canvas.layout_converter');
+    $this->assertSame([], $converter->convert($storage->load($node->id()))['tree']);
+    $this->assertSame(['it changes the standard meck_event layout'], $converter->convert($storage->load($changed->id()))['problems']);
+    $more = $storage->load($more->id());
+    $result = $converter->convert($more);
+    $this->assertSame([], $result['problems']);
+    $this->assertCount(2, $result['tree']);
+    $more->set(TemplateBuilder::FIELD, $result['tree'])->save();
+    $comparer = \Drupal::service('meck_canvas.page_comparer');
+    $this->assertSame([], $comparer->missing($more, $template));
+    $this->assertSame([], $comparer->missing($storage->load($node->id()), $template));
+
+    $template->setStatus(TRUE)->save();
+    $html = $this->page($more);
+    $this->assertStringNotContainsString('data-layout-builder', $html);
+    foreach (['Night walk', 'Walk the greenway.', 'Library Room', 'Pat Lee', 'Bring water.'] as $text) {
+      $this->assertStringContainsString($text, $html);
+    }
+    $this->assertStringNotContainsString('Bring water.', $this->page($node));
+  }
+
+  /**
+   * Facilities: pages of sections that start with the standard ones.
+   */
+  public function testStartingSections(): void {
+    NodeType::create(['type' => 'meck_facility', 'name' => 'Facility'])->save();
+    $this->addField('meck_facility', 'field_details', 'text_with_summary');
+    $this->addField('meck_facility', 'field_location', 'string');
+    $this->standard('meck_facility', [
+      new Section('meck_full_width', [], [$this->placed('meck_layouts_page_title', ['context_mapping' => ['entity' => 'layout_builder.entity']])]),
+      new Section('meck_one_column', [], [
+        $this->placedField('meck_facility', 'field_details', 'text_default', 1),
+        $this->placedField('meck_facility', 'field_location', 'string', 2),
+      ]),
+    ]);
+    $facility = [
+      'type' => 'meck_facility',
+      'field_details' => ['value' => '<p>Open daily.</p>', 'format' => 'full_html'],
+      'field_location' => 'Second floor',
+    ];
+    $old = Node::create(['title' => 'Old center'] + $facility);
+    $old->save();
+    $template = \Drupal::service('meck_canvas.template_builder')->build('meck_facility');
+    $this->assertEntityIsValid($template);
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $storage->resetCache();
+    $result = \Drupal::service('meck_canvas.layout_converter')->convert($storage->load($old->id()));
+    $this->assertSame([], $result['problems']);
+    $this->assertSame(['about', 'location'], array_values(array_filter(array_map(static fn(array $item): ?string => $item['inputs']['part'] ?? NULL, $result['tree']))));
+
+    $template->setStatus(TRUE)->save();
+    $new = Node::create(['title' => 'New center'] + $facility);
+    $new->save();
+    $this->assertCount(3, $new->get(TemplateBuilder::FIELD));
+    $this->assertCount(0, $new->get(TemplateBuilder::FIELD)->validate());
+    $html = $this->page($new);
+    $this->assertStringContainsString('Open daily.', $html);
+    $this->assertStringContainsString('Second floor', $html);
   }
 
   /**

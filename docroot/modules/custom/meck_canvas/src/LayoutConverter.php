@@ -14,6 +14,7 @@ use Drupal\Core\TypedData\Plugin\DataType\FloatData;
 use Drupal\Core\TypedData\Plugin\DataType\IntegerData;
 use Drupal\Core\TypedData\Plugin\DataType\StringData;
 use Drupal\Core\TypedData\Plugin\DataType\Uri;
+use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
@@ -55,6 +56,11 @@ final class LayoutConverter {
   ];
 
   /**
+   * Content types whose new pages start with the standard sections.
+   */
+  public const STARTERS = ['meck_facility', 'meck_historic_property'];
+
+  /**
    * The components built so far.
    */
   private array $tree = [];
@@ -88,7 +94,56 @@ final class LayoutConverter {
    */
   public function convert(NodeInterface $node): array {
     $field = $node->hasField('layout_builder__layout') ? $node->get('layout_builder__layout') : NULL;
-    return $this->convertSections($field && !$field->isEmpty() ? $field->getSections() : []);
+    $sections = $field && !$field->isEmpty() ? $field->getSections() : [];
+    $bundle = $node->bundle();
+    if ($sections === [] && in_array($bundle, self::STARTERS, TRUE)) {
+      // Without sections of its own, a page shows its type's standard ones.
+      // The template has the title already.
+      $sections = array_filter($this->standardSections($bundle), static fn(Section $section): bool => self::blocks($section) !== ['meck_layouts_page_title']);
+    }
+    if ($sections !== [] && in_array($bundle, TemplateBuilder::STANDARD, TRUE)) {
+      // The template has the standard sections; keep only the page's own.
+      $standard = array_map(self::blocks(...), $this->standardSections($bundle));
+      if (array_map(self::blocks(...), array_slice($sections, 0, count($standard))) !== $standard) {
+        return ['tree' => [], 'problems' => ["it changes the standard $bundle layout"], 'notes' => []];
+      }
+      $sections = array_filter(array_slice($sections, count($standard)), static fn(Section $section): bool => $section->getComponents() !== []);
+    }
+    return $this->convertSections($sections);
+  }
+
+  /**
+   * The sections every page of a content type starts with.
+   *
+   * @return \Drupal\layout_builder\Section[]
+   *   The sections of the Layout Builder display.
+   */
+  public function standardSections(string $bundle): array {
+    $displays = $this->entityTypeManager->getStorage('entity_view_display');
+    foreach (['full', 'default'] as $mode) {
+      $display = $displays->load("node.$bundle.$mode");
+      if ($display instanceof LayoutEntityDisplayInterface && $display->status() && $display->isLayoutBuilderEnabled()) {
+        return $display->getSections();
+      }
+    }
+    return [];
+  }
+
+  /**
+   * The blocks of a section that visitors see, in order.
+   */
+  private static function blocks(Section $section): array {
+    $components = $section->getComponents();
+    uasort($components, static fn(SectionComponent $a, SectionComponent $b): int => [$a->getRegion(), $a->getWeight()] <=> [$b->getRegion(), $b->getWeight()]);
+    $ids = array_map(static fn(SectionComponent $component): string => $component->getPluginId(), array_values($components));
+    return array_values(array_filter($ids, static fn(string $id): bool => !self::editorsOnly($id)));
+  }
+
+  /**
+   * Whether a block only shows to editors: the moderation form.
+   */
+  private static function editorsOnly(string $id): bool {
+    return str_starts_with($id, 'extra_field_block:node:') && str_ends_with($id, ':content_moderation_control');
   }
 
   /**
@@ -159,6 +214,9 @@ final class LayoutConverter {
    */
   private function component(SectionComponent $component, string $parent): void {
     $id = $component->getPluginId();
+    if (self::editorsOnly($id)) {
+      return;
+    }
     $third_party = $component->get('third_party_settings');
     if (!empty($third_party['meck_lb_hide']['hidden'])) {
       $this->notes[] = "a hidden $id block was left out";
@@ -196,6 +254,23 @@ final class LayoutConverter {
    * Keeps a block as a block, with its saved settings.
    */
   private function block(string $id, array $c, string $parent, string $slot): void {
+    $part = array_search($id, PagePart::BLOCKS, TRUE);
+    if ($part !== FALSE) {
+      if (($c['heading_level'] ?? 'h1') !== 'h1' || ($c['heading_display'] ?? '') !== '') {
+        $this->problems[] = "$id has its own heading level or style";
+      }
+      $this->add('sdc.meck_canvas.page_part', ['part' => $part], $parent, $slot);
+      return;
+    }
+    if (preg_match('/^field_block:node:\w+:(\w+)$/', $id, $match)) {
+      foreach (PagePart::FIELDS as $part => $field) {
+        $formatter = $c['formatter'] ?? [];
+        if ($field['field'] === $match[1] && ($formatter['type'] ?? '') === $field['formatter']['type'] && ($formatter['label'] ?? '') === 'hidden') {
+          $this->add('sdc.meck_canvas.page_part', ['part' => $part], $parent, $slot);
+          return;
+        }
+      }
+    }
     if (str_contains($id, ':') || !$this->entityTypeManager->getStorage('component')->load("block.$id")) {
       $this->problems[] = "block $id has no Canvas match yet";
       return;

@@ -10,8 +10,10 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\meck_canvas\DamImageItem;
+use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\NodeInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Adapts Drupal Canvas to the County sites.
@@ -28,7 +30,30 @@ final class CanvasHooks {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly RouteMatchInterface $routeMatch,
+    #[Autowire(service: 'meck_canvas.layout_converter')]
+    private readonly LayoutConverter $converter,
   ) {}
+
+  /**
+   * Implements hook_ENTITY_TYPE_presave() for nodes.
+   *
+   * A new facility or historic property starts with its type's standard
+   * sections, as in Layout Builder, and editors change them from there.
+   */
+  #[Hook('node_presave')]
+  public function startingSections(NodeInterface $node): void {
+    if (!$node->isNew() || $node->isSyncing() || !in_array($node->bundle(), LayoutConverter::STARTERS, TRUE)
+      || !$node->hasField(TemplateBuilder::FIELD) || !$node->get(TemplateBuilder::FIELD)->isEmpty()) {
+      return;
+    }
+    $template = $this->entityTypeManager->getStorage('content_template')->load("node.{$node->bundle()}.full");
+    if ($template?->status()) {
+      $result = $this->converter->convert($node);
+      if ($result['problems'] === []) {
+        $node->set(TemplateBuilder::FIELD, $result['tree']);
+      }
+    }
+  }
 
   /**
    * Implements hook_canvas_storable_prop_shape_alter().
@@ -74,7 +99,7 @@ final class CanvasHooks {
   #[Hook('node_build_defaults_alter')]
   public function pageTemplate(array &$build, NodeInterface $node, string $view_mode): void {
     if ($view_mode === 'full' && !isset($build['#theme'])
-      && in_array($node->bundle(), [...TemplateBuilder::PAGES, ...TemplateBuilder::FIELDS], TRUE)
+      && in_array($node->bundle(), TemplateBuilder::types(), TRUE)
       && $this->routeMatch->getRouteObject()?->getOption('_canvas_use_template_draft') !== TRUE) {
       $build['#theme'] = 'node';
     }

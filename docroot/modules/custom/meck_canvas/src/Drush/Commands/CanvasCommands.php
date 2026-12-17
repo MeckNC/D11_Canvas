@@ -65,7 +65,7 @@ final class CanvasCommands extends DrushCommands {
   public function convert(string $types = '', array $options = ['ids' => '', 'save' => FALSE]): int {
     $storage = $this->entityTypeManager->getStorage('node');
     $done = $stopped = 0;
-    foreach (array_intersect($this->types($types), TemplateBuilder::PAGES) as $type) {
+    foreach (array_diff($this->types($types), TemplateBuilder::FIELDS) as $type) {
       $query = $storage->getQuery()->accessCheck(FALSE)->condition('type', $type)->sort('nid');
       if ($options['ids']) {
         $query->condition('nid', array_map('intval', explode(',', (string) $options['ids'])), 'IN');
@@ -182,14 +182,15 @@ final class CanvasCommands extends DrushCommands {
    * Pages with a layout of their own and no Canvas sections yet.
    */
   private function notConverted(string $type): array {
-    if (!in_array($type, TemplateBuilder::PAGES, TRUE)) {
+    if (in_array($type, TemplateBuilder::FIELDS, TRUE)) {
       return [];
     }
     $storage = $this->entityTypeManager->getStorage('node');
     $waiting = [];
     foreach ($storage->loadByProperties(['type' => $type]) as $node) {
       $layout = $node->hasField('layout_builder__layout') && !$node->get('layout_builder__layout')->isEmpty();
-      if ($layout && $node->get(TemplateBuilder::FIELD)->isEmpty()) {
+      $starter = in_array($type, LayoutConverter::STARTERS, TRUE);
+      if (($layout || $starter) && $node->get(TemplateBuilder::FIELD)->isEmpty() && $this->converter->convert($node)['tree'] !== []) {
         $waiting[] = $node->id();
       }
     }
@@ -200,8 +201,7 @@ final class CanvasCommands extends DrushCommands {
    * The content types to work on.
    */
   private function types(string $types): array {
-    $known = [...TemplateBuilder::PAGES, ...TemplateBuilder::FIELDS];
-    $known = array_filter($known, fn(string $type): bool => (bool) $this->entityTypeManager->getStorage('node_type')->load($type));
+    $known = array_filter(TemplateBuilder::types(), fn(string $type): bool => (bool) $this->entityTypeManager->getStorage('node_type')->load($type));
     return array_values($types === '' ? $known : array_intersect($known, array_map('trim', explode(',', $types))));
   }
 

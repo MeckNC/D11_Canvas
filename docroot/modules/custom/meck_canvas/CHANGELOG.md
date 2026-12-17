@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 – Dec. 17, 2026
+
+- Templates for Meck Event and Meck Park: the site's own standard layout, then an area for a page's
+  own sections.
+- Meck Facility, Meck Historic Property and Meck Style Guide convert as section pages. A new facility
+  or historic property starts with its type's standard sections.
+- New component: Page details (an event's dates, a park's amenities, an address and more, read from
+  the page's fields).
+
 ## 0.6.0 – Dec. 17, 2026
 
 - Every Meck block that can stand alone is offered in Drupal Canvas, and the converter keeps its

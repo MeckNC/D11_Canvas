@@ -14,7 +14,7 @@ services:
     arguments: ['@entity_type.manager', '@uuid', '@plugin.manager.block', '@config.typed']
   meck_canvas.template_builder:
     class: Drupal\meck_canvas\TemplateBuilder
-    arguments: ['@entity_type.manager', '@Drupal\canvas\ShapeMatcher\PropSourceSuggester', '@plugin.manager.sdc']
+    arguments: ['@entity_type.manager', '@Drupal\canvas\ShapeMatcher\PropSourceSuggester', '@plugin.manager.sdc', '@meck_canvas.layout_converter']
   meck_canvas.page_comparer:
     class: Drupal\meck_canvas\PageComparer
     arguments: ['@renderer', '@request_stack', '@router.route_provider', '@path_alias.manager']
