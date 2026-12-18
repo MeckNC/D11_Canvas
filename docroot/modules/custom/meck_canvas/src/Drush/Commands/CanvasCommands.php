@@ -6,10 +6,13 @@ namespace Drupal\meck_canvas\Drush\Commands;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
+use Drupal\meck_canvas\ComponentUpgrader;
 use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\PatternBuilder;
+use Drupal\meck_canvas\Roles;
 use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\meck_canvas\Translation;
 use Drupal\meck_canvas\TypeMover;
 use Drupal\node\NodeInterface;
 use Drush\Attributes as CLI;
@@ -29,6 +32,9 @@ final class CanvasCommands extends DrushCommands {
     private readonly TypeMover $mover,
     private readonly Library $library,
     private readonly PatternBuilder $patterns,
+    private readonly ComponentUpgrader $upgrader,
+    private readonly Roles $roles,
+    private readonly Translation $translation,
   ) {
     parent::__construct();
   }
@@ -45,6 +51,9 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.type_mover'),
       $container->get('meck_canvas.library'),
       $container->get('meck_canvas.pattern_builder'),
+      $container->get('meck_canvas.component_upgrader'),
+      $container->get('meck_canvas.roles'),
+      $container->get('meck_canvas.translation'),
     );
   }
 
@@ -294,6 +303,89 @@ final class CanvasCommands extends DrushCommands {
       $this->output()->writeln(($options['save'] ? 'SAVED    ' : 'READY    ') . $label);
     }
     return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Moves saved pages and parts to the newest component versions.
+   *
+   * Run it after each component release, so opening a page's editor does not
+   * make a draft. Pages with someone's unpublished changes are left alone.
+   */
+  #[CLI\Command(name: 'meck-canvas:upgrade')]
+  #[CLI\Option(name: 'save', description: 'Save the updates. Without it, only reports.')]
+  public function upgrade(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $report = $this->upgrader->upgrade($save);
+    foreach ($report['updated'] as $label) {
+      $draft = in_array($label, $report['drafts'], TRUE) ? '  (and its empty draft discarded)' : '';
+      $this->output()->writeln(($save ? 'UPDATED  ' : 'TO UPDATE ') . $label . $draft);
+    }
+    foreach ($report['kept'] as $label) {
+      $this->output()->writeln('LEFT     ' . $label . ': has unpublished changes; the editor updates it when they are published');
+    }
+    $this->output()->writeln(sprintf('%d already current, %d %s, %d left alone.', $report['current'], count($report['updated']), $save ? 'updated' : 'to update', count($report['kept'])));
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to save the updates.');
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Names the items of saved pages after their text, for the Layers panel.
+   *
+   * Pages name their items themselves when saved; this names existing ones.
+   */
+  #[CLI\Command(name: 'meck-canvas:labels')]
+  #[CLI\Option(name: 'save', description: 'Save the names. Without it, only reports.')]
+  public function labels(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $report = $this->upgrader->labels($save);
+    foreach ($report['named'] as $label) {
+      $this->output()->writeln(($save ? 'NAMED    ' : 'TO NAME  ') . $label);
+    }
+    foreach ($report['kept'] as $label) {
+      $this->output()->writeln('LEFT     ' . $label . ': has unpublished changes; named when they are published');
+    }
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to save the names.');
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Turns on translation for the content types built in Canvas.
+   *
+   * Each language shares the page's sections; the text is translated.
+   */
+  #[CLI\Command(name: 'meck-canvas:translation')]
+  #[CLI\Option(name: 'save', description: 'Turn translation on. Without it, only reports.')]
+  public function translation(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $report = $this->translation->enable($save);
+    foreach ($report as $bundle => $changes) {
+      $this->output()->writeln(sprintf('%-24s %s', $bundle, implode('; ', $changes)));
+    }
+    $this->output()->writeln($report ? ($save ? 'Saved.' : 'Nothing changed. Add --save to turn translation on.') : 'Translation is already on for every Canvas type.');
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Gives the roles their Canvas permissions (see \Drupal\meck_canvas\Roles).
+   */
+  #[CLI\Command(name: 'meck-canvas:roles')]
+  #[CLI\Option(name: 'save', description: 'Save the permissions. Without it, only reports.')]
+  public function roles(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    foreach ($this->roles->apply($save) as $role => [$add, $remove]) {
+      $line = $add || $remove
+        ? ($add ? ($save ? 'added ' : 'to add ') . implode(', ', $add) : '') . ($add && $remove ? '; ' : '') . ($remove ? ($save ? 'removed ' : 'to remove ') . implode(', ', $remove) : '')
+        : 'already set';
+      $this->output()->writeln(sprintf('%-28s %s', $role, $line));
+    }
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to save the permissions.');
+    }
+    return self::EXIT_SUCCESS;
   }
 
   /**

@@ -192,6 +192,22 @@ final class PatternBuilder {
   }
 
   /**
+   * The starter section of a new page: a heading and a paragraph to replace.
+   *
+   * @return array
+   *   A Canvas component tree, or [] when it cannot be built.
+   */
+  public function starter(): array {
+    $result = $this->converter->convertSections([
+      $this->section('meck_one_column', [], ['column_one' => [
+        $this->heading('Section heading'),
+        $this->text('<p>Replace this with the page’s opening paragraph. Add more sections from the library’s Patterns tab.</p>'),
+      ]]),
+    ]);
+    return $result['problems'] === [] ? $result['tree'] : [];
+  }
+
+  /**
    * A Layout Builder section.
    *
    * @param array<string, array<array{0: string, 1: array}>> $regions

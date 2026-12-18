@@ -2,7 +2,7 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: Card row
 status: stable
 group: MeckNC Components
-description: 'A contained section for cards with an optional header and footer.'
+description: 'A section for a row of cards, with an optional heading area above and a footer below.'
 props:
   type: object
   properties:
@@ -14,25 +14,43 @@ props:
       default: ''
     spacing_outer:
       type: string
-      title: Outer spacing
+      title: Space above and below
       enum: [remove, xs, sm, md, lg, xl]
       default: md
       examples:
         - md
+      meta:enum:
+        remove: None
+        xs: Extra small
+        sm: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
     spacing_inner:
       type: string
-      title: Inner spacing
+      title: Space inside
       enum: [remove, xs, sm, md, lg, xl]
       default: remove
       examples:
         - remove
+      description: Room between the background edge and the content. Use with a background color.
+      meta:enum:
+        remove: None
+        xs: Extra small
+        sm: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
     header_align:
       type: string
-      title: Header alignment
+      title: Heading area alignment
       enum: [center, left]
       default: center
       examples:
         - center
+      meta:enum:
+        center: Centered
+        left: Left
     width:
       type: string
       title: Width
@@ -40,6 +58,10 @@ props:
       default: '12'
       examples:
         - '12'
+      meta:enum:
+        '12': Full width of the page text
+        '10': Slightly narrower
+        '8': Narrow
     cards_per_row:
       type: string
       title: Cards per row
@@ -47,9 +69,13 @@ props:
       default: '3'
       examples:
         - '3'
+      meta:enum:
+        '2': '2'
+        '3': '3'
+        '4': '4'
 slots:
   row_one:
-    title: Header
+    title: Heading area
   row_two:
     title: Cards
   row_three:

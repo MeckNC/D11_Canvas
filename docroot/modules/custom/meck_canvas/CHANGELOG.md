@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.12.0 – Dec. 18, 2026
+
+- `meck-canvas:upgrade [--save]` moves saved pages, templates and patterns
+  to the newest component versions, so opening a page's editor no longer
+  makes a draft. Run it after each component release. Pages with someone's
+  unpublished changes are left alone; drafts that only held such updates are
+  discarded.
+- `meck-canvas:roles [--save]` gives the roles Canvas permissions that match
+  the editorial workflow: Content Contributors edit but do not publish;
+  Communication Specialists and Department Webmasters publish (webmasters
+  also save patterns); only Developers get the developer tools (code
+  components, components, templates, folders, page template, brand kit).
+- The Layers panel names each item after its text, for example
+  "Quick link · Facebook" (patches/canvas-layer-names.patch, and names given
+  when a page is saved). `meck-canvas:labels [--save]` names existing pages.
+- Plainer help for icons.
+- New County, Global and Service pages start with one section: a heading
+  and a paragraph to replace.
+- `meck-canvas:translation [--save]` turns on translation for the Canvas
+  content types (each language shares the sections; the text is
+  translated).
+- AI Translate can translate the text of Canvas pages (a field text
+  extractor for Canvas sections; only used when AI Translate is on).
+- The Canvas Accordion takes heading and panel colors from the palette,
+  checked for contrast as in Layout Builder; the converter carries Layout
+  Builder accordion colors over.
+
 ## 0.11.2 – Dec. 18, 2026
 
 - Brand icons in Canvas: the icon picker also offers the brand logos www

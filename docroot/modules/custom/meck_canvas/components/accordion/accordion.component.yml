@@ -23,6 +23,18 @@ props:
       default: false
       examples:
         - false
+    header_color:
+      type: string
+      pattern: ^([a-z0-9_]+/[a-z0-9_]+(:(dark|light)-[1-6])?)?$
+      title: Heading color
+      description: Optional. The bar behind each heading. Colors too light for white text are not used.
+      default: ''
+    panel_color:
+      type: string
+      pattern: ^([a-z0-9_]+/[a-z0-9_]+(:(dark|light)-[1-6])?)?$
+      title: Panel color
+      description: Optional. The background of the open text. Colors too dark for black text are not used.
+      default: ''
 slots:
   panels:
     title: Panels

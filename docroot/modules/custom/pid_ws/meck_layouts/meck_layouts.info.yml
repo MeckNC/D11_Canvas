@@ -3,7 +3,7 @@ type: module
 description: 'Meck section layouts for Layout Builder: full width, one, two, three and four columns, and a card container for Meck card components. MeckNC Colors backgrounds (the shared picker dialog) with readable text set automatically, Datum''s spacing steps and column splits, theme independent. Also ships the Meck content types (Meck Event, Facility, Global, News, Page, Service) with these sections as their default layouts, on sites that have the field modules the originals use. Provides Meck page title as a core Single Directory Component listed in Drupal Canvas. Layout Builder Plus is optional. Provides Meck full width, the one-, two-, three- and four-column sections, and Card container as core Single Directory Components shared by Drupal Canvas and Layout Builder. 2.0.4 adds compatibility aliases for stored Datum section IDs so existing sections render without migrating content. 2.0.5 adds Layout Builder canvas links, section-specific block choices, and Close layout.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^11
-version: '2.0.50'
+version: '2.0.51'
 configure: meck_layouts.settings
 dependencies:
   - meck_regions:meck_regions

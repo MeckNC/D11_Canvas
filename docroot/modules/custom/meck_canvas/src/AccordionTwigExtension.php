@@ -39,17 +39,19 @@ final class AccordionTwigExtension extends AbstractExtension {
    * The accordion around its panels.
    *
    * @param array $props
-   *   style, expand_all and panels_slot.
+   *   style, expand_all, header_color, panel_color and panels_slot.
    */
   public function accordion(array $props): array {
     $slot = $props['panels_slot'] ?? '';
     $panels = $slot instanceof MarkupInterface || $slot instanceof TwigMarkup ? (string) $slot : '';
-    // The Meck Accordion's own settings and libraries, worked out with a
-    // stand-in panel (its panels come from the slot here). Its own colors
-    // are not offered yet: they are Datum color names, not palette refs.
+    // The Meck Accordion's own settings, colors and libraries, worked out
+    // with a stand-in panel (its panels come from the slot here). Colors are
+    // palette refs, checked for contrast as in Layout Builder.
     $data = AccordionData::normalize([
       'style' => (string) ($props['style'] ?? 'divider'),
       'expand_all' => !empty($props['expand_all']),
+      'header_color' => (string) ($props['header_color'] ?? ''),
+      'panel_color' => (string) ($props['panel_color'] ?? ''),
       'panels' => [['title' => '-', 'body' => ['value' => '-', 'format' => NULL]]],
     ]);
     $meck = AccordionRenderer::build($data);
