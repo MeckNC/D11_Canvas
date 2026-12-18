@@ -4,7 +4,8 @@
 
 - The Canvas library is sorted like Layout Builder's "Choose a block": `drush meck-canvas:library
   --save` puts components in folders (Sections, Text and content, Cards, Photos and video, Listings,
-  Forms, Page parts, More) and turns off site parts editors never place by hand (header, footer,
+  Forms, Page parts, and More for anything new) and removes the empty folders Canvas made from block
+  categories. It turns off site parts editors never place by hand (header, footer,
   menus, moderation, search and facet blocks, the older Datum listings and the Meck theme's own
   components), unless a page or template already uses them. Reports only without `--save`.
 - Meck blocks have plain names in the library: Accordion, Tabs, News listing, Events listing and

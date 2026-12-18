@@ -292,9 +292,13 @@ final class Library {
         $by_name[$name] = $folder;
         continue;
       }
-      // A folder of the site's own keeps the components not in ours.
+      // A folder of the site's own keeps the components not in ours; one
+      // left empty (Canvas makes one per block category) is removed.
       $items = array_values(array_diff($folder->get('items'), $ours));
-      if ($items !== $folder->get('items')) {
+      if ($items === []) {
+        $folder->delete();
+      }
+      elseif ($items !== $folder->get('items')) {
         $folder->set('items', $items)->save();
       }
     }
@@ -304,6 +308,10 @@ final class Library {
     }
     $weight = 0;
     foreach ($plan as $name => $ids) {
+      if ($ids === []) {
+        ($by_name[$name] ?? NULL)?->delete();
+        continue;
+      }
       $folder = $by_name[$name] ?? $storage->create([
         'name' => $name,
         'configEntityTypeId' => Component::ENTITY_TYPE_ID,
