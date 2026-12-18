@@ -7,12 +7,9 @@ namespace Drupal\meck_canvas;
 use Drupal\canvas\Entity\ContentTemplate;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
-use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
-use Drupal\media\MediaInterface;
-use Drupal\meck_component_base\AltText;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Symfony\Component\HttpFoundation\InputBag;
@@ -57,68 +54,11 @@ final class PageComparer {
       unset($build['title'], $build['created'], $build['uid']);
       $old = $this->facts($build);
       $new = $this->facts($template->build($node));
-      $old['photos'] = static::sameAlt($old['photos'], $this->altText($node));
     }
     finally {
       $this->requestStack->pop();
     }
     return static::difference($old, $new);
-  }
-
-  /**
-   * Gives photos the alt text Canvas gives them.
-   *
-   * @param string[] $photos
-   *   Photos as read() lists them.
-   * @param array<string, string> $alt
-   *   The County's alt text of each photo, keyed by another alt text that
-   *   Layout Builder may show for it.
-   *
-   * @return string[]
-   *   The photos, with that alt text where Layout Builder showed another.
-   */
-  public static function sameAlt(array $photos, array $alt): array {
-    return array_map(static function (string $photo) use ($alt): string {
-      $old = substr($photo, 5, -1);
-      return isset($alt[$old]) ? 'alt "' . $alt[$old] . '"' : $photo;
-    }, $photos);
-  }
-
-  /**
-   * The alt text of the node's photos, in Canvas and in Layout Builder.
-   *
-   * Layout Builder's media field shows a DAM photo with its media name or
-   * DAM alt text. Canvas shows it with the County's alt text, the DAM
-   * description (AltText::mediaAlt()), so the same photo must not count as
-   * missing.
-   *
-   * @return array<string, string>
-   *   The County's alt text, keyed by the alt text Layout Builder may show.
-   */
-  private function altText(NodeInterface $node): array {
-    $alt = [];
-    foreach ($node->getFields() as $field) {
-      if (!$field instanceof EntityReferenceFieldItemListInterface || $field->getSetting('target_type') !== 'media') {
-        continue;
-      }
-      foreach ($field->referencedEntities() as $media) {
-        if (!$media instanceof MediaInterface) {
-          continue;
-        }
-        $county = AltText::mediaAlt($media);
-        $others = [(string) $media->label()];
-        if ($media->hasField('acquia_dam_alt_text')) {
-          $others[] = (string) $media->get('acquia_dam_alt_text')->value;
-        }
-        foreach ($others as $other) {
-          $other = trim($other);
-          if ($other !== '' && $other !== $county) {
-            $alt[$other] = $county;
-          }
-        }
-      }
-    }
-    return $alt;
   }
 
   /**
@@ -137,6 +77,10 @@ final class PageComparer {
         $missing[] = count($lost) . " $kind missing: " . implode(', ', array_slice($lost, 0, 6));
       }
     }
+    // A photo that kept its place but lost its alt text.
+    if ($new['photos without alt'] > $old['photos without alt']) {
+      $missing[] = ($new['photos without alt'] - $old['photos without alt']) . ' photos without alt text';
+    }
     if (str_contains($new['html'], 'Oops, something went wrong')) {
       $missing[] = 'a component shows an error';
     }
@@ -151,6 +95,21 @@ final class PageComparer {
     // /node/12 and that page's friendly address are the same link.
     $facts['links'] = array_map(fn(string $link): string => preg_match('~^/(node|media|taxonomy/term)/\d+$~', $link) ? $this->aliasManager->getAliasByPath($link) : $link, $facts['links']);
     return $facts;
+  }
+
+  /**
+   * How a photo is known on both pages.
+   *
+   * An Acquia DAM photo by its asset address: Layout Builder shows it with
+   * its file name or no alt text, Canvas with the County's (the DAM
+   * description), and the query differs. Other photos by their alt text.
+   */
+  public static function photo(string $src, string $alt): string {
+    $host = (string) parse_url($src, PHP_URL_HOST);
+    if (str_ends_with($host, '.widen.net')) {
+      return 'DAM photo ' . rawurldecode((string) parse_url($src, PHP_URL_PATH));
+    }
+    return 'alt "' . $alt . '"';
   }
 
   /**
@@ -176,7 +135,7 @@ final class PageComparer {
    * Reads the facts from HTML.
    */
   public static function read(string $html): array {
-    $facts = ['words' => [], 'links' => [], 'link styles' => [], 'photos' => [], 'headings' => [], 'embeds' => [], 'html' => $html];
+    $facts = ['words' => [], 'links' => [], 'link styles' => [], 'photos' => [], 'photos without alt' => 0, 'headings' => [], 'embeds' => [], 'html' => $html];
     $dom = Html::load($html);
     $xpath = new \DOMXPath($dom);
     foreach ($xpath->query('//text()[not(ancestor::script) and not(ancestor::style)]') ?: [] as $text) {
@@ -199,7 +158,11 @@ final class PageComparer {
       $facts['links'][] = str_starts_with($href, 'tel:') ? 'tel:' . preg_replace('/[\s().-]+/', '', substr($href, 4)) : static::spaces($href);
     }
     foreach ($xpath->query('//img') ?: [] as $image) {
-      $facts['photos'][] = 'alt "' . trim($image->getAttribute('alt')) . '"';
+      $alt = trim($image->getAttribute('alt'));
+      $facts['photos'][] = static::photo($image->getAttribute('src'), $alt);
+      if ($alt === '') {
+        $facts['photos without alt']++;
+      }
     }
     foreach ($xpath->query('//h1|//h2|//h3|//h4|//h5|//h6') ?: [] as $heading) {
       $facts['headings'][] = $heading->nodeName . ' ' . trim(preg_replace('/\s+/u', ' ', $heading->textContent));
