@@ -327,6 +327,10 @@ class ConversionTest extends CanvasKernelTestBase {
       '1 headings missing: h2 A',
       '1 embeds missing: iframe /v',
     ], $lost);
+    // The story photo reads its alt text, once.
+    $dam = 'ℹ︎␜entity:node:meck_news␝field_image␞␟entity␜␜entity:media:acquia_dam_image␝acquia_dam_image_item␞␟{src↠src_with_alternate_widths}';
+    $this->assertStringEndsWith('{src↠src_with_alternate_widths,alt↠alt}', TemplateBuilder::withAlt(['expression' => $dam])['expression']);
+    $this->assertStringEndsWith('{src↠src_with_alternate_widths,alt↠alt}', TemplateBuilder::withAlt(TemplateBuilder::withAlt(['expression' => $dam]))['expression']);
     // A DAM photo that Layout Builder shows with its media name is the same
     // photo that Canvas shows with its description.
     $this->assertSame(['alt "Art camp"', 'alt "Other"'], PageComparer::sameAlt(['alt "2017:07:06"', 'alt "Other"'], ['2017:07:06' => 'Art camp']));
