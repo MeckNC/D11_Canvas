@@ -328,6 +328,28 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
+   * Names the items of saved pages after their text, for the Layers panel.
+   *
+   * Pages name their items themselves when saved; this names existing ones.
+   */
+  #[CLI\Command(name: 'meck-canvas:labels')]
+  #[CLI\Option(name: 'save', description: 'Save the names. Without it, only reports.')]
+  public function labels(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $report = $this->upgrader->labels($save);
+    foreach ($report['named'] as $label) {
+      $this->output()->writeln(($save ? 'NAMED    ' : 'TO NAME  ') . $label);
+    }
+    foreach ($report['kept'] as $label) {
+      $this->output()->writeln('LEFT     ' . $label . ': has unpublished changes; named when they are published');
+    }
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to save the names.');
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
    * Gives the roles their Canvas permissions (see \Drupal\meck_canvas\Roles).
    */
   #[CLI\Command(name: 'meck-canvas:roles')]

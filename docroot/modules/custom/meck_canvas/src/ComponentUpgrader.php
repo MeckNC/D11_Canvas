@@ -93,6 +93,54 @@ final class ComponentUpgrader {
   }
 
   /**
+   * Names the items of saved pages for the Layers panel (see ItemLabels).
+   *
+   * Pages with unpublished changes are left alone: saving them now would make
+   * those changes conflict. Their items are named when they are published.
+   *
+   * @return array{named: string[], kept: string[]}
+   */
+  public function labels(bool $save): array {
+    $report = ['named' => [], 'kept' => []];
+    $drafts = $this->autoSave->getAllAutoSaveList(FALSE, FALSE);
+    foreach ($this->entities() as $entity) {
+      if (!$entity instanceof FieldableEntityInterface) {
+        continue;
+      }
+      $before = [];
+      foreach ($this->trees($entity) as $tree) {
+        foreach ($tree as $item) {
+          $before[] = $item->getLabel();
+        }
+      }
+      ItemLabels::apply($entity);
+      $after = [];
+      foreach ($this->trees($entity) as $tree) {
+        foreach ($tree as $item) {
+          $after[] = $item->getLabel();
+        }
+      }
+      if ($before === $after) {
+        continue;
+      }
+      $label = $this->label($entity);
+      if (isset($drafts[AutoSaveManager::getAutoSaveKey($entity)])) {
+        $report['kept'][] = $label;
+        continue;
+      }
+      $report['named'][] = $label;
+      if ($save) {
+        if ($entity instanceof RevisionableInterface) {
+          $entity->setNewRevision(FALSE);
+        }
+        $entity->setSyncing(TRUE);
+        $entity->save();
+      }
+    }
+    return $report;
+  }
+
+  /**
    * Every saved entity that holds a component tree.
    *
    * @return \Generator<\Drupal\Core\Entity\EntityInterface>

@@ -19,6 +19,9 @@ use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\meck_canvas\ItemLabels;
 
 /**
  * Adapts Drupal Canvas to the County sites.
@@ -57,6 +60,20 @@ final class CanvasHooks {
       if ($result['problems'] === []) {
         $node->set(TemplateBuilder::FIELD, $result['tree']);
       }
+    }
+  }
+
+  /**
+   * Implements hook_entity_presave().
+   *
+   * Names each Canvas item after its own text for the Layers panel.
+   *
+   * @see \Drupal\meck_canvas\ItemLabels
+   */
+  #[Hook('entity_presave')]
+  public function itemLabels(EntityInterface $entity): void {
+    if ($entity instanceof FieldableEntityInterface && !$entity->isSyncing()) {
+      ItemLabels::apply($entity);
     }
   }
 
