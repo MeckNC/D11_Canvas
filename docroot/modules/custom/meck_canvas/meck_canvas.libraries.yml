@@ -11,3 +11,11 @@ color_widget:
   css:
     component:
       css/color-widget.css: {}
+
+icon_widget:
+  version: 0.11.1
+  css:
+    component:
+      css/icon-widget.css: {}
+  js:
+    js/icon-widget.js: {}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1 – Dec. 18, 2026
+
+- The icon picker in Canvas shows the icons: a grid of icons with their
+  names, drawn from the self-hosted solid webfont, with a "Search icons" box
+  that filters by name. It still stores the icon's name.
+
 ## 0.11.0 – Dec. 18, 2026
 
 - The Meck pickers in Canvas's settings panel:
