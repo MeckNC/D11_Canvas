@@ -72,7 +72,18 @@ final class ColorWidget extends WidgetBase {
     unset($element['field']);
     $element['#attached']['library'] = array_values(array_diff($element['#attached']['library'] ?? [], ['meck_colors/picker']));
     $element['#attached']['library'][] = 'meck_canvas/color_widget';
-    static::plainLabels($element);
+    $rules = [];
+    static::plainLabels($element, $rules);
+    if ($rules) {
+      // One small style sheet for the swatches: Canvas's React rejects a
+      // style attribute written as text.
+      $element['swatch_styles'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'style',
+        '#value' => implode("\n", $rules),
+        '#weight' => -200,
+      ];
+    }
     return $element;
   }
 
@@ -80,10 +91,10 @@ final class ColorWidget extends WidgetBase {
    * Radio labels as plain text, with the swatch drawn from a CSS variable.
    *
    * Canvas prints a radio's label as text, so the picker's swatch markup
-   * would show as tags. The color name and hex stay readable, and
-   * css/color-widget.css paints the swatch beside each.
+   * would show as tags. The color name and hex stay readable, and a class
+   * per color (with a CSS rule in $rules) paints the swatch beside each.
    */
-  private static function plainLabels(array &$element): void {
+  private static function plainLabels(array &$element, array &$rules): void {
     foreach ($element as $key => &$child) {
       if (!is_array($child) || str_starts_with((string) $key, '#')) {
         continue;
@@ -94,12 +105,14 @@ final class ColorWidget extends WidgetBase {
         $hex = (string) ($attributes['data-hex'] ?? '');
         $child['#title'] = $hex !== '' ? $name . ' (' . strtoupper($hex) . ')' : $name;
         if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $hex)) {
-          $child['#wrapper_attributes']['style'] = '--meck-canvas-swatch: ' . $hex;
+          $class = 'meck-canvas-swatch--' . strtolower(substr($hex, 1));
           $child['#wrapper_attributes']['class'][] = 'meck-canvas-swatch';
+          $child['#wrapper_attributes']['class'][] = $class;
+          $rules[$class] = '.' . $class . ' label::before { background: ' . $hex . '; }';
         }
         continue;
       }
-      static::plainLabels($child);
+      static::plainLabels($child, $rules);
     }
   }
 

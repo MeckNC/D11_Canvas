@@ -1,7 +1,7 @@
 /**
  * @file
  * The Meck color picker in Canvas's settings panel: a swatch before each
- * color's name, from --meck-canvas-swatch on the radio's wrapper.
+ * color's name (its color comes from a rule per color, see ColorWidget).
  */
 .meck-canvas-swatch label::before {
   content: "";
@@ -11,6 +11,6 @@
   margin-right: 0.5rem;
   border: 1px solid #71767a;
   border-radius: 4px;
-  background: var(--meck-canvas-swatch);
+  background: #fff;
   vertical-align: middle;
 }
