@@ -157,12 +157,23 @@ final class ComponentUpgrader {
     try {
       $normalize = new \ReflectionMethod(AutoSaveManager::class, 'normalizeEntity');
       $generate = new \ReflectionMethod(AutoSaveManager::class, 'generateHash');
-      $mine = $generate->invoke(NULL, $normalize->invoke(NULL, $entity));
+      $mine = [$generate->invoke(NULL, $normalize->invoke(NULL, $entity))];
+      // Canvas's editor drafts leave the revision note out.
+      if ($entity instanceof FieldableEntityInterface && $entity->hasField('revision_log')) {
+        $copy = clone $entity;
+        $copy->set('revision_log', NULL);
+        $mine[] = $generate->invoke(NULL, $normalize->invoke(NULL, $copy));
+      }
     }
     catch (\Throwable) {
       return FALSE;
     }
-    return is_string($mine) && hash_equals($hash, $mine);
+    foreach ($mine as $one) {
+      if (is_string($one) && hash_equals($hash, $one)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**
