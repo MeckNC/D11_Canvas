@@ -327,6 +327,13 @@ class ConversionTest extends CanvasKernelTestBase {
       '1 headings missing: h2 A',
       '1 embeds missing: iframe /v',
     ], $lost);
+    // A DAM photo that Layout Builder shows with its media name is the same
+    // photo that Canvas shows with its description.
+    $this->assertSame(['alt "Art camp"', 'alt "Other"'], PageComparer::sameAlt(['alt "2017:07:06"', 'alt "Other"'], ['2017:07:06' => 'Art camp']));
+    // A title that ends in a space does not change a share link.
+    $this->assertSame(PageComparer::spaces('https://x.com/intent/post?url=a&text=Top%20Stories'), PageComparer::spaces('https://x.com/intent/post?url=a&text=Top%20Stories%20'));
+    $this->assertSame(PageComparer::spaces('mailto:?subject=A&body=b'), PageComparer::spaces('mailto:?subject=A%20&body=b'));
+    $this->assertSame('/x', PageComparer::spaces('/x'));
     $skip = static fn(string $id, string $end): array => PageComparer::read("<a href=\"#$id\">Skip</a><p id=\"$end\"></p>");
     $this->assertSame([], PageComparer::difference($skip('a', 'a'), $skip('b', 'b')));
     $this->assertSame(['1 links missing: a link within the page'], PageComparer::difference($skip('a', 'a'), $skip('b', 'c')));

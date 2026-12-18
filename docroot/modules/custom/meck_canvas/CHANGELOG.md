@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 – Dec. 18, 2026
+
+- The page comparison no longer reports a DAM photo as missing when Layout Builder shows it with its
+  media name or DAM alt text and Canvas with the County's alt text (its DAM description).
+- Share links count as the same when the only change is a title's trailing space, which Canvas trims.
+
 ## 0.7.0 – Dec. 17, 2026
 
 - Templates for Meck Event and Meck Park: the site's own standard layout, then an area for a page's
