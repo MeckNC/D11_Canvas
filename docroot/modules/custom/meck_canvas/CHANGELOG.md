@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 – Dec. 18, 2026
+
+- `drush meck-canvas:patterns --save` adds 12 ready-made sections to the library's Patterns tab,
+  chosen from what editors build most on *.mecknc.gov (1,336 pages on 47 sites): Hero banner with
+  buttons, Heading and cards, Call to action, Questions and answers, Colored band, Latest news,
+  Services, Two and three columns of text, Text with quick links beside it, Alert above text and
+  Action cards. They are built through the Layout Builder converter, so they use the same
+  components and settings as converted pages. Editors add one from a pattern's "…" menu (Insert) or
+  by dragging it onto the page.
+
 ## 0.9.0 – Dec. 18, 2026
 
 - The Canvas library is sorted like Layout Builder's "Choose a block": `drush meck-canvas:library
