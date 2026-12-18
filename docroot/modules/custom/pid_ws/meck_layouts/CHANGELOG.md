@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.51 – Dec. 18, 2026
+
+- Plain-language section settings: "Space above and below", "Space inside",
+  "Column widths" and "Space between columns", with named choices (Small,
+  Medium, "Half and half"...) instead of codes. Plainer section and page
+  title descriptions. Stored values are unchanged.
+
 ## 2.0.50 – Dec. 18, 2026
 
 - Sections' background color is marked as a palette ref (a JSON schema pattern that also allows

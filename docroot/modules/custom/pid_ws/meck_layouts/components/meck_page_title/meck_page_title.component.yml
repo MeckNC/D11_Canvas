@@ -16,7 +16,7 @@ props:
     summary:
       type: string
       title: Summary
-      description: 'Plain text shown below the title when the header is enabled.'
+      description: 'Plain text shown under the title when Show header is on.'
       examples:
         - Explore Mecklenburg County parks and programs.
     show_header:
@@ -29,17 +29,17 @@ props:
     color_ref:
       type: string
       title: Title band color
-      description: 'An approved Meck palette reference. Leave empty for no band.'
+      description: 'Leave empty for no band.'
       examples:
         - park_and_rec/light_orange_darker
     hide_title:
       type: boolean
       title: Hide title
-      description: 'Hide the heading and summary when another component provides the main heading.'
+      description: 'Hide the title and summary when another part of the page shows the main heading.'
       default: false
       examples:
         - false
 slots:
   summary_content:
-    title: Filtered summary
-    description: 'Summary already filtered through its text format and wrapped in .meck-node-title__summary. Used instead of the plain-text summary when present.'
+    title: Summary (formatted)
+    description: 'Set by the page; not edited here.'

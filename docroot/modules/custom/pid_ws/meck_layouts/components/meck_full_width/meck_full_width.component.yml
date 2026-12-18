@@ -2,7 +2,7 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: Full width
 status: stable
 group: MeckNC Components
-description: 'An edge-to-edge section with optional Meck palette background and spacing.'
+description: 'A section that runs edge to edge across the page, often with a background color.'
 props:
   type: object
   properties:
@@ -14,18 +14,33 @@ props:
       default: ''
     spacing_outer:
       type: string
-      title: Outer spacing
+      title: Space above and below
       enum: [remove, xs, sm, md, lg, xl]
       default: md
       examples:
         - md
+      meta:enum:
+        remove: None
+        xs: Extra small
+        sm: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
     spacing_inner:
       type: string
-      title: Inner spacing
+      title: Space inside
       enum: [remove, xs, sm, md, lg, xl]
       default: remove
       examples:
         - remove
+      description: Room between the background edge and the content. Use with a background color.
+      meta:enum:
+        remove: None
+        xs: Extra small
+        sm: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
 slots:
   column_one:
     title: Content

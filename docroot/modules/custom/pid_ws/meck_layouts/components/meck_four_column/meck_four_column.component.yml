@@ -2,7 +2,7 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: Four columns
 status: stable
 group: MeckNC Components
-description: 'A contained section with optional Meck palette background and spacing.'
+description: 'A section as wide as the page text, split into four columns.'
 props:
   type: object
   properties:
@@ -14,32 +14,56 @@ props:
       default: ''
     spacing_outer:
       type: string
-      title: Outer spacing
+      title: Space above and below
       enum: [remove, xs, sm, md, lg, xl]
       default: md
       examples:
         - md
+      meta:enum:
+        remove: None
+        xs: Extra small
+        sm: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
     spacing_inner:
       type: string
-      title: Inner spacing
+      title: Space inside
       enum: [remove, xs, sm, md, lg, xl]
       default: remove
       examples:
         - remove
+      description: Room between the background edge and the content. Use with a background color.
+      meta:enum:
+        remove: None
+        xs: Extra small
+        sm: Small
+        md: Medium
+        lg: Large
+        xl: Extra large
     columns:
       type: string
-      title: Column split
+      title: Column widths
       enum: [25/25/25/25, 50/16.6/16.6/16.6, 16.6/16.6/16.6/50]
       default: 25/25/25/25
       examples:
         - 25/25/25/25
+      meta:enum:
+        25/25/25/25: Equal quarters
+        50/16.6/16.6/16.6: Wide first (1/2, then three narrow)
+        16.6/16.6/16.6/50: Wide last (three narrow, then 1/2)
     gap:
       type: string
-      title: Column gap
+      title: Space between columns
       enum: [none, sm, md, lg]
       default: md
       examples:
         - md
+      meta:enum:
+        none: None
+        sm: Small
+        md: Medium
+        lg: Large
 slots:
   column_one:
     title: First column

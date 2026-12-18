@@ -24,7 +24,7 @@ props:
       type: string
       pattern: '^[a-z0-9-]*$'
       title: Icon
-      description: Optional. Shown before the heading.
+      description: Optional. Shown before the heading. Pick an icon below or search by name.
     open:
       type: boolean
       title: Open when the page loads
