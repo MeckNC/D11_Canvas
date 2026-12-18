@@ -2709,29 +2709,24 @@ function _meck_uswds_language_menu(): array {
     return [];
   }
   $type = \Drupal\Core\Language\LanguageInterface::TYPE_INTERFACE;
-  try {
-    $url = \Drupal::routeMatch()->getRouteObject() ? \Drupal\Core\Url::fromRoute('<current>') : \Drupal\Core\Url::fromRoute('<front>');
-    $switch = $manager->getLanguageSwitchLinks($type, $url);
-  }
-  catch (\Throwable) {
-    return [];
-  }
-  if (!$switch || empty($switch->links)) {
-    return [];
-  }
   $current = $manager->getCurrentLanguage($type);
+  $route = \Drupal::routeMatch()->getRouteObject() ? '<current>' : '<front>';
+  $query = \Drupal::request()->query->all();
   $items = [];
-  foreach ($switch->links as $code => $link) {
-    $language = $manager->getLanguage((string) $code);
-    if (!$language || empty($link['url'])) {
+  // The current address in each language (its prefix, its alias). A page with
+  // no translation in a language shows its English text there.
+  foreach ($manager->getLanguages() as $language) {
+    try {
+      $href = \Drupal\Core\Url::fromRoute($route, [], ['language' => $language, 'query' => $query])->toString();
+    }
+    catch (\Throwable) {
       continue;
     }
-    $link['url']->setOption('language', $language);
     $items[] = [
       'code' => $language->getId(),
       'name' => $language->getName(),
       'dir' => $language->getDirection(),
-      'href' => $link['url']->toString(),
+      'href' => $href,
       'current' => $language->getId() === $current->getId(),
     ];
   }
