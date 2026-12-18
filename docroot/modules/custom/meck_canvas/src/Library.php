@@ -43,12 +43,10 @@ final class Library {
       'sdc.meck_canvas.quick_links',
       'sdc.meck_canvas.quick_link',
       'block.meck_accordion',
-      'sdc.meck_tabs.meck_tabs',
       'block.meck_tabs',
       'block.faq_list',
       'block.step_by_step_guide',
       'block.responsive_table_builder',
-      'sdc.meck_page_alert.meck_page_alert',
       'block.meck_page_alert',
       'block.plain_language_summary',
       'block.pdf_alternative',
@@ -135,6 +133,7 @@ final class Library {
       'sdc.meck_canvas.page_content',
       'sdc.meck_canvas.news_header',
       'sdc.meck_canvas.news_story',
+      'marker.page_content',
     ],
   ];
 
@@ -167,6 +166,9 @@ final class Library {
     '/^sdc\.meck_gradient_hero\.meck_gradient_hero$/',
     '/^sdc\.meck_banner_cta\.banner-cta$/',
     '/^sdc\.meck_footer_blocks\./',
+    // The library offers the block versions, which conversions use.
+    '/^sdc\.meck_tabs\.meck_tabs$/',
+    '/^sdc\.meck_page_alert\.meck_page_alert$/',
   ];
 
   /**
@@ -231,7 +233,7 @@ final class Library {
     $plan[self::OTHER] = [];
     foreach ($components as $id => $component) {
       assert($component instanceof Component);
-      if (isset($placed[$id]) || str_starts_with((string) $id, 'marker.')) {
+      if (isset($placed[$id])) {
         continue;
       }
       if (self::hidden((string) $id)) {
