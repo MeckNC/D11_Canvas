@@ -254,6 +254,14 @@ final class AutoTranslate implements DestructableInterface {
       }
       $translation->set($name, $source->get($name)->getValue());
     }
+    // The same address as the English page, under the language's prefix
+    // (/es/social-media-policy), so a link can be switched by its prefix.
+    if ($translation->hasField('path') && $source->hasField('path')) {
+      $alias = (string) ($source->get('path')->alias ?? '');
+      if ($alias !== '') {
+        $translation->set('path', ['alias' => $alias, 'pathauto' => 0, 'langcode' => $translation->language()->getId()]);
+      }
+    }
     if (\Drupal::moduleHandler()->moduleExists('content_translation')) {
       $metadata = \Drupal::service('content_translation.manager')->getTranslationMetadata($translation);
       $metadata->setSource($source->language()->getId());
