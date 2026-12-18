@@ -1,5 +1,5 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
-name: Meck full width
+name: Full width
 status: stable
 group: MeckNC Components
 description: 'An edge-to-edge section with optional Meck palette background and spacing.'

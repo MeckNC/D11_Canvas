@@ -6,6 +6,7 @@ namespace Drupal\meck_canvas\Drush\Commands;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
+use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\meck_canvas\TypeMover;
@@ -25,6 +26,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly TemplateBuilder $templates,
     private readonly PageComparer $comparer,
     private readonly TypeMover $mover,
+    private readonly Library $library,
   ) {
     parent::__construct();
   }
@@ -39,6 +41,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.template_builder'),
       $container->get('meck_canvas.page_comparer'),
       $container->get('meck_canvas.type_mover'),
+      $container->get('meck_canvas.library'),
     );
   }
 
@@ -245,6 +248,29 @@ final class CanvasCommands extends DrushCommands {
       $this->output()->writeln('Nothing changed. Add --save to turn Layout Builder off and delete the layouts.');
     }
     return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Sorts the Canvas library into folders, as "Choose a block" was.
+   *
+   * Site parts editors never place by hand are turned off, unless a page or
+   * template already uses them. Run again after adding components.
+   */
+  #[CLI\Command(name: 'meck-canvas:library')]
+  #[CLI\Option(name: 'save', description: 'Save the folders and turn the site parts off. Without it, only reports.')]
+  public function library(array $options = ['save' => FALSE]): int {
+    $report = $this->library->sort((bool) $options['save']);
+    foreach ($report['folders'] as $name => $count) {
+      $this->output()->writeln(sprintf('%-36s %d components', $name, $count));
+    }
+    $this->output()->writeln(($options['save'] ? 'Turned off: ' : 'To turn off: ') . count($report['hidden']));
+    if ($report['kept']) {
+      $this->output()->writeln('Left on, in use: ' . implode(', ', $report['kept']));
+    }
+    if (!$options['save']) {
+      $this->output()->writeln('Nothing changed. Add --save to sort the library.');
+    }
+    return self::EXIT_SUCCESS;
   }
 
   /**

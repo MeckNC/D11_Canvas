@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.49 – Dec. 18, 2026
+
+- Drupal Canvas lists the sections as Full width, One column, Two columns, Three columns, Four
+  columns and Card row, without "Meck". Layout Builder's names are unchanged.
+
 ## 2.0.48 – Dec. 16, 2026
 
 - Meck page title: the plain-text summary shows in Drupal Canvas when the filtered summary is empty.

@@ -9,4 +9,4 @@ props:
 slots:
   content:
     title: Page content
-    description: 'Sections, such as Meck full width and Meck one column.'
+    description: 'Sections, such as Full width and One column.'
