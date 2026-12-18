@@ -64,6 +64,10 @@
   font-size: 1.25rem;
   line-height: 1;
 }
+.meck-canvas-icons__glyph--brand {
+  font-family: "Meck FA brands";
+  font-weight: 400;
+}
 .meck-canvas-icons__glyph--none {
   border: 1px solid #a9aeb1;
   border-radius: 4px;

@@ -67,7 +67,11 @@
         glyph.classList.add('meck-canvas-icons__glyph--none');
       }
       else if (code) {
-        glyph.textContent = String.fromCodePoint(parseInt(code, 16));
+        // "~" marks a glyph from the brands font.
+        if (code.startsWith('~')) {
+          glyph.classList.add('meck-canvas-icons__glyph--brand');
+        }
+        glyph.textContent = String.fromCodePoint(parseInt(code.replace('~', ''), 16));
       }
       const name = document.createElement('span');
       name.textContent = option.text;

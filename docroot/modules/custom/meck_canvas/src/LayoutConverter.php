@@ -593,10 +593,23 @@ final class LayoutConverter {
   }
 
   /**
+   * TRUE when Canvas draws the icon as Layout Builder saved it.
+   *
+   * Canvas components draw icons in the solid style, and an icon with no
+   * solid version (a brand logo such as Facebook) in its brand style.
+   */
+  private static function iconCarries(string $icon, string $style): bool {
+    if ($icon === '' || $style === '' || $style === 'solid') {
+      return TRUE;
+    }
+    return $style === 'brands' && \Drupal::service('meck_fontawesome.catalog')->drawStyle($icon, 'solid') === 'brands';
+  }
+
+  /**
    * A Font Awesome icon.
    */
   private function icon(array &$inputs, array $item): void {
-    if (($item['icon'] ?? '') !== '' && ($item['icon_style'] ?? 'solid') !== 'solid') {
+    if (!static::iconCarries((string) ($item['icon'] ?? ''), (string) ($item['icon_style'] ?? 'solid'))) {
       $this->problems[] = 'an icon is not in the solid style';
     }
     static::words($inputs, 'icon', $item['icon'] ?? '');
@@ -627,7 +640,7 @@ final class LayoutConverter {
         $this->notes[] = 'a quick link without text or a link was left out (it does not show today)';
         continue;
       }
-      if (($tile['icon_style'] ?? 'solid') !== 'solid') {
+      if (!static::iconCarries((string) ($tile['icon'] ?? ''), (string) ($tile['icon_style'] ?? 'solid'))) {
         $this->problems[] = 'a quick link icon is not in the solid style';
       }
       $inputs = [];

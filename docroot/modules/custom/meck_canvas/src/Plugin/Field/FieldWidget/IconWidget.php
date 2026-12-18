@@ -15,8 +15,8 @@ use Drupal\meck_fontawesome\Element\IconPicker;
  * The Font Awesome icon picker for a component's icon in Canvas.
  *
  * It offers the icons www allows (the icon picker's own list, a saved icon
- * included), in the solid style that components show, and stores the icon's
- * name.
+ * included), in the solid style that components show, plus the brand icons
+ * (logos), and stores the icon's name.
  *
  * Canvas draws its forms with React and saves only standard Drupal elements,
  * and a form of 1,300 radios took seconds to draw. So the saved choice is a
@@ -39,11 +39,15 @@ final class IconWidget extends WidgetBase {
     $saved = ['icon' => $value, 'style' => 'solid'];
     $catalog = \Drupal::service('meck_fontawesome.catalog');
     $options = $codes = [];
-    foreach (IconPicker::iconOptions(['#default_value' => $saved, '#value' => $saved], ['solid']) as $name => [$label]) {
+    // Brand icons (logos such as Facebook) have names no other icon uses, and
+    // components draw an icon with no solid version in its brand style.
+    foreach (IconPicker::iconOptions(['#default_value' => $saved, '#value' => $saved], ['solid', 'brands']) as $name => [$label, $styles]) {
       $icon = $catalog->icon((string) $name);
-      $options[$name] = (string) $label;
+      $brand = !in_array('solid', $styles, TRUE) && in_array('brands', $styles, TRUE);
+      $options[$name] = $brand ? new TranslatableMarkup('@name (brand)', ['@name' => $label]) . '' : (string) $label;
       if ($icon !== NULL && preg_match('/^[0-9a-f]{2,6}$/i', (string) $icon[1])) {
-        $codes[$name] = strtolower((string) $icon[1]);
+        // "~" marks a glyph from the brands font.
+        $codes[$name] = ($brand ? '~' : '') . strtolower((string) $icon[1]);
       }
     }
     $title = $element['#title'] ?? $this->fieldDefinition->getLabel();

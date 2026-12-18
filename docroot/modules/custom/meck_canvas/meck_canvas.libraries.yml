@@ -13,7 +13,7 @@ color_widget:
       css/color-widget.css: {}
 
 icon_widget:
-  version: 0.11.1
+  version: 0.11.2
   css:
     component:
       css/icon-widget.css: {}
