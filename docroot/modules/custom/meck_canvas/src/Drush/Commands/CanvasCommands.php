@@ -378,8 +378,12 @@ final class CanvasCommands extends DrushCommands {
   public function languages(array $options = ['save' => FALSE]): int {
     $save = (bool) $options['save'];
     $manager = \Drupal::languageManager();
-    foreach (AutoTranslate::LANGUAGES as $code) {
+    foreach (AutoTranslate::LANGUAGES as $weight => $code) {
       if ($manager->getLanguage($code)) {
+        // Keep the order of the Language access notice, after English.
+        if ($save && ($existing = \Drupal\language\Entity\ConfigurableLanguage::load($code)) && $existing->getWeight() !== $weight + 1) {
+          $existing->setWeight($weight + 1)->save();
+        }
         $this->output()->writeln("$code: already on");
         continue;
       }
@@ -388,7 +392,7 @@ final class CanvasCommands extends DrushCommands {
         $language = \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode($code);
         // Named in their own language, so visitors recognize theirs in the
         // language menu.
-        $language->setName(AutoTranslate::NATIVE_NAMES[$code] ?? $language->getName())->save();
+        $language->setName(AutoTranslate::NATIVE_NAMES[$code] ?? $language->getName())->setWeight($weight + 1)->save();
       }
     }
     if (!$save) {
