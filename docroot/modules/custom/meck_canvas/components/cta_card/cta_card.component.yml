@@ -71,6 +71,7 @@ props:
       title: Text
     icon:
       type: string
+      pattern: '^[a-z0-9-]*$'
       title: Icon
       description: A Font Awesome icon name, for example house. Leave empty for none.
     bg_color:

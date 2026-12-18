@@ -42,7 +42,8 @@ final class Library {
       'sdc.meck_canvas.extra_link',
       'sdc.meck_canvas.quick_links',
       'sdc.meck_canvas.quick_link',
-      'block.meck_accordion',
+      'sdc.meck_canvas.accordion',
+      'sdc.meck_canvas.accordion_panel',
       'block.meck_tabs',
       'block.faq_list',
       'block.step_by_step_guide',
@@ -168,6 +169,9 @@ final class Library {
     '/^sdc\.meck_footer_blocks\./',
     // The library offers the block versions, which conversions use.
     '/^sdc\.meck_tabs\.meck_tabs$/',
+    // The Accordion block keeps every panel in one heavy form; the library
+    // offers the Canvas Accordion, whose panels are components (0.11.0).
+    '/^block\.meck_accordion$/',
     '/^sdc\.meck_page_alert\.meck_page_alert$/',
   ];
 

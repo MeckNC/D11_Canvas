@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.50 – Dec. 18, 2026
+
+- Sections' background color is marked as a palette ref (a JSON schema pattern that also allows
+  empty), so Drupal Canvas offers the Meck color picker instead of a text box.
+
 ## 2.0.49 – Dec. 18, 2026
 
 - Drupal Canvas lists the sections as Full width, One column, Two columns, Three columns, Four

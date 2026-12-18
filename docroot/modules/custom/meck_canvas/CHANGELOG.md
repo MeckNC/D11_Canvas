@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11.0 – Dec. 18, 2026
+
+- The Meck pickers in Canvas's settings panel:
+  - **Colors:** section backgrounds (meck_layouts 2.0.50 marks them as palette refs) and the color
+    lists of cards and text use the Meck color picker, with the swatches in the panel.
+  - **Icons:** CTA card, Icon card and Quick link icons use the Font Awesome icon picker (solid
+    icons).
+  - **Photos:** on a site with Acquia DAM images, photos are DAM images only and the Media Library
+    dialog opens on the DAM tab, as the Meck media picker does.
+- Accordion: a Canvas Accordion with Accordion panel components inside, one small form per panel.
+  Layout Builder's Accordion block (every panel in one form, up to 25 rich text editors) froze
+  Canvas's settings panel. Same markup, classes and script as the Meck Accordion; numbered steps
+  come from a CSS counter. The converter turns Accordion blocks into it (an accordion with its own
+  colors stops the page), and the library offers it instead of the block.
+
 ## 0.10.0 – Dec. 18, 2026
 
 - `drush meck-canvas:patterns --save` adds 12 ready-made sections to the library's Patterns tab,

@@ -9,6 +9,10 @@ services:
     arguments: ['@plugin.manager.block', '@current_route_match']
     tags:
       - { name: twig.extension }
+  meck_canvas.accordion_twig:
+    class: Drupal\meck_canvas\AccordionTwigExtension
+    tags:
+      - { name: twig.extension }
   meck_canvas.layout_converter:
     class: Drupal\meck_canvas\LayoutConverter
     arguments: ['@entity_type.manager', '@uuid', '@plugin.manager.block', '@config.typed']

@@ -1,0 +1,7 @@
+accordion:
+  version: 0.11.0
+  css:
+    component:
+      css/accordion.css: {}
+  dependencies:
+    - meck_accordion/accordion

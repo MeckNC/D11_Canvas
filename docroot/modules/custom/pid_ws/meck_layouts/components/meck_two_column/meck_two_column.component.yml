@@ -8,8 +8,9 @@ props:
   properties:
     bg_color:
       type: string
+      pattern: '^([a-z0-9_]+/[a-z0-9_]+(:(dark|light)-[1-6])?)?$'
       title: Background color
-      description: 'A Meck palette reference in group/key or group/key:dark-2 format. Leave empty for no background.'
+      description: 'Leave empty for no background.'
       default: ''
     spacing_outer:
       type: string

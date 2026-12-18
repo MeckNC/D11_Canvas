@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Drupal\meck_canvas\Hook;
 
 use Drupal\acquia_dam\Plugin\Field\FieldType\ImageFieldType;
+use Drupal\canvas\JsonSchemaInterpreter\JsonSchemaObjectRef;
+use Drupal\canvas\PropExpressions\StructuredData\FieldTypePropExpression;
+use Drupal\canvas\PropExpressions\StructuredData\ReferenceFieldTypePropExpression;
 use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -87,6 +90,86 @@ final class CanvasHooks {
    *
    * @see \Drupal\meck_canvas\Library::BLOCK_LABELS
    */
+  /**
+   * A palette color ref, as a component prop's JSON schema pattern.
+   *
+   * Sections (meck_layouts) mark their background color with it, so Canvas
+   * offers the Meck color picker instead of a text box. Empty means no
+   * color, as Layout Builder passes it.
+   */
+  public const COLOR_PATTERN = '^([a-z0-9_]+/[a-z0-9_]+(:(dark|light)-[1-6])?)?$';
+
+  /**
+   * A Font Awesome icon name, as a component prop's JSON schema pattern.
+   *
+   * Icon props (CTA card, Icon card, Quick link) carry it, so Canvas offers
+   * the Font Awesome icon picker instead of a text box.
+   */
+  public const ICON_PATTERN = '^[a-z0-9-]*$';
+
+  /**
+   * The Meck pickers in Canvas's settings panel (0.11.0).
+   *
+   * - A palette-ref prop, or a list whose choices are all palette colors
+   *   (apart from "none"): the Meck color picker.
+   * - An icon name: the Font Awesome icon picker (solid icons).
+   * - A photo: Acquia DAM images only when the site has them, as the Meck
+   *   media picker with #dam_default does; the Media Library dialog then
+   *   opens on the DAM tab.
+   */
+  #[Hook('canvas_storable_prop_shape_alter')]
+  public function meckPickers(CandidateStorablePropShape $storable_prop_shape): void {
+    $schema = $storable_prop_shape->shape->schema;
+    if (($schema['type'] ?? '') === 'string' && ($schema['pattern'] ?? '') === self::COLOR_PATTERN) {
+      $storable_prop_shape->fieldTypeProp ??= new FieldTypePropExpression('string', 'value');
+      $storable_prop_shape->fieldWidget = 'meck_canvas_color';
+      return;
+    }
+    if (($schema['type'] ?? '') === 'string' && ($schema['pattern'] ?? '') === self::ICON_PATTERN) {
+      $storable_prop_shape->fieldTypeProp ??= new FieldTypePropExpression('string', 'value');
+      $storable_prop_shape->fieldWidget = 'meck_canvas_icon';
+      return;
+    }
+    if (($schema['type'] ?? '') === 'string' && isset($schema['enum']) && is_array($schema['enum'])) {
+      $colors = array_diff(array_map('strval', $schema['enum']), ['none']);
+      $pattern = '~' . str_replace('~', '\~', self::COLOR_PATTERN) . '~';
+      $colors = array_filter($colors, 'strlen');
+      if ($colors !== [] && count(preg_grep($pattern, $colors)) === count($colors)) {
+        $storable_prop_shape->fieldWidget = 'meck_canvas_color';
+      }
+      return;
+    }
+    if (($schema['type'] ?? '') === 'object' && ($schema['$ref'] ?? '') === JsonSchemaObjectRef::Image->value
+      && $storable_prop_shape->fieldTypeProp instanceof ReferenceFieldTypePropExpression) {
+      $bundles = (array) ($storable_prop_shape->fieldInstanceSettings['handler_settings']['target_bundles'] ?? []);
+      $dam = array_filter($bundles, static fn(string $bundle): bool => str_starts_with($bundle, 'acquia_dam'));
+      if ($dam === [] || count($dam) === count($bundles)) {
+        return;
+      }
+      $expression = $storable_prop_shape->fieldTypeProp;
+      foreach (array_diff_key($bundles, $dam) as $bundle) {
+        if ($expression->hasBranch("entity:media:$bundle")) {
+          $expression = $expression->withoutBranch("entity:media:$bundle");
+        }
+      }
+      $storable_prop_shape->fieldTypeProp = $expression;
+      $storable_prop_shape->fieldInstanceSettings['handler_settings']['target_bundles'] = $dam;
+    }
+  }
+
+  /**
+   * How Canvas reads the Meck pickers' values.
+   */
+  #[Hook('field_widget_info_alter')]
+  public function meckWidgets(array &$info): void {
+    if (isset($info['meck_canvas_color'])) {
+      $info['meck_canvas_color']['canvas']['transforms'] = ['mainProperty' => ['name' => 'value']];
+    }
+    if (isset($info['meck_canvas_icon'])) {
+      $info['meck_canvas_icon']['canvas']['transforms'] = ['mainProperty' => ['name' => 'icon']];
+    }
+  }
+
   #[Hook('block_alter')]
   public function blockLabels(array &$definitions): void {
     foreach (Library::BLOCK_LABELS as $id => $label) {

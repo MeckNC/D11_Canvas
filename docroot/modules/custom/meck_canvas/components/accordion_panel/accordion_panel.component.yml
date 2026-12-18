@@ -1,0 +1,66 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Accordion panel
+status: experimental
+group: MeckNC Components
+description: 'One question or step of an Accordion: a heading that opens the text below it.'
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Heading
+      examples:
+        - How do I apply?
+    body:
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+      title: Text
+      examples:
+        - <p>Fill out the form online or visit any County office.</p>
+    icon:
+      type: string
+      pattern: '^[a-z0-9-]*$'
+      title: Icon
+      description: Optional. Shown before the heading.
+    open:
+      type: boolean
+      title: Open when the page loads
+      default: false
+      examples:
+        - false
+    heading_level:
+      type: string
+      title: Heading level
+      description: 'Usually H3, under the section heading.'
+      enum: ['2', '3', '4', '5', '6']
+      meta:enum:
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '3'
+      examples:
+        - '3'
+    heading_display:
+      type: string
+      title: Heading style
+      enum: [default, '1', '2', '3', '4', '5', '6']
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+      default: default
+      examples:
+        - default
+    anchor:
+      type: string
+      title: Link name
+      description: 'Optional. Lets a link open this panel, for example #how-to-apply.'

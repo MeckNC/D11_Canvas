@@ -1,0 +1,6 @@
+{%- set panels_markup -%}{% block panels %}{% endblock %}{%- endset -%}
+{{- meck_canvas_accordion({
+  style: style|default('divider'),
+  expand_all: expand_all|default(false),
+  panels_slot: panels_markup,
+}) -}}
