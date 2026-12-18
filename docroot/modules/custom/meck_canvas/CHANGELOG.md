@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3 – Dec. 18, 2026
+
+- The page comparison knows a DAM photo by its asset address, not its alt text: Layout Builder shows
+  many with a file name or no alt text. A photo that loses its alt text in Canvas is reported.
+  Replaces the alt text matching of 0.7.1.
+
 ## 0.7.2 – Dec. 18, 2026
 
 - Fixed: the news story photo had no alt text in Canvas. The template now reads the photo's alt

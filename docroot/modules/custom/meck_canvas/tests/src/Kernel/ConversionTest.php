@@ -331,9 +331,13 @@ class ConversionTest extends CanvasKernelTestBase {
     $dam = 'ℹ︎␜entity:node:meck_news␝field_image␞␟entity␜␜entity:media:acquia_dam_image␝acquia_dam_image_item␞␟{src↠src_with_alternate_widths}';
     $this->assertStringEndsWith('{src↠src_with_alternate_widths,alt↠alt}', TemplateBuilder::withAlt(['expression' => $dam])['expression']);
     $this->assertStringEndsWith('{src↠src_with_alternate_widths,alt↠alt}', TemplateBuilder::withAlt(TemplateBuilder::withAlt(['expression' => $dam]))['expression']);
-    // A DAM photo that Layout Builder shows with its media name is the same
-    // photo that Canvas shows with its description.
-    $this->assertSame(['alt "Art camp"', 'alt "Other"'], PageComparer::sameAlt(['alt "2017:07:06"', 'alt "Other"'], ['2017:07:06' => 'Art camp']));
+    // A DAM photo is the same photo whatever its alt text and query, but one
+    // that loses its alt text is reported.
+    $dam = static fn(string $query, string $alt): array => PageComparer::read('<img src="https://mecknc.widen.net/content/abc/web/West%20Rec.jpg?' . $query . '" alt="' . $alt . '">');
+    $this->assertSame([], PageComparer::difference($dam('v=1', '2017:07:06'), $dam('v=1&alternateWidths=x', 'Summer art camp')));
+    $this->assertSame([], PageComparer::difference($dam('v=1', ''), $dam('v=1', 'Pool')));
+    $this->assertSame(['1 photos without alt text'], PageComparer::difference($dam('v=1', '2017:07:06'), $dam('v=1', '')));
+    $this->assertSame(['1 photos missing: DAM photo /content/abc/web/West Rec.jpg'], PageComparer::difference($dam('v=1', 'A'), PageComparer::read('<p>A</p>')));
     // A title that ends in a space does not change a share link.
     $this->assertSame(PageComparer::spaces('https://x.com/intent/post?url=a&text=Top%20Stories'), PageComparer::spaces('https://x.com/intent/post?url=a&text=Top%20Stories%20'));
     $this->assertSame(PageComparer::spaces('mailto:?subject=A&body=b'), PageComparer::spaces('mailto:?subject=A%20&body=b'));
