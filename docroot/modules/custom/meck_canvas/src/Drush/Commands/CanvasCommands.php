@@ -10,6 +10,7 @@ use Drupal\meck_canvas\ComponentUpgrader;
 use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\PatternBuilder;
+use Drupal\meck_canvas\Roles;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\meck_canvas\TypeMover;
 use Drupal\node\NodeInterface;
@@ -31,6 +32,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly Library $library,
     private readonly PatternBuilder $patterns,
     private readonly ComponentUpgrader $upgrader,
+    private readonly Roles $roles,
   ) {
     parent::__construct();
   }
@@ -48,6 +50,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.library'),
       $container->get('meck_canvas.pattern_builder'),
       $container->get('meck_canvas.component_upgrader'),
+      $container->get('meck_canvas.roles'),
     );
   }
 
@@ -320,6 +323,25 @@ final class CanvasCommands extends DrushCommands {
     $this->output()->writeln(sprintf('%d already current, %d %s, %d left alone.', $report['current'], count($report['updated']), $save ? 'updated' : 'to update', count($report['kept'])));
     if (!$save) {
       $this->output()->writeln('Nothing changed. Add --save to save the updates.');
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Gives the roles their Canvas permissions (see \Drupal\meck_canvas\Roles).
+   */
+  #[CLI\Command(name: 'meck-canvas:roles')]
+  #[CLI\Option(name: 'save', description: 'Save the permissions. Without it, only reports.')]
+  public function roles(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    foreach ($this->roles->apply($save) as $role => [$add, $remove]) {
+      $line = $add || $remove
+        ? ($add ? ($save ? 'added ' : 'to add ') . implode(', ', $add) : '') . ($add && $remove ? '; ' : '') . ($remove ? ($save ? 'removed ' : 'to remove ') . implode(', ', $remove) : '')
+        : 'already set';
+      $this->output()->writeln(sprintf('%-28s %s', $role, $line));
+    }
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to save the permissions.');
     }
     return self::EXIT_SUCCESS;
   }

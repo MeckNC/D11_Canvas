@@ -34,3 +34,6 @@ services:
   meck_canvas.component_upgrader:
     class: Drupal\meck_canvas\ComponentUpgrader
     arguments: ['@entity_type.manager', '@Drupal\canvas\ComponentSource\ComponentSourceManager', '@Drupal\canvas\AutoSave\AutoSaveManager']
+  meck_canvas.roles:
+    class: Drupal\meck_canvas\Roles
+    arguments: ['@entity_type.manager', '@module_handler']
