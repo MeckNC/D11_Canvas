@@ -12,6 +12,7 @@ use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\PatternBuilder;
 use Drupal\meck_canvas\Roles;
 use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\meck_canvas\Translation;
 use Drupal\meck_canvas\TypeMover;
 use Drupal\node\NodeInterface;
 use Drush\Attributes as CLI;
@@ -33,6 +34,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly PatternBuilder $patterns,
     private readonly ComponentUpgrader $upgrader,
     private readonly Roles $roles,
+    private readonly Translation $translation,
   ) {
     parent::__construct();
   }
@@ -51,6 +53,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.pattern_builder'),
       $container->get('meck_canvas.component_upgrader'),
       $container->get('meck_canvas.roles'),
+      $container->get('meck_canvas.translation'),
     );
   }
 
@@ -346,6 +349,23 @@ final class CanvasCommands extends DrushCommands {
     if (!$save) {
       $this->output()->writeln('Nothing changed. Add --save to save the names.');
     }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Turns on translation for the content types built in Canvas.
+   *
+   * Each language shares the page's sections; the text is translated.
+   */
+  #[CLI\Command(name: 'meck-canvas:translation')]
+  #[CLI\Option(name: 'save', description: 'Turn translation on. Without it, only reports.')]
+  public function translation(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $report = $this->translation->enable($save);
+    foreach ($report as $bundle => $changes) {
+      $this->output()->writeln(sprintf('%-24s %s', $bundle, implode('; ', $changes)));
+    }
+    $this->output()->writeln($report ? ($save ? 'Saved.' : 'Nothing changed. Add --save to turn translation on.') : 'Translation is already on for every Canvas type.');
     return self::EXIT_SUCCESS;
   }
 
