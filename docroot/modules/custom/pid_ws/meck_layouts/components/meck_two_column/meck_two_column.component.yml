@@ -1,5 +1,5 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
-name: Meck two columns
+name: Two columns
 status: stable
 group: MeckNC Components
 description: 'A contained section with optional Meck palette background and spacing.'

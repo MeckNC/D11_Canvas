@@ -10,6 +10,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\meck_canvas\DamImageItem;
+use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\NodeInterface;
@@ -81,6 +82,20 @@ final class CanvasHooks {
    *
    * Photos from the DAM use their description as alt text in Canvas too.
    */
+  /**
+   * Plain names for Meck blocks in the Canvas library.
+   *
+   * @see \Drupal\meck_canvas\Library::BLOCK_LABELS
+   */
+  #[Hook('block_alter')]
+  public function blockLabels(array &$definitions): void {
+    foreach (Library::BLOCK_LABELS as $id => $label) {
+      if (isset($definitions[$id])) {
+        $definitions[$id]['admin_label'] = $label;
+      }
+    }
+  }
+
   #[Hook('field_info_alter')]
   public function damAltText(array &$info): void {
     if (($info['acquia_dam:image']['class'] ?? '') === ImageFieldType::class) {
