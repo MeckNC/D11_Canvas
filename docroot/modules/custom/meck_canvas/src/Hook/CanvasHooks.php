@@ -11,6 +11,7 @@ use Drupal\canvas\PropExpressions\StructuredData\ReferenceFieldTypePropExpressio
 use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Hook\Order\Order;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\meck_canvas\DamImageItem;
 use Drupal\meck_canvas\Library;
@@ -115,9 +116,9 @@ final class CanvasHooks {
    * - An icon name: the icons www allows, by name (solid icons).
    * - A photo: Acquia DAM images only when the site has them, as the Meck
    *   media picker with #dam_default does; the Media Library dialog then
-   *   opens on the DAM tab.
+   *   opens on the DAM tab. Runs last, after Acquia DAM adds its media types.
    */
-  #[Hook('canvas_storable_prop_shape_alter')]
+  #[Hook('canvas_storable_prop_shape_alter', order: Order::Last)]
   public function meckPickers(CandidateStorablePropShape $storable_prop_shape): void {
     $schema = $storable_prop_shape->shape->schema;
     if (($schema['type'] ?? '') === 'string' && ($schema['pattern'] ?? '') === self::COLOR_PATTERN) {
