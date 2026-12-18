@@ -224,6 +224,24 @@ final class TemplateBuilder {
   }
 
   /**
+   * A photo source that also reads the photo's alt text.
+   *
+   * Canvas suggests only the address of a DAM photo, so the story photo had
+   * no alt text. The DAM field's alt is the County's alt text
+   * (\Drupal\meck_canvas\DamImageItem).
+   */
+  public static function withAlt(array $source): array {
+    $source['expression'] = preg_replace_callback('/␞␟\{([^{}]*)\}/u', static function (array $match): string {
+      $parts = explode(',', $match[1]);
+      if (!array_filter($parts, static fn(string $part): bool => str_starts_with($part, 'alt↠'))) {
+        $parts[] = 'alt↠alt';
+      }
+      return '␞␟{' . implode(',', $parts) . '}';
+    }, (string) $source['expression']);
+    return $source;
+  }
+
+  /**
    * How Canvas reads the story photo, for every media type the field allows.
    */
   private function photoSource(string $bundle): ?array {
@@ -236,7 +254,7 @@ final class TemplateBuilder {
       foreach ($suggestion['entity-field'] as $source) {
         $value = $source->toArray();
         if (str_contains($value['expression'], '␝field_image␞') && !str_contains($value['expression'], 'thumbnail')) {
-          return $value;
+          return static::withAlt($value);
         }
       }
     }

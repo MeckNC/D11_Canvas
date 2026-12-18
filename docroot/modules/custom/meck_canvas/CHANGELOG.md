@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2 – Dec. 18, 2026
+
+- Fixed: the news story photo had no alt text in Canvas. The template now reads the photo's alt
+  text, the County's (its DAM description). Run `drush meck-canvas:templates meck_news` again.
+
 ## 0.7.1 – Dec. 18, 2026
 
 - The page comparison no longer reports a DAM photo as missing when Layout Builder shows it with its
