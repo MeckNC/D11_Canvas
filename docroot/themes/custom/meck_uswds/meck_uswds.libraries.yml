@@ -39,7 +39,7 @@ accordion:
   dependencies:
     - uswds/uswds
 banner:
-  version: '1.0.13'
+  version: '1.0.14'
   # Official website banner ("Here's how you know").
   css:
     component:

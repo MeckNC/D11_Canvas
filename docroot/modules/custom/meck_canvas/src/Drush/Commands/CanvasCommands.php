@@ -6,6 +6,7 @@ namespace Drupal\meck_canvas\Drush\Commands;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
+use Drupal\meck_canvas\AutoTranslate;
 use Drupal\meck_canvas\ComponentUpgrader;
 use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\PageComparer;
@@ -366,6 +367,57 @@ final class CanvasCommands extends DrushCommands {
       $this->output()->writeln(sprintf('%-24s %s', $bundle, implode('; ', $changes)));
     }
     $this->output()->writeln($report ? ($save ? 'Saved.' : 'Nothing changed. Add --save to turn translation on.') : 'Translation is already on for every Canvas type.');
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Adds the approved languages and turns translation on for Canvas types.
+   */
+  #[CLI\Command(name: 'meck-canvas:languages')]
+  #[CLI\Option(name: 'save', description: 'Add the languages. Without it, only reports.')]
+  public function languages(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $manager = \Drupal::languageManager();
+    foreach (AutoTranslate::LANGUAGES as $weight => $code) {
+      if ($manager->getLanguage($code)) {
+        // Keep the order of the Language access notice, after English.
+        if ($save && ($existing = \Drupal\language\Entity\ConfigurableLanguage::load($code)) && $existing->getWeight() !== $weight + 1) {
+          $existing->setWeight($weight + 1)->save();
+        }
+        $this->output()->writeln("$code: already on");
+        continue;
+      }
+      $this->output()->writeln($code . ($save ? ': added' : ': to add'));
+      if ($save) {
+        $language = \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode($code);
+        // Named in their own language, so visitors recognize theirs in the
+        // language menu.
+        $language->setName(AutoTranslate::NATIVE_NAMES[$code] ?? $language->getName())->setWeight($weight + 1)->save();
+      }
+    }
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to add the languages.');
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Translates queued pages now (also run after each publish and on cron).
+   */
+  #[CLI\Command(name: 'meck-canvas:translate-now')]
+  #[CLI\Argument(name: 'nids', description: 'Page IDs to queue first, comma separated. Omit to run the queue.')]
+  public function translateNow(string $nids = ''): int {
+    /** @var \Drupal\meck_canvas\AutoTranslate $auto */
+    $auto = \Drupal::service('meck_canvas.auto_translate');
+    foreach (array_filter(array_map('intval', explode(',', $nids))) as $nid) {
+      \Drupal::queue(AutoTranslate::QUEUE)->createItem(['nid' => $nid]);
+    }
+    $done = $auto->runQueue(1800);
+    foreach ($done as $nid => $languages) {
+      $this->output()->writeln("node $nid: " . ($languages ? implode('; ', array_map(fn($l, $r) => "$l $r", array_keys($languages), $languages)) : 'nothing to translate'));
+    }
+    $left = \Drupal::queue(AutoTranslate::QUEUE)->numberOfItems();
+    $this->output()->writeln($left ? "$left still queued (see the log)." : 'Queue empty.');
     return self::EXIT_SUCCESS;
   }
 

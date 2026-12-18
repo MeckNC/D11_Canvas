@@ -2338,6 +2338,18 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     $variables['meck_banner_links'] = _meck_uswds_default_banner_links() + ['#cache' => $variables['meck_banner_links']['#cache'] ?? []];
   }
 
+  // The language menu sits with the banner links (and so in the phone menu
+  // too) once the site has more than one language.
+  $language_menu = _meck_uswds_language_menu();
+  if ($language_menu) {
+    $variables['meck_banner_links'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['meck-official__links']],
+      'links' => $variables['meck_banner_links'],
+      'language' => $language_menu,
+    ];
+  }
+
   _meck_uswds_preprocess_header_utility($variables);
   $variables['meck_header_search_icon'] = _meck_uswds_icon('magnifying-glass');
   $variables['meck_header_access_icon'] = _meck_uswds_icon('universal-access', 'regular');
@@ -2682,6 +2694,55 @@ function _meck_uswds_local_card_rows(\Drupal\views\ViewExecutable $view, string 
     $items[] = $item;
   }
   return $items;
+}
+
+/**
+ * The language menu: the page in each of the site's languages, or [].
+ *
+ * Each language is named in its own language, with its lang and dir, so
+ * visitors recognize theirs and screen readers use the right voice. A
+ * <details> list: it opens without JavaScript.
+ */
+function _meck_uswds_language_menu(): array {
+  $manager = \Drupal::languageManager();
+  if (!$manager->isMultilingual() || !\Drupal::moduleHandler()->moduleExists('language')) {
+    return [];
+  }
+  $type = \Drupal\Core\Language\LanguageInterface::TYPE_INTERFACE;
+  $current = $manager->getCurrentLanguage($type);
+  $route = \Drupal::routeMatch()->getRouteObject() ? '<current>' : '<front>';
+  $query = \Drupal::request()->query->all();
+  $items = [];
+  // The current address in each language (its prefix, its alias). A page with
+  // no translation in a language shows its English text there.
+  foreach ($manager->getLanguages() as $language) {
+    try {
+      $href = \Drupal\Core\Url::fromRoute($route, [], ['language' => $language, 'query' => $query])->toString();
+    }
+    catch (\Throwable) {
+      continue;
+    }
+    $items[] = [
+      'code' => $language->getId(),
+      'name' => $language->getName(),
+      'dir' => $language->getDirection(),
+      'href' => $href,
+      'current' => $language->getId() === $current->getId(),
+    ];
+  }
+  if (count($items) < 2) {
+    return [];
+  }
+  return [
+    '#type' => 'inline_template',
+    '#template' => '<details class="meck-language" data-meck-language><summary class="meck-language__toggle"><span class="meck-language__label">{{ "Language"|t }}</span> <span lang="{{ current.code }}" dir="{{ current.dir }}">{{ current.name }}</span></summary>'
+      . '<ul class="meck-language__list">{% for item in items %}<li><a href="{{ item.href }}" lang="{{ item.code }}" hreflang="{{ item.code }}" dir="{{ item.dir }}"{% if item.current %} aria-current="true"{% endif %}>{{ item.name }}</a></li>{% endfor %}</ul></details>',
+    '#context' => [
+      'items' => $items,
+      'current' => ['code' => $current->getId(), 'name' => $current->getName(), 'dir' => $current->getDirection()],
+    ],
+    '#cache' => ['contexts' => ['languages:language_interface', 'url.path', 'url.query_args']],
+  ];
 }
 
 /**

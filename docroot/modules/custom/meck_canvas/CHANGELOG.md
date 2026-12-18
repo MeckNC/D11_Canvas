@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0 – Dec. 18, 2026
+
+- Automatic translation: when the English version of a page is published,
+  it is translated with AI Translate into each approved language (Spanish,
+  Vietnamese, Chinese (Simplified), Arabic, French, Korean, Russian,
+  Portuguese) and the translations are published. An existing translation is
+  brought up to date. Translations keep the English page's address under
+  their prefix (/es/social-media-policy) and are noted as machine translated
+  in the revision log. The queue runs after the publishing request and on
+  cron; until an AI provider is set for translating text, it waits.
+- `meck-canvas:languages [--save]` adds the approved languages, named in
+  their own language, in the order of the Language access notice.
+- `meck-canvas:translate-now [nids]` runs the translation queue.
+
 ## 0.12.0 – Dec. 18, 2026
 
 - `meck-canvas:upgrade [--save]` moves saved pages, templates and patterns

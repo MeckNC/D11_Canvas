@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_canvas;
+
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityPublishedInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\RevisionLogInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\DestructableInterface;
+use Drupal\Core\Queue\QueueFactory;
+use Drupal\Core\Queue\SuspendQueueException;
+use Drupal\node\NodeInterface;
+
+/**
+ * Keeps the approved languages of a published page up to date with AI.
+ *
+ * When the English version of a page is published, the page is queued. The
+ * queue (run by cron, or `drush meck-canvas:translate-now`) translates the
+ * page into each approved language with AI Translate and publishes the
+ * translation: a new one is created, an existing one is brought up to date
+ * (its sections and settings follow the English page, its text is translated
+ * again). Translations are marked as machine translated in their revision
+ * log. A person's later edit of a translation is replaced the next time the
+ * English page is published.
+ *
+ * The queue is also run at the end of the request that published the page,
+ * after the editor's page has been sent, so translations follow within a
+ * minute without waiting for cron. Until an AI provider is set up, the queue
+ * waits instead of failing.
+ */
+final class AutoTranslate implements DestructableInterface {
+
+  /**
+   * The approved languages, in the order of the Language access notice.
+   */
+  public const LANGUAGES = ['es', 'vi', 'zh-hans', 'ar', 'fr', 'ko', 'ru', 'pt-br'];
+
+  /**
+   * Each approved language's name in that language, for the language menu.
+   */
+  public const NATIVE_NAMES = [
+    'es' => 'Español',
+    'vi' => 'Tiếng Việt',
+    'zh-hans' => '简体中文',
+    'ar' => 'العربية',
+    'fr' => 'Français',
+    'ko' => '한국어',
+    'ru' => 'Русский',
+    'pt-br' => 'Português',
+  ];
+
+  /**
+   * The queue's name.
+   */
+  public const QUEUE = 'meck_canvas_auto_translate';
+
+  /**
+   * Fields that belong to each translation and are never copied over.
+   */
+  private const OWN_FIELDS = [
+    'langcode', 'default_langcode', 'path', 'status', 'moderation_state',
+    'changed', 'revision_translation_affected', 'revision_log',
+    'revision_timestamp', 'revision_uid', 'revision_default',
+    'content_translation_source', 'content_translation_outdated',
+    'content_translation_uid', 'content_translation_status',
+    'content_translation_created', 'content_translation_changed',
+  ];
+
+  /**
+   * Pages being saved by the queue: their saves are not queued again.
+   *
+   * @var array<int, true>
+   */
+  private static array $saving = [];
+
+  /**
+   * Pages queued in this request.
+   *
+   * @var array<int, true>
+   */
+  private array $pending = [];
+
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly LanguageManagerInterface $languageManager,
+    private readonly QueueFactory $queueFactory,
+  ) {}
+
+  /**
+   * Queues a page whose source language was just published.
+   */
+  public function queueIfPublished(NodeInterface $node): void {
+    if (isset(self::$saving[(int) $node->id()]) || $node->isSyncing()) {
+      return;
+    }
+    if (!$node->isDefaultTranslation() || !$node->isPublished() || !$node->isDefaultRevision()) {
+      return;
+    }
+    if ($this->languages() === [] || !$this->translatable($node)) {
+      return;
+    }
+    $this->queueFactory->get(self::QUEUE)->createItem(['nid' => (int) $node->id()]);
+    $this->pending[(int) $node->id()] = TRUE;
+  }
+
+  /**
+   * Runs the queue after the response, when this request queued a page.
+   */
+  public function destruct(): void {
+    if ($this->pending === []) {
+      return;
+    }
+    $this->pending = [];
+    $this->runQueue(240);
+  }
+
+  /**
+   * Works through the queue for up to $seconds.
+   *
+   * @return array<int, array<string, string>>
+   *   Page ID => language => what happened.
+   */
+  public function runQueue(int $seconds = 240): array {
+    $queue = $this->queueFactory->get(self::QUEUE);
+    $end = time() + $seconds;
+    $done = [];
+    @set_time_limit($seconds + 60);
+    while (time() < $end && ($item = $queue->claimItem(600))) {
+      $nid = (int) ($item->data['nid'] ?? 0);
+      try {
+        // The same page may be queued more than once; one run brings it up to
+        // date, so the other items are spent.
+        $done[$nid] = $done[$nid] ?? $this->translate($nid);
+        $queue->deleteItem($item);
+      }
+      catch (SuspendQueueException $e) {
+        $queue->releaseItem($item);
+        \Drupal::logger('meck_canvas')->warning('Automatic translation is waiting: @message', ['@message' => $e->getMessage()]);
+        break;
+      }
+      catch (\Throwable $e) {
+        $queue->deleteItem($item);
+        \Drupal::logger('meck_canvas')->error('Automatic translation of node @nid failed: @message', ['@nid' => $nid, '@message' => $e->getMessage()]);
+      }
+    }
+    return $done;
+  }
+
+  /**
+   * The approved languages that exist on this site.
+   *
+   * @return string[]
+   */
+  public function languages(): array {
+    return array_values(array_filter(self::LANGUAGES, fn(string $code): bool => $this->languageManager->getLanguage($code) !== NULL));
+  }
+
+  /**
+   * TRUE when the page's type is set up for translation.
+   */
+  public function translatable(ContentEntityInterface $entity): bool {
+    if (!\Drupal::moduleHandler()->moduleExists('content_translation') || !\Drupal::moduleHandler()->moduleExists('ai_translate')) {
+      return FALSE;
+    }
+    return \Drupal::service('content_translation.manager')->isEnabled($entity->getEntityTypeId(), $entity->bundle());
+  }
+
+  /**
+   * Translates a page into every approved language and publishes it.
+   *
+   * @return array<string, string>
+   *   Language => what happened.
+   *
+   * @throws \Drupal\Core\Queue\SuspendQueueException
+   *   When no AI provider answers: the page stays queued.
+   */
+  public function translate(int $nid): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    $storage->resetCache([$nid]);
+    $node = $storage->load($nid);
+    if (!$node instanceof NodeInterface || !$node->isPublished() || !$this->translatable($node)) {
+      return [];
+    }
+    // AI Translate uses the site's default provider for translating text.
+    // Without one there is nothing to do yet: wait quietly.
+    $provider = \Drupal::service('ai.provider')->getDefaultProviderForOperationType('translate_text');
+    if (empty($provider['provider_id'])) {
+      throw new SuspendQueueException('No AI provider is set for translating text (Configuration > AI > AI settings); pages wait in the queue.');
+    }
+    $source = $node->getUntranslated();
+    /** @var \Drupal\ai_translate\EntityTranslationOrchestratorInterface $orchestrator */
+    $orchestrator = \Drupal::service('ai_translate.translation_orchestrator');
+    /** @var \Drupal\ai_translate\TextExtractorInterface $extractor */
+    $extractor = \Drupal::service('ai_translate.text_extractor');
+    $from = $source->language();
+    $context = class_exists('Drupal\ai_translate\AiTranslateEntityContext') ? \Drupal\ai_translate\AiTranslateEntityContext::toContext($source) : [];
+    $pieces = $orchestrator->extractTextMetadata($source);
+    $report = [];
+    foreach ($this->languages() as $code) {
+      if ($code === $from->getId()) {
+        continue;
+      }
+      $to = $this->languageManager->getLanguage($code);
+      $done = [];
+      $failed = 0;
+      foreach ($pieces as $piece) {
+        $result = $orchestrator->translateTextMetadataItem($piece, $from, $to, $context);
+        if ($result === NULL) {
+          $failed++;
+          continue;
+        }
+        $done[] = $result;
+      }
+      if ($pieces !== [] && $done === []) {
+        // Nothing came back: no provider, or it is down. Try again later.
+        throw new SuspendQueueException("AI translation into $code returned nothing; the page stays queued.");
+      }
+      $translation = $node->hasTranslation($code) ? $node->getTranslation($code) : $node->addTranslation($code, $source->toArray());
+      $this->follow($source, $translation);
+      $extractor->insertTextMetadata($translation, $done);
+      $this->publish($source, $translation);
+      $report[$code] = ($failed ? "translated, $failed pieces kept in English" : 'translated');
+    }
+    if ($report) {
+      self::$saving[$nid] = TRUE;
+      try {
+        if ($node instanceof RevisionLogInterface) {
+          $node->setNewRevision(TRUE);
+          $node->setRevisionLogMessage('Machine translation (AI) from ' . $from->getName() . ': ' . implode(', ', array_keys($report)) . '.');
+          $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+        }
+        $node->save();
+      }
+      finally {
+        unset(self::$saving[$nid]);
+      }
+    }
+    return $report;
+  }
+
+  /**
+   * Copies the source's translatable fields onto the translation.
+   *
+   * The translated text is put in after this, so images, links and settings
+   * follow the English page.
+   */
+  private function follow(ContentEntityInterface $source, ContentEntityInterface $translation): void {
+    foreach ($source->getFieldDefinitions() as $name => $definition) {
+      if (!$definition->isTranslatable() || $definition->isComputed() || $definition->isReadOnly() || in_array($name, self::OWN_FIELDS, TRUE)) {
+        continue;
+      }
+      $translation->set($name, $source->get($name)->getValue());
+    }
+    // The same address as the English page, under the language's prefix
+    // (/es/social-media-policy), so a link can be switched by its prefix.
+    if ($translation->hasField('path') && $source->hasField('path')) {
+      $alias = (string) ($source->get('path')->alias ?? '');
+      if ($alias !== '') {
+        $translation->set('path', ['alias' => $alias, 'pathauto' => 0, 'langcode' => $translation->language()->getId()]);
+      }
+    }
+    if (\Drupal::moduleHandler()->moduleExists('content_translation')) {
+      $metadata = \Drupal::service('content_translation.manager')->getTranslationMetadata($translation);
+      $metadata->setSource($source->language()->getId());
+      $metadata->setOutdated(FALSE);
+    }
+  }
+
+  /**
+   * Publishes the translation, through the workflow when there is one.
+   */
+  private function publish(ContentEntityInterface $source, ContentEntityInterface $translation): void {
+    if ($translation instanceof EntityPublishedInterface) {
+      $translation->setPublished();
+    }
+    if ($translation->hasField('moderation_state') && $source->hasField('moderation_state')) {
+      $translation->set('moderation_state', $source->get('moderation_state')->value ?: 'published');
+    }
+  }
+
+}
