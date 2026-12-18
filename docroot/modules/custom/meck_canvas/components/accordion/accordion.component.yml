@@ -1,0 +1,29 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Accordion
+status: experimental
+group: MeckNC Components
+description: 'Panels that open and close. Add Accordion panel components inside, one per question or step.'
+props:
+  type: object
+  properties:
+    style:
+      type: string
+      title: Style
+      enum: [divider, cards, steps]
+      meta:enum:
+        divider: Lines between panels
+        cards: Cards
+        steps: Numbered steps
+      default: divider
+      examples:
+        - divider
+    expand_all:
+      type: boolean
+      title: Show an Expand all button
+      default: false
+      examples:
+        - false
+slots:
+  panels:
+    title: Panels
+    description: Accordion panel components.

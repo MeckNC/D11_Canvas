@@ -1,0 +1,9 @@
+/**
+ * @file
+ * Canvas Accordion: step numbers from a counter, since each panel is its own
+ * component and does not know its place (the Meck Accordion prints them).
+ */
+.meck-canvas-accordion.meck-accordion--steps { counter-reset: meck-canvas-step; }
+.meck-canvas-accordion.meck-accordion--steps .meck-accordion__item { counter-increment: meck-canvas-step; }
+.meck-canvas-accordion.meck-accordion--steps .meck-accordion__number::before { content: counter(meck-canvas-step); }
+.meck-canvas-accordion:not(.meck-accordion--steps) .meck-accordion__number { display: none; }

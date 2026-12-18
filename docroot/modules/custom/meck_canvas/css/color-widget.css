@@ -1,0 +1,27 @@
+/**
+ * @file
+ * The Meck color picker in Canvas's settings panel: each radio button is a
+ * swatch of its color (the color comes from a rule per color, see
+ * ColorWidget), with a ring when it is picked.
+ */
+input.meck-canvas-swatch {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 0.5rem 0 0;
+  border: 1px solid #71767a;
+  border-radius: 4px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+input.meck-canvas-swatch:checked {
+  outline: 3px solid #005ea2;
+  outline-offset: 2px;
+}
+input.meck-canvas-swatch:focus-visible {
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}
+input.meck-canvas-swatch--none {
+  background: linear-gradient(to top right, #fff calc(50% - 1px), #b50909 50%, #fff calc(50% + 1px));
+}

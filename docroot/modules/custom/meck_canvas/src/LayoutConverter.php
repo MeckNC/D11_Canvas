@@ -17,7 +17,9 @@ use Drupal\Core\TypedData\Plugin\DataType\Uri;
 use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
+use Drupal\meck_accordion\AccordionData;
 use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
+use Drupal\meck_component_base\FormattedText;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_cta\CtaData;
 use Drupal\meck_icon_card\IconCardData;
@@ -246,6 +248,7 @@ final class LayoutConverter {
       'meck_quick_links' => $this->quickLinks($c, $parent, $slot),
       'meck_image_text' => $this->imageText($c, $parent, $slot),
       'meck_image_text_card' => $this->imageCards($c, $parent, $slot),
+      'meck_accordion' => $this->accordion($c, $parent, $slot),
       default => $this->block($id, $c, $parent, $slot),
     };
   }
@@ -464,6 +467,41 @@ final class LayoutConverter {
     }
     $this->choice($inputs, 'buttons', 'align', $d['align']);
     $this->add('sdc.meck_canvas.buttons', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Accordion and its panels (0.11.0): each panel is a component.
+   */
+  private function accordion(array $c, string $parent, string $slot): void {
+    $d = AccordionData::normalize((array) ($c['data'] ?? []));
+    if ($d['panels'] === []) {
+      $this->notes[] = 'an empty accordion was left out';
+      return;
+    }
+    if ($d['header_color'] !== '' || $d['panel_color'] !== '') {
+      $this->problems[] = 'an accordion has its own colors';
+      return;
+    }
+    $inputs = ['expand_all' => (bool) $d['expand_all']];
+    $this->choice($inputs, 'accordion', 'style', $d['style']);
+    $uuid = $this->add('sdc.meck_canvas.accordion', $inputs, $parent, $slot);
+    foreach ($d['panels'] as $panel) {
+      $format = FormattedText::usable($panel['body']['format'] ?? NULL);
+      if ($format === NULL && trim(strip_tags((string) $panel['body']['value'])) !== '') {
+        $this->problems[] = 'an accordion panel has no text format';
+        continue;
+      }
+      $inputs = ['open' => !empty($panel['open'])];
+      static::words($inputs, 'title', $panel['title']);
+      if (trim((string) $panel['body']['value']) !== '') {
+        $inputs['body'] = ['value' => (string) $panel['body']['value'], 'format' => $format];
+      }
+      $this->icon($inputs, $panel);
+      $this->choice($inputs, 'accordion_panel', 'heading_level', $d['heading_level']);
+      $this->choice($inputs, 'accordion_panel', 'heading_display', $d['heading_display'] ?: 'default');
+      static::words($inputs, 'anchor', $panel['anchor']);
+      $this->add('sdc.meck_canvas.accordion_panel', $inputs, $uuid, 'panels');
+    }
   }
 
   /**
