@@ -16,6 +16,16 @@
   "Quick link · Facebook" (patches/canvas-layer-names.patch, and names given
   when a page is saved). `meck-canvas:labels [--save]` names existing pages.
 - Plainer help for icons.
+- New County, Global and Service pages start with one section: a heading
+  and a paragraph to replace.
+- `meck-canvas:translation [--save]` turns on translation for the Canvas
+  content types (each language shares the sections; the text is
+  translated).
+- AI Translate can translate the text of Canvas pages (a field text
+  extractor for Canvas sections; only used when AI Translate is on).
+- The Canvas Accordion takes heading and panel colors from the palette,
+  checked for contrast as in Layout Builder; the converter carries Layout
+  Builder accordion colors over.
 
 ## 0.11.2 – Dec. 18, 2026
 
