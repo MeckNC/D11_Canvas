@@ -20,17 +20,6 @@ if ($index) {
   echo "search: English only\n";
 }
 
-// Language menu.
-$id = 'meck_uswds_language_menu';
-if (!\Drupal\block\Entity\Block::load($id)) {
-  \Drupal\block\Entity\Block::create([
-    'id' => $id,
-    'theme' => 'meck_uswds',
-    'region' => 'header_utility_nav',
-    'weight' => -20,
-    'plugin' => 'language_block:language_interface',
-    'settings' => ['id' => 'language_block:language_interface', 'label' => 'Language', 'label_display' => '0', 'provider' => 'language'],
-    'visibility' => [],
-  ])->save();
-  echo "language menu placed\n";
-}
+// The language menu is in the theme's banner; remove the block placed earlier.
+\Drupal\block\Entity\Block::load('meck_uswds_language_menu')?->delete();
+echo "language menu block removed\n";

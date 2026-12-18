@@ -4,6 +4,13 @@
 
 
 
+## 1.0.167 – Dec. 18, 2026
+
+- Language menu in the official website banner, once the site has more than
+  one language: the page in each language, each named in its own language
+  (Español, Tiếng Việt…) with its lang and dir. It opens without
+  JavaScript and stays in the banner row on phones.
+
 ## 1.0.166 – Dec. 16, 2026
 
 - Department menu: each level opens in its own column on desktop, up to four, and one list is never
