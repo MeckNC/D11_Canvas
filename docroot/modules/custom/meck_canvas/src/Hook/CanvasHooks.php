@@ -22,6 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\meck_canvas\ItemLabels;
+use Drupal\meck_canvas\PatternBuilder;
 
 /**
  * Adapts Drupal Canvas to the County sites.
@@ -40,26 +41,42 @@ final class CanvasHooks {
     private readonly RouteMatchInterface $routeMatch,
     #[Autowire(service: 'meck_canvas.layout_converter')]
     private readonly LayoutConverter $converter,
+    #[Autowire(service: 'meck_canvas.pattern_builder')]
+    private readonly PatternBuilder $patterns,
   ) {}
 
   /**
    * Implements hook_ENTITY_TYPE_presave() for nodes.
    *
    * A new facility or historic property starts with its type's standard
-   * sections, as in Layout Builder, and editors change them from there.
+   * sections, as in Layout Builder, and editors change them from there. A
+   * new County, Global or Service page starts with a heading and a paragraph
+   * to replace.
    */
   #[Hook('node_presave')]
   public function startingSections(NodeInterface $node): void {
-    if (!$node->isNew() || $node->isSyncing() || !in_array($node->bundle(), LayoutConverter::STARTERS, TRUE)
+    $starters = in_array($node->bundle(), LayoutConverter::STARTERS, TRUE);
+    $section = in_array($node->bundle(), LayoutConverter::STARTER_SECTION, TRUE);
+    if (!$node->isNew() || $node->isSyncing() || (!$starters && !$section)
       || !$node->hasField(TemplateBuilder::FIELD) || !$node->get(TemplateBuilder::FIELD)->isEmpty()) {
       return;
     }
     $template = $this->entityTypeManager->getStorage('content_template')->load("node.{$node->bundle()}.full");
-    if ($template?->status()) {
+    if (!$template?->status()) {
+      return;
+    }
+    if ($starters) {
       $result = $this->converter->convert($node);
       if ($result['problems'] === []) {
         $node->set(TemplateBuilder::FIELD, $result['tree']);
       }
+      return;
+    }
+    // County, Global and Service pages start with a heading and a paragraph
+    // to replace, so a new page opens with something to edit.
+    $tree = $this->patterns->starter();
+    if ($tree !== []) {
+      $node->set(TemplateBuilder::FIELD, $tree);
     }
   }
 

@@ -63,6 +63,11 @@ final class LayoutConverter {
   public const STARTERS = ['meck_facility', 'meck_historic_property'];
 
   /**
+   * Content types whose new pages start with a heading and a paragraph.
+   */
+  public const STARTER_SECTION = ['meck_page', 'meck_global', 'meck_service'];
+
+  /**
    * The components built so far.
    */
   private array $tree = [];
