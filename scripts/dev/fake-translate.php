@@ -15,7 +15,7 @@ use Drupal\Core\Session\AccountInterface;
 $real = \Drupal::service('ai_translate.translation_orchestrator');
 $fake = new class($real) implements EntityTranslationOrchestratorInterface {
   public function __construct(private EntityTranslationOrchestratorInterface $real) {}
-  public function checkTranslateAccess(...$a) { return $this->real->checkTranslateAccess(...$a); }
+  public function checkTranslateAccess(ContentEntityInterface $entity, AccountInterface $account, string $langTo): \Drupal\Core\Access\AccessResultInterface { return $this->real->checkTranslateAccess($entity, $account, $langTo); }
   public function resolveSourceEntity(ContentEntityInterface $e, string $l): ContentEntityInterface { return $this->real->resolveSourceEntity($e, $l); }
   public function extractTextMetadata(ContentEntityInterface $e): array { return $this->real->extractTextMetadata($e); }
   public function translateTextMetadataItem(array $f, LanguageInterface $from, LanguageInterface $to, array $c = []): ?array {
