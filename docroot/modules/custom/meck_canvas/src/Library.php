@@ -258,7 +258,13 @@ final class Library {
       $report['folders'][$name] = count($ids);
     }
     if ($save) {
-      $this->saveFolders($plan);
+      $off = [];
+      foreach ($this->entityTypeManager->getStorage(Component::ENTITY_TYPE_ID)->loadMultiple() as $id => $component) {
+        if (!$component->status()) {
+          $off[] = (string) $id;
+        }
+      }
+      $this->saveFolders($plan, $off);
     }
     return $report;
   }
@@ -279,11 +285,13 @@ final class Library {
    * Saves the component folders: ours replace any of the same name.
    *
    * @param array<string, string[]> $plan
+   * @param string[] $off
+   *   Components turned off: they leave every folder.
    */
-  private function saveFolders(array $plan): void {
+  private function saveFolders(array $plan, array $off): void {
     $storage = $this->entityTypeManager->getStorage(Folder::ENTITY_TYPE_ID);
     $existing = $storage->loadByProperties(['configEntityTypeId' => Component::ENTITY_TYPE_ID]);
-    $ours = array_merge(...array_values($plan));
+    $ours = array_merge($off, ...array_values($plan));
     $by_name = [];
     foreach ($existing as $folder) {
       assert($folder instanceof Folder);
