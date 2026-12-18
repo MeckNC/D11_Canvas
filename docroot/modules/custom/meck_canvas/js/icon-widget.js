@@ -38,7 +38,8 @@
     const select = selectFor(grid);
     const list = grid.querySelector('.meck-canvas-icons__list');
     const words = grid.querySelector('input').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const current = select ? select.value : '';
+    // Canvas may draw the select again after a pick, so remember the pick.
+    const current = grid.meckValue ?? (select ? select.value : '');
     const items = [];
     let more = 0;
     [...(select ? select.options : [])].forEach((option) => {
@@ -104,16 +105,25 @@
       if (!button || !select) {
         return;
       }
+      grid.meckValue = button.dataset.value;
       choose(select, button.dataset.value);
-      list.querySelectorAll('[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      button.setAttribute('aria-pressed', 'true');
+      draw(grid);
     });
-    const select = selectFor(grid);
-    if (select) {
-      select.addEventListener('change', () => draw(grid));
-    }
     draw(grid);
   };
+
+  // A pick from the select itself redraws its grid.
+  document.addEventListener('change', (event) => {
+    if (!event.isTrusted || !event.target.matches || !event.target.matches('select.meck-canvas-icon-select')) {
+      return;
+    }
+    document.querySelectorAll('[data-meck-canvas-icons][data-meck-ready]').forEach((grid) => {
+      if (selectFor(grid) === event.target) {
+        grid.meckValue = event.target.value;
+        draw(grid);
+      }
+    });
+  });
 
   const scan = () => {
     document.querySelectorAll('[data-meck-canvas-icons]:not([data-meck-ready])').forEach(build);
