@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 – Dec. 18, 2026
+
+- `drush meck-canvas:move-types`: moves the pages of the original Facility, Global, News, Page and
+  Service types to their Meck types. Pages keep their node ID, address, revisions and workflow
+  state; values in a field the Meck type lacks (Page title color) are left out and counted. Reports
+  only unless `--save`.
+- `drush meck-canvas:remove-layouts`: turns Layout Builder off for each type Canvas shows, deleting
+  its pages' Layout Builder layouts. Only for a type whose template is on and whose pages are all
+  converted. Reports only unless `--save`. Cannot be undone.
+- Order on a site: `templates`, `move-types --save`, `convert --save`, `switch on`, check the pages,
+  then `remove-layouts --save`. Meck Event and Meck Park templates are built from their Layout
+  Builder display, so build them before removing it.
+
 ## 0.7.3 – Dec. 18, 2026
 
 - The page comparison knows a DAM photo by its asset address, not its alt text: Layout Builder shows
