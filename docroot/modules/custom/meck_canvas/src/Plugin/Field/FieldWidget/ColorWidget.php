@@ -92,7 +92,8 @@ final class ColorWidget extends WidgetBase {
    *
    * Canvas prints a radio's label as text, so the picker's swatch markup
    * would show as tags. The color name and hex stay readable, and a class
-   * per color (with a CSS rule in $rules) paints the swatch beside each.
+   * per color (with a CSS rule in $rules) paints the radio button itself
+   * in that color.
    */
   private static function plainLabels(array &$element, array &$rules): void {
     foreach ($element as $key => &$child) {
@@ -105,10 +106,12 @@ final class ColorWidget extends WidgetBase {
         $hex = (string) ($attributes['data-hex'] ?? '');
         $child['#title'] = $hex !== '' ? $name . ' (' . strtoupper($hex) . ')' : $name;
         if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $hex)) {
+          // On the radio itself: Canvas keeps an input's classes, not its
+          // wrapper's.
           $class = 'meck-canvas-swatch--' . strtolower(substr($hex, 1));
-          $child['#wrapper_attributes']['class'][] = 'meck-canvas-swatch';
-          $child['#wrapper_attributes']['class'][] = $class;
-          $rules[$class] = '.' . $class . ' label::before { background: ' . $hex . '; }';
+          $child['#attributes']['class'][] = 'meck-canvas-swatch';
+          $child['#attributes']['class'][] = $class;
+          $rules[$class] = 'input.' . $class . ' { background-color: ' . $hex . '; }';
         }
         continue;
       }
