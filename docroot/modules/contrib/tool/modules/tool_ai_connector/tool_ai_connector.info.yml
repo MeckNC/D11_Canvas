@@ -1,0 +1,14 @@
+name: 'Tool - AI Connector'
+type: module
+description: '(Experimental) Provides tools as function calls for the AI module.'
+package: Tools
+core_version_requirement: ^10.5 || ^11
+dependencies:
+  - tool:tool
+  - ai:ai
+  - drupal:serialization
+
+# Information added by Drupal.org packaging script on 2026-12-16
+version: '1.0.0-rc1'
+project: 'tool'
+datestamp: 1797438147

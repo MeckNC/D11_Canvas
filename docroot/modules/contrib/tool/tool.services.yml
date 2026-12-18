@@ -1,0 +1,82 @@
+parameters:
+  # Replaced at container build by \Drupal\tool\DependencyInjection\ToolMethodPass
+  # with the classes of services that carry #[ToolMethod] methods.
+  tool.method_tools: []
+
+services:
+  plugin.manager.tool:
+    class: Drupal\tool\Tool\ToolManager
+    parent: default_plugin_manager
+    arguments: ['@entity_type.manager', '@config.typed', '@entity_type.bundle.info', '%tool.method_tools%', '@logger.channel.tool']
+
+  plugin.manager.tool.typed_data_adapter:
+    class: Drupal\tool\TypedData\Adapter\TypedDataAdapterManager
+    parent: default_plugin_manager
+
+  tool.runner:
+    class: Drupal\tool\Tool\ToolRunner
+    arguments: ['@plugin.manager.tool', '@account_switcher', '@current_user', '@logger.channel.tool']
+
+  Drupal\tool\Tool\ToolRunner: '@tool.runner'
+
+  tool.normalizer.input_output_definition:
+    class: Drupal\tool\Normalizer\InputOutputDefinitionNormalizer
+    arguments: ['@event_dispatcher']
+    tags:
+      - { name: normalizer, priority: 100 }
+
+  tool.definition_serializer:
+    class: Drupal\tool\Normalizer\ToolDefinitionSerializer
+    arguments: ['@?serializer']
+
+  tool.value_object_describer:
+    class: Drupal\tool\Tool\Method\ValueObjectDescriber
+    arguments: ['@entity_type.manager', '@config.typed', '@entity_type.bundle.info']
+
+  Drupal\tool\Tool\Method\ValueObjectDescriber: '@tool.value_object_describer'
+
+  tool.handle_store:
+    class: Drupal\tool\Handle\ToolHandleStore
+    arguments: ['@tempstore.private', '@uuid']
+
+  Drupal\tool\Handle\ToolHandleStoreInterface: '@tool.handle_store'
+
+  tool.entity_handle_transformer:
+    class: Drupal\tool\Handle\EntityHandleTransformer
+    arguments: ['@Drupal\tool\Handle\ToolHandleStoreInterface', '@entity_type.manager']
+
+  tool.entity_handle_transform_subscriber:
+    class: Drupal\tool\EventSubscriber\EntityHandleTransformSubscriber
+    arguments: ['@tool.entity_handle_transformer']
+    tags:
+      - { name: event_subscriber }
+
+  tool.recursive_tool_value_transform_subscriber:
+    class: Drupal\tool\EventSubscriber\RecursiveToolValueTransformSubscriber
+    arguments: ['@event_dispatcher']
+    tags:
+      - { name: event_subscriber }
+
+  tool.input_type_coercion_subscriber:
+    class: Drupal\tool\EventSubscriber\InputTypeCoercionSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  tool.output_type_coercion_subscriber:
+    class: Drupal\tool\EventSubscriber\OutputTypeCoercionSubscriber
+    tags:
+      - { name: event_subscriber }
+
+  tool.normalizer.map_data_definition:
+    class: Drupal\tool\Normalizer\MapDefinitionNormalizer
+    tags:
+      - { name: normalizer, priority: 100 }
+
+  tool.normalizer.legacy_data_definition:
+    class: Drupal\tool\Normalizer\LegacyTypedDataNormalizer
+    tags:
+      - { name: normalizer, priority: 1000 }
+
+  logger.channel.tool:
+    parent: logger.channel_base
+    arguments: ['tool']

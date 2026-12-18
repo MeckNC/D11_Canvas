@@ -1,0 +1,51 @@
+tool_test.settings_fixture:
+  type: mapping
+  label: 'Tool test settings fixture'
+  mapping:
+    title:
+      type: string
+      label: 'Title'
+    limit:
+      type: integer
+      label: 'Limit'
+    tags:
+      type: sequence
+      label: 'Tags'
+      sequence:
+        type: string
+        label: 'Tag'
+
+# Sequences keyed by name and by position, for the derivation of keyed
+# sequences as maps (#3583070).
+tool_test.keyed_sequences_fixture:
+  type: mapping
+  label: 'Tool test keyed sequences fixture'
+  mapping:
+    sorted:
+      type: sequence
+      label: 'Sorted'
+      orderby: key
+      sequence:
+        type: string
+        label: 'Sorted value'
+    named:
+      type: sequence
+      label: 'Named'
+      sequence:
+        type: integer
+        label: 'Named value'
+    groups:
+      type: sequence
+      label: 'Groups'
+      sequence:
+        type: sequence
+        label: 'Group'
+        sequence:
+          type: string
+          label: 'Member'
+    plain:
+      type: sequence
+      label: 'Plain'
+      sequence:
+        type: string
+        label: 'Plain value'

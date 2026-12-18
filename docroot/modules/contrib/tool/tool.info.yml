@@ -1,0 +1,13 @@
+name: 'Tool'
+type: module
+description: 'Provides a tool plugin for creating well defined actions.'
+package: Tools
+core_version_requirement: ^10.5 || ^11
+dependencies:
+  - drupal:serialization
+  - drupal:user
+
+# Information added by Drupal.org packaging script on 2026-12-16
+version: '1.0.0-rc1'
+project: 'tool'
+datestamp: 1797438147

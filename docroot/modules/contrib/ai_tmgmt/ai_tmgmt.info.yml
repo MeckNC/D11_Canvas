@@ -1,0 +1,14 @@
+name: 'AI Translator'
+description: 'TMGMT implementation of AI Module to allow use of many AI Providers like OpenAI, Ollama, etc.'
+package: 'Translation Management'
+core_version_requirement: ^10 || ^11 || ^12
+dependencies:
+  - ai:ai
+  - tmgmt:tmgmt
+configure: entity.tmgmt_translator.collection
+type: module
+
+# Information added by Drupal.org packaging script on 2026-11-17
+version: '1.0.0-rc1'
+project: 'ai_tmgmt'
+datestamp: 1794896609

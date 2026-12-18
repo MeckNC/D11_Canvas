@@ -1,0 +1,113 @@
+# Expected `tmgmt_job_item` access results.
+#
+# Structure: job item state > access operation > user > expected access result:
+# `true` for allowed, `false` for forbidden. Combinations not listed here
+# default to neutral. Users are identified either by the single TMGMT permission
+# they have been granted, or by 'anonymous' and 'authenticated' for the users
+# that have been granted none of them.
+#
+# @see \Drupal\Tests\tmgmt\Kernel\AccessControlHandlerTest
+
+inactive:
+  view:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  update:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  delete:
+    administer tmgmt:        true
+    delete translation jobs: true
+  submit:
+    administer tmgmt:        true
+    submit translation jobs: true
+  accept:
+    administer tmgmt:        true
+    accept translation jobs: true
+  resubmit:
+    administer tmgmt:        true
+    submit translation jobs: true
+
+active:
+  view:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  update:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  submit:
+    administer tmgmt:        true
+    submit translation jobs: true
+  accept:
+    administer tmgmt:        true
+    accept translation jobs: true
+  abort:
+    administer tmgmt:        true
+    submit translation jobs: true
+  resubmit:
+    administer tmgmt:        true
+    submit translation jobs: true
+
+review:
+  view:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  update:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  submit:
+    administer tmgmt:        true
+    submit translation jobs: true
+  accept:
+    administer tmgmt:        true
+    accept translation jobs: true
+  abort:
+    administer tmgmt:        true
+    submit translation jobs: true
+  resubmit:
+    administer tmgmt:        true
+    submit translation jobs: true
+
+accepted:
+  view:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  update:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  submit:
+    administer tmgmt:        true
+    submit translation jobs: true
+  accept:
+    administer tmgmt:        true
+    accept translation jobs: true
+  resubmit:
+    administer tmgmt:        true
+    submit translation jobs: true
+
+aborted:
+  view:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  update:
+    administer tmgmt:        true
+    create translation jobs: true
+    accept translation jobs: true
+  submit:
+    administer tmgmt:        true
+    submit translation jobs: true
+  accept:
+    administer tmgmt:        true
+    accept translation jobs: true
+  resubmit:
+    administer tmgmt:        true
+    submit translation jobs: true

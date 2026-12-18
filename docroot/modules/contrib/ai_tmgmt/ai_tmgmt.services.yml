@@ -1,0 +1,8 @@
+services:
+  ai_tmgmt.hook:
+    class: Drupal\ai_tmgmt\Hook\AiTranslatorHook
+    autowire: true
+  ai_tmgmt.pre_request_event_subscriber:
+    class: Drupal\ai_tmgmt\EventSubscriber\AiTmgmtPreRequestEventSubscriber
+    tags:
+      - { name: event_subscriber }

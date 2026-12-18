@@ -1,0 +1,13 @@
+name: 'Tool Invalid Test'
+type: module
+description: 'Provides a tool plugin whose definition cannot be inferred.'
+package: Testing
+core_version_requirement: ^10.5 || ^11
+dependencies:
+  - tool:tool
+  - tool:tool_test
+
+# Information added by Drupal.org packaging script on 2026-12-16
+version: '1.0.0-rc1'
+project: 'tool'
+datestamp: 1797438147

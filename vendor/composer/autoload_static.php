@@ -342,6 +342,7 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         ),
         'C' =>
         array (
+            'Cron\\' => 5,
             'Consolidation\\SiteProcess\\' => 26,
             'Consolidation\\SiteAlias\\' => 24,
             'Consolidation\\OutputFormatters\\' => 31,
@@ -1224,6 +1225,10 @@ class ComposerStaticInitfb497a211304f4f79c5ca75375f1a603
         'DeepCopy\\' =>
         array (
             0 => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy',
+        ),
+        'Cron\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/dragonmantank/cron-expression/src/Cron',
         ),
         'Consolidation\\SiteProcess\\' =>
         array (
