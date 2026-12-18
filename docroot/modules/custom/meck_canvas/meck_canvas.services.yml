@@ -24,3 +24,6 @@ services:
   meck_canvas.library:
     class: Drupal\meck_canvas\Library
     arguments: ['@entity_type.manager', '@entity_field.manager', '@database', '@Drupal\canvas\ComponentIncompatibilityReasonRepository']
+  meck_canvas.pattern_builder:
+    class: Drupal\meck_canvas\PatternBuilder
+    arguments: ['@entity_type.manager', '@meck_canvas.layout_converter', '@uuid']
