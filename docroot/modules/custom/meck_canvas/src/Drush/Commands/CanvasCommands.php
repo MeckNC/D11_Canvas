@@ -6,6 +6,7 @@ namespace Drupal\meck_canvas\Drush\Commands;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
+use Drupal\meck_canvas\ComponentUpgrader;
 use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\PatternBuilder;
@@ -29,6 +30,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly TypeMover $mover,
     private readonly Library $library,
     private readonly PatternBuilder $patterns,
+    private readonly ComponentUpgrader $upgrader,
   ) {
     parent::__construct();
   }
@@ -45,6 +47,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.type_mover'),
       $container->get('meck_canvas.library'),
       $container->get('meck_canvas.pattern_builder'),
+      $container->get('meck_canvas.component_upgrader'),
     );
   }
 
@@ -294,6 +297,31 @@ final class CanvasCommands extends DrushCommands {
       $this->output()->writeln(($options['save'] ? 'SAVED    ' : 'READY    ') . $label);
     }
     return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Moves saved pages and parts to the newest component versions.
+   *
+   * Run it after each component release, so opening a page's editor does not
+   * make a draft. Pages with someone's unpublished changes are left alone.
+   */
+  #[CLI\Command(name: 'meck-canvas:upgrade')]
+  #[CLI\Option(name: 'save', description: 'Save the updates. Without it, only reports.')]
+  public function upgrade(array $options = ['save' => FALSE]): int {
+    $save = (bool) $options['save'];
+    $report = $this->upgrader->upgrade($save);
+    foreach ($report['updated'] as $label) {
+      $draft = in_array($label, $report['drafts'], TRUE) ? '  (and its empty draft discarded)' : '';
+      $this->output()->writeln(($save ? 'UPDATED  ' : 'TO UPDATE ') . $label . $draft);
+    }
+    foreach ($report['kept'] as $label) {
+      $this->output()->writeln('LEFT     ' . $label . ': has unpublished changes; the editor updates it when they are published');
+    }
+    $this->output()->writeln(sprintf('%d already current, %d %s, %d left alone.', $report['current'], count($report['updated']), $save ? 'updated' : 'to update', count($report['kept'])));
+    if (!$save) {
+      $this->output()->writeln('Nothing changed. Add --save to save the updates.');
+    }
+    return self::EXIT_SUCCESS;
   }
 
   /**

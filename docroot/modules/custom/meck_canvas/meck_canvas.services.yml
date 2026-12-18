@@ -31,3 +31,6 @@ services:
   meck_canvas.pattern_builder:
     class: Drupal\meck_canvas\PatternBuilder
     arguments: ['@entity_type.manager', '@meck_canvas.layout_converter', '@uuid']
+  meck_canvas.component_upgrader:
+    class: Drupal\meck_canvas\ComponentUpgrader
+    arguments: ['@entity_type.manager', '@Drupal\canvas\ComponentSource\ComponentSourceManager', '@Drupal\canvas\AutoSave\AutoSaveManager']
