@@ -184,6 +184,12 @@ final class AutoTranslate implements DestructableInterface {
     if (!$node instanceof NodeInterface || !$node->isPublished() || !$this->translatable($node)) {
       return [];
     }
+    // AI Translate uses the site's default provider for translating text.
+    // Without one there is nothing to do yet: wait quietly.
+    $provider = \Drupal::service('ai.provider')->getDefaultProviderForOperationType('translate_text');
+    if (empty($provider['provider_id'])) {
+      throw new SuspendQueueException('No AI provider is set for translating text (Configuration > AI > AI settings); pages wait in the queue.');
+    }
     $source = $node->getUntranslated();
     /** @var \Drupal\ai_translate\EntityTranslationOrchestratorInterface $orchestrator */
     $orchestrator = \Drupal::service('ai_translate.translation_orchestrator');
