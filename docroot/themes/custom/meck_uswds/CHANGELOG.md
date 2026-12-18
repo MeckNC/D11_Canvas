@@ -4,6 +4,11 @@
 
 
 
+## 1.0.168 – Dec. 18, 2026
+
+- The language menu lists only the languages the page is published in, and
+  is not shown on pages with no translations (listings, search).
+
 ## 1.0.167 – Dec. 18, 2026
 
 - Language menu in the official website banner, once the site has more than

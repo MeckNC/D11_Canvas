@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1 – Dec. 18, 2026
+
+- Visitors only see pages that are translated: a page's address in a
+  language it is not published in sends them to the page's own language
+  (302). The language menu (meck_uswds 1.0.168) lists only the languages the
+  page is published in, and does not show on pages with no translations.
+
 ## 0.13.0 – Dec. 18, 2026
 
 - Automatic translation: when the English version of a page is published,

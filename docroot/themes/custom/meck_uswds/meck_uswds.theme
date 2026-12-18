@@ -2712,10 +2712,28 @@ function _meck_uswds_language_menu(): array {
   $current = $manager->getCurrentLanguage($type);
   $route = \Drupal::routeMatch()->getRouteObject() ? '<current>' : '<front>';
   $query = \Drupal::request()->query->all();
+  // Only the languages this page is published in: a content page lists its
+  // published translations; any other page (a listing, search) has none, so
+  // shows no menu.
+  $entity = NULL;
+  foreach (\Drupal::routeMatch()->getParameters() as $parameter) {
+    if ($parameter instanceof \Drupal\Core\Entity\ContentEntityInterface && $parameter instanceof \Drupal\Core\Entity\TranslatableInterface) {
+      $entity = $parameter;
+      break;
+    }
+  }
+  if ($entity === NULL || count($entity->getTranslationLanguages()) < 2) {
+    return [];
+  }
   $items = [];
-  // The current address in each language (its prefix, its alias). A page with
-  // no translation in a language shows its English text there.
   foreach ($manager->getLanguages() as $language) {
+    if (!$entity->hasTranslation($language->getId())) {
+      continue;
+    }
+    $translation = $entity->getTranslation($language->getId());
+    if ($translation instanceof \Drupal\Core\Entity\EntityPublishedInterface && !$translation->isPublished()) {
+      continue;
+    }
     try {
       $href = \Drupal\Core\Url::fromRoute($route, [], ['language' => $language, 'query' => $query])->toString();
     }
@@ -2741,7 +2759,10 @@ function _meck_uswds_language_menu(): array {
       'items' => $items,
       'current' => ['code' => $current->getId(), 'name' => $current->getName(), 'dir' => $current->getDirection()],
     ],
-    '#cache' => ['contexts' => ['languages:language_interface', 'url.path', 'url.query_args']],
+    '#cache' => [
+      'contexts' => ['languages:language_interface', 'url.path', 'url.query_args'],
+      'tags' => $entity->getCacheTags(),
+    ],
   ];
 }
 
