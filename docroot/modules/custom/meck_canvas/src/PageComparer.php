@@ -7,9 +7,12 @@ namespace Drupal\meck_canvas;
 use Drupal\canvas\Entity\ContentTemplate;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\Core\Field\EntityReferenceFieldItemListInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
+use Drupal\media\MediaInterface;
+use Drupal\meck_component_base\AltText;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
 use Symfony\Component\HttpFoundation\InputBag;
@@ -54,11 +57,68 @@ final class PageComparer {
       unset($build['title'], $build['created'], $build['uid']);
       $old = $this->facts($build);
       $new = $this->facts($template->build($node));
+      $old['photos'] = static::sameAlt($old['photos'], $this->altText($node));
     }
     finally {
       $this->requestStack->pop();
     }
     return static::difference($old, $new);
+  }
+
+  /**
+   * Gives photos the alt text Canvas gives them.
+   *
+   * @param string[] $photos
+   *   Photos as read() lists them.
+   * @param array<string, string> $alt
+   *   The County's alt text of each photo, keyed by another alt text that
+   *   Layout Builder may show for it.
+   *
+   * @return string[]
+   *   The photos, with that alt text where Layout Builder showed another.
+   */
+  public static function sameAlt(array $photos, array $alt): array {
+    return array_map(static function (string $photo) use ($alt): string {
+      $old = substr($photo, 5, -1);
+      return isset($alt[$old]) ? 'alt "' . $alt[$old] . '"' : $photo;
+    }, $photos);
+  }
+
+  /**
+   * The alt text of the node's photos, in Canvas and in Layout Builder.
+   *
+   * Layout Builder's media field shows a DAM photo with its media name or
+   * DAM alt text. Canvas shows it with the County's alt text, the DAM
+   * description (AltText::mediaAlt()), so the same photo must not count as
+   * missing.
+   *
+   * @return array<string, string>
+   *   The County's alt text, keyed by the alt text Layout Builder may show.
+   */
+  private function altText(NodeInterface $node): array {
+    $alt = [];
+    foreach ($node->getFields() as $field) {
+      if (!$field instanceof EntityReferenceFieldItemListInterface || $field->getSetting('target_type') !== 'media') {
+        continue;
+      }
+      foreach ($field->referencedEntities() as $media) {
+        if (!$media instanceof MediaInterface) {
+          continue;
+        }
+        $county = AltText::mediaAlt($media);
+        $others = [(string) $media->label()];
+        if ($media->hasField('acquia_dam_alt_text')) {
+          $others[] = (string) $media->get('acquia_dam_alt_text')->value;
+        }
+        foreach ($others as $other) {
+          $other = trim($other);
+          if ($other !== '' && $other !== $county) {
+            $alt[$other] = $county;
+          }
+        }
+      }
+    }
+    return $alt;
   }
 
   /**
@@ -94,6 +154,25 @@ final class PageComparer {
   }
 
   /**
+   * A link with the spaces in its query collapsed and trimmed.
+   *
+   * Share links carry the page title, and Canvas trims a title that ends in
+   * a space; the link leads to the same place either way.
+   */
+  public static function spaces(string $href): string {
+    $query = strpos($href, '?');
+    if ($query === FALSE) {
+      return $href;
+    }
+    $parts = [];
+    foreach (explode('&', substr($href, $query + 1)) as $part) {
+      [$key, $value] = array_pad(explode('=', $part, 2), 2, NULL);
+      $parts[] = $value === NULL ? $key : $key . '=' . rawurlencode(trim((string) preg_replace('/\s+/u', ' ', rawurldecode($value))));
+    }
+    return substr($href, 0, $query + 1) . implode('&', $parts);
+  }
+
+  /**
    * Reads the facts from HTML.
    */
   public static function read(string $html): array {
@@ -117,7 +196,7 @@ final class PageComparer {
         continue;
       }
       // The same number, however it is punctuated (tel:311, tel:3-1-1).
-      $facts['links'][] = str_starts_with($href, 'tel:') ? 'tel:' . preg_replace('/[\s().-]+/', '', substr($href, 4)) : $href;
+      $facts['links'][] = str_starts_with($href, 'tel:') ? 'tel:' . preg_replace('/[\s().-]+/', '', substr($href, 4)) : static::spaces($href);
     }
     foreach ($xpath->query('//img') ?: [] as $image) {
       $facts['photos'][] = 'alt "' . trim($image->getAttribute('alt')) . '"';
