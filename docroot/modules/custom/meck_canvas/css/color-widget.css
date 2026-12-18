@@ -22,3 +22,6 @@ input.meck-canvas-swatch:focus-visible {
   outline: 3px solid #2491ff;
   outline-offset: 2px;
 }
+input.meck-canvas-swatch--none {
+  background: linear-gradient(to top right, #fff calc(50% - 1px), #b50909 50%, #fff calc(50% + 1px));
+}
