@@ -18,6 +18,7 @@ use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\meck_accordion\AccordionData;
+use Drupal\meck_component_base\ComponentColors;
 use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
 use Drupal\meck_component_base\FormattedText;
 use Drupal\meck_component_base\LinkField;
@@ -483,11 +484,19 @@ final class LayoutConverter {
       $this->notes[] = 'an empty accordion was left out';
       return;
     }
-    if ($d['header_color'] !== '' || $d['panel_color'] !== '') {
-      $this->problems[] = 'an accordion has its own colors';
-      return;
-    }
     $inputs = ['expand_all' => (bool) $d['expand_all']];
+    // Colors move as palette refs (Datum names have one each).
+    foreach (['header_color', 'panel_color'] as $key) {
+      if ($d[$key] === '') {
+        continue;
+      }
+      $ref = ComponentColors::isRef($d[$key]) ? $d[$key] : ComponentColors::ref($d[$key]);
+      if ($ref === NULL) {
+        $this->problems[] = "an accordion color ({$d[$key]}) has no palette color";
+        return;
+      }
+      $inputs[$key] = $ref;
+    }
     $this->choice($inputs, 'accordion', 'style', $d['style']);
     $uuid = $this->add('sdc.meck_canvas.accordion', $inputs, $parent, $slot);
     foreach ($d['panels'] as $panel) {
