@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\PageComparer;
+use Drupal\meck_canvas\PatternBuilder;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\meck_canvas\TypeMover;
 use Drupal\node\NodeInterface;
@@ -27,6 +28,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly PageComparer $comparer,
     private readonly TypeMover $mover,
     private readonly Library $library,
+    private readonly PatternBuilder $patterns,
   ) {
     parent::__construct();
   }
@@ -42,6 +44,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.page_comparer'),
       $container->get('meck_canvas.type_mover'),
       $container->get('meck_canvas.library'),
+      $container->get('meck_canvas.pattern_builder'),
     );
   }
 
@@ -271,6 +274,26 @@ final class CanvasCommands extends DrushCommands {
       $this->output()->writeln('Nothing changed. Add --save to sort the library.');
     }
     return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Adds the ready-made sections to the library's Patterns tab.
+   *
+   * Running it again replaces them with the latest version.
+   */
+  #[CLI\Command(name: 'meck-canvas:patterns')]
+  #[CLI\Option(name: 'save', description: 'Save the patterns. Without it, only checks them.')]
+  public function patterns(array $options = ['save' => FALSE]): int {
+    $failed = FALSE;
+    foreach ($this->patterns->build((bool) $options['save']) as $label => $problems) {
+      if ($problems) {
+        $failed = TRUE;
+        $this->output()->writeln("STOPPED  $label: " . implode('; ', $problems));
+        continue;
+      }
+      $this->output()->writeln(($options['save'] ? 'SAVED    ' : 'READY    ') . $label);
+    }
+    return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
   }
 
   /**
