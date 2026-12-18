@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * Language select button (1.0.168).
+ *
+ * - variant 'banner': the tab at the right of the official website banner
+ *   (desktop): globe, the current language's own name, chevron.
+ * - variant 'tool': the round globe button beside the menu button (phones).
+ * Both open the one "Select a language" card (language-panel.html.twig).
+ *
+ * Variables: language (items, current, globe, chevrons), variant.
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% if variant == 'tool' %}
+  <button type="button" class="meck-tool meck-tool--lang" aria-expanded="false" aria-controls="meck-language-panel" data-meck-lang-toggle>
+    <span class="visually-hidden">{{ 'Select a language'|t }}</span>
+    <span class="meck-tool__icon" aria-hidden="true">{{ language.globe }}</span>
+  </button>
+{% else %}
+  <button type="button" class="meck-lang-toggle" aria-expanded="false" aria-controls="meck-language-panel" data-meck-lang-toggle>
+    <span class="meck-lang-toggle__globe" aria-hidden="true">{{ language.globe }}</span>
+    <span class="visually-hidden">{{ 'Language:'|t }}</span>
+    <span class="meck-lang-toggle__name" lang="{{ language.current.code }}" dir="{{ language.current.dir }}">{{ language.current.name }}</span>
+    {{ icons.disclosure(language.chevrons, 'meck-lang-toggle__chevron') }}
+  </button>
+{% endif %}

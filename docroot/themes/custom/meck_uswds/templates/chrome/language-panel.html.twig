@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * "Select a language" card (1.0.168), opened by the language select buttons.
+ *
+ * Each language is a link to this page in that language, named in its own
+ * language with its lang and dir. Flags are decorative (alt=""): a flag
+ * stands for a country, the name for the language. The current language is
+ * marked with aria-current and a check.
+ *
+ * Variables: language (items, current, check).
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+<div class="meck-lang-panel" id="meck-language-panel" role="dialog" aria-modal="false" aria-labelledby="meck-language-title" hidden data-meck-lang-panel>
+  <div class="meck-lang-panel__head">
+    <h2 class="meck-lang-panel__title" id="meck-language-title" tabindex="-1">{{ 'Select a language'|t }}</h2>
+    <button type="button" class="meck-lang-panel__close" data-meck-lang-close>
+      <span class="visually-hidden">{{ 'Close'|t }}</span>
+      {{ icons.close('meck-lang-panel__close-icon') }}
+    </button>
+  </div>
+  <ul class="meck-lang-panel__list">
+    {% for item in language.items %}
+      <li>
+        <a class="meck-lang-panel__link{{ item.current ? ' is-current' }}" href="{{ item.href }}" hreflang="{{ item.code }}"{% if item.current %} aria-current="true"{% endif %}>
+          {% if item.flag %}<img class="meck-lang-panel__flag" src="{{ item.flag }}" alt="" width="45" height="30" loading="lazy">{% endif %}
+          <span class="meck-lang-panel__name" lang="{{ item.code }}" dir="{{ item.dir }}">{{ item.name }}</span>
+          {% if item.current %}<span class="meck-lang-panel__check" aria-hidden="true">{{ language.check }}</span>{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

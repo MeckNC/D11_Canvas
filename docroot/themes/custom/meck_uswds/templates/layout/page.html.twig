@@ -95,6 +95,10 @@
               <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
             </button>
           {% endif %}
+          {# Phones: the language select as a globe button (1.0.168). #}
+          {% if meck_language %}
+            {% include '@meck_uswds/chrome/language-toggle.html.twig' with { language: meck_language, variant: 'tool' } only %}
+          {% endif %}
           <button type="button" class="meck-tool meck-tool--menu" aria-label="{{ 'Menu'|t }}" aria-expanded="false" aria-controls="meck-mobile-menu" data-meck-menu-toggle>
             <span class="meck-tool__bars" aria-hidden="true"><span></span><span></span><span></span></span>
             {{ icons.close('meck-tool__icon meck-tool__icon--close') }}
@@ -102,6 +106,12 @@
         </div>
       </div>
     </div>
+
+    {# The "Select a language" card, opened from the banner tab (desktop) or
+       the globe button (phones). #}
+    {% if meck_language %}
+      {% include '@meck_uswds/chrome/language-panel.html.twig' with { language: meck_language } only %}
+    {% endif %}
 
     <template data-meck-header-chevrons>{{ icons.disclosure(meck_header_chevrons, 'meck-nav__chevron') }}</template>
 

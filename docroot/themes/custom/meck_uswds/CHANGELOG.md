@@ -6,8 +6,14 @@
 
 ## 1.0.168 – Dec. 18, 2026
 
-- The language menu lists only the languages the page is published in, and
-  is not shown on pages with no translations (listings, search).
+- Language select, from the Dec. 18 mockups: on desktop a tab at the right
+  of the official website banner (globe, the current language's own name,
+  chevron); on phones a round globe button beside the menu button. Both open
+  a "Select a language" card: each language with a flag and its own name,
+  the current one highlighted with a check, a close button; Escape or a
+  click outside closes it. Replaces the 1.0.167 list.
+- Only the languages the page is published in are listed; pages with no
+  translations (listings, search) show no language select.
 
 ## 1.0.167 – Dec. 18, 2026
 

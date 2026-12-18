@@ -21,6 +21,28 @@ use Drupal\Core\Cache\CacheableMetadata;
 require_once __DIR__ . '/includes/seal.drupal.inc';
 
 /**
+ * The flag shown beside each language in the language select (1.0.168).
+ *
+ * Files in images/flags. A flag stands for a country, not a language, so it
+ * is decorative only: the language's own name carries the meaning.
+ */
+const MECK_USWDS_LANGUAGE_FLAGS = [
+  'en' => 'us',
+  'es' => 'mx',
+  'fr' => 'fr',
+  'vi' => 'vn',
+  'zh-hans' => 'cn',
+  'zh-hant' => 'tw',
+  'hi' => 'in',
+  'pt' => 'pt',
+  'pt-pt' => 'pt',
+  'pt-br' => 'pt',
+  'ar' => 'sa',
+  'ko' => 'kr',
+  'ru' => 'ru',
+];
+
+/**
  * Implements hook_preprocess_HOOK.
  */
 function meck_uswds_preprocess_html(&$variables) {
@@ -2338,16 +2360,36 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
     $variables['meck_banner_links'] = _meck_uswds_default_banner_links() + ['#cache' => $variables['meck_banner_links']['#cache'] ?? []];
   }
 
-  // The language menu sits with the banner links (and so in the phone menu
-  // too) once the site has more than one language.
-  $language_menu = _meck_uswds_language_menu();
-  if ($language_menu) {
+  // Language select (1.0.168): a tab at the right of the banner on desktop
+  // and a globe button beside the menu button on phones, both opening one
+  // "Select a language" card. Only when the page is published in more than
+  // one language.
+  $variables['meck_language'] = NULL;
+  $language = _meck_uswds_language_data();
+  if ($language) {
+    $language['globe'] = _meck_uswds_icon('globe');
+    $language['check'] = _meck_uswds_icon('check');
+    $language['chevrons'] = $variables['meck_header_chevrons'] ?? [
+      'down' => _meck_uswds_icon('chevron-down'),
+      'up' => _meck_uswds_icon('chevron-up'),
+    ];
+    $variables['meck_language'] = $language;
     $variables['meck_banner_links'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['meck-official__links']],
       'links' => $variables['meck_banner_links'],
-      'language' => $language_menu,
+      'language' => [
+        '#type' => 'inline_template',
+        '#template' => "{% include '@meck_uswds/chrome/language-toggle.html.twig' with { language: language, variant: 'banner' } only %}",
+        '#context' => ['language' => $language],
+      ],
     ];
+    $variables['#attached']['library'][] = 'meck_uswds/language';
+  }
+  $variables['#cache']['contexts'][] = 'languages:language_interface';
+  $variables['#cache']['contexts'][] = 'url.path';
+  foreach ($language['cache_tags'] ?? [] as $tag) {
+    $variables['#cache']['tags'][] = $tag;
   }
 
   _meck_uswds_preprocess_header_utility($variables);
@@ -2697,24 +2739,21 @@ function _meck_uswds_local_card_rows(\Drupal\views\ViewExecutable $view, string 
 }
 
 /**
- * The language menu: the page in each of the site's languages, or [].
+ * The language select's data, or [] when there is nothing to choose.
  *
- * Each language is named in its own language, with its lang and dir, so
- * visitors recognize theirs and screen readers use the right voice. A
- * <details> list: it opens without JavaScript.
+ * Only the languages the page is published in: a content page lists its
+ * published translations; any other page (a listing, search) has none, so no
+ * language select. Each language is named in its own language, with its
+ * lang and dir and a flag (decorative: the name carries the meaning).
+ *
+ * @return array
+ *   items (code, name, dir, href, current, flag), current, cache_tags.
  */
-function _meck_uswds_language_menu(): array {
+function _meck_uswds_language_data(): array {
   $manager = \Drupal::languageManager();
   if (!$manager->isMultilingual() || !\Drupal::moduleHandler()->moduleExists('language')) {
     return [];
   }
-  $type = \Drupal\Core\Language\LanguageInterface::TYPE_INTERFACE;
-  $current = $manager->getCurrentLanguage($type);
-  $route = \Drupal::routeMatch()->getRouteObject() ? '<current>' : '<front>';
-  $query = \Drupal::request()->query->all();
-  // Only the languages this page is published in: a content page lists its
-  // published translations; any other page (a listing, search) has none, so
-  // shows no menu.
   $entity = NULL;
   foreach (\Drupal::routeMatch()->getParameters() as $parameter) {
     if ($parameter instanceof \Drupal\Core\Entity\ContentEntityInterface && $parameter instanceof \Drupal\Core\Entity\TranslatableInterface) {
@@ -2725,44 +2764,47 @@ function _meck_uswds_language_menu(): array {
   if ($entity === NULL || count($entity->getTranslationLanguages()) < 2) {
     return [];
   }
+  $type = \Drupal\Core\Language\LanguageInterface::TYPE_INTERFACE;
+  $current = $manager->getCurrentLanguage($type);
+  $query = \Drupal::request()->query->all();
+  $flags = base_path() . \Drupal::service('extension.list.theme')->getPath('meck_uswds') . '/images/flags/';
   $items = [];
+  $selected = NULL;
   foreach ($manager->getLanguages() as $language) {
-    if (!$entity->hasTranslation($language->getId())) {
+    $code = $language->getId();
+    if (!$entity->hasTranslation($code)) {
       continue;
     }
-    $translation = $entity->getTranslation($language->getId());
+    $translation = $entity->getTranslation($code);
     if ($translation instanceof \Drupal\Core\Entity\EntityPublishedInterface && !$translation->isPublished()) {
       continue;
     }
     try {
-      $href = \Drupal\Core\Url::fromRoute($route, [], ['language' => $language, 'query' => $query])->toString();
+      $href = \Drupal\Core\Url::fromRoute('<current>', [], ['language' => $language, 'query' => $query])->toString();
     }
     catch (\Throwable) {
       continue;
     }
-    $items[] = [
-      'code' => $language->getId(),
+    $item = [
+      'code' => $code,
       'name' => $language->getName(),
       'dir' => $language->getDirection(),
       'href' => $href,
-      'current' => $language->getId() === $current->getId(),
+      'current' => $code === $current->getId(),
+      'flag' => isset(MECK_USWDS_LANGUAGE_FLAGS[$code]) ? $flags . MECK_USWDS_LANGUAGE_FLAGS[$code] . '.svg' : '',
     ];
+    $items[] = $item;
+    if ($item['current']) {
+      $selected = $item;
+    }
   }
   if (count($items) < 2) {
     return [];
   }
   return [
-    '#type' => 'inline_template',
-    '#template' => '<details class="meck-language" data-meck-language><summary class="meck-language__toggle"><span class="meck-language__label">{{ "Language"|t }}</span> <span lang="{{ current.code }}" dir="{{ current.dir }}">{{ current.name }}</span></summary>'
-      . '<ul class="meck-language__list">{% for item in items %}<li><a href="{{ item.href }}" lang="{{ item.code }}" hreflang="{{ item.code }}" dir="{{ item.dir }}"{% if item.current %} aria-current="true"{% endif %}>{{ item.name }}</a></li>{% endfor %}</ul></details>',
-    '#context' => [
-      'items' => $items,
-      'current' => ['code' => $current->getId(), 'name' => $current->getName(), 'dir' => $current->getDirection()],
-    ],
-    '#cache' => [
-      'contexts' => ['languages:language_interface', 'url.path', 'url.query_args'],
-      'tags' => $entity->getCacheTags(),
-    ],
+    'items' => $items,
+    'current' => $selected ?? $items[0],
+    'cache_tags' => $entity->getCacheTags(),
   ];
 }
 
