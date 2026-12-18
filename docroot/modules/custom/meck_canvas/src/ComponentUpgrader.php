@@ -112,7 +112,7 @@ final class ComponentUpgrader {
       $storage = $this->entityTypeManager->getStorage($type);
       $ids = [];
       foreach (array_keys($names) as $name) {
-        $ids += $storage->getQuery()->accessCheck(FALSE)->exists($name)->execute();
+        $ids += $storage->getQuery()->accessCheck(FALSE)->exists($name . ".component_id")->execute();
       }
       foreach (array_chunk(array_values($ids), 50) as $chunk) {
         yield from $storage->loadMultiple($chunk);
