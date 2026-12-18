@@ -81,6 +81,19 @@ final class CanvasHooks {
   }
 
   /**
+   * Implements hook_ENTITY_TYPE_insert() and hook_ENTITY_TYPE_update().
+   *
+   * A published page is queued for translation into the approved languages.
+   *
+   * @see \Drupal\meck_canvas\AutoTranslate
+   */
+  #[Hook('node_insert')]
+  #[Hook('node_update')]
+  public function autoTranslate(NodeInterface $node): void {
+    \Drupal::service('meck_canvas.auto_translate')->queueIfPublished($node);
+  }
+
+  /**
    * Implements hook_entity_presave().
    *
    * Names each Canvas item after its own text for the Layers panel.
