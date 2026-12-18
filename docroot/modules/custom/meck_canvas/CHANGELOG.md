@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.2 – Dec. 18, 2026
+
+- Brand icons in Canvas: the icon picker also offers the brand logos www
+  allows (Facebook, Instagram, LinkedIn, X, YouTube and others), marked
+  "(brand)" and drawn as their logos. Components already draw an icon with no
+  solid version in its brand style, so nothing else changes.
+- The converter carries brand icons over from Layout Builder instead of
+  stopping the page.
+
 ## 0.11.1 – Dec. 18, 2026
 
 - The icon picker in Canvas shows the icons: under the icon list, a grid of
