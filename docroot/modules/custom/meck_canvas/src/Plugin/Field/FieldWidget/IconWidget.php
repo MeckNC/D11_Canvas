@@ -12,17 +12,21 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_fontawesome\Element\IconPicker;
 
 /**
- * The Font Awesome icon choice for a component's icon in Canvas.
+ * The Font Awesome icon picker for a component's icon in Canvas.
  *
- * It offers the icons www allows (the Font Awesome icon picker's own list,
- * a saved icon included), by name, in the solid style that components show.
- * Canvas draws its forms with React: the icon picker's grid and dialog do
- * not save there, and a form input cannot show a glyph, so the choice is a
- * list (type a name to jump to it). It stores the icon's name.
+ * It offers the icons www allows (the icon picker's own list, a saved icon
+ * included), in the solid style that components show, and stores the icon's
+ * name.
+ *
+ * Canvas draws its forms with React and saves only standard Drupal elements,
+ * and a form of 1,300 radios took seconds to draw. So the saved choice is a
+ * standard select, and js/icon-widget.js draws a searchable grid of the
+ * icons (from the self-hosted solid webfont) under it; picking an icon there
+ * sets the select.
  */
 #[FieldWidget(
   id: 'meck_canvas_icon',
-  label: new TranslatableMarkup('Font Awesome icon list'),
+  label: new TranslatableMarkup('Font Awesome icon picker'),
   field_types: ['string'],
 )]
 final class IconWidget extends WidgetBase {
@@ -32,20 +36,42 @@ final class IconWidget extends WidgetBase {
    */
   public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state): array {
     $value = (string) ($items[$delta]->value ?? '');
-    $options = [];
-    foreach (IconPicker::iconOptions(['#default_value' => ['icon' => $value, 'style' => 'solid'], '#value' => ['icon' => $value, 'style' => 'solid']], ['solid']) as $name => [$label]) {
+    $saved = ['icon' => $value, 'style' => 'solid'];
+    $catalog = \Drupal::service('meck_fontawesome.catalog');
+    $options = $codes = [];
+    foreach (IconPicker::iconOptions(['#default_value' => $saved, '#value' => $saved], ['solid']) as $name => [$label]) {
+      $icon = $catalog->icon((string) $name);
       $options[$name] = (string) $label;
+      if ($icon !== NULL && preg_match('/^[0-9a-f]{2,6}$/i', (string) $icon[1])) {
+        $codes[$name] = strtolower((string) $icon[1]);
+      }
     }
-    return ['value' => [
-      '#type' => 'select',
-      '#title' => $element['#title'] ?? $this->fieldDefinition->getLabel(),
-      '#description' => $element['#description'] ?? '',
-      '#options' => $options,
-      '#empty_option' => new TranslatableMarkup('No icon'),
-      '#empty_value' => '',
-      '#default_value' => isset($options[$value]) ? $value : '',
-      '#required' => !empty($element['#required']),
-    ]];
+    $title = $element['#title'] ?? $this->fieldDefinition->getLabel();
+    return [
+      'value' => [
+        '#type' => 'select',
+        '#title' => $title,
+        '#description' => $element['#description'] ?? '',
+        '#options' => $options,
+        '#empty_option' => (string) new TranslatableMarkup('No icon'),
+        '#empty_value' => '',
+        '#default_value' => isset($options[$value]) ? $value : '',
+        '#required' => !empty($element['#required']),
+        '#attributes' => ['class' => ['meck-canvas-icon-select']],
+      ],
+      // The grid of icons, drawn by js/icon-widget.js from this list. It only
+      // sets the select above, which is what Canvas saves.
+      'grid' => [
+        '#type' => 'html_tag',
+        '#tag' => 'div',
+        '#attributes' => [
+          'class' => ['meck-canvas-icons'],
+          'data-meck-canvas-icons' => json_encode($codes, JSON_FORCE_OBJECT),
+          'data-canvas-no-update' => '',
+        ],
+        '#attached' => ['library' => ['meck_fontawesome/webfont', 'meck_canvas/icon_widget']],
+      ],
+    ];
   }
 
   /**
