@@ -4,9 +4,12 @@
 
 - The Meck pickers in Canvas's settings panel:
   - **Colors:** section backgrounds (meck_layouts 2.0.50 marks them as palette refs) and the color
-    lists of cards and text use the Meck color picker, with the swatches in the panel.
-  - **Icons:** CTA card, Icon card and Quick link icons use the Font Awesome icon picker (solid
-    icons).
+    lists of cards and text offer the Meck color picker's colors, in its order and with its names,
+    each radio button painted as its swatch. Canvas draws its forms with React and saves only
+    standard radios, so the picker element itself (and its dialog) is not used there.
+  - **Icons:** CTA card, Icon card, Quick link and Accordion panel icons offer the icons www allows,
+    by name, in the solid style (a form input cannot show a glyph, and the picker's grid does not
+    save in Canvas).
   - **Photos:** on a site with Acquia DAM images, photos are DAM images only and the Media Library
     dialog opens on the DAM tab, as the Meck media picker does.
 - Accordion: a Canvas Accordion with Accordion panel components inside, one small form per panel.

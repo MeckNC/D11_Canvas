@@ -102,8 +102,8 @@ final class CanvasHooks {
   /**
    * A Font Awesome icon name, as a component prop's JSON schema pattern.
    *
-   * Icon props (CTA card, Icon card, Quick link) carry it, so Canvas offers
-   * the Font Awesome icon picker instead of a text box.
+   * Icon props (CTA card, Icon card, Quick link, Accordion panel) carry it,
+   * so Canvas offers the allowed icons instead of a text box.
    */
   public const ICON_PATTERN = '^[a-z0-9-]*$';
 
@@ -111,8 +111,8 @@ final class CanvasHooks {
    * The Meck pickers in Canvas's settings panel (0.11.0).
    *
    * - A palette-ref prop, or a list whose choices are all palette colors
-   *   (apart from "none"): the Meck color picker.
-   * - An icon name: the Font Awesome icon picker (solid icons).
+   *   (apart from "none"): the Meck color picker's choices, as swatches.
+   * - An icon name: the icons www allows, by name (solid icons).
    * - A photo: Acquia DAM images only when the site has them, as the Meck
    *   media picker with #dam_default does; the Media Library dialog then
    *   opens on the DAM tab.
@@ -166,7 +166,7 @@ final class CanvasHooks {
       $info['meck_canvas_color']['canvas']['transforms'] = ['mainProperty' => ['name' => 'value']];
     }
     if (isset($info['meck_canvas_icon'])) {
-      $info['meck_canvas_icon']['canvas']['transforms'] = ['mainProperty' => ['name' => 'icon']];
+      $info['meck_canvas_icon']['canvas']['transforms'] = ['mainProperty' => ['name' => 'value']];
     }
   }
 
