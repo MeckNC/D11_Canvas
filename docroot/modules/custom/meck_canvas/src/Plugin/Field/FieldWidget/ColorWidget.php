@@ -71,9 +71,36 @@ final class ColorWidget extends WidgetBase {
   public static function inline(array $element): array {
     unset($element['field']);
     $element['#attached']['library'] = array_values(array_diff($element['#attached']['library'] ?? [], ['meck_colors/picker']));
-    // The swatch styles, without the dialog script.
-    $element['#attached']['library'][] = 'meck_colors/swatch';
+    $element['#attached']['library'][] = 'meck_canvas/color_widget';
+    static::plainLabels($element);
     return $element;
+  }
+
+  /**
+   * Radio labels as plain text, with the swatch drawn from a CSS variable.
+   *
+   * Canvas prints a radio's label as text, so the picker's swatch markup
+   * would show as tags. The color name and hex stay readable, and
+   * css/color-widget.css paints the swatch beside each.
+   */
+  private static function plainLabels(array &$element): void {
+    foreach ($element as $key => &$child) {
+      if (!is_array($child) || str_starts_with((string) $key, '#')) {
+        continue;
+      }
+      if (($child['#type'] ?? '') === 'radio') {
+        $attributes = $child['#attributes'] ?? [];
+        $name = (string) ($attributes['data-name'] ?? strip_tags((string) ($child['#title'] ?? '')));
+        $hex = (string) ($attributes['data-hex'] ?? '');
+        $child['#title'] = $hex !== '' ? $name . ' (' . strtoupper($hex) . ')' : $name;
+        if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $hex)) {
+          $child['#wrapper_attributes']['style'] = '--meck-canvas-swatch: ' . $hex;
+          $child['#wrapper_attributes']['class'][] = 'meck-canvas-swatch';
+        }
+        continue;
+      }
+      static::plainLabels($child);
+    }
   }
 
   /**

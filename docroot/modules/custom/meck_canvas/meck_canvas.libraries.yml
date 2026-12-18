@@ -5,3 +5,9 @@ accordion:
       css/accordion.css: {}
   dependencies:
     - meck_accordion/accordion
+
+color_widget:
+  version: 0.11.0
+  css:
+    component:
+      css/color-widget.css: {}
