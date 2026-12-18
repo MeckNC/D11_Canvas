@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for the Tool Test module.
+ */
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Session\AccountInterface;
+
+/**
+ * Implements hook_entity_field_access().
+ *
+ * Denies viewing a node's title while the tool_test.deny_node_title state is
+ * set, so a test can pin that a label stays hidden where its field is.
+ */
+function tool_test_entity_field_access(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
+  $denied = $operation === 'view'
+    && $field_definition->getTargetEntityTypeId() === 'node'
+    && $field_definition->getName() === 'title'
+    && \Drupal::state()->get('tool_test.deny_node_title', FALSE);
+  return $denied ? AccessResult::forbidden() : AccessResult::neutral();
+}
+
+/**
+ * Implements hook_tool_info_alter().
+ *
+ * Swaps a tool's class for the one in the tool_test.tool_class state, keyed
+ * by tool ID, so a test can give the runner a class that does not extend
+ * ToolBase.
+ */
+function tool_test_tool_info_alter(array &$definitions): void {
+  foreach (\Drupal::state()->get('tool_test.tool_class', []) as $id => $class) {
+    if (isset($definitions[$id])) {
+      $definitions[$id]->setClass($class);
+    }
+  }
+}

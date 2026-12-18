@@ -1,0 +1,38 @@
+services:
+  tool_test.test_tool_transform_subscriber:
+    class: Drupal\tool_test\EventSubscriber\TestToolTransformSubscriber
+    tags:
+      - { name: event_subscriber }
+
+
+  tool_test.test_capability_subscriber:
+    class: Drupal\tool_test\EventSubscriber\TestCapabilitySubscriber
+    tags:
+      - { name: event_subscriber }
+
+  tool_test.notebook:
+    class: Drupal\tool_test\Method\Notebook
+    arguments: ['@entity_type.manager', '@config.factory']
+  Drupal\tool_test\Method\NotebookInterface: '@tool_test.notebook'
+
+  tool_test.coercion_methods:
+    class: Drupal\tool_test\Method\CoercionMethods
+
+  # Private on purpose: discovery makes a service with tool methods public.
+  tool_test.album_lister:
+    class: Drupal\tool_test\Method\AlbumLister
+    public: false
+
+  # The class inherits its #[ToolMethod], so only the tag gets it inspected.
+  tool_test.shelf:
+    class: Drupal\tool_test\Method\Shelf
+    tags:
+      - { name: tool.methods }
+
+  # The tool is described from Greeter and runs through the decorator.
+  tool_test.greeter:
+    class: Drupal\tool_test\Method\Greeter
+  tool_test.greeter.shouting:
+    class: Drupal\tool_test\Method\ShoutingGreeter
+    decorates: tool_test.greeter
+    arguments: ['@tool_test.greeter.shouting.inner']

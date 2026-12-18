@@ -1,0 +1,13 @@
+name: Tool Explorer
+type: module
+description: 'Provides a user interface for exploring and executing tools.'
+package: Tools
+configure: tool_explorer.list
+core_version_requirement: ^10.5 || ^11
+dependencies:
+  - tool:tool
+
+# Information added by Drupal.org packaging script on 2026-12-16
+version: '1.0.0-rc1'
+project: 'tool'
+datestamp: 1797438147
