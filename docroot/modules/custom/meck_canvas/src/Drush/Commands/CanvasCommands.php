@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\meck_canvas\TypeMover;
 use Drupal\node\NodeInterface;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
@@ -23,6 +24,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly LayoutConverter $converter,
     private readonly TemplateBuilder $templates,
     private readonly PageComparer $comparer,
+    private readonly TypeMover $mover,
   ) {
     parent::__construct();
   }
@@ -36,6 +38,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('meck_canvas.layout_converter'),
       $container->get('meck_canvas.template_builder'),
       $container->get('meck_canvas.page_comparer'),
+      $container->get('meck_canvas.type_mover'),
     );
   }
 
@@ -174,6 +177,72 @@ final class CanvasCommands extends DrushCommands {
       }
       $template->setStatus($state === 'on')->save();
       $this->output()->writeln("$type: $state");
+    }
+    return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Moves pages of the original content types to their Meck types.
+   *
+   * Pages keep their node ID, address, revisions and workflow state. Run
+   * before meck-canvas:convert, so the moved pages are converted too.
+   */
+  #[CLI\Command(name: 'meck-canvas:move-types')]
+  #[CLI\Argument(name: 'types', description: 'Original content types, comma separated: facility, global, news, page, service. Omit for all.')]
+  #[CLI\Option(name: 'save', description: 'Move the pages. Without it, only reports.')]
+  public function moveTypes(string $types = '', array $options = ['save' => FALSE]): int {
+    $moves = TypeMover::MOVES;
+    if ($types !== '') {
+      $moves = array_intersect_key($moves, array_flip(array_map('trim', explode(',', $types))));
+    }
+    $failed = FALSE;
+    foreach ($moves as $from => $to) {
+      $result = $this->mover->move($from, $to, (bool) $options['save']);
+      if ($result['problems']) {
+        $failed = TRUE;
+        $this->output()->writeln("STOPPED  $from -> $to: " . implode('; ', $result['problems']));
+        continue;
+      }
+      $dropped = array_map(static fn(string $field, int $count): string => "$field ($count pages)", array_keys($result['dropped']), $result['dropped']);
+      $note = $dropped ? ' - values left out, the Meck type has no such field: ' . implode(', ', $dropped) : '';
+      $this->output()->writeln(sprintf('%s %s -> %s: %d pages%s', $options['save'] ? 'MOVED   ' : 'READY   ', $from, $to, count($result['ids']), $note));
+    }
+    return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Turns Layout Builder off for types that Canvas shows, deleting layouts.
+   *
+   * Only for a type whose template is on and whose pages are all converted.
+   * The Layout Builder layouts are deleted and cannot be brought back; after
+   * this, meck-canvas:switch off leaves the pages without their sections.
+   */
+  #[CLI\Command(name: 'meck-canvas:remove-layouts')]
+  #[CLI\Argument(name: 'types', description: 'Content types, comma separated. Omit for every type Canvas shows.')]
+  #[CLI\Option(name: 'save', description: 'Turn Layout Builder off and delete the layouts. Without it, only reports.')]
+  public function removeLayouts(string $types = '', array $options = ['save' => FALSE]): int {
+    $failed = FALSE;
+    foreach ($this->types($types) as $type) {
+      $template = $this->templates->load($type);
+      if (!$template || !$template->status()) {
+        $this->output()->writeln("SKIPPED  $type: Canvas is not on for it (meck-canvas:switch on $type)");
+        continue;
+      }
+      $waiting = $this->notConverted($type);
+      if ($waiting) {
+        $failed = TRUE;
+        $this->output()->writeln("STOPPED  $type: these pages are not converted yet: " . implode(', ', $waiting));
+        continue;
+      }
+      $displays = $this->mover->retireLayoutBuilder($type, (bool) $options['save']);
+      if ($displays === []) {
+        $this->output()->writeln("DONE     $type: Layout Builder is already off");
+        continue;
+      }
+      $this->output()->writeln(($options['save'] ? 'REMOVED  ' : 'READY    ') . "$type: " . implode(', ', $displays));
+    }
+    if (!$options['save']) {
+      $this->output()->writeln('Nothing changed. Add --save to turn Layout Builder off and delete the layouts.');
     }
     return $failed ? self::EXIT_FAILURE : self::EXIT_SUCCESS;
   }
