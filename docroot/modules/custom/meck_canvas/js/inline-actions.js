@@ -78,12 +78,34 @@
     overlay.appendChild(bar);
   }
 
+  // Keep the bar inside the visible part of the preview: a wide section can
+  // run under the settings panel, or above the top when scrolled.
+  function place(overlay, bar) {
+    const pane = overlay.closest('[class*="_editorPane_"]');
+    if (!pane) {
+      return;
+    }
+    const view = pane.getBoundingClientRect();
+    const box = overlay.getBoundingClientRect();
+    const right = Math.max(0, box.right - (view.right - 6));
+    const top = Math.max(0, (view.top + 6) - box.top);
+    const wantRight = `${Math.min(right, Math.max(0, box.width - bar.offsetWidth))}px`;
+    const wantTop = `${Math.min(top, Math.max(0, box.height - bar.offsetHeight))}px`;
+    if (bar.style.right !== wantRight) {
+      bar.style.right = wantRight;
+    }
+    if (bar.style.top !== wantTop) {
+      bar.style.top = wantTop;
+    }
+  }
+
   function refresh() {
     document.querySelectorAll('.componentOverlay').forEach((overlay) => {
       const selected = overlay.getAttribute('data-canvas-selected') === 'true';
       const bar = overlay.querySelector(':scope > .meck-inline-actions');
       if (selected) {
         decorate(overlay);
+        place(overlay, overlay.querySelector(':scope > .meck-inline-actions'));
       }
       else if (bar) {
         bar.remove();
@@ -93,6 +115,13 @@
 
   let queued = false;
   const start = () => {
+    // Scrolling and zooming move the preview without changing the page.
+    setInterval(() => {
+      const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
+      if (bar) {
+        place(bar.parentElement, bar);
+      }
+    }, 250);
     new MutationObserver(() => {
       if (!queued) {
         queued = true;

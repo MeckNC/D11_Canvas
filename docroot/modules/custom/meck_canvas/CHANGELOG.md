@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.1 – Dec. 19, 2026
+
+- The Duplicate / Move / Delete bar stays inside the visible preview when a
+  section runs under the settings panel or above the top.
+
 ## 0.21.0 – Dec. 19, 2026
 
 - Duplicate, Move up, Move down and Delete buttons on the selected section
