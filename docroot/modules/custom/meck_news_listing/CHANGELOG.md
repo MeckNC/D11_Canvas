@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.2 – Dec. 19, 2026
+
+- News Category names on the cards ("Top Stories") are shown in the page's
+  language as County site text; `drush meck-canvas:translate-site` translates
+  them once they have been seen on a page in that language.
+
 ## 1.6.1 – Dec. 19, 2026
 
 - The fallback in 1.6.0 now also starts when Search API aborts the query

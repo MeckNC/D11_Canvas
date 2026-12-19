@@ -52,6 +52,12 @@ final class ListingDateFormatter {
    */
   public function date(\DateTimeInterface $date): string {
     $year = $date->format('Y');
+    // Dec. 19, 2026: pages in another language get that language's date
+    // ("Thứ Tư, 11 tháng 11", "miércoles, 11 de noviembre"); English keeps
+    // AP style.
+    if (($local = $this->localDate($date, $year !== $this->currentYear())) !== NULL) {
+      return $local;
+    }
     $pattern = $year === $this->currentYear() ? self::DATE_PATTERN : self::DATE_PATTERN . self::YEAR_SUFFIX;
     return strtr($pattern, [
       '{weekday}' => $date->format('l'),
@@ -59,6 +65,26 @@ final class ListingDateFormatter {
       '{day}' => $date->format('j'),
       '{year}' => $year,
     ]);
+  }
+
+  /**
+   * The date in the page's language, or NULL for English (or without intl).
+   */
+  private function localDate(\DateTimeInterface $date, bool $withYear): ?string {
+    if (!class_exists(\IntlDateFormatter::class) || !class_exists(\IntlDatePatternGenerator::class) || !class_exists(\Drupal::class) || !\Drupal::hasService('language_manager')) {
+      return NULL;
+    }
+    $code = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    if ($code === '' || str_starts_with($code, 'en')) {
+      return NULL;
+    }
+    $pattern = (new \IntlDatePatternGenerator($code))->getBestPattern($withYear ? 'EEEEdMMMMy' : 'EEEEdMMMM');
+    if (!$pattern) {
+      return NULL;
+    }
+    $formatter = new \IntlDateFormatter($code, \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, $date->getTimezone(), NULL, $pattern);
+    $text = $formatter->format($date);
+    return is_string($text) && $text !== '' ? mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1) : NULL;
   }
 
   /**
