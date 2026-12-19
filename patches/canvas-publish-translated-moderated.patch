@@ -1,7 +1,6 @@
 diff --git a/src/Controller/ApiAutoSaveController.php b/src/Controller/ApiAutoSaveController.php
-index e5fefe154..9f7f08734 100644
---- a/src/Controller/ApiAutoSaveController.php
-+++ b/src/Controller/ApiAutoSaveController.php
+--- a/src/Controller/ApiAutoSaveController.php	2026-12-19 15:05:48.300228181 -0500
++++ b/src/Controller/ApiAutoSaveController.php	2026-12-19 15:05:48.301861931 -0500
 @@ -22,6 +22,7 @@
  use Drupal\Component\Datetime\TimeInterface;
  use Drupal\Component\Render\PlainTextOutput;
@@ -10,28 +9,27 @@ index e5fefe154..9f7f08734 100644
  use Drupal\Core\Cache\CacheableJsonResponse;
  use Drupal\Core\Cache\CacheableMetadata;
  use Drupal\Core\Config\ConfigFactoryInterface;
-@@ -679,7 +680,29 @@ private function getConflictAwareContentEntityViolations(ContentEntityInterface
+@@ -679,7 +680,28 @@
      // up in the `meta` of each JSON:API-style error object.
      // @see \Drupal\canvas\Controller\ApiControllerBase::createJsonResponseFromViolationSets()
      // @see \Drupal\canvas\EventSubscriber\ApiExceptionSubscriber::violationToJsonApiStyleErrorObject()
 -    $violations = new EntityConstraintViolationList($entity, $validation_entity->validate());
 +    $clone_violations = $validation_entity->validate();
 +    if ($validation_entity !== $entity) {
-+      // Meck patch: the clone's sibling translations were synchronized ahead
-+      // of ::save(), so core's ContentTranslationSynchronizedFieldsConstraint
-+      // sees them as changed. On moderated bundles (where content_moderation
-+      // forces "default translation affected only") that rejected every
-+      // publish of a layout edit with "Non-translatable field elements can
-+      // only be changed when updating the original language." Take that
-+      // constraint's verdict from the entity as it will be saved instead.
++      // Meck patch: Canvas publishes an entity's pending translations
++      // together, in one default revision, with the shared layout
++      // synchronized across them (see includeSiblingTranslationAutoSaves()).
++      // Core's ContentTranslationSynchronizedFieldsConstraint forbids changing
++      // shared values and other translations in the same save whenever
++      // content_moderation forces "default translation affected only", so on
++      // moderated bundles every layout edit of a translated page was rejected
++      // with "Non-translatable field elements can only be changed when
++      // updating the original language." That rule guards pending revisions,
++      // which Canvas publishes never create; ComponentTreeSymmetricalTranslation
++      // still validates that translations share one layout.
 +      $kept = new ConstraintViolationList();
 +      foreach ($clone_violations as $violation) {
 +        if (!$violation->getConstraint() instanceof ContentTranslationSynchronizedFieldsConstraint) {
-+          $kept->add($violation);
-+        }
-+      }
-+      foreach ($entity->validate() as $violation) {
-+        if ($violation->getConstraint() instanceof ContentTranslationSynchronizedFieldsConstraint) {
 +          $kept->add($violation);
 +        }
 +      }
