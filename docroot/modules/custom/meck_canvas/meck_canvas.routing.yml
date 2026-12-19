@@ -5,3 +5,43 @@ meck_canvas.languages:
     _title: 'County languages'
   requirements:
     _permission: 'administer languages'
+
+# 0.18.0: Save draft and Undo changes in Canvas (DraftController).
+meck_canvas.draft.status:
+  path: '/meck-canvas/draft/{entity_type}/{entity}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\DraftController::status'
+  methods: [GET]
+  requirements:
+    _entity_access: 'entity.update'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+    no_cache: TRUE
+
+meck_canvas.draft.save:
+  path: '/meck-canvas/draft/{entity_type}/{entity}/save'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\DraftController::save'
+  methods: [POST]
+  requirements:
+    _entity_access: 'entity.update'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+
+meck_canvas.draft.undo:
+  path: '/meck-canvas/draft/{entity_type}/{entity}/undo'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\DraftController::undo'
+  methods: [POST]
+  requirements:
+    _entity_access: 'entity.update'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
