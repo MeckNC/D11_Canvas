@@ -1,0 +1,74 @@
+uuid: 23aa00c7-661d-4c96-ad7e-818d07dd5c77
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.news_header
+    - canvas.component.sdc.meck_canvas.news_story
+    - canvas.component.sdc.meck_layouts.meck_full_width
+    - core.entity_view_mode.node.full
+    - field.field.node.meck_news.field_details
+    - field.field.node.meck_news.field_image
+    - field.field.node.meck_news.field_image_caption
+    - field.field.node.meck_news.field_image_title
+    - media.type.acquia_dam_image
+    - node.type.meck_news
+  module:
+    - acquia_dam
+    - media
+    - node
+    - options
+id: node.meck_news.full
+content_entity_type_id: node
+content_entity_type_bundle: meck_news
+content_entity_type_view_mode: full
+component_tree:
+  '0:b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d011':
+    uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d011
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: remove
+      spacing_inner: remove
+  '0:column_one:0:b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d012':
+    parent_uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d011
+    slot: column_one
+    uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d012
+    component_id: sdc.meck_canvas.news_header
+    component_version: e41a2ae7c090a3fe
+    inputs:
+      title:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:meck_news␝title␞␟value'
+      show_share: true
+  '1:b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d013':
+    uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d013
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: remove
+      spacing_inner: remove
+  '1:column_one:0:b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d014':
+    parent_uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d013
+    slot: column_one
+    uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d014
+    component_id: sdc.meck_canvas.news_story
+    component_version: afee294a864248fe
+    inputs:
+      title:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:meck_news␝title␞␟value'
+      body:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:meck_news␝field_details␞␟processed'
+      image:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:meck_news␝field_image␞␟entity␜␜entity:media:acquia_dam_image␝acquia_dam_image_item␞␟{src↠src_with_alternate_widths,alt↠alt}'
+      image_title:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:meck_news␝field_image_title␞␟value'
+      image_caption:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:meck_news␝field_image_caption␞␟value'
+exposed_slots: {  }
+page_variant: null

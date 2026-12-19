@@ -1,0 +1,18 @@
+uuid: 338132a8-fa8d-46f4-ae5e-822cde64a4b1
+langcode: en
+status: false
+dependencies: {  }
+id: site_parkandrec
+label: 'Site: Parks and Recreation'
+description: 'parkandrec.mecknc.gov: Meck Park and the Park Details layout blocks. Switched on by hostname (factory-hooks/post-settings-php/meo-splits.php).'
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/sites/parkandrec
+module:
+  meck_property_page: 0
+  meck_park: 0
+theme: {  }
+complete_list: {  }
+partial_list: {  }

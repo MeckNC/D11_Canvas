@@ -1,0 +1,29 @@
+uuid: 6eb0ec21-07f7-42ca-b4ce-4571fcf2eb3c
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_historic_neighborhood
+    - node.type.meck_historic_property
+    - taxonomy.vocabulary.meck_historic_neighborhood
+id: node.meck_historic_property.field_historic_neighborhood
+field_name: field_historic_neighborhood
+entity_type: node
+bundle: meck_historic_property
+label: Neighborhood
+description: 'The neighborhood or town within the region, from the county GIS (for example Fourth Ward or Myers Park). Historic Property Search filters by it.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_historic_neighborhood: meck_historic_neighborhood
+    sort:
+      field: name
+      direction: asc
+    auto_create: true
+    auto_create_bundle: ''
+field_type: entity_reference

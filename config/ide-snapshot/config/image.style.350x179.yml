@@ -1,0 +1,17 @@
+uuid: 2e7d2bb7-ddf5-4f96-8a11-d529178c7fae
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 350x179
+label: 'Image information (700×358)'
+effects:
+  90629392-446a-4266-9215-b566cc7d0c58:
+    uuid: 90629392-446a-4266-9215-b566cc7d0c58
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 700
+      height: 358
+      crop_type: focal_point

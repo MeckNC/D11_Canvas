@@ -1,0 +1,38 @@
+uuid: bb0a5edf-e7b1-467c-9549-60ad94c8d990
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_director_card
+active_version: a765979454486b27
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_director_card
+        label: 'Department director card'
+        label_display: '0'
+        provider: meck_director_card
+        data:
+          name: ''
+          title: ''
+          department: ''
+          icon: building
+          icon_style: solid
+          color: county_2020/purple
+          photo: ''
+          photo_alt: media
+          photo_alt_text: ''
+          email: ''
+          phone: ''
+          workplan: ''
+          workplan_text: 'View Workplan'
+          heading_level: '2'
+          heading_display: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Department director card'
+id: block.meck_director_card
+provider: meck_director_card
+source: block
+source_local_id: meck_director_card

@@ -1,0 +1,11 @@
+uuid: ceaaa222-9e8a-426e-aa0e-f591150c6353
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: zIQwueiHyzLOB_GaZ95GuzngAvXEHxcFgymCp2xUnpE
+name: 'Athletics sports'
+vid: pr_sport
+description: 'Sports offered by Park and Recreation athletics (leagues and tournaments). Unpublish a sport to retire it: it is hidden from new choices but still shows on existing records.'
+weight: 0
+new_revision: false

@@ -1,0 +1,18 @@
+uuid: 54f534af-b5a5-48f8-ae04-8c85efdd9653
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+id: county_2020__faded_purple
+label: 'Faded Purple'
+group: county_2020
+color_key: faded_purple
+hex: '#F5F5FA'
+weight: 12
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Current meck theme section background (color-faded-purple).'

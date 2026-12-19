@@ -1,0 +1,21 @@
+uuid: f15cecb8-6597-4045-b478-3bf1e7a0b5fd
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_summary
+    - node.type.ordinance
+_core:
+  default_config_hash: 9xj3qX64ZTX_e1j183iXWRSaANl-xQXpKfFejNk6ZNc
+id: node.ordinance.field_ord_summary
+field_name: field_ord_summary
+entity_type: node
+bundle: ordinance
+label: Summary
+description: 'Plain text, up to 200 characters. Shown on the ordinance card and under the title. One sentence, no dates or department.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

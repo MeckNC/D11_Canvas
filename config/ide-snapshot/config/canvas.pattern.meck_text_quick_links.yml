@@ -1,0 +1,100 @@
+uuid: 967856e8-a369-44a5-ab77-5ed5cf1dc23c
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_canvas.quick_link
+    - canvas.component.sdc.meck_canvas.quick_links
+    - canvas.component.sdc.meck_canvas.text
+    - canvas.component.sdc.meck_layouts.meck_two_column
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - link
+    - options
+    - text
+id: meck_text_quick_links
+label: 'Text with quick links beside it'
+component_tree:
+  '0:column_one:0:0a5f5912-16fe-4ee1-a1ba-23d80767a540':
+    parent_uuid: d9f53cf0-7fc3-4c8b-a423-b0ee0565f26b
+    slot: column_one
+    uuid: 0a5f5912-16fe-4ee1-a1ba-23d80767a540
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Section heading'
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:c31f6de6-0568-4a2b-bffe-54c724157688':
+    parent_uuid: d9f53cf0-7fc3-4c8b-a423-b0ee0565f26b
+    slot: column_one
+    uuid: c31f6de6-0568-4a2b-bffe-54c724157688
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>The main text of this section.</p>'
+        format: filtered_html
+      width: '100'
+      align: left
+  '0:column_two:0:a549d25c-8322-4063-a6d1-0382c7a779ef':
+    parent_uuid: d9f53cf0-7fc3-4c8b-a423-b0ee0565f26b
+    slot: column_two
+    uuid: a549d25c-8322-4063-a6d1-0382c7a779ef
+    component_id: sdc.meck_canvas.quick_links
+    component_version: e8f69ea73b6e0ea1
+    inputs:
+      heading: 'Quick links'
+      heading_level: '2'
+      heading_display: default
+      columns: '1'
+      trim_color: county_2020/teal
+  '0:column_two:0:links:0:935f8913-27f1-4ee6-9986-6df695878b49':
+    parent_uuid: a549d25c-8322-4063-a6d1-0382c7a779ef
+    slot: links
+    uuid: 935f8913-27f1-4ee6-9986-6df695878b49
+    component_id: sdc.meck_canvas.quick_link
+    component_version: 21ce78368f06a687
+    inputs:
+      label: 'Link 1'
+      url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+  '0:column_two:0:links:1:9f445000-983c-4397-94a3-97153e874f76':
+    parent_uuid: a549d25c-8322-4063-a6d1-0382c7a779ef
+    slot: links
+    uuid: 9f445000-983c-4397-94a3-97153e874f76
+    component_id: sdc.meck_canvas.quick_link
+    component_version: 21ce78368f06a687
+    inputs:
+      label: 'Link 2'
+      url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+  '0:column_two:0:links:2:0ef3795c-d610-4bec-ac42-14f170cbc7cf':
+    parent_uuid: a549d25c-8322-4063-a6d1-0382c7a779ef
+    slot: links
+    uuid: 0ef3795c-d610-4bec-ac42-14f170cbc7cf
+    component_id: sdc.meck_canvas.quick_link
+    component_version: 21ce78368f06a687
+    inputs:
+      label: 'Link 3'
+      url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+  '0:d9f53cf0-7fc3-4c8b-a423-b0ee0565f26b':
+    uuid: d9f53cf0-7fc3-4c8b-a423-b0ee0565f26b
+    component_id: sdc.meck_layouts.meck_two_column
+    component_version: 6ccfc4c39e0fbb4d
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+      columns: 67/33
+      gap: md

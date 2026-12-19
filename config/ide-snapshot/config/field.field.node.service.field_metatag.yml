@@ -1,0 +1,21 @@
+uuid: 312eedc0-c8db-4216-a3aa-b9f808acb3b9
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_metatag
+    - node.type.service
+  module:
+    - metatag
+id: node.service.field_metatag
+field_name: field_metatag
+entity_type: node
+bundle: service
+label: Metatag
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: metatag

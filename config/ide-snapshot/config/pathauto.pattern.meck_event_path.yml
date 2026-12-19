@@ -1,0 +1,23 @@
+uuid: 517f7bdb-9465-4d8e-9291-95a0679c2a66
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_event
+  module:
+    - node
+id: meck_event_path
+label: 'Meck Event path'
+type: 'canonical_entities:node'
+pattern: '/event/[node:title]'
+selection_criteria:
+  e939c23e-6eab-598d-8345-9237d92386f9:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      meck_event: meck_event
+selection_logic: and
+weight: -5
+relationships: {  }

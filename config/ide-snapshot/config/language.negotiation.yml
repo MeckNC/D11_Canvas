@@ -1,0 +1,53 @@
+_core:
+  default_config_hash: uEePITI9tV6WqzmsTb7MfPCi5yPWXSxAN1xeLcYFQbM
+session:
+  parameter: language
+url:
+  source: path_prefix
+  prefixes:
+    en: ''
+    es: es
+    vi: vi
+    zh-hans: zh-hans
+    ar: ar
+    fr: fr
+    ko: ko
+    ru: ru
+    pt-br: pt-br
+    te: te
+    zh-hant: zh-hant
+    ht: ht
+    gu: gu
+    hi: hi
+    my: my
+    ne: ne
+    ta: ta
+    hmn: hmn
+    fil: fil
+    uk: uk
+    prs: prs
+    de: de
+  domains:
+    en: ''
+    es: ''
+    vi: ''
+    zh-hans: ''
+    ar: ''
+    fr: ''
+    ko: ''
+    ru: ''
+    pt-br: ''
+    te: ''
+    zh-hant: ''
+    ht: ''
+    gu: ''
+    hi: ''
+    my: ''
+    ne: ''
+    ta: ''
+    hmn: ''
+    fil: ''
+    uk: ''
+    prs: ''
+    de: ''
+selected_langcode: site_default

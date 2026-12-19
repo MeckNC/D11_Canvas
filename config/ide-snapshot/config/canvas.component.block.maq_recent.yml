@@ -1,0 +1,29 @@
+uuid: 22d918d8-7b38-4597-ba5c-07c0b5225636
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_aq_data_widgets
+active_version: b675d18d60cc5040
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: maq_recent
+        label: 'Recent AQI calendar and Highest Daily AQIs'
+        label_display: '0'
+        provider: meck_aq_data_widgets
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        display_style: bar
+        intro: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Recent AQI calendar and Highest Daily AQIs'
+id: block.maq_recent
+provider: meck_aq_data_widgets
+source: block
+source_local_id: maq_recent

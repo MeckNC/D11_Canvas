@@ -1,0 +1,31 @@
+uuid: 8a1a5377-623f-469b-8701-589c503988ad
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_type
+    - node.type.meck_park
+    - taxonomy.vocabulary.meck_park_type
+_core:
+  default_config_hash: t1B6V3YH0M79-Eat4qlBCzLbACHCqeTvvYNUcM8dHz4
+id: node.meck_park.field_park_type
+field_name: field_park_type
+entity_type: node
+bundle: meck_park
+label: 'Park type'
+description: 'What kind of park it is (the Park Type filter on Park Search).'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_park_type: meck_park_type
+    sort:
+      field: weight
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

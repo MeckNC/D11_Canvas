@@ -1,0 +1,94 @@
+uuid: 760067c1-fec2-44ef-bc29-8ed205e6ed7a
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.accordion
+    - canvas.component.sdc.meck_canvas.accordion_panel
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_layouts.meck_full_width
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - options
+    - text
+id: meck_faq_accordion
+label: 'Questions and answers (accordion)'
+component_tree:
+  '0:ab46c866-83cb-46fb-8b73-f82871538063':
+    uuid: ab46c866-83cb-46fb-8b73-f82871538063
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      bg_color: county_2020/overlay_gray
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:ae7d8df1-bd70-4435-87c8-9519434df3d6':
+    parent_uuid: ab46c866-83cb-46fb-8b73-f82871538063
+    slot: column_one
+    uuid: ae7d8df1-bd70-4435-87c8-9519434df3d6
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Frequently asked questions'
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:12c70bd1-adde-4eb9-96a6-00644316c5ed':
+    parent_uuid: ab46c866-83cb-46fb-8b73-f82871538063
+    slot: column_one
+    uuid: 12c70bd1-adde-4eb9-96a6-00644316c5ed
+    component_id: sdc.meck_canvas.accordion
+    component_version: 64c71f44bb05cf34
+    inputs:
+      style: divider
+      expand_all: false
+  '0:column_one:1:panels:0:d0c609ce-a66e-4a8f-b8ab-5fc1d3eed182':
+    parent_uuid: 12c70bd1-adde-4eb9-96a6-00644316c5ed
+    slot: panels
+    uuid: d0c609ce-a66e-4a8f-b8ab-5fc1d3eed182
+    component_id: sdc.meck_canvas.accordion_panel
+    component_version: e44bb94528b56b68
+    inputs:
+      title: 'Question 1'
+      body:
+        value: '<p>The answer.</p>'
+        format: filtered_html
+      open: false
+      heading_level: '3'
+      heading_display: default
+      anchor: question-1
+  '0:column_one:1:panels:1:f7c82ba8-a2d7-414b-abd1-d72fa77b4497':
+    parent_uuid: 12c70bd1-adde-4eb9-96a6-00644316c5ed
+    slot: panels
+    uuid: f7c82ba8-a2d7-414b-abd1-d72fa77b4497
+    component_id: sdc.meck_canvas.accordion_panel
+    component_version: e44bb94528b56b68
+    inputs:
+      title: 'Question 2'
+      body:
+        value: '<p>The answer.</p>'
+        format: filtered_html
+      open: false
+      heading_level: '3'
+      heading_display: default
+      anchor: question-2
+  '0:column_one:1:panels:2:c0b70bef-54d3-43f0-a220-c13543382e9f':
+    parent_uuid: 12c70bd1-adde-4eb9-96a6-00644316c5ed
+    slot: panels
+    uuid: c0b70bef-54d3-43f0-a220-c13543382e9f
+    component_id: sdc.meck_canvas.accordion_panel
+    component_version: e44bb94528b56b68
+    inputs:
+      title: 'Question 3'
+      body:
+        value: '<p>The answer.</p>'
+        format: filtered_html
+      open: false
+      heading_level: '3'
+      heading_display: default
+      anchor: question-3

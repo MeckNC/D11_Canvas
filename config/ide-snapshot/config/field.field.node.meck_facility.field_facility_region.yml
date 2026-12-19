@@ -1,0 +1,28 @@
+uuid: 14d8ab99-473e-4532-b746-50495ad13e8c
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility_region
+    - node.type.meck_facility
+    - taxonomy.vocabulary.meck_region
+id: node.meck_facility.field_facility_region
+field_name: field_facility_region
+entity_type: node
+bundle: meck_facility
+label: Region
+description: 'The part of the county the facility is in. Options come from www and are the same on every county site.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_region: meck_region
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+field_type: entity_reference

@@ -1,0 +1,22 @@
+uuid: ba664144-d61a-4a9d-82ab-bfae4eb825de
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: ycx5DkkcAlpfqH6FqXIm7uVgHGfikpkhKDhDTKZADKY
+id: roboto_mono
+label: 'Roboto Mono'
+family: 'Roboto Mono'
+stack: '"Roboto Mono", ui-monospace, "Cascadia Code", Consolas, monospace'
+source: google
+google_family: 'Roboto Mono'
+font_weights:
+  - 300
+  - 400
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 30
+hidden: false
+note: 'meck theme monospace (USWDS Roboto Mono Web) for code and pre.'

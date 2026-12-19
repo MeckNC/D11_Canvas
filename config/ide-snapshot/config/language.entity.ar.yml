@@ -1,0 +1,9 @@
+uuid: fea22b10-08a1-4766-90f0-e5d656766c4d
+langcode: en
+status: true
+dependencies: {  }
+id: ar
+label: العربية
+direction: rtl
+weight: 4
+locked: false

@@ -1,0 +1,18 @@
+uuid: c41aed07-fed4-40b5-a589-a94d1ef4910f
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+id: county_2020__white
+label: White
+group: county_2020
+color_key: white
+hex: '#FFFFFF'
+weight: 11
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Current meck theme color (color-white, text-color-white).'

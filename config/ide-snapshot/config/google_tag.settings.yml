@@ -1,0 +1,10 @@
+_core:
+  default_config_hash: 65d5DfK5p2hQDpBskbvCIj2hSEqw_Odm2e_d46BH1Lk
+use_collection: false
+default_google_tag_entity: GTM-N2WXR4H.68793d1226a8b6.53770789
+uri: 'public:/'
+compact_snippet: true
+include_file: true
+rebuild_snippets: true
+flush_snippets: false
+debug_output: false

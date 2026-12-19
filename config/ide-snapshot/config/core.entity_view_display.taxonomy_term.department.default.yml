@@ -1,0 +1,51 @@
+uuid: e4cabd74-185d-4676-b18a-524cd5309d49
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.department.field_department_icon
+    - field.field.taxonomy_term.department.field_department_url
+    - field.field.taxonomy_term.department.field_image
+    - field.field.taxonomy_term.department.field_meck_color
+    - taxonomy.vocabulary.department
+  module:
+    - link
+    - text
+id: taxonomy_term.department.default
+targetEntityType: taxonomy_term
+bundle: department
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_department_url:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  field_department_icon: true
+  field_meck_color: true
+  langcode: true
+  search_api_excerpt: true

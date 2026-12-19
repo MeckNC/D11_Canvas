@@ -1,0 +1,96 @@
+uuid: 899df2ad-dec7-4117-8209-bc41cbdc1166
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.cta_card
+    - canvas.component.sdc.meck_canvas.cta_cards
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_layouts.meck_full_width
+  module:
+    - link
+    - options
+id: meck_cta_cards
+label: 'Action cards'
+component_tree:
+  '0:625cae73-e6e3-4052-b1d0-76a74f6a0301':
+    uuid: 625cae73-e6e3-4052-b1d0-76a74f6a0301
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:8f8ae088-62f2-4095-a23e-d7241259bad3':
+    parent_uuid: 625cae73-e6e3-4052-b1d0-76a74f6a0301
+    slot: column_one
+    uuid: 8f8ae088-62f2-4095-a23e-d7241259bad3
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'What would you like to do?'
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:cards:0:eab3d599-6456-44da-ac0b-02ef4f74f1d6':
+    parent_uuid: f0d80f96-39db-40c0-a401-68dd7e59697c
+    slot: cards
+    uuid: eab3d599-6456-44da-ac0b-02ef4f74f1d6
+    component_id: sdc.meck_canvas.cta_card
+    component_version: 63a98401398a7f4f
+    inputs:
+      heading: 'Action 1'
+      button_text: Start
+      url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+      heading_level: '2'
+      heading_display: default
+      text: 'One sentence about it.'
+      bg_color: county_2020/white
+      trim_color: park_and_rec/light_orange_darker
+      button_color: park_and_rec/light_orange_darker
+  '0:column_one:1:cards:1:aef09d1f-4171-4ac3-bed1-c8a861d04437':
+    parent_uuid: f0d80f96-39db-40c0-a401-68dd7e59697c
+    slot: cards
+    uuid: aef09d1f-4171-4ac3-bed1-c8a861d04437
+    component_id: sdc.meck_canvas.cta_card
+    component_version: 63a98401398a7f4f
+    inputs:
+      heading: 'Action 2'
+      button_text: Start
+      url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+      heading_level: '2'
+      heading_display: default
+      text: 'One sentence about it.'
+      bg_color: county_2020/white
+      trim_color: park_and_rec/light_orange_darker
+      button_color: park_and_rec/light_orange_darker
+  '0:column_one:1:cards:2:e477a526-e833-466e-a6e4-44eedda6714b':
+    parent_uuid: f0d80f96-39db-40c0-a401-68dd7e59697c
+    slot: cards
+    uuid: e477a526-e833-466e-a6e4-44eedda6714b
+    component_id: sdc.meck_canvas.cta_card
+    component_version: 63a98401398a7f4f
+    inputs:
+      heading: 'Action 3'
+      button_text: Start
+      url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+      heading_level: '2'
+      heading_display: default
+      text: 'One sentence about it.'
+      bg_color: county_2020/white
+      trim_color: park_and_rec/light_orange_darker
+      button_color: park_and_rec/light_orange_darker
+  '0:column_one:1:f0d80f96-39db-40c0-a401-68dd7e59697c':
+    parent_uuid: 625cae73-e6e3-4052-b1d0-76a74f6a0301
+    slot: column_one
+    uuid: f0d80f96-39db-40c0-a401-68dd7e59697c
+    component_id: sdc.meck_canvas.cta_cards
+    component_version: 1e2e6b7440cd7ca5
+    inputs:
+      columns: '3'

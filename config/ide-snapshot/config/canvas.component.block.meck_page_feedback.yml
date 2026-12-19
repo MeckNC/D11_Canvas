@@ -1,0 +1,31 @@
+uuid: 745fe908-68df-45ef-bff8-246579a4b7b0
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_page_feedback
+active_version: 1f2c7591dbe823a0
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_page_feedback
+        label: 'Page feedback'
+        label_display: '0'
+        provider: meck_page_feedback
+        display_only: false
+        data:
+          heading: ''
+          heading_level: ''
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          button_color: ''
+          text_size: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Page feedback'
+id: block.meck_page_feedback
+provider: meck_page_feedback
+source: block
+source_local_id: meck_page_feedback

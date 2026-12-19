@@ -1,0 +1,32 @@
+uuid: 09cba91b-822f-4c8b-a655-5b9754cde874
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: poHgsn4qLyAranjl538eEgguxrtsXrcd-vHKmWc48ok
+id: park_and_rec__dark
+label: Dark
+group: park_and_rec
+color_key: dark
+hex: '#0A142F'
+weight: 11
+hidden: false
+shades:
+  dark:
+    - '#09122A'
+    - '#081026'
+    - '#070E21'
+    - '#060C1C'
+    - '#050A18'
+    - '#040813'
+  light:
+    - '#232C44'
+    - '#3B4359'
+    - '#545B6D'
+    - '#6C7282'
+    - '#858A97'
+    - '#9DA1AC'
+shade_source: generated
+note: 'Park Explorer: Dark'

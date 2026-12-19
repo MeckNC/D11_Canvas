@@ -1,0 +1,21 @@
+uuid: 207649f2-b74b-4ec5-8153-eb3941f5ca37
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_page_title_color
+    - node.type.meck_event
+  module:
+    - meck_page_title_color
+id: node.meck_event.field_page_title_color
+field_name: field_page_title_color
+entity_type: node
+bundle: meck_event
+label: 'Page title color'
+description: 'Choose a color for the page title. Default uses the site’s usual title color.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: meck_page_title_color

@@ -1,0 +1,31 @@
+uuid: 89919a1b-5e7c-539e-bc8f-0ea2cee8f9eb
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_image
+    - media.type.acquia_dam_image
+    - node.type.meck_event
+_core:
+  default_config_hash: ovK5wsG32OuquxL9k1PiIWM5P1MhbE9Dmukyg7lvJiU
+id: node.meck_event.field_image
+field_name: field_image
+entity_type: node
+bundle: meck_event
+label: Image
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      acquia_dam_image: acquia_dam_image
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: acquia_dam_image
+field_type: entity_reference

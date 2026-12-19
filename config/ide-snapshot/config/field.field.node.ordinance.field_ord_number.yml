@@ -1,0 +1,21 @@
+uuid: 6bcf5233-9220-43b0-99cf-d6c66d859211
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_number
+    - node.type.ordinance
+_core:
+  default_config_hash: mKEnkWL-4do4TsUS5uX5yVYehu31mPbd5figUBTV8no
+id: node.ordinance.field_ord_number
+field_name: field_ord_number
+entity_type: node
+bundle: ordinance
+label: 'Ordinance number or code reference'
+description: 'How the County cites this ordinance, for example a chapter or adopting ordinance number. Optional.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

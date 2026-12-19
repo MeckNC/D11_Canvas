@@ -1,0 +1,54 @@
+uuid: 6b18844c-07a7-4c2a-84a1-97dee2ed9f81
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: vJAe7j832NmcoUid47t1hERDu-oIbZlCs3rcxav4tzE
+id: county_2027
+label: 'County 2027'
+description: 'Figma "Mecklenburg Color Theme" (5d8Kryf2S2ZOn936marNUo). Site default.'
+weight: 0
+sites:
+  - '*'
+shades: true
+hidden: false
+semantic:
+  primary: teal
+  primary-dark: 'teal:dark-2'
+  primary-light: 'teal:light-6'
+  on-primary: 'auto:primary'
+  secondary: navy
+  on-secondary: 'auto:secondary'
+  accent: light_orange
+  on-accent: 'auto:accent'
+  text: 'black:light-1'
+  text-muted: 'black:light-3'
+  text-inverse: white
+  heading: navy
+  heading-highlight: light_turquoise
+  heading-highlight-text: 'auto:heading-highlight'
+  link: bright_blue
+  link-hover: 'bright_blue:dark-3'
+  focus: 'light_orange:dark-1'
+  border: 'white:dark-2'
+  border-strong: 'black:light-5'
+  surface: white
+  surface-alt: 'periwinkle:light-6'
+  surface-dark: midnight_navy
+  button-bg: teal
+  button-bg-hover: 'teal:dark-2'
+  button-text: 'auto:button-bg'
+  button-alt-bg: navy
+  button-alt-text: 'auto:button-alt-bg'
+  header-bg: navy
+  header-text: white
+  footer-bg: midnight_navy
+  footer-text: white
+  success: green
+  on-success: 'auto:success'
+  warning: amber
+  on-warning: 'auto:warning'
+  error: 'light_orange:dark-3'
+  on-error: 'auto:error'
+  info: bright_blue
+  on-info: 'auto:info'

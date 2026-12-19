@@ -1,0 +1,40 @@
+uuid: 8a81b86a-52be-4f99-bf3b-1c339df72157
+langcode: en
+status: true
+dependencies:
+  module:
+    - tournament_bracket
+active_version: 8b441dfa70bf9d2f
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: tournament_bracket
+        label: 'Tournament Bracket'
+        label_display: '0'
+        provider: tournament_bracket
+        tournament_id: 0
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        show:
+          next_up: true
+          champion: true
+          scores: true
+          seeds: true
+          schedule: true
+          maps: true
+          updated: true
+          legend: true
+        mobile: tabs
+        accent: primary-color-poppy-red
+    fallback_metadata:
+      slot_definitions: null
+label: 'Tournament Bracket'
+id: block.tournament_bracket
+provider: tournament_bracket
+source: block
+source_local_id: tournament_bracket

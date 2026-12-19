@@ -1,0 +1,13 @@
+uuid: c0f7e1b6-90d5-4027-bb6e-0d99518ec98a
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+_core:
+  default_config_hash: 433hUbeFheIYJ30JP4SWPFuhOiD4tUBEE-tipv2IfUI
+id: media.card
+label: Card
+description: ''
+targetEntityType: media
+cache: true

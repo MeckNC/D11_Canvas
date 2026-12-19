@@ -1,0 +1,10 @@
+uuid: a12a3deb-6da2-46d1-b3dc-56bd5c7cd78a
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: Q2Ra3jfoIVk0f3SjxJX61byRQFVBAbpzYDQOiY-kno8
+id: main
+label: 'Main navigation'
+description: 'Site menu links'
+locked: true

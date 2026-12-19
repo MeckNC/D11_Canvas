@@ -1,0 +1,13 @@
+uuid: 2cfa085a-2d8d-4ef1-a25f-99cfccc1ea02
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: z6QSG0XSjPK_V4notuY8MaeIAO_QnwfvuH825TyLiHg
+id: node.card
+label: Card
+description: ''
+targetEntityType: node
+cache: true

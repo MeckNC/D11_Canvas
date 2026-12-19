@@ -1,0 +1,25 @@
+uuid: ef515e86-7f8d-4511-8956-e7e498f49e8d
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_series
+    - node.type.meck_event
+    - taxonomy.vocabulary.event_series
+id: node.meck_event.field_event_series
+field_name: field_event_series
+entity_type: node
+bundle: meck_event
+label: Series
+description: 'Optional. Events with the same series (for example "Air Quality Commission Meeting") list each other''s upcoming dates under Future Dates. Type a new name to start a series.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      event_series: event_series
+    auto_create: true
+field_type: entity_reference

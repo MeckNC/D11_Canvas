@@ -1,0 +1,17 @@
+_core:
+  default_config_hash: FrTZSoYODBP7nmVmKf6nPWZDUcGIRdKAdB58ryvwE1Q
+refresh:
+  interval: 60
+  start_hour: 8
+  end_hour: 18
+  weekdays_only: true
+  timezone: America/New_York
+site_search:
+  path: /search
+  param: keyword
+synonyms: |
+  trash: solid waste, garbage, recycling
+  shots: immunizations, vaccines
+  marriage license: register of deeds
+  taxes: tax, assessor
+  jail: detention, sheriff

@@ -1,0 +1,24 @@
+uuid: d85a4057-daff-4a10-b8de-a90452d44676
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.page_content
+    - core.entity_view_mode.node.full
+    - field.field.node.meck_service.canvas_slot_content
+id: node.meck_service.full
+content_entity_type_id: node
+content_entity_type_bundle: meck_service
+content_entity_type_view_mode: full
+component_tree:
+  '0:b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001':
+    uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001
+    component_id: sdc.meck_canvas.page_content
+    component_version: fe7850f438aa245b
+    inputs: {  }
+exposed_slots:
+  canvas_slot_content:
+    component_uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001
+    slot_name: content
+    label: 'Page content'
+page_variant: null

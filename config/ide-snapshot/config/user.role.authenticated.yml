@@ -1,0 +1,16 @@
+uuid: 3d8ebc0a-e561-42a5-bb0a-a8fb254021b6
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+    - system
+_core:
+  default_config_hash: IGO9vh2-ZTZARmflR-ZTHl28-O7sosGboFfFoOZmrt8
+id: authenticated
+label: 'Authenticated user'
+weight: 0
+is_admin: false
+permissions:
+  - 'access content'
+  - 'view media'

@@ -1,0 +1,23 @@
+uuid: e726dc51-7ea6-41b5-9f34-f0b9855cee6c
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.service
+  module:
+    - node
+id: service_path
+label: 'Service path'
+type: 'canonical_entities:node'
+pattern: '/service/[node:title]'
+selection_criteria:
+  47915084-6b64-411e-8b32-912c0073574e:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      service: service
+selection_logic: and
+weight: -5
+relationships: {  }

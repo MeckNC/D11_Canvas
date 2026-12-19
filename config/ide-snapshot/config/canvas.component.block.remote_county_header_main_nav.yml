@@ -1,0 +1,22 @@
+uuid: ce4d4ce3-64bf-420d-96ce-7c100b2675ec
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_regions
+active_version: d2f66f07e9ae07a4
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: remote_county_header_main_nav
+        label: 'County: Header main nav'
+        label_display: '0'
+        provider: meck_regions
+    fallback_metadata:
+      slot_definitions: null
+label: 'County: Header main nav'
+id: block.remote_county_header_main_nav
+provider: meck_regions
+source: block
+source_local_id: remote_county_header_main_nav

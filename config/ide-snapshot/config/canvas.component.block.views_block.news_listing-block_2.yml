@@ -1,0 +1,26 @@
+uuid: 16ce7acb-4c42-4044-9180-1babb5046f2c
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.news_listing
+  module:
+    - views
+active_version: d7301c91f0c67f6f
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:news_listing-block_2'
+        label: 'News listing: Latest News 4 items'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'News listing: Latest News 4 items'
+id: block.views_block.news_listing-block_2
+provider: views
+source: block
+source_local_id: 'views_block:news_listing-block_2'

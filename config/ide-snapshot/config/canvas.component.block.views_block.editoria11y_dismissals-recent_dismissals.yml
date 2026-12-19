@@ -1,0 +1,26 @@
+uuid: 032034b0-9ebe-40aa-bf77-7c39aaeffcfa
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.editoria11y_dismissals
+  module:
+    - views
+active_version: f2f84fef38e3fc97
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:editoria11y_dismissals-recent_dismissals'
+        label: 'Editoria11y - Recent dismissals'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Editoria11y - Recent dismissals'
+id: block.views_block.editoria11y_dismissals-recent_dismissals
+provider: views
+source: block
+source_local_id: 'views_block:editoria11y_dismissals-recent_dismissals'

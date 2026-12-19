@@ -1,0 +1,42 @@
+uuid: 40280703-c649-431b-a963-c700bbdba9de
+langcode: en
+status: true
+dependencies:
+  module:
+    - language_access_notice
+active_version: a7ec070464dd1d0b
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: language_access_notice
+        label: 'Language access notice'
+        label_display: '0'
+        provider: language_access_notice
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: 'Free interpreters are available for any county service, in person or by phone. Tell us the language you speak.'
+          phone: ''
+          phone_label: 'Free interpreter line'
+          sample: true
+          layout: full
+          color: primary-color-purple
+          button1_text: ''
+          button1_url: ''
+          button1_color: ''
+          button2_text: ''
+          button2_url: ''
+          button2_color: ''
+          languages: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Language access notice'
+id: block.language_access_notice
+provider: language_access_notice
+source: block
+source_local_id: language_access_notice

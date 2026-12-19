@@ -1,0 +1,47 @@
+uuid: c5792085-de26-48dc-83b3-0dfdbc462a79
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.meck_events_listing
+    - canvas.component.sdc.meck_layouts.meck_full_width
+  module:
+    - options
+id: meck_upcoming_events
+label: 'Upcoming events'
+component_tree:
+  '0:08294604-27af-461a-964e-e214504cdacf':
+    uuid: 08294604-27af-461a-964e-e214504cdacf
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:f8f5a1a6-d372-4447-a858-1d20f4b57a7f':
+    parent_uuid: 08294604-27af-461a-964e-e214504cdacf
+    slot: column_one
+    uuid: f8f5a1a6-d372-4447-a858-1d20f4b57a7f
+    component_id: block.meck_events_listing
+    component_version: 61b0928d5133a2aa
+    inputs:
+      label: ''
+      label_display: '0'
+      display_title: true
+      title: 'Upcoming Events'
+      heading_level: ''
+      heading_display: ''
+      num_display: 4
+      pagination: none
+      event_categories: {  }
+      facilities: {  }
+      departments: {  }
+      age_groups: {  }
+      program_types: {  }
+      display_images: true
+      display_address: true
+      show_link: true
+      link_title: ''
+      link_url: ''
+      columns: 3
+      show_search: false
+      show_count: false

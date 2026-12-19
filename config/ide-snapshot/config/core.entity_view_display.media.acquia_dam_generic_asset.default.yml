@@ -1,0 +1,32 @@
+uuid: d09b486a-9152-4875-a4f8-f11c2e404d4e
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.acquia_dam_generic_asset
+  module:
+    - acquia_dam
+_core:
+  default_config_hash: r9vV6GkOiCD4DRfOHoEZWs9g3gFhccXlN7CrugDhXbk
+id: media.acquia_dam_generic_asset.default
+targetEntityType: media
+bundle: acquia_dam_generic_asset
+mode: default
+content:
+  acquia_dam_asset_id:
+    type: acquia_dam_embed_code
+    label: hidden
+    settings:
+      embed_style: link_download
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  acquia_dam_managed_file: true
+  availability_publishing_status_comparison: true
+  created: true
+  langcode: true
+  name: true
+  search_api_excerpt: true
+  thumbnail: true
+  uid: true

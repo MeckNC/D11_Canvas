@@ -1,0 +1,25 @@
+uuid: 9fe8ab6a-086f-5388-a839-e55f812dd1d4
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_exclude_from_search
+    - node.type.meck_page
+  module:
+    - search_api_exclude_entity
+_core:
+  default_config_hash: kXQqmoCv95flnD5vVHWQ1k_1xJhlcw60Bk4pAAqVX0w
+id: node.meck_page.field_exclude_from_search
+field_name: field_exclude_from_search
+entity_type: node
+bundle: meck_page
+label: 'Exclude from Search'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: false
+default_value_callback: ''
+settings: {  }
+field_type: search_api_exclude_entity

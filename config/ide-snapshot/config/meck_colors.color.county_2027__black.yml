@@ -1,0 +1,32 @@
+uuid: 975d3720-c045-4867-81fe-c7681e2fe4bc
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: g8NYKUrZF8tdRlZ3SH8cCfncz_O4y7HF5xIjNiM-bAM
+id: county_2027__black
+label: Black
+group: county_2027
+color_key: black
+hex: '#000000'
+weight: 17
+hidden: false
+shades:
+  dark:
+    - '#000000'
+    - '#000000'
+    - '#000000'
+    - '#000000'
+    - '#000000'
+    - '#000000'
+  light:
+    - '#1A1A1A'
+    - '#333333'
+    - '#4D4D4D'
+    - '#666666'
+    - '#808080'
+    - '#999999'
+shade_source: figma
+note: 'Figma Grey Scale. Park Explorer calls this scale Dark Gray (/400 = #333333 = light-2)'

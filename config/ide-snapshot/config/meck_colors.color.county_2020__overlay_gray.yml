@@ -1,0 +1,18 @@
+uuid: 990bbe95-02ad-473b-9ea0-335c3176a2a3
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+id: county_2020__overlay_gray
+label: 'Overlay Gray'
+group: county_2020
+color_key: overlay_gray
+hex: '#F5F5F6'
+weight: 13
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Current meck theme section background (color-overlay-gray).'

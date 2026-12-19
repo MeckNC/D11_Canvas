@@ -1,0 +1,21 @@
+uuid: b28b1bb9-3bea-44dd-a6f9-b46300e3476e
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.layout_builder__layout
+    - node.type.meck_historic_property
+  module:
+    - layout_builder
+id: node.meck_historic_property.layout_builder__layout
+field_name: layout_builder__layout
+entity_type: node
+bundle: meck_historic_property
+label: Layout
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: layout_section

@@ -1,0 +1,34 @@
+uuid: 50072993-8ced-400f-802e-ba21f0b4e12a
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+    - options
+active_version: 1e2e6b7440cd7ca5
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        columns:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: '2'
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions:
+        cards:
+          title: Cards
+          description: 'CTA card components.'
+label: 'CTA cards'
+id: sdc.meck_canvas.cta_cards
+provider: meck_canvas
+source: sdc
+source_local_id: 'meck_canvas:cta_cards'

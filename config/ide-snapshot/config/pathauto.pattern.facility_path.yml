@@ -1,0 +1,23 @@
+uuid: a2c28148-9e9a-448a-995a-efb95c7c905c
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.facility
+  module:
+    - node
+id: facility_path
+label: 'Facility path'
+type: 'canonical_entities:node'
+pattern: '/facility/[node:title]'
+selection_criteria:
+  0438004b-01f0-4732-bfab-8bc0ec554684:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      facility: facility
+selection_logic: and
+weight: -5
+relationships: {  }

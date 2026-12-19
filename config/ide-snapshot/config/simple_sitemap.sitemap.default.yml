@@ -1,0 +1,11 @@
+uuid: de5250bf-91da-471e-a166-dada37878ffa
+langcode: en
+status: true
+dependencies:
+  config:
+    - simple_sitemap.type.default_hreflang
+id: default
+label: Default
+description: null
+type: default_hreflang
+weight: 0

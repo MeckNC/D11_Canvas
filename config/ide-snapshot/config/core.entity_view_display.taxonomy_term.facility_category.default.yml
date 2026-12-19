@@ -1,0 +1,33 @@
+uuid: a861d9b2-4ad1-4f20-8c01-e4cb606cf6ee
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.facility_category.field_image
+    - taxonomy.vocabulary.facility_category
+  module:
+    - text
+id: taxonomy_term.facility_category.default
+targetEntityType: taxonomy_term
+bundle: facility_category
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  langcode: true
+  search_api_excerpt: true

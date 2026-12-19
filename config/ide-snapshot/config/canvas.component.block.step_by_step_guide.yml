@@ -1,0 +1,40 @@
+uuid: ad8bda25-3351-4bed-b9b8-5ce3958cd819
+langcode: en
+status: true
+dependencies:
+  module:
+    - step_by_step_guide
+active_version: 435677a5b3fe515a
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: step_by_step_guide
+        label: 'Step-by-step guide'
+        label_display: '0'
+        provider: step_by_step_guide
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          meta_time: ''
+          meta_cost: ''
+          meta_who: ''
+          layout: stepper
+          number_color: primary-color-purple
+          button_color: ''
+          show_done: false
+          remember_done: false
+          background: ''
+          steps: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Step-by-step guide'
+id: block.step_by_step_guide
+provider: step_by_step_guide
+source: block
+source_local_id: step_by_step_guide

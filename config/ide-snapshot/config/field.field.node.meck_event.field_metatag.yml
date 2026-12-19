@@ -1,0 +1,23 @@
+uuid: 107158da-5f46-515e-a533-ca3ac7e26d17
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_metatag
+    - node.type.meck_event
+  module:
+    - metatag
+_core:
+  default_config_hash: yRJx9pK9wqmcplgcb3nGUNgyqnmaAFwo8HcT3MHFUUM
+id: node.meck_event.field_metatag
+field_name: field_metatag
+entity_type: node
+bundle: meck_event
+label: Metatag
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: metatag

@@ -1,0 +1,33 @@
+uuid: a3f60081-8f19-4e8c-b690-432cf026449e
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - ai_translate
+_core:
+  default_config_hash: lb586EVHI6WS-Ia4BsvNy0ZYV9lPzGdOuJG9Y0qSDrA
+id: ai_translate
+label: 'AI Translation prompt'
+variables:
+  -
+    name: sourceLang
+    help_text: 'ID of source language'
+    required: false
+  -
+    name: sourceLangName
+    help_text: 'Name of source language'
+    required: false
+  -
+    name: destLang
+    help_text: 'ID of destination language'
+    required: false
+  -
+    name: destLangName
+    help_text: 'Name of destination language'
+    required: true
+  -
+    name: inputText
+    help_text: 'The input text to translate'
+    required: true
+tokens: {  }

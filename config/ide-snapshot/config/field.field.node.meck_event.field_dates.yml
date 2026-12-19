@@ -1,0 +1,26 @@
+uuid: 54ab6c2b-07df-54c2-9405-5cf265331da6
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_dates
+    - node.type.meck_event
+  module:
+    - datetime
+_core:
+  default_config_hash: icuqw7cGfl3Cc2WED8J0e6MqCJbb84T7_qiZ-IgDIY8
+id: node.meck_event.field_dates
+field_name: field_dates
+entity_type: node
+bundle: meck_event
+label: Dates
+description: ''
+required: false
+translatable: false
+default_value:
+  -
+    default_date_type: now
+    default_date: now
+default_value_callback: ''
+settings: {  }
+field_type: datetime

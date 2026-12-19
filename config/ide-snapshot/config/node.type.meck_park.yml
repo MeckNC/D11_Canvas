@@ -1,0 +1,35 @@
+uuid: a5a69c9a-28ce-4206-937e-49881276f241
+langcode: en
+status: true
+dependencies:
+  module:
+    - menu_ui
+    - scheduler
+third_party_settings:
+  menu_ui:
+    available_menus:
+      - main
+      - site-navigation
+    parent: 'site-navigation:'
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: true
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: true
+    unpublish_required: false
+    unpublish_revision: false
+_core:
+  default_config_hash: fZDZK5IOHFb0xes8ZDX02Mqb1eVGRxr-y8I-hPmZYKI
+name: 'Meck Park'
+type: meck_park
+description: 'A park, greenway or nature preserve (parkandrec.mecknc.gov only): address, hours, region, amenities and a Meck sections layout (Figma Park Details). Listed and filtered by the Meck Listing Filter (Parks).'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

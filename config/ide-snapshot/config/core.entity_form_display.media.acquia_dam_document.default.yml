@@ -1,0 +1,55 @@
+uuid: d4a60a55-2d35-4b7e-bf4d-0e520b33b0da
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.media.acquia_dam_document.field_acquiadam_asset_descrip
+    - media.type.acquia_dam_document
+  module:
+    - acquia_dam
+    - path
+_core:
+  default_config_hash: is9kkLF-i0cTftPrz_9t5TrBWz7p0PpLPZE0b_yXotM
+id: media.acquia_dam_document.default
+targetEntityType: media
+bundle: acquia_dam_document
+mode: default
+content:
+  acquia_dam_asset_id:
+    type: acquia_dam_asset_item
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 4
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  name:
+    type: string_textfield
+    weight: 5
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  acquia_dam_expiry_date: true
+  acquia_dam_managed_file: true
+  created: true
+  field_acquiadam_asset_descrip: true
+  publish_on: true
+  publish_state: true
+  status: true
+  uid: true
+  unpublish_on: true
+  unpublish_state: true

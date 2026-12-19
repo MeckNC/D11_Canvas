@@ -1,0 +1,26 @@
+uuid: 07f46b1c-ef21-4696-8652-6f015cef1870
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.event_listing
+  module:
+    - views
+active_version: 984146dd7a2834ef
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:event_listing-block_1'
+        label: 'Event listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Event listing'
+id: block.views_block.event_listing-block_1
+provider: views
+source: block
+source_local_id: 'views_block:event_listing-block_1'

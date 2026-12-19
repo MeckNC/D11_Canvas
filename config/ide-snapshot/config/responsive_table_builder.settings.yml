@@ -1,0 +1,75 @@
+_core:
+  default_config_hash: Sa36lxVZTPiNBTzkm7yW76GPqE6M93c3zbqX3d4W0kg
+allowed_formats:
+  - full_html
+header_styles:
+  primary-color-purple:
+    label: 'Purple, white text'
+    classes: bg-meckco-primary-color-purple
+    background: '#211746'
+    text: '#ffffff'
+    background_ref: county_2020/purple
+    text_ref: county_2020/white
+  secondary-color-logo-blue:
+    label: 'Logo blue, white text'
+    classes: bg-meckco-secondary-color-logo-blue
+    background: '#001e62'
+    text: '#ffffff'
+    background_ref: county_2020/logo_blue
+    text_ref: county_2020/white
+  primary-color-teal:
+    label: 'Teal, white text'
+    classes: bg-meckco-primary-color-teal
+    background: '#00768a'
+    text: '#ffffff'
+    background_ref: county_2020/teal
+    text_ref: county_2020/white
+  primary-color-poppy-red-adjusted:
+    label: 'Poppy red adjusted, white text'
+    classes: bg-meckco-primary-color-poppy-red-adjusted
+    background: '#d93838'
+    text: '#ffffff'
+    background_ref: county_2020/poppy_red_adjusted
+    text_ref: county_2020/white
+  color-faded-purple:
+    label: 'Faded purple, purple text'
+    classes: bg-meckco-color-faded-purple
+    background: '#f5f5fa'
+    text: '#211746'
+    background_ref: county_2020/faded_purple
+    text_ref: county_2020/purple
+  color-overlay-gray:
+    label: 'Overlay gray, dark text'
+    classes: bg-meckco-color-overlay-gray
+    background: '#f5f5f6'
+    text: '#333333'
+    background_ref: county_2020/overlay_gray
+    text_ref: county_2020/black
+  secondary-color-cool-gray:
+    label: 'Cool gray, dark text'
+    classes: bg-meckco-secondary-color-cool-gray
+    background: '#a1a1a4'
+    text: '#333333'
+    background_ref: county_2020/cool_grey
+    text_ref: county_2020/black
+  secondary-color-blue:
+    label: 'Blue, dark text'
+    classes: bg-meckco-secondary-color-blue
+    background: '#5aa3d2'
+    text: '#333333'
+    background_ref: county_2020/blue
+    text_ref: county_2020/black
+  secondary-color-gold:
+    label: 'Gold, dark text'
+    classes: bg-meckco-secondary-color-gold
+    background: '#c1962e'
+    text: '#333333'
+    background_ref: county_2020/gold
+    text_ref: county_2020/black
+  secondary-color-green:
+    label: 'Green, dark text'
+    classes: bg-meckco-secondary-color-green
+    background: '#b0d239'
+    text: '#333333'
+    background_ref: county_2020/green
+    text_ref: county_2020/black

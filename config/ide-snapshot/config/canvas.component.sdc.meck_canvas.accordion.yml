@@ -1,0 +1,94 @@
+uuid: 68ba9cf9-2147-426b-82ac-67f7bcd40af3
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+    - options
+active_version: 64c71f44bb05cf34
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        style:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: divider
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+        expand_all:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: false
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+        header_color:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: meck_canvas_color
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata: {  }
+        panel_color:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: meck_canvas_color
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions:
+        panels:
+          title: Panels
+          description: 'Accordion panel components.'
+  24789ca334787add:
+    settings:
+      prop_field_definitions:
+        style:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: divider
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+        expand_all:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: false
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions:
+        panels:
+          title: Panels
+          description: 'Accordion panel components.'
+label: Accordion
+id: sdc.meck_canvas.accordion
+provider: meck_canvas
+source: sdc
+source_local_id: 'meck_canvas:accordion'

@@ -1,0 +1,25 @@
+uuid: e07bf3ad-def0-59c0-9522-e3f20913f5ad
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_metatag
+    - node.type.meck_page
+  module:
+    - metatag
+_core:
+  default_config_hash: Wz5QHxLwyUlGaehmwxwBPCbKp7AUxTYnohkHGkR0TIk
+id: node.meck_page.field_metatag
+field_name: field_metatag
+entity_type: node
+bundle: meck_page
+label: Metatag
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 'a:1:{s:20:"schema_article_image";s:102:"a:2:{s:5:"@type";s:11:"ImageObject";s:3:"url";s:47:"[node:field_page_image:entity:image:entity:url]";}";}'
+default_value_callback: ''
+settings: {  }
+field_type: metatag

@@ -1,0 +1,100 @@
+uuid: a063fc2d-9646-4e15-b05e-39af1b13d062
+langcode: en
+status: false
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.page_content
+    - canvas.component.sdc.meck_canvas.page_part
+    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_two_column
+    - core.entity_view_mode.node.full
+    - field.field.node.meck_event.canvas_slot_content
+  module:
+    - options
+id: node.meck_event.full
+content_entity_type_id: node
+content_entity_type_bundle: meck_event
+content_entity_type_view_mode: full
+component_tree:
+  '0:column_one:0:14743b97-8ee1-4e1c-9dd7-c2f64af02101':
+    parent_uuid: eb2e30d5-6253-497c-b877-435ac196e9d5
+    slot: column_one
+    uuid: 14743b97-8ee1-4e1c-9dd7-c2f64af02101
+    component_id: sdc.meck_canvas.page_part
+    component_version: c31745911fb770a4
+    inputs:
+      part: event_banner
+  '0:eb2e30d5-6253-497c-b877-435ac196e9d5':
+    uuid: eb2e30d5-6253-497c-b877-435ac196e9d5
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: remove
+      spacing_inner: remove
+  '1:column_one:0:a8048e5e-fd4f-46e6-bca4-51f5ab74778e':
+    parent_uuid: fd121838-672c-413c-9f34-1cd7b7c63a66
+    slot: column_one
+    uuid: a8048e5e-fd4f-46e6-bca4-51f5ab74778e
+    component_id: sdc.meck_canvas.page_part
+    component_version: c31745911fb770a4
+    inputs:
+      part: event_info
+  '1:column_one:1:c7341954-46aa-47ec-a5e5-2ee4739e60a1':
+    parent_uuid: fd121838-672c-413c-9f34-1cd7b7c63a66
+    slot: column_one
+    uuid: c7341954-46aa-47ec-a5e5-2ee4739e60a1
+    component_id: sdc.meck_canvas.page_part
+    component_version: c31745911fb770a4
+    inputs:
+      part: about
+  '1:column_one:2:88e22ba6-1453-41d7-a72a-05f7378269e9':
+    parent_uuid: fd121838-672c-413c-9f34-1cd7b7c63a66
+    slot: column_one
+    uuid: 88e22ba6-1453-41d7-a72a-05f7378269e9
+    component_id: sdc.meck_canvas.page_part
+    component_version: c31745911fb770a4
+    inputs:
+      part: event_contacts
+  '1:column_two:0:d9459aeb-25b8-4d7c-b201-2d8cfc6bd913':
+    parent_uuid: fd121838-672c-413c-9f34-1cd7b7c63a66
+    slot: column_two
+    uuid: d9459aeb-25b8-4d7c-b201-2d8cfc6bd913
+    component_id: sdc.meck_canvas.page_part
+    component_version: c31745911fb770a4
+    inputs:
+      part: event_dates
+  '1:fd121838-672c-413c-9f34-1cd7b7c63a66':
+    uuid: fd121838-672c-413c-9f34-1cd7b7c63a66
+    component_id: sdc.meck_layouts.meck_two_column
+    component_version: 6ccfc4c39e0fbb4d
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+      columns: 67/33
+      gap: lg
+  '2:844b7a37-ceb8-4518-987e-0f61c96b6ca8':
+    uuid: 844b7a37-ceb8-4518-987e-0f61c96b6ca8
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: remove
+      spacing_inner: remove
+  '2:column_one:0:c7950c45-ee76-41fb-bd95-bbf4576c0c3e':
+    parent_uuid: 844b7a37-ceb8-4518-987e-0f61c96b6ca8
+    slot: column_one
+    uuid: c7950c45-ee76-41fb-bd95-bbf4576c0c3e
+    component_id: sdc.meck_canvas.page_part
+    component_version: c31745911fb770a4
+    inputs:
+      part: event_related
+  '3:b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001':
+    uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001
+    component_id: sdc.meck_canvas.page_content
+    component_version: fe7850f438aa245b
+    inputs: {  }
+exposed_slots:
+  canvas_slot_content:
+    component_uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001
+    slot_name: content
+    label: 'Page content'
+page_variant: null

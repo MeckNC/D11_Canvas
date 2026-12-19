@@ -1,0 +1,21 @@
+uuid: 99040487-da34-4268-8e72-5101b92e74fc
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_official_note
+    - node.type.ordinance
+_core:
+  default_config_hash: Aw8GXyWV7ypkLMQcrMqA4FOhkWnp5RevZkB-tXLeNw4
+id: node.ordinance.field_ord_official_note
+field_name: field_ord_official_note
+entity_type: node
+bundle: ordinance
+label: 'Official version note'
+description: 'Shown in the Official version notice at the top of the ordinance page. Leave blank to use the site-wide default (Configuration > Content authoring > Ordinance settings).'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

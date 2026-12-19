@@ -1,0 +1,26 @@
+uuid: 585699dd-4293-5f78-8e40-9bdbf3a43206
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_details
+    - node.type.meck_facility
+  module:
+    - text_with_summary
+_core:
+  default_config_hash: H4z_gm9syH8WCEP1btTTUK20PGUTQwG9vUOCjO3eygs
+id: node.meck_facility.field_details
+field_name: field_details
+entity_type: node
+bundle: meck_facility
+label: Details
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  display_summary: false
+  required_summary: false
+  allowed_formats: {  }
+field_type: text_with_summary

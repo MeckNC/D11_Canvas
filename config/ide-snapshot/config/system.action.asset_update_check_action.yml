@@ -1,0 +1,13 @@
+uuid: 4c416e7d-0a5f-4f22-884f-4397efdd2bda
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+_core:
+  default_config_hash: ZYOIsNJCY1QcYbhx39_6eAyaaao23i0-4hlVAFmgyX0
+id: asset_update_check_action
+label: 'Check for asset update'
+type: media
+plugin: asset_update_check_action
+configuration: {  }

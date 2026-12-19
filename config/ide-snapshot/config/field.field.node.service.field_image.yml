@@ -1,0 +1,29 @@
+uuid: c5f8fc3e-cc5d-41df-9fc2-44498a4ae36c
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_image
+    - media.type.acquia_dam_image
+    - node.type.service
+id: node.service.field_image
+field_name: field_image
+entity_type: node
+bundle: service
+label: Image
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      acquia_dam_image: acquia_dam_image
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: acquia_dam_image
+field_type: entity_reference

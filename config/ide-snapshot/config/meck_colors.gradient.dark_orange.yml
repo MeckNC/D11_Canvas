@@ -1,0 +1,11 @@
+uuid: a43f8966-626e-4ca1-90d9-26b1a438d3b1
+langcode: en
+status: true
+dependencies: {  }
+id: dark_orange
+label: 'Dark Orange'
+css: 'linear-gradient(84deg,#9C472A 32.86%,rgba(156,71,42,.5) 56.51%,rgba(156,71,42,0) 74.29%), linear-gradient(114deg,#30170F 44.03%,rgba(48,23,15,0) 57.71%)'
+css_mobile: 'linear-gradient(252deg,rgba(178,82,49,0) 43.83%,#B25231 91.41%)'
+weight: 5
+hidden: false
+note: 'Approved Hero gradients (Dec. 2, 2026): desktop (left side; the right side is mirrored in code) and mobile.'

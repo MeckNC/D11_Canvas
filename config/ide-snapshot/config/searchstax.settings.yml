@@ -1,0 +1,18 @@
+_core:
+  default_config_hash: jv08WrJS94ue1MGp36tk5h0Aqdk8NyK9XxiRFGZ_apo
+analytics_url: 'https://app.searchstax.com'
+discard_parameters:
+  - highlight
+  - keys
+  - spellcheck
+eu_cookie_compliance:
+  enabled: true
+flood_protection:
+  enabled: true
+  search_limit: 15
+  search_window: 10
+  update_limit: 50
+  update_window: 60
+js_version: '3'
+searches_via_searchstudio: true
+untracked_roles: {  }

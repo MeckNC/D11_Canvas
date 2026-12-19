@@ -1,0 +1,11 @@
+uuid: a6ce49f7-0482-4b9f-8c08-3baf73ddf536
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.hero_with_textbox
+label: 'Hero with textbox'
+description: ''
+targetEntityType: media
+cache: true

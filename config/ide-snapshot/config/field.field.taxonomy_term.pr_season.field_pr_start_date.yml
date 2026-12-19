@@ -1,0 +1,23 @@
+uuid: a44a192f-a10a-422a-a14e-3d1dee399f19
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_start_date
+    - taxonomy.vocabulary.pr_season
+  module:
+    - datetime
+_core:
+  default_config_hash: 6_IFgSj84fJgm9s91TSg8vx1gVt1UUY4gqy6RdoR_ZA
+id: taxonomy_term.pr_season.field_pr_start_date
+field_name: field_pr_start_date
+entity_type: taxonomy_term
+bundle: pr_season
+label: 'Start date'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

@@ -1,0 +1,66 @@
+uuid: e688c2c2-1ec5-43b7-808d-90186caccf83
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_footer_blocks
+active_version: 5472519a0fde9440
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        name:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: 'Mecklenburg County Government'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        phone:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: 980-314-3786
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        phone_href:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: 'tel:9803143786'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        email:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: info@mecknc.gov
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Meck contact info'
+id: sdc.meck_footer_blocks.meck_contact_info
+provider: meck_footer_blocks
+source: sdc
+source_local_id: 'meck_footer_blocks:meck_contact_info'

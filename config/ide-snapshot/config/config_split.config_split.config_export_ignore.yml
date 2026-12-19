@@ -1,0 +1,28 @@
+uuid: 11641a76-8603-479e-ad27-bd3a084e8eed
+langcode: en
+status: true
+dependencies: {  }
+id: config_export_ignore
+label: 'Config Export Ignore'
+description: 'This allows excluding configs from being exported to disk.'
+weight: -99
+stackable: false
+no_patching: false
+storage: database
+folder: ''
+module: {  }
+theme: {  }
+complete_list:
+  - core.menu.static_menu_link_overrides
+  - system.site
+  - 'acquia_connector.*'
+  - media.type.imageuuid
+  - crop.type.focal_pointuuid
+  - 'meck_search.*'
+  - 'webform.webform.*'
+  - 'webform.webform_options.*'
+  - 'block.*'
+  - google_tag.container.mecklenburg_county_d9.include_environment
+  - google_tag.container.mecklenburg_county_d9.environment_id
+  - google_tag.container.mecklenburg_county_d9.environment_token
+partial_list: {  }

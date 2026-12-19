@@ -1,0 +1,256 @@
+uuid: 46d4f27e-11f5-4a50-90b7-4a882c9c7440
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.full_html
+  module:
+    - ckeditor5
+format: full_html
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - style
+      - bold
+      - italic
+      - underline
+      - superscript
+      - subscript
+      - heading
+      - codeBlock
+      - alignment
+      - '|'
+      - insertTable
+      - link
+      - '|'
+      - bulletedList
+      - numberedList
+      - '|'
+      - drupalMedia
+      - '|'
+      - sourceEditing
+      - '|'
+      - checkStyle
+  plugins:
+    ckeditor5_alignment:
+      enabled_alignments:
+        - center
+        - justify
+        - left
+        - right
+    ckeditor5_codeBlock:
+      languages:
+        -
+          label: 'Plain text'
+          language: plaintext
+        -
+          label: C
+          language: c
+        -
+          label: 'C#'
+          language: cs
+        -
+          label: C++
+          language: cpp
+        -
+          label: CSS
+          language: css
+        -
+          label: Diff
+          language: diff
+        -
+          label: HTML
+          language: html
+        -
+          label: Java
+          language: java
+        -
+          label: JavaScript
+          language: javascript
+        -
+          label: PHP
+          language: php
+        -
+          label: Python
+          language: python
+        -
+          label: Ruby
+          language: ruby
+        -
+          label: TypeScript
+          language: typescript
+        -
+          label: XML
+          language: xml
+    ckeditor5_heading:
+      enabled_headings:
+        - heading2
+        - heading3
+        - heading4
+        - heading5
+        - heading6
+    ckeditor5_list:
+      properties:
+        reversed: false
+        startIndex: true
+        styles: true
+      multiBlock: true
+    ckeditor5_sourceEditing:
+      allowed_tags: {  }
+    ckeditor5_style:
+      styles:
+        -
+          label: 'Stat text'
+          element: '<p class="meckco-stat-text">'
+        -
+          label: 'Stat subtext'
+          element: '<p class="meckco-stat-subtext">'
+        -
+          label: 'H2 bar: Navy (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-navy">'
+        -
+          label: 'H2 bar: Bright Blue (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-bright-blue">'
+        -
+          label: 'H2 bar: County Dark Blue (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-county-dark-blue">'
+        -
+          label: 'H2 bar: Teal (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-teal">'
+        -
+          label: 'H2 bar: Light Orange (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-light-orange">'
+        -
+          label: 'H2 bar: Lime Green (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-lime-green">'
+        -
+          label: 'H2 bar: Gold (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-gold">'
+        -
+          label: 'H2 bar: Periwinkle (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-periwinkle">'
+        -
+          label: 'H2 bar: Dark Teal (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-dark-teal">'
+        -
+          label: 'H2 bar: Burgundy (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-burgundy">'
+        -
+          label: 'H2 bar: County Blue (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-county-blue">'
+        -
+          label: 'H2 bar: Purple (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-purple">'
+        -
+          label: 'H2 bar: Amber (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-amber">'
+        -
+          label: 'H2 bar: Midnight Navy (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-midnight-navy">'
+        -
+          label: 'H2 bar: Light Turquoise (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-light-turquoise">'
+        -
+          label: 'H2 bar: Blush (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-blush">'
+        -
+          label: 'H2 bar: Green (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-green">'
+        -
+          label: 'H2 bar: Black (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-black">'
+        -
+          label: 'H2 bar: White (County 2027)'
+          element: '<h2 class="meck-bar-county-2027-white">'
+        -
+          label: 'H2 bar: Park Green (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-park-green">'
+        -
+          label: 'H2 bar: County Dark Blue 200 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-county-dark-blue-200">'
+        -
+          label: 'H2 bar: County Dark Blue 400 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-county-dark-blue-400">'
+        -
+          label: 'H2 bar: County Blue 50 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-county-blue-50">'
+        -
+          label: 'H2 bar: Bright Blue 300 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-bright-blue-300">'
+        -
+          label: 'H2 bar: Blue 50 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-blue-50">'
+        -
+          label: 'H2 bar: Light Orange Darker (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-light-orange-darker">'
+        -
+          label: 'H2 bar: Light Turquoise 200 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-light-turquoise-200">'
+        -
+          label: 'H2 bar: Light Turquoise 50 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-light-turquoise-50">'
+        -
+          label: 'H2 bar: County Blue 600 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-county-blue-600">'
+        -
+          label: 'H2 bar: Dark Gray 400 (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-dark-gray-400">'
+        -
+          label: 'H2 bar: Dark (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-dark">'
+        -
+          label: 'H2 bar: White (Park and Rec)'
+          element: '<h2 class="meck-bar-park-and-rec-white">'
+        -
+          label: 'H2 bar: Teal (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-teal">'
+        -
+          label: 'H2 bar: Poppy Red (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-poppy-red">'
+        -
+          label: 'H2 bar: Purple (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-purple">'
+        -
+          label: 'H2 bar: Dark Grey (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-dark-grey">'
+        -
+          label: 'H2 bar: Cool Grey (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-cool-grey">'
+        -
+          label: 'H2 bar: Gold (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-gold">'
+        -
+          label: 'H2 bar: Blue (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-blue">'
+        -
+          label: 'H2 bar: Green (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-green">'
+        -
+          label: 'H2 bar: Poppy Red (adjusted) (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-poppy-red-adjusted">'
+        -
+          label: 'H2 bar: Logo Blue (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-logo-blue">'
+        -
+          label: 'H2 bar: Black (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-black">'
+        -
+          label: 'H2 bar: White (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-white">'
+        -
+          label: 'H2 bar: Faded Purple (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-faded-purple">'
+        -
+          label: 'H2 bar: Overlay Gray (County 2020)'
+          element: '<h2 class="meck-bar-county-2020-overlay-gray">'
+        -
+          label: 'H2 bar: none'
+          element: '<h2 class="meck-bar-none">'
+    linkit_extension:
+      linkit_enabled: true
+      linkit_profile: default
+    media_media:
+      allow_view_mode_override: false
+image_upload:
+  status: false

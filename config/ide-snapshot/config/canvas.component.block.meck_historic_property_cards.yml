@@ -1,0 +1,89 @@
+uuid: d247d6b7-34c8-48b9-9856-b537a133e720
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_historic_property_cards
+active_version: e2b012c3bc9783bc
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_historic_property_cards
+        label: 'Historic property cards'
+        label_display: '0'
+        provider: meck_historic_property_cards
+        title: ''
+        title_tag: '2'
+        title_tag_style: ''
+        card_title_tag: '3'
+        card_title_tag_style: ''
+        layout: list
+        columns: 3
+        limit: 6
+        display_images: false
+        default_image: ''
+        accent: county_2027/county_blue
+        service_types: {  }
+        program_types: {  }
+        age_groups: {  }
+        facilities: {  }
+        locations: {  }
+        departments: {  }
+        group_by: none
+        group_title_tag: '2'
+        group_title_tag_style: ''
+        show_department_description: false
+        show_department_image: false
+        department_colors: {  }
+        summary: short
+        show_facilities: false
+        link_title: ''
+        link_url: ''
+        source: filters
+        rows: {  }
+    fallback_metadata:
+      slot_definitions: null
+  f11f0548c86edec2:
+    settings:
+      default_settings:
+        id: meck_historic_property_cards
+        label: 'Meck Historic Property Cards'
+        label_display: '0'
+        provider: meck_historic_property_cards
+        title: ''
+        title_tag: '2'
+        title_tag_style: ''
+        card_title_tag: '3'
+        card_title_tag_style: ''
+        layout: list
+        columns: 3
+        limit: 6
+        display_images: false
+        default_image: ''
+        accent: county_2027/county_blue
+        service_types: {  }
+        program_types: {  }
+        age_groups: {  }
+        facilities: {  }
+        locations: {  }
+        departments: {  }
+        group_by: none
+        group_title_tag: '2'
+        group_title_tag_style: ''
+        show_department_description: false
+        show_department_image: false
+        department_colors: {  }
+        summary: short
+        show_facilities: false
+        link_title: ''
+        link_url: ''
+        source: filters
+        rows: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Historic property cards'
+id: block.meck_historic_property_cards
+provider: meck_historic_property_cards
+source: block
+source_local_id: meck_historic_property_cards

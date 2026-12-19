@@ -1,0 +1,41 @@
+uuid: 5fca2e81-d1d1-44a3-9b71-e840ec3266e2
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.webmaster
+    - workflows.workflow.editorial
+  module:
+    - acquia_cms_common
+third_party_settings:
+  acquia_cms_common:
+    workflow_id: editorial
+    workflow_transitions:
+      - archive
+_core:
+  default_config_hash: ApPzQz6TxHsEpIvQq-muapKfFetDX6-E09005aLVB_o
+id: to_archived
+label: Archived
+format: plain_text
+subject: '[node:title] State Changed - Archived'
+recipient_types:
+  last_revision_author:
+    id: last_revision_author
+    provider: workbench_email
+    status: true
+    settings: {  }
+  role:
+    id: role
+    provider: workbench_email
+    status: true
+    settings:
+      roles:
+        webmaster: webmaster
+bundles: {  }
+body:
+  value: '<p>[node:title] has been archived.</p>'
+  format: plain_text
+replyTo: ''
+transitions:
+  editorial:
+    archive: archive

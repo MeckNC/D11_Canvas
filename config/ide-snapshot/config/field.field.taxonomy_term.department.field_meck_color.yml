@@ -1,0 +1,19 @@
+uuid: cd838ddb-072c-463c-9b55-2529ff1187de
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_meck_color
+    - taxonomy.vocabulary.department
+id: taxonomy_term.department.field_meck_color
+field_name: field_meck_color
+entity_type: taxonomy_term
+bundle: department
+label: 'Department color'
+description: "The color of this department's heading bar and card accent lines in Meck Services Cards (a Meck palette color). Imported from www's highlight color."
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

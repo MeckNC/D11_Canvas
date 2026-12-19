@@ -1,0 +1,21 @@
+uuid: 3848a09d-c69c-4b27-8199-9d82bf9326a7
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_service_locations
+    - node
+_core:
+  default_config_hash: gdexlzZZtqPyEcKQEXk_e1NdZxJUE7HeJFdjWxVRGtM
+id: node.field_meck_locations
+field_name: field_meck_locations
+entity_type: node
+type: meck_service_location
+settings: {  }
+module: meck_service_locations
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

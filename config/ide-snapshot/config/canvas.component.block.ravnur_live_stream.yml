@@ -1,0 +1,78 @@
+uuid: db09495d-5880-42ac-b0ad-299a50c20564
+langcode: en
+status: true
+dependencies:
+  module:
+    - ravnur_live_stream
+active_version: 443a504c546b57f6
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: ravnur_live_stream
+        label: 'Ravnur live stream'
+        label_display: '0'
+        provider: ravnur_live_stream
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        stream:
+          heading: ''
+          heading_level: h2
+          description: ''
+          badge: none
+          badge_text: ''
+          schedule: ''
+          layout: media_right
+          style: ''
+          text_color: ''
+          accent_color: ''
+          corners: rounded
+          poster_uuid: ''
+          past_show: true
+          past_label: 'Watch Past BOCC Meetings'
+          past_url: ''
+          new_window: false
+          player_page_url: ''
+          agenda_label: 'Meeting agendas'
+          agenda_url: ''
+          past_style: primary
+          past_color: ''
+          window_style: secondary
+          window_color: ''
+          agenda_style: secondary
+          agenda_color: ''
+          play_color: ''
+          text_alt_label: ''
+          text_alt_url: ''
+          skip_link: true
+          countdown: true
+          allowfullscreen: true
+          cc_badge: true
+          es_host: ''
+          es_kind: ''
+          es_id: ''
+          es_title: ''
+          es_player_page_url: ''
+          popout: false
+          theater: false
+          live_status: false
+          status_channel: ''
+          player: inline
+          close_style: secondary_dark_bg
+          close_color: ''
+          host: ''
+          kind: ''
+          stream_id: ''
+          title: ''
+          captions_live: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'Ravnur live stream'
+id: block.ravnur_live_stream
+provider: ravnur_live_stream
+source: block
+source_local_id: ravnur_live_stream

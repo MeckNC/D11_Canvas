@@ -1,0 +1,12 @@
+uuid: f9610ff7-0201-48a8-a013-637104767f0d
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meck_service_locations
+name: Facilities
+vid: meck_facilities
+description: 'County buildings and places where services are offered. Kept on County (www) and followed by every site; services pick from it in "Where offered".'
+weight: 0
+new_revision: false

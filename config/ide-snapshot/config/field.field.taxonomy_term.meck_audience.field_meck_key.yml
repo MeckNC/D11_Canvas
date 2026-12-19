@@ -1,0 +1,21 @@
+uuid: 0f7c265c-6697-4220-bc08-85f88a1aa5e5
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_meck_key
+    - taxonomy.vocabulary.meck_audience
+_core:
+  default_config_hash: NznySD8CcjvQA9G-tgSxoAGX_ZWcBxyc8VQZOMeb1fM
+id: taxonomy_term.meck_audience.field_meck_key
+field_name: field_meck_key
+entity_type: taxonomy_term
+bundle: meck_audience
+label: Key
+description: 'The fixed key from Appearance > Meck Service Categories; the same on every county site.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

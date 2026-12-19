@@ -1,0 +1,60 @@
+uuid: 3efae03f-6bc0-4000-a09c-b5f17e5c5499
+langcode: en
+status: true
+dependencies:
+  module:
+    - location_map_card
+active_version: df2c792a8dbcbfb5
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: location_map_card
+        label: 'Location and map card'
+        label_display: '0'
+        provider: location_map_card
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          name: ''
+          street: ''
+          city: ''
+          destination: ''
+          directions_text: 'Get directions'
+          directions_new_tab: true
+          hours: {  }
+          hours_notes: ''
+          hours_more_url: ''
+          phone: ''
+          email: ''
+          contact_more_text: ''
+          contact_more_url: ''
+          map_type: ''
+          map_from: address
+          map_zoom: ''
+          map_click_to_load: false
+          map_image: ''
+          map_alt: media
+          map_alt_text: ''
+          map_description: ''
+          layout: left
+          parking: ''
+          routes: ''
+          transit: ''
+          transit_link_text: 'Plan a trip on CATS'
+          transit_link_url: ''
+          accessibility: ''
+          button_color: ''
+          background: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Location and map card'
+id: block.location_map_card
+provider: location_map_card
+source: block
+source_local_id: location_map_card

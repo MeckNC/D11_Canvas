@@ -1,0 +1,21 @@
+uuid: 0367e6fd-9d28-437a-9044-ddef315bff04
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_hours
+    - node.type.meck_park
+_core:
+  default_config_hash: ru4zd5I5GZGCNCowMSDEXhRjWQFP-eM-mBDaaEcrvjA
+id: node.meck_park.field_park_hours
+field_name: field_park_hours
+entity_type: node
+bundle: meck_park
+label: Hours
+description: 'For example: Daily, 7 a.m. to sunset.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

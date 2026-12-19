@@ -1,0 +1,59 @@
+uuid: 8bae9486-8e92-4239-a0c6-aeabef0a806d
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_services_hero
+active_version: b5b574ed6b7829a3
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_services_hero
+        label: 'Services hero'
+        label_display: '0'
+        provider: meck_services_hero
+        eyebrow: ''
+        headline: ''
+        heading_tag: h2
+        heading_display: ''
+        lead: ''
+        link_text: ''
+        link_url: ''
+        icon:
+          icon: ''
+          style: solid
+        media_uuid: ''
+        decorative: false
+        alt: ''
+        background: county_2027/white
+    fallback_metadata:
+      slot_definitions: null
+  33014db6ab56f24f:
+    settings:
+      default_settings:
+        id: meck_services_hero
+        label: 'Meck services hero'
+        label_display: '0'
+        provider: meck_services_hero
+        eyebrow: ''
+        headline: ''
+        heading_tag: h2
+        heading_display: ''
+        lead: ''
+        link_text: ''
+        link_url: ''
+        icon:
+          icon: ''
+          style: solid
+        media_uuid: ''
+        decorative: false
+        alt: ''
+        background: county_2027/white
+    fallback_metadata:
+      slot_definitions: null
+label: 'Services hero'
+id: block.meck_services_hero
+provider: meck_services_hero
+source: block
+source_local_id: meck_services_hero

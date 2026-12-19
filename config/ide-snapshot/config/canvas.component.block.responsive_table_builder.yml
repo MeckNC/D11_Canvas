@@ -1,0 +1,30 @@
+uuid: ff9dd15c-ad0b-411d-9c1b-c99c4cc3e236
+langcode: en
+status: true
+dependencies:
+  module:
+    - responsive_table_builder
+active_version: 2629d4c309e87338
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: responsive_table_builder
+        label: 'Responsive Table Builder (table)'
+        label_display: '0'
+        provider: responsive_table_builder
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        table: {  }
+        width: full
+    fallback_metadata:
+      slot_definitions: null
+label: 'Responsive Table Builder (table)'
+id: block.responsive_table_builder
+provider: responsive_table_builder
+source: block
+source_local_id: responsive_table_builder

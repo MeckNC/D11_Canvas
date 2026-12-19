@@ -1,0 +1,23 @@
+uuid: 29c04fd1-3f25-5e32-a713-6087e46b9504
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_summary
+    - node.type.meck_news
+  module:
+    - text
+_core:
+  default_config_hash: AfP5ivt_y99sA1pDclZCSiolHmI_UUi8YY6Q9m8aLSc
+id: node.meck_news.field_summary
+field_name: field_summary
+entity_type: node
+bundle: meck_news
+label: Summary
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

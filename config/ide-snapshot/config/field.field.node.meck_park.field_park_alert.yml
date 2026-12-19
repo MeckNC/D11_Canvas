@@ -1,0 +1,24 @@
+uuid: c6bb6307-0350-4324-ab29-43f82d47434f
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_alert
+    - node.type.meck_park
+  module:
+    - text
+_core:
+  default_config_hash: 9oSCHj_JiZTkp1zKok_GBz2Tpu34XHJOh7oLX7fTBJY
+id: node.meck_park.field_park_alert
+field_name: field_park_alert
+entity_type: node
+bundle: meck_park
+label: Alert
+description: 'Optional notice shown at the top of the page, for example a closure or renovation.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

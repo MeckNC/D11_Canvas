@@ -1,0 +1,18 @@
+uuid: 6ba73dca-92a6-4431-945e-71527bda979d
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+id: county_2020__logo_blue
+label: 'Logo Blue'
+group: county_2020
+color_key: logo_blue
+hex: '#001E62'
+weight: 9
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Current meck theme color (secondary-color-logo-blue). Same hex as County 2027 Navy.'

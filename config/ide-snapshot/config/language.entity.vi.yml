@@ -1,0 +1,9 @@
+uuid: d4b2b3a8-baa4-4e50-acc1-45480c3d0f11
+langcode: en
+status: true
+dependencies: {  }
+id: vi
+label: 'Tiếng Việt'
+direction: ltr
+weight: 2
+locked: false

@@ -1,0 +1,21 @@
+uuid: bf99ce40-7cdb-410e-80bd-029a4921cc29
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_designation_date
+    - node.type.meck_historic_property
+  module:
+    - datetime
+id: node.meck_historic_property.field_designation_date
+field_name: field_designation_date
+entity_type: node
+bundle: meck_historic_property
+label: 'Designation date'
+description: 'The date the property was designated a historic landmark.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

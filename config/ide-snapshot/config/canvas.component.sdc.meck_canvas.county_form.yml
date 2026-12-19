@@ -1,0 +1,31 @@
+uuid: 298ed3cc-32ef-48c9-939b-fffe7b4a108f
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+active_version: 1b957fb589affa0b
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        form_id:
+          required: true
+          field_type: integer
+          field_storage_settings: {  }
+          field_instance_settings:
+            min: 1
+            max: null
+          field_widget: number
+          default_value:
+            -
+              value: 3
+          expression: ℹ︎integer␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'County form'
+id: sdc.meck_canvas.county_form
+provider: meck_canvas
+source: sdc
+source_local_id: 'meck_canvas:county_form'

@@ -1,0 +1,32 @@
+uuid: 8a5995bc-42a1-493b-a69f-0c50632d590c
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: s8FF0e3c2_xH6kEh-VGl47mM5Ptseu1nr5GN962J42A
+id: county_2027__county_dark_blue
+label: 'County Dark Blue'
+group: county_2027
+color_key: county_dark_blue
+hex: '#213F7D'
+weight: 2
+hidden: false
+shades:
+  dark:
+    - '#1E3971'
+    - '#1A3264'
+    - '#172C58'
+    - '#14264B'
+    - '#11203F'
+    - '#0D1932'
+  light:
+    - '#37528A'
+    - '#4D6597'
+    - '#6479A4'
+    - '#7A8CB1'
+    - '#909FBE'
+    - '#A6B2CB'
+shade_source: figma
+note: 'Park Explorer: Colors/Secondary/County Dark Blue (its /200 #172C58 is this dark-3) (3/23 new blues)'

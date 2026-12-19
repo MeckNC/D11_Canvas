@@ -1,0 +1,21 @@
+uuid: 3026e563-4485-4bac-8ba9-a17d4a24fd13
+langcode: en
+status: true
+dependencies:
+  module:
+    - link
+    - node
+_core:
+  default_config_hash: g9xmiCdYVgdxsXpknMdcWVLO0sVmVjpufDpgltIm_oQ
+id: node.field_park_reserve
+field_name: field_park_reserve
+entity_type: node
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 3
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

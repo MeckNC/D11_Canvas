@@ -1,0 +1,32 @@
+uuid: c499211e-2079-46a3-af2a-4ad7cb635701
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: '-SzWGI8TaTWKR5Q0RY8yVIWu183WZayNcnwKWIhOvT8'
+id: park_and_rec__light_turquoise_200
+label: 'Light Turquoise 200'
+group: park_and_rec
+color_key: light_turquoise_200
+hex: '#94CAD2'
+weight: 7
+hidden: false
+shades:
+  dark:
+    - '#85B6BD'
+    - '#76A2A8'
+    - '#688D93'
+    - '#59797E'
+    - '#4A6569'
+    - '#3B5154'
+  light:
+    - '#9FCFD7'
+    - '#A9D5DB'
+    - '#B4DAE0'
+    - '#BFDFE4'
+    - '#CAE5E9'
+    - '#D4EAED'
+shade_source: generated
+note: 'Park Explorer: Colors/Tertiary/Light Turquoise/200'

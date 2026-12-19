@@ -1,0 +1,11 @@
+uuid: 1038dbc7-93c2-4b3e-a529-fd2ead816485
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: GedC_riA-046ZwdNbKa23k7ti36G1Qis8thT1tPwQTE
+name: 'Park regions'
+vid: meck_park_region
+description: 'Part of the county a park is in (North, Central, South). Used for the Region filter.'
+weight: 0
+new_revision: false

@@ -1,0 +1,9 @@
+uuid: 3474e165-bfff-4144-a569-297c0eef6f5e
+langcode: en
+status: true
+dependencies: {  }
+id: gu
+label: ગુજરાતી
+direction: ltr
+weight: 12
+locked: false

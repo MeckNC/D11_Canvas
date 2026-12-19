@@ -1,0 +1,5 @@
+_core:
+  default_config_hash: X63bkM--qFMwXPE3jx4QUHdO9vLXiyx7-6qKXVx5oyg
+max_cards: 12
+allow_count_up: true
+default_accent: primary-color-purple

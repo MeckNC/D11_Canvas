@@ -1,0 +1,23 @@
+uuid: 28419d78-ef1c-45ae-ab20-d7062758f19b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_exclude_from_search
+    - node.type.facility
+  module:
+    - search_api_exclude_entity
+id: node.facility.field_exclude_from_search
+field_name: field_exclude_from_search
+entity_type: node
+bundle: facility
+label: 'Exclude from Search'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: false
+default_value_callback: ''
+settings: {  }
+field_type: search_api_exclude_entity

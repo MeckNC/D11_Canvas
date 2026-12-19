@@ -1,0 +1,24 @@
+uuid: 51d6a6ce-b9ac-4480-9fd0-05f32ef4a488
+langcode: en
+status: false
+dependencies:
+  config:
+    - facets.facet.program_type
+  module:
+    - facets
+active_version: a9ef61ef879377c1
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'facet_block:program_type'
+        label: 'Program Type'
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+label: 'Program Type'
+id: block.facet_block.program_type
+provider: facets
+source: block
+source_local_id: 'facet_block:program_type'

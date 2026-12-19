@@ -1,0 +1,33 @@
+uuid: ee933f78-f326-53d0-bb53-8c716a66363b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_datetime
+    - node.type.meck_event
+  module:
+    - smart_date
+    - smart_date_recur
+third_party_settings:
+  smart_date_recur:
+    allow_recurring: true
+    month_limit: 12
+_core:
+  default_config_hash: jjeCz9u5STNTddNN5nO_tOhRkXOU10wN-0QB4cYizOo
+id: node.meck_event.field_event_datetime
+field_name: field_event_datetime
+entity_type: node
+bundle: meck_event
+label: 'Event datetime'
+description: ''
+required: false
+translatable: false
+default_value:
+  -
+    default_duration: 60
+    default_duration_increments: "30\r\n60|1 hour\r\n90\r\n120|2 hours\r\ncustom"
+    default_date_type: now
+    default_date: ''
+default_value_callback: ''
+settings: {  }
+field_type: smartdate

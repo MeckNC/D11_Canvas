@@ -1,0 +1,31 @@
+uuid: a75a6615-44ce-4e39-8e1c-83aab90d739a
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_amenities
+    - node.type.meck_park
+    - taxonomy.vocabulary.meck_park_amenity
+_core:
+  default_config_hash: w06Y26Gp7AkqUHwbLTAAyi2KnjdaunG1AXgAjUVdZlo
+id: node.meck_park.field_park_amenities
+field_name: field_park_amenities
+entity_type: node
+bundle: meck_park
+label: Amenities
+description: 'Everything the park has. Each shows with its icon on park cards and in the All Amenities list, and is a filter on Park Search.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_park_amenity: meck_park_amenity
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

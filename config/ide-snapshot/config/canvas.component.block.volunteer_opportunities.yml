@@ -1,0 +1,42 @@
+uuid: 1a77e4b4-2721-45d7-af91-cf405142b782
+langcode: en
+status: true
+dependencies:
+  module:
+    - volunteer_opportunities
+active_version: bb1abd3f22ef47f1
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: volunteer_opportunities
+        label: 'Volunteer opportunities'
+        label_display: '0'
+        provider: volunteer_opportunities
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          show_filter: true
+          filter_label: 'Filter by category'
+          columns: '3'
+          when_full: waitlist
+          signup_text: 'Sign up'
+          waitlist_text: 'Join waitlist'
+          hide_past: true
+          empty_text: 'There are no volunteer opportunities right now. Check back soon.'
+          accent: primary-color-purple
+          button_color: ''
+          background: ''
+          items: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Volunteer opportunities'
+id: block.volunteer_opportunities
+provider: volunteer_opportunities
+source: block
+source_local_id: volunteer_opportunities

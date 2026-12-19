@@ -1,0 +1,9 @@
+uuid: d95ef179-237b-4581-b6a2-066ef2a1ef47
+langcode: en
+status: true
+dependencies: {  }
+name: 'Historic neighborhoods'
+vid: meck_historic_neighborhood
+description: 'Neighborhoods and towns from the county GIS Local Historic Property layer, a finer grouping than Region.'
+weight: 0
+new_revision: false

@@ -1,0 +1,22 @@
+uuid: fcf59f92-0730-44fe-9791-902d35705258
+langcode: en
+status: true
+dependencies:
+  module:
+    - lb_plus
+active_version: 99c9ffbd1908e1ea
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: color_block
+        label: 'Color block'
+        label_display: '0'
+        provider: lb_plus
+    fallback_metadata:
+      slot_definitions: null
+label: 'Color block'
+id: block.color_block
+provider: lb_plus
+source: block
+source_local_id: color_block

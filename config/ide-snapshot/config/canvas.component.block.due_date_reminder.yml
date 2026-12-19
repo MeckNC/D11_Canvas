@@ -1,0 +1,40 @@
+uuid: 5d5bf772-2de2-480a-b74d-c3b73bdb3c10
+langcode: en
+status: true
+dependencies:
+  module:
+    - due_date_reminder
+active_version: 42c0b4b317882a90
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: due_date_reminder
+        label: 'Due date reminder'
+        label_display: '0'
+        provider: due_date_reminder
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          layout: card
+          color: primary-color-purple
+          show_list: true
+          list_max: '4'
+          list_heading: 'Coming up'
+          late_label: "What if I'm late?"
+          empty_text: "There are no upcoming deadlines right now. Check back for next year's dates."
+          button_color: ''
+          background: ''
+          deadlines: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Due date reminder'
+id: block.due_date_reminder
+provider: due_date_reminder
+source: block
+source_local_id: due_date_reminder

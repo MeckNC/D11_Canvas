@@ -1,0 +1,39 @@
+uuid: 75f168ab-85ea-42f5-81e9-72df4e6f7436
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.ordinance.field_ord_number
+    - field.field.node.ordinance.field_ord_official_note
+    - field.field.node.ordinance.field_ord_plain
+    - field.field.node.ordinance.field_ord_sections
+    - field.field.node.ordinance.field_ord_summary
+    - field.field.node.ordinance.field_ord_tags
+    - node.type.ordinance
+  module:
+    - user
+_core:
+  default_config_hash: 0QDwq0HSrkyDtfKMW8lFMIZoMLQvJIFSWnw9YXrv9Pk
+id: node.ordinance.teaser
+targetEntityType: node
+bundle: ordinance
+mode: teaser
+content:
+  field_ord_summary:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_ord_number: true
+  field_ord_official_note: true
+  field_ord_plain: true
+  field_ord_sections: true
+  field_ord_tags: true
+  langcode: true
+  links: true
+  search_api_excerpt: true

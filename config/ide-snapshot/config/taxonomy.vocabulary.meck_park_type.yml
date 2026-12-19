@@ -1,0 +1,11 @@
+uuid: 88490bb2-6829-4464-b957-cfe66140119c
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: YYOfrmviOcUeBSOH_I4T6RRjsDlcgVcaKMJM2n4j_LY
+name: 'Park types'
+vid: meck_park_type
+description: 'What kind of park it is (Neighborhood, Community, Regional, Town Park). Used for the Park Type filter.'
+weight: 0
+new_revision: false

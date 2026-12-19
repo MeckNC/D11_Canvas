@@ -1,0 +1,28 @@
+uuid: ac7b58f5-798b-4be1-b872-d37e6187602a
+langcode: en
+status: false
+dependencies:
+  theme:
+    - meck_uswds
+active_version: bea9afed2e55798c
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        class:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Meck disclosure icon'
+id: sdc.meck_uswds.meck_disclosure_icon
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_disclosure_icon'

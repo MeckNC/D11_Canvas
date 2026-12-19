@@ -1,0 +1,32 @@
+uuid: 3ac63430-0ca3-4222-bbde-1807f7e81deb
+langcode: en
+status: true
+dependencies:
+  config:
+    - views.view.acquia_dam_asset_entity_browser
+  module:
+    - views
+name: meck_dam_image_modal_browser
+label: 'DAM images (modal, Mecklenburg components)'
+display: modal
+display_configuration:
+  width: '1600'
+  height: '1000'
+  link_text: 'Add media'
+  auto_open: false
+  use_admin_theme: false
+selection_display: no_display
+selection_display_configuration: {  }
+widget_selector: tabs
+widget_selector_configuration: {  }
+widgets:
+  7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c3e:
+    id: view
+    uuid: 7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c3e
+    label: 'DAM Images'
+    weight: 0
+    settings:
+      submit_text: 'Select image'
+      auto_select: false
+      view: acquia_dam_asset_entity_browser
+      view_display: acquia_dam_asset_entity_browser

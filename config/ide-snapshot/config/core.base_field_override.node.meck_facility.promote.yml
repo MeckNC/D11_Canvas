@@ -1,0 +1,22 @@
+uuid: 9cd5297a-2c92-4747-8e11-68af2b3ab96a
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_facility
+id: node.meck_facility.promote
+field_name: promote
+entity_type: node
+bundle: meck_facility
+label: 'Promoted to front page'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

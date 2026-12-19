@@ -1,0 +1,77 @@
+uuid: 43efd8bf-a905-4da8-9788-64e75dd1d6fe
+langcode: en
+status: true
+dependencies:
+  module:
+    - responsive_youtube
+active_version: 727ad6a0a1f31f86
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: responsive_youtube
+        label: 'YouTube video'
+        label_display: '0'
+        provider: responsive_youtube
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        video:
+          url: ''
+          title: ''
+          aspect: ''
+          start: 0
+          captions_verified: false
+          transcript_value: ''
+          transcript_format: ''
+          transcript_url: ''
+          described_url: ''
+        display:
+          facade: true
+          captions: true
+          cc_lang: ''
+          show_title: true
+          skip_link: false
+        width: full
+    fallback_metadata:
+      slot_definitions: null
+  369518f128497b5c:
+    settings:
+      default_settings:
+        id: responsive_youtube
+        label: 'Responsive YouTube video'
+        label_display: '0'
+        provider: responsive_youtube
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        video:
+          url: ''
+          title: ''
+          aspect: ''
+          start: 0
+          captions_verified: false
+          transcript_value: ''
+          transcript_format: ''
+          transcript_url: ''
+          described_url: ''
+        display:
+          facade: true
+          captions: true
+          cc_lang: ''
+          show_title: true
+          skip_link: false
+        width: full
+    fallback_metadata:
+      slot_definitions: null
+label: 'YouTube video'
+id: block.responsive_youtube
+provider: responsive_youtube
+source: block
+source_local_id: responsive_youtube

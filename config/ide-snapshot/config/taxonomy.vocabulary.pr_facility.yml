@@ -1,0 +1,11 @@
+uuid: dc11a8e5-141c-44af-a812-6982e7f58649
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: ytlD2__laJdrMgg0tSauIuAqA9XwANLtkF-SQ4u-AhM
+name: 'Athletics facilities'
+vid: pr_facility
+description: 'Parks, gyms and complexes. Add each court or field as a child term of its facility. Unpublish to retire.'
+weight: 3
+new_revision: false

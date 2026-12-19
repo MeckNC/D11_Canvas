@@ -1,0 +1,47 @@
+uuid: c28b73c0-5178-4abb-8056-bfbc991c3568
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_accordion
+active_version: 9a8c2e08ff86907a
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_accordion
+        label: Accordion
+        label_display: '0'
+        provider: meck_accordion
+        data:
+          style: divider
+          heading_level: '3'
+          heading_display: ''
+          expand_all: false
+          header_color: ''
+          panel_color: ''
+          panels: {  }
+    fallback_metadata:
+      slot_definitions: null
+  4cf78be81c4fb63b:
+    settings:
+      default_settings:
+        id: meck_accordion
+        label: 'Meck Accordion'
+        label_display: '0'
+        provider: meck_accordion
+        data:
+          style: divider
+          heading_level: '3'
+          heading_display: ''
+          expand_all: false
+          header_color: ''
+          panel_color: ''
+          panels: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: Accordion
+id: block.meck_accordion
+provider: meck_accordion
+source: block
+source_local_id: meck_accordion

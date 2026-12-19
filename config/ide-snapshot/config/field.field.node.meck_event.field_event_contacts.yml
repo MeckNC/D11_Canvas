@@ -1,0 +1,21 @@
+uuid: 24c3ed2c-c308-4338-9a99-6d80faf04cc2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_contacts
+    - node.type.meck_event
+  module:
+    - meck_event_page
+id: node.meck_event.field_event_contacts
+field_name: field_event_contacts
+entity_type: node
+bundle: meck_event
+label: 'Event contacts'
+description: 'Optional. Shown as Event Contact with email and phone.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: meck_event_contact

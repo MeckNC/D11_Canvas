@@ -1,0 +1,30 @@
+uuid: 4a9cc3ed-88e2-4ed0-a2c5-bc730cd46a4e
+langcode: en
+status: true
+dependencies:
+  config:
+    - image.style.1024x306
+    - image.style.1168x436
+    - image.style.344x306
+  theme:
+    - meck_uswds
+id: cta_with_image
+label: 'CTA with Image'
+image_style_mappings:
+  -
+    image_mapping_type: image_style
+    image_mapping: 1168x436
+    breakpoint_id: meck_uswds.desktop
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 1024x306
+    breakpoint_id: meck_uswds.mobile-sm
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 344x306
+    breakpoint_id: meck_uswds.mobile
+    multiplier: 1x
+breakpoint_group: meck_uswds
+fallback_image_style: 1168x436

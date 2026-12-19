@@ -1,0 +1,24 @@
+uuid: 94b975c3-6d2c-4755-b353-d123cf7ba2e4
+langcode: en
+status: true
+dependencies:
+  module:
+    - taxonomy
+  enforced:
+    module:
+      - meck_service_locations
+id: taxonomy_term.field_facility_address
+field_name: field_facility_address
+entity_type: taxonomy_term
+type: string
+settings:
+  max_length: 255
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

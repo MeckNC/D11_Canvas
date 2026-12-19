@@ -1,0 +1,30 @@
+uuid: 67e3cd2d-a262-4251-922d-b412c6afc0e0
+langcode: en
+status: true
+dependencies:
+  config:
+    - image.style.1024x555
+    - image.style.banner
+    - image.style.mobile_banner
+  theme:
+    - meck_uswds
+id: hero
+label: Hero
+image_style_mappings:
+  -
+    image_mapping_type: image_style
+    image_mapping: banner
+    breakpoint_id: meck_uswds.desktop
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 1024x555
+    breakpoint_id: meck_uswds.mobile-sm
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: mobile_banner
+    breakpoint_id: meck_uswds.mobile
+    multiplier: 1x
+breakpoint_group: meck_uswds
+fallback_image_style: mobile_banner

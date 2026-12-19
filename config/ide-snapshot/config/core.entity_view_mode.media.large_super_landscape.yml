@@ -1,0 +1,11 @@
+uuid: 7c87ce45-e8e9-4c9a-8493-7afc81fe2ce3
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.large_super_landscape
+label: 'Large super landscape'
+description: ''
+targetEntityType: media
+cache: true

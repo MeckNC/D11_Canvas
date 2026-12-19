@@ -1,0 +1,46 @@
+uuid: 7beb0c88-69f0-4494-b176-a65d839f33d3
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.pr_season.field_pr_end_date
+    - field.field.taxonomy_term.pr_season.field_pr_start_date
+    - taxonomy.vocabulary.pr_season
+  module:
+    - datetime
+    - text
+_core:
+  default_config_hash: EjnsvHhRvGUIejv9MroiJ5Yz-6NTmGbRZNzVVKQ9nUo
+id: taxonomy_term.pr_season.default
+targetEntityType: taxonomy_term
+bundle: pr_season
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_pr_end_date:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 15
+    region: content
+  field_pr_start_date:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 14
+    region: content
+hidden:
+  langcode: true
+  search_api_excerpt: true

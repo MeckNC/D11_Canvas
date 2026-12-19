@@ -1,0 +1,36 @@
+uuid: 016abdba-54a5-4129-be0c-8976f6072d98
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: RsF6oDjYDDZUi8iui8Lh66prjbAgsJHwKK7Exlm3KVg
+id: h2
+label: H2
+element: h2
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 2.5rem
+size_mobile: 2rem
+line_height_desktop: '1.25'
+line_height_mobile: '1.25'
+color: '#00768A'
+color_token: county_2020/teal
+spacing_before: 1.25em
+spacing_after: 0.6em
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 10
+hidden: false
+note: 'County section heading (1.1.0): Roboto Bold 40px (32px on phones), County 2020 Teal #00768A, line height 1.25, with the 72px by 6px accent bar under it (the theme draws it; components pick its color). Used by every H2 in text and every component section heading.'

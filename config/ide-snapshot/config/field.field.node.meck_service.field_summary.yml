@@ -1,0 +1,23 @@
+uuid: f8c76a7f-1ad6-5d5b-8a15-b4a81455b791
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_summary
+    - node.type.meck_service
+  module:
+    - text
+_core:
+  default_config_hash: XcenSxrDOjsnGrqHRBAPVjHFkcLUDEewVpX9QLOc3SI
+id: node.meck_service.field_summary
+field_name: field_summary
+entity_type: node
+bundle: meck_service
+label: Summary
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

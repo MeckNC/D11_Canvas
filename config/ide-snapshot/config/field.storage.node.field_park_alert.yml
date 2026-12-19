@@ -1,0 +1,21 @@
+uuid: b041aa92-4818-4dde-9275-d69d21865a76
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - text
+_core:
+  default_config_hash: B7qZSiD1gAVWbctfPBh6OGesoNEHczia9AAfdd2Zino
+id: node.field_park_alert
+field_name: field_park_alert
+entity_type: node
+type: text_long
+settings: {  }
+module: text
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

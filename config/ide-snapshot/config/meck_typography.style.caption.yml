@@ -1,0 +1,36 @@
+uuid: c4e7ebd8-b75d-43f2-a6d0-c1259533d397
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: 9o0rKv3GZa5yLr7FOX28dHI-pFiRnrwz6xWK9CmjrVk
+id: caption
+label: 'Table caption'
+element: caption
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: '0'
+spacing_after: 0.75rem
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 250
+hidden: false
+note: 'meck theme .usa-table caption: Lato 1.12rem weight 700, margin-bottom 0.75rem.'

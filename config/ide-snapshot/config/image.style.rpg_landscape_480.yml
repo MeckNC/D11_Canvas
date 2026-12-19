@@ -1,0 +1,22 @@
+uuid: 2e240c3c-b356-40d2-8caa-ab4b534452b2
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+  enforced:
+    module:
+      - responsive_photo_gallery
+_core:
+  default_config_hash: syOYaWehrurjD8i-NgHtXK34JRRNWA5G7pNx5WGll_k
+name: rpg_landscape_480
+label: 'Photo gallery: 4:3 480'
+effects:
+  24642c01-98dd-4ec0-bea0-3aab57e3b0e3:
+    uuid: 24642c01-98dd-4ec0-bea0-3aab57e3b0e3
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 480
+      height: 360
+      crop_type: focal_point

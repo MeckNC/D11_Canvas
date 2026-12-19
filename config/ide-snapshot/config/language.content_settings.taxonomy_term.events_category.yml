@@ -1,0 +1,11 @@
+uuid: 61060ae3-051b-4778-a4c4-3a82ea6dcf46
+langcode: en
+status: true
+dependencies:
+  config:
+    - taxonomy.vocabulary.events_category
+id: taxonomy_term.events_category
+target_entity_type_id: taxonomy_term
+target_bundle: events_category
+default_langcode: site_default
+language_alterable: false

@@ -1,0 +1,11 @@
+uuid: 877a5873-c83d-4516-83f8-bc9d01d6b9f2
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.image_with_textbox
+label: 'Image with textbox'
+description: ''
+targetEntityType: media
+cache: true

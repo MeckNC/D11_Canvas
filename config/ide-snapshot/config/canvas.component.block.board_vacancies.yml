@@ -1,0 +1,43 @@
+uuid: f82866e4-5266-4b33-a5ed-97e09a796e2b
+langcode: en
+status: true
+dependencies:
+  module:
+    - board_vacancies
+active_version: e957a49735829d90
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: board_vacancies
+        label: 'Board and commission vacancies'
+        label_display: '0'
+        provider: board_vacancies
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          tag: ''
+          summary:
+            value: ''
+            format: null
+          contact_text: 'Questions:'
+          contact_email: ''
+          contact_phone: ''
+          sort: deadline
+          past: hide
+          empty_text: 'No seats are open right now. Please check back later.'
+          note: ''
+          background: color-faded-purple
+          accent: primary-color-purple
+          boards: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Board and commission vacancies'
+id: block.board_vacancies
+provider: board_vacancies
+source: block
+source_local_id: board_vacancies

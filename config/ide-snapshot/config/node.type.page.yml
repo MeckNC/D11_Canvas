@@ -1,0 +1,38 @@
+uuid: 74529556-3af0-483c-8a32-718c35bfa9c4
+langcode: en
+status: true
+dependencies:
+  module:
+    - menu_ui
+    - node_revision_delete
+    - scheduler
+third_party_settings:
+  menu_ui:
+    available_menus:
+      - main
+      - site-navigation
+    parent: 'site-navigation:'
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: true
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: true
+    unpublish_required: false
+    unpublish_revision: false
+  node_revision_delete:
+    minimum_age_to_delete: 0
+    minimum_revisions_to_keep: 6
+    when_to_delete: 0
+name: Page
+type: page
+description: 'An unstructured content type used for creating pages.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

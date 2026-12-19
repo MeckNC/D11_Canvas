@@ -1,0 +1,62 @@
+uuid: 86d28def-c35d-4ca9-882e-0871a253f5b5
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.pr_sport.field_pr_score_label
+    - field.field.taxonomy_term.pr_sport.field_pr_standings_style
+    - field.field.taxonomy_term.pr_sport.field_pr_tiebreak
+    - field.field.taxonomy_term.pr_sport.field_pr_ties_allowed
+    - taxonomy.vocabulary.pr_sport
+  module:
+    - options
+    - text
+_core:
+  default_config_hash: qJ-kLrjZbnhYJvpzr-h_oDsm3WPfHbi-2-tcPT8sp9Y
+id: taxonomy_term.pr_sport.default
+targetEntityType: taxonomy_term
+bundle: pr_sport
+mode: default
+content:
+  description:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_pr_score_label:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 13
+    region: content
+  field_pr_standings_style:
+    type: list_default
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_pr_tiebreak:
+    type: list_default
+    label: inline
+    settings: {  }
+    third_party_settings: {  }
+    weight: 12
+    region: content
+  field_pr_ties_allowed:
+    type: boolean
+    label: inline
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 11
+    region: content
+hidden:
+  langcode: true
+  search_api_excerpt: true

@@ -1,0 +1,23 @@
+uuid: 77a4e666-f158-4bd8-b52f-c9fbf6d42bfb
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_end_date
+    - taxonomy.vocabulary.pr_season
+  module:
+    - datetime
+_core:
+  default_config_hash: SIi0sAFjLCiiL78Vd-54VDofI8Y3TuG6A-TBQv98O4o
+id: taxonomy_term.pr_season.field_pr_end_date
+field_name: field_pr_end_date
+entity_type: taxonomy_term
+bundle: pr_season
+label: 'End date'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

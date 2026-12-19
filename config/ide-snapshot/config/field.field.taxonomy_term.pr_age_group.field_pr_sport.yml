@@ -1,0 +1,29 @@
+uuid: 262a397b-7b0d-420a-b12a-a921f625b4c5
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_sport
+    - taxonomy.vocabulary.pr_age_group
+    - taxonomy.vocabulary.pr_sport
+id: taxonomy_term.pr_age_group.field_pr_sport
+field_name: field_pr_sport
+entity_type: taxonomy_term
+bundle: pr_age_group
+label: Sports
+description: 'Sports this age group is used for, for example Soccer for "Boys U11". Leave empty to use it for every sport.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      pr_sport: pr_sport
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

@@ -1,0 +1,11 @@
+uuid: c365d010-473d-498f-b892-3ea0ab2a95e2
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.acquia_dam_image
+id: media.acquia_dam_image
+target_entity_type_id: media
+target_bundle: acquia_dam_image
+default_langcode: site_default
+language_alterable: false

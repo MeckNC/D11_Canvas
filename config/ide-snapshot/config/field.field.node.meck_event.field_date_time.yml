@@ -1,0 +1,28 @@
+uuid: 220de5b7-0858-5be6-9dd7-787a422970bb
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_date_time
+    - node.type.meck_event
+  module:
+    - datetime_range
+_core:
+  default_config_hash: gRGTeHMgNMJy7JjOQVNc-dSUOgDwj4p10hG8LPBqi5U
+id: node.meck_event.field_date_time
+field_name: field_date_time
+entity_type: node
+bundle: meck_event
+label: 'Time Range'
+description: ''
+required: false
+translatable: false
+default_value:
+  -
+    default_date_type: now
+    default_date: now
+    default_end_date_type: now
+    default_end_date: now
+default_value_callback: ''
+settings: {  }
+field_type: daterange

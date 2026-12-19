@@ -1,0 +1,13 @@
+_core:
+  default_config_hash: tPxVBIEjBx1271D-5iA3pdbaVVXmCUOKsZFMxdBVulE
+allowed_hosts:
+  - mecklenburg-embed.ravnur.com
+player_page_url: 'https://mecklenburg.ravnur.com/live/meckcountylive'
+past_meetings_url: 'https://watch.mecknc.gov'
+poster_media_types:
+  - image
+  - acquia_dam_image_asset
+live_status_endpoint: 'https://mecklenburg.ravnur.com/api/v1.0/live/channel'
+status_channel: WRkqyx
+poll_on_cron: false
+cron_extra_channel: ''

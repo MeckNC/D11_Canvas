@@ -1,0 +1,17 @@
+uuid: 5f76f088-8084-4f49-8743-2ca24cea14b4
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1024x180
+label: 'Department listing (1024x180)'
+effects:
+  75c2e91e-f53e-4459-b3db-aef6ad5945d5:
+    uuid: 75c2e91e-f53e-4459-b3db-aef6ad5945d5
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1024
+      height: 180
+      crop_type: focal_point

@@ -1,0 +1,8 @@
+uuid: 590a9e27-6312-47f3-9455-07364f720e30
+langcode: en
+status: true
+dependencies: {  }
+id: banner-links
+label: 'Banner links'
+description: 'Links in the official website banner and mobile menu.'
+locked: false

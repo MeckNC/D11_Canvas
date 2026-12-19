@@ -1,0 +1,31 @@
+uuid: 4c0f02f3-3bd6-5a77-b7af-8f35ee262d94
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_age_group
+    - node.type.meck_event
+    - taxonomy.vocabulary.age_group
+_core:
+  default_config_hash: 9ky5fmpiBX_ZvSBRIE04VHDOmzGo1F-DU3Yi9hrxrI0
+id: node.meck_event.field_age_group
+field_name: field_age_group
+entity_type: node
+bundle: meck_event
+label: 'Age Group'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      age_group: age_group
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

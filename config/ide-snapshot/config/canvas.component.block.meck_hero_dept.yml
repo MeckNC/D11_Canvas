@@ -1,0 +1,72 @@
+uuid: 1027bbc9-3ea5-469f-8294-f659e830decb
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_hero_search
+active_version: 4944c436dd65b397
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_hero_dept
+        label: 'Hero, department home'
+        label_display: '0'
+        provider: meck_hero_search
+        data:
+          heading: ''
+          heading_level: '1'
+          heading_display: ''
+          intro: ''
+          search_label: 'Search mecknc.gov'
+          search_placeholder: 'Try “pay taxes”'
+          search_button: Search
+          search_path: /search
+          search_param: keyword
+          pills_heading: 'Popular searches'
+          pills_heading_level: '2'
+          pills_heading_display: ''
+          pills: {  }
+          pills_sort: manual
+          pills_source: manual
+          auto_count: '8'
+          range_days: ''
+          pills_site: false
+          design: photo
+          bg_media: ''
+          bg_focus: center
+          wave: true
+          tint_start: county_2027/navy
+          tint_end: county_2027/teal
+          wave_start: county_2027/light_turquoise
+          wave_end: park_and_rec/light_turquoise_200
+          wave_base: county_2020/white
+          accent_color: county_2027/light_orange
+          bg_color: ''
+          pill_color: county_2020/teal
+          button_color: county_2027/light_orange
+          card_enabled: false
+          card_media: ''
+          card_alt_mode: media
+          card_alt_text: ''
+          card_tag: 'Featured story'
+          card_tag_color: county_2027/county_dark_blue
+          card_heading: ''
+          card_heading_level: '2'
+          card_heading_display: ''
+          card_body: ''
+          card_button_text: ''
+          card_button_link: ''
+          button1_text: ''
+          button1_link: ''
+          button2_text: ''
+          button2_link: ''
+          show_search: false
+          card_button_color: county_2027/light_orange
+    fallback_metadata:
+      slot_definitions: null
+label: 'Hero, department home'
+id: block.meck_hero_dept
+provider: meck_hero_search
+source: block
+source_local_id: meck_hero_dept

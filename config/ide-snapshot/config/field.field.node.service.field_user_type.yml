@@ -1,0 +1,29 @@
+uuid: 79bfe07b-f9de-46d0-a167-269c40dfd283
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_user_type
+    - node.type.service
+    - taxonomy.vocabulary.user_type
+id: node.service.field_user_type
+field_name: field_user_type
+entity_type: node
+bundle: service
+label: 'User Type'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      user_type: user_type
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

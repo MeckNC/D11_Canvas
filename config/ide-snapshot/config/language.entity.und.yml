@@ -1,0 +1,11 @@
+uuid: d32de666-a223-4bef-b1f6-1e6499630191
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: eNX6lLCKDaY83nCMh20My---y03KbiFlv802DKCCpvg
+id: und
+label: 'Not specified'
+direction: ltr
+weight: 22
+locked: true

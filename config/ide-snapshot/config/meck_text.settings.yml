@@ -1,0 +1,10 @@
+_core:
+  default_config_hash: G4enhygb-mWrNn61NnacFOWz30KcRrDRD05oDy71PL0
+datum_import: true
+embed_hosts:
+  - www.youtube.com
+  - www.youtube-nocookie.com
+  - player.vimeo.com
+  - www.google.com
+  - '*.arcgis.com'
+  - '*.mecknc.gov'

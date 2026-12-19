@@ -1,0 +1,20 @@
+uuid: e07c2d30-a8c0-40de-bd1f-9ee9361b9648
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: wpc7EAp38QNSFiw8yS8Fd3hZ7IuQz_yMj5fxyiHdNRo
+id: county_2020__purple
+label: Purple
+group: county_2020
+color_key: purple
+hex: '#211746'
+weight: 2
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone 275 C'

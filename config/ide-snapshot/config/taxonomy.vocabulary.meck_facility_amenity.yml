@@ -1,0 +1,9 @@
+uuid: e70c5cd4-dc8f-401b-a5b7-6d9874c506c1
+langcode: en
+status: true
+dependencies: {  }
+name: 'Meck Facility Amenity'
+vid: meck_facility_amenity
+description: 'Shared facility amenities (Appearance > Meck Service Categories, managed on www). Do not edit terms here.'
+weight: 0
+new_revision: false

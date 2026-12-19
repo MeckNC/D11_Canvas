@@ -1,0 +1,40 @@
+uuid: ba9d9028-8388-4a12-8432-de42a79a8579
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+    - crop
+    - scheduler
+third_party_settings:
+  crop:
+    image_field: _none
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: false
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: false
+    unpublish_required: false
+    unpublish_revision: false
+_core:
+  default_config_hash: Qn5vZzMPVpcRSVWpnr0Hqcm2Z1S7rYtyb6XmdDpo6dc
+id: acquia_dam_video_asset
+label: 'Acquia DAM: Video'
+description: 'Media assets type of motion picture in the remote DAM service.'
+source: 'acquia_dam_asset:video'
+queue_thumbnail_downloads: false
+new_revision: false
+source_configuration:
+  source_field: acquia_dam_asset_id
+  download_assets: false
+  preserve_filename_case: false
+  uri_scheme: public
+  file_extensions: 'mp4 mov'
+field_map:
+  filename: name

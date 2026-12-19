@@ -1,0 +1,17 @@
+uuid: 10fe2c7a-9781-4801-8c9a-7313b78a405e
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 277x177
+label: 'Listing image (831x531)'
+effects:
+  9cf53873-e5e7-4828-b763-8cdbda67cd8e:
+    uuid: 9cf53873-e5e7-4828-b763-8cdbda67cd8e
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 831
+      height: 531
+      crop_type: focal_point

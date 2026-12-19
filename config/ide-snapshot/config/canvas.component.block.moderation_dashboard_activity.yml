@@ -1,0 +1,22 @@
+uuid: 8b761e69-b7f0-4802-80ce-e663c575b6f9
+langcode: en
+status: false
+dependencies:
+  module:
+    - moderation_dashboard
+active_version: 64cea48884ca0c36
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: moderation_dashboard_activity
+        label: 'Moderation Dashboard Activity'
+        label_display: '0'
+        provider: moderation_dashboard
+    fallback_metadata:
+      slot_definitions: null
+label: 'Moderation Dashboard Activity'
+id: block.moderation_dashboard_activity
+provider: moderation_dashboard
+source: block
+source_local_id: moderation_dashboard_activity

@@ -1,0 +1,34 @@
+uuid: 1952603e-1fe6-44cd-9487-0c804b68673d
+langcode: en
+status: true
+dependencies:
+  module:
+    - responsive_photo_gallery
+active_version: a74a142efa7b64d1
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: responsive_photo_collection_grid
+        label: 'Photo collection grid'
+        label_display: '0'
+        provider: responsive_photo_gallery
+        items: {  }
+        columns_wide: 3
+        show_count: true
+        download: true
+        credits: overlay
+        grid_key: ''
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'Photo collection grid'
+id: block.responsive_photo_collection_grid
+provider: responsive_photo_gallery
+source: block
+source_local_id: responsive_photo_collection_grid

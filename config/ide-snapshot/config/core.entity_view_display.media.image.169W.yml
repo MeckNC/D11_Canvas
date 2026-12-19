@@ -1,0 +1,48 @@
+uuid: 839f73f9-42ba-4380-946e-a92956293673
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.169W
+    - field.field.media.image.field_categories
+    - field.field.media.image.field_tags
+    - field.field.media.image.image
+    - image.style.169w
+    - media.type.image
+  module:
+    - image
+    - layout_builder
+  enforced:
+    module:
+      - acquia_cms_image
+third_party_settings:
+  layout_builder:
+    enabled: false
+    allow_custom: false
+_core:
+  default_config_hash: wZgqNLml1Y0AzCdelPJPgLVso_GbRLldQyoJxpJfgUw
+id: media.image.169W
+targetEntityType: media
+bundle: image
+mode: 169W
+content:
+  thumbnail:
+    type: image
+    label: hidden
+    settings:
+      image_link: ''
+      image_style: 169w
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  field_categories: true
+  field_tags: true
+  image: true
+  langcode: true
+  name: true
+  search_api_excerpt: true
+  uid: true

@@ -1,0 +1,11 @@
+uuid: 49f64376-d807-4869-b86b-73747cab78d7
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.facility
+id: node.facility
+target_entity_type_id: node
+target_bundle: facility
+default_langcode: site_default
+language_alterable: false

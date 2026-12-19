@@ -1,0 +1,32 @@
+uuid: 6f5ec6c9-eba9-4899-a21d-80c05c0c0223
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: ni1IatVz-KWYUEqj2uudK7jNG23l5f1Y3FNIs9oULDs
+id: county_2027__dark_teal
+label: 'Dark Teal'
+group: county_2027
+color_key: dark_teal
+hex: '#1B3B3B'
+weight: 8
+hidden: false
+shades:
+  dark:
+    - '#183535'
+    - '#162F2F'
+    - '#132929'
+    - '#102323'
+    - '#0E1E1E'
+    - '#0B1818'
+  light:
+    - '#324F4F'
+    - '#496262'
+    - '#5F7676'
+    - '#768989'
+    - '#8D9D9D'
+    - '#A4B1B1'
+shade_source: figma
+note: 'Figma Secondary'

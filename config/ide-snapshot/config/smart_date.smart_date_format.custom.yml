@@ -1,0 +1,15 @@
+uuid: ea9f9e8b-e33c-40c3-b9cd-c27851dcc7aa
+langcode: en
+status: true
+dependencies: {  }
+id: custom
+label: Custom
+date_format: 'l, M j, Y'
+time_format: 'g:i a'
+time_hour_format: 'g a'
+allday_label: 'All day'
+separator: ' - '
+join: '<br>'
+ampm_reduce: '1'
+date_first: '1'
+site_time_toggle: '1'

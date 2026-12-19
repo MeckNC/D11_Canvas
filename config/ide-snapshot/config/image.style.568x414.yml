@@ -1,0 +1,17 @@
+uuid: 7a7afe07-cc09-494e-959a-31b6393f55b4
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 568x414
+label: 'Image w faq (568x414)'
+effects:
+  7a3fd444-7fba-44a3-96ba-2869456ab4e0:
+    uuid: 7a3fd444-7fba-44a3-96ba-2869456ab4e0
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 568
+      height: 414
+      crop_type: focal_point

@@ -1,0 +1,32 @@
+uuid: 393e1de5-0d4e-4135-8c5f-a1432e6b4c72
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: 2CEWorb26bvHKlW6ClCQ23XVZJOzyLcZnOhetbiXXO4
+id: county_2027__teal
+label: Teal
+group: county_2027
+color_key: teal
+hex: '#337687'
+weight: 3
+hidden: false
+shades:
+  dark:
+    - '#2E6A7A'
+    - '#295E6D'
+    - '#23535F'
+    - '#1E4751'
+    - '#1A3B44'
+    - '#143036'
+  light:
+    - '#478493'
+    - '#5C919F'
+    - '#709FAB'
+    - '#84ADB7'
+    - '#99BAC3'
+    - '#ADC8CF'
+shade_source: figma
+note: 'Figma Primary. Park Explorer: Colors/Primary/Blue'

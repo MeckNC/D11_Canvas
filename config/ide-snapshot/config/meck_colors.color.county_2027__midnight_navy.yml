@@ -1,0 +1,32 @@
+uuid: 7eaa0028-dad1-4580-a0d9-2c5c31c65ddb
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: 3fYFpr5iM3PurbL5e71p4GoS-HEvcDI1YKFqJNlUEdg
+id: county_2027__midnight_navy
+label: 'Midnight Navy'
+group: county_2027
+color_key: midnight_navy
+hex: '#0F1B33'
+weight: 13
+hidden: false
+shades:
+  dark:
+    - '#0E182E'
+    - '#0C1629'
+    - '#0B1324'
+    - '#08111F'
+    - '#080E1A'
+    - '#060B14'
+  light:
+    - '#273247'
+    - '#3F495C'
+    - '#575F70'
+    - '#6F7685'
+    - '#878D99'
+    - '#9FA4AD'
+shade_source: figma
+note: 'Figma Tertiary'

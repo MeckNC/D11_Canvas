@@ -1,0 +1,11 @@
+uuid: 96fb0ba5-6f76-4898-b26b-38e322e92c51
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.acquia_dam_audio_asset
+id: media.acquia_dam_audio_asset
+target_entity_type_id: media
+target_bundle: acquia_dam_audio_asset
+default_langcode: site_default
+language_alterable: false

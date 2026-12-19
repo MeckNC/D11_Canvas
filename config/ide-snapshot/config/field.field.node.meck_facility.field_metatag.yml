@@ -1,0 +1,23 @@
+uuid: d46f98c1-8ab0-549c-9f08-c1952167d6c1
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_metatag
+    - node.type.meck_facility
+  module:
+    - metatag
+_core:
+  default_config_hash: Uo2N62qyI2vuE9JImUfqE_JsJ5WwyafexPXJFBr8IKQ
+id: node.meck_facility.field_metatag
+field_name: field_metatag
+entity_type: node
+bundle: meck_facility
+label: Metatag
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: metatag

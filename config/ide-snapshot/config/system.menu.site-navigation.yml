@@ -1,0 +1,8 @@
+uuid: d1dfa337-18e0-43d8-ab4d-905d185a0df0
+langcode: en
+status: true
+dependencies: {  }
+id: site-navigation
+label: 'Site navigation'
+description: ''
+locked: false

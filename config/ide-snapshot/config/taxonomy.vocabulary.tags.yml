@@ -1,0 +1,11 @@
+uuid: 94e7185d-fc76-46b3-b025-3e141c821618
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: QralP2i0NvRz1a3yPaZGpKiO04rdBfwIW0Tvo7Cri7w
+name: Tags
+vid: tags
+description: 'Descriptive metadata, for categorizing content and making search engines happy.'
+weight: 0
+new_revision: false

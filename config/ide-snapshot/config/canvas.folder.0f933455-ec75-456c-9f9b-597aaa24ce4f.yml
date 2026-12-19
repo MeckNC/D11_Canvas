@@ -1,0 +1,11 @@
+uuid: 0f933455-ec75-456c-9f9b-597aaa24ce4f
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.meck_accordion
+name: More
+configEntityTypeId: component
+weight: 7
+items:
+  - block.meck_accordion

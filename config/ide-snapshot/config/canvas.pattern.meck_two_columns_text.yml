@@ -1,0 +1,76 @@
+uuid: ee1363b4-73a9-4ad5-92ea-34febe11c1f5
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_canvas.text
+    - canvas.component.sdc.meck_layouts.meck_two_column
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - options
+    - text
+id: meck_two_columns_text
+label: 'Two columns of text'
+component_tree:
+  '0:5a61c2be-f4d6-4c02-b68a-dadd301a92c7':
+    uuid: 5a61c2be-f4d6-4c02-b68a-dadd301a92c7
+    component_id: sdc.meck_layouts.meck_two_column
+    component_version: 6ccfc4c39e0fbb4d
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+      columns: 50/50
+      gap: md
+  '0:column_one:0:1859edfb-93e9-4cd3-9450-21d29e178482':
+    parent_uuid: 5a61c2be-f4d6-4c02-b68a-dadd301a92c7
+    slot: column_one
+    uuid: 1859edfb-93e9-4cd3-9450-21d29e178482
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Left heading'
+      heading_level: '3'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:170bc822-20dd-4e80-ae84-e0f5ea8fd180':
+    parent_uuid: 5a61c2be-f4d6-4c02-b68a-dadd301a92c7
+    slot: column_one
+    uuid: 170bc822-20dd-4e80-ae84-e0f5ea8fd180
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>Text for the left column.</p>'
+        format: filtered_html
+      width: '100'
+      align: left
+  '0:column_two:0:8ee2712a-f6ee-41fc-97e3-86d207c5f764':
+    parent_uuid: 5a61c2be-f4d6-4c02-b68a-dadd301a92c7
+    slot: column_two
+    uuid: 8ee2712a-f6ee-41fc-97e3-86d207c5f764
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Right heading'
+      heading_level: '3'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_two:1:51607d5f-dff2-4ee3-b871-7eef266e7571':
+    parent_uuid: 5a61c2be-f4d6-4c02-b68a-dadd301a92c7
+    slot: column_two
+    uuid: 51607d5f-dff2-4ee3-b871-7eef266e7571
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>Text for the right column.</p>'
+        format: filtered_html
+      width: '100'
+      align: left

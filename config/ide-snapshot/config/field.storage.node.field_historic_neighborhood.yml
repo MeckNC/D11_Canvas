@@ -1,0 +1,20 @@
+uuid: 5e5c3a98-8b62-4fc9-99e2-2636bb56828f
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+id: node.field_historic_neighborhood
+field_name: field_historic_neighborhood
+entity_type: node
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

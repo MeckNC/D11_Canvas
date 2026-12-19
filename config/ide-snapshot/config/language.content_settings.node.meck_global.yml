@@ -1,0 +1,16 @@
+uuid: 620da5a9-38ec-4d5b-b56d-59d5eec969d2
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_global
+  module:
+    - content_translation
+third_party_settings:
+  content_translation:
+    enabled: true
+id: node.meck_global
+target_entity_type_id: node
+target_bundle: meck_global
+default_langcode: site_default
+language_alterable: true

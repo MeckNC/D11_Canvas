@@ -1,0 +1,26 @@
+uuid: ca9a4630-95b0-4d0b-b2db-eb8af2fd22cb
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_details
+    - node.type.meck_park
+  module:
+    - text_with_summary
+_core:
+  default_config_hash: cVC_tHVzoeTUXief0JPCZI8P6bejUbmA26Jhfl2jGkg
+id: node.meck_park.field_details
+field_name: field_details
+entity_type: node
+bundle: meck_park
+label: About
+description: 'About the park: history, how to get there, rules. Shown under the park header.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  display_summary: false
+  required_summary: false
+  allowed_formats: {  }
+field_type: text_with_summary

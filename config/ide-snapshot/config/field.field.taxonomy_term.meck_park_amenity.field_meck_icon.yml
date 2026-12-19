@@ -1,0 +1,21 @@
+uuid: 7b45a05f-085f-4a0f-adf4-f834af6c6b11
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_meck_icon
+    - taxonomy.vocabulary.meck_park_amenity
+_core:
+  default_config_hash: BFEM4wRxcFPldfyyKfW19fO1eLS6eMLSSwPqBbnLflM
+id: taxonomy_term.meck_park_amenity.field_meck_icon
+field_name: field_meck_icon
+entity_type: taxonomy_term
+bundle: meck_park_amenity
+label: Icon
+description: 'Font Awesome icon name (for example dog, person-swimming). Shown on park cards, the park page and in suggestions.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

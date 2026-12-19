@@ -1,0 +1,9 @@
+uuid: 24e1e55a-c1d8-4409-873c-f2be50f49d52
+langcode: en
+status: true
+dependencies: {  }
+name: 'News Category'
+vid: news_category
+description: 'Used to filter the news listing block'
+weight: 0
+new_revision: false

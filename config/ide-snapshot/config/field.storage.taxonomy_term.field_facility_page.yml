@@ -1,0 +1,22 @@
+uuid: b6294eb7-9825-490d-9d16-f648520a3f36
+langcode: en
+status: true
+dependencies:
+  module:
+    - link
+    - taxonomy
+  enforced:
+    module:
+      - meck_service_locations
+id: taxonomy_term.field_facility_page
+field_name: field_facility_page
+entity_type: taxonomy_term
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

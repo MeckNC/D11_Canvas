@@ -1,0 +1,266 @@
+uuid: 9e056a4c-feee-58aa-81b2-89afdfb4cc7b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_service.canvas_slot_content
+    - field.field.node.meck_service.field_age_group
+    - field.field.node.meck_service.field_department
+    - field.field.node.meck_service.field_exclude_from_search
+    - field.field.node.meck_service.field_image
+    - field.field.node.meck_service.field_meck_locations
+    - field.field.node.meck_service.field_metatag
+    - field.field.node.meck_service.field_page_title_color
+    - field.field.node.meck_service.field_program_type
+    - field.field.node.meck_service.field_service_facility
+    - field.field.node.meck_service.field_service_type
+    - field.field.node.meck_service.field_summary
+    - field.field.node.meck_service.field_title_button_tone
+    - field.field.node.meck_service.field_title_buttons
+    - field.field.node.meck_service.field_user_type
+    - node.type.meck_service
+    - workflows.workflow.editorial
+  module:
+    - content_moderation
+    - link
+    - meck_page_title_color
+    - meck_service_locations
+    - media_library
+    - metatag
+    - path
+    - scheduler
+    - scheduler_content_moderation_integration
+    - search_api_exclude_entity
+    - text
+_core:
+  default_config_hash: OkdAUW2ttBkJnu9jqu6grkEbr0aB8ag08AqJfCwqi94
+id: node.meck_service.default
+targetEntityType: node
+bundle: meck_service
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_age_group:
+    type: entity_reference_autocomplete
+    weight: 5
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_department:
+    type: entity_reference_autocomplete
+    weight: 1
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_exclude_from_search:
+    type: search_api_exclude_entity_widget
+    weight: 22
+    region: content
+    settings:
+      field_label: 'Yes, exclude this entity from the search indexes.'
+      use_details_container: true
+    third_party_settings: {  }
+  field_image:
+    type: media_library_widget
+    weight: 3
+    region: content
+    settings:
+      media_types:
+        acquia_dam_image: acquia_dam_image
+    third_party_settings: {  }
+  field_meck_locations:
+    type: meck_service_location_checklist
+    weight: 24
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_metatag:
+    type: metatag_firehose
+    weight: 21
+    region: content
+    settings:
+      sidebar: true
+      use_details: true
+    third_party_settings: {  }
+  field_page_title_color:
+    type: meck_page_title_color
+    weight: 56
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_program_type:
+    type: entity_reference_autocomplete
+    weight: 6
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_service_facility:
+    type: entity_reference_autocomplete
+    weight: 23
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_service_type:
+    type: entity_reference_autocomplete
+    weight: 7
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_summary:
+    type: text_textarea
+    weight: 2
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_title_button_tone:
+    type: options_select
+    weight: 58
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_title_buttons:
+    type: link_default
+    weight: 57
+    region: content
+    settings:
+      placeholder_url: ''
+      placeholder_title: ''
+    third_party_settings: {  }
+  field_user_type:
+    type: entity_reference_autocomplete
+    weight: 4
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  meck_breadcrumb_title:
+    type: string_textfield
+    weight: 35
+    region: content
+    settings:
+      size: 40
+      placeholder: ''
+    third_party_settings: {  }
+  moderation_state:
+    type: moderation_state_default
+    weight: 17
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 15
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  promote:
+    type: boolean_checkbox
+    weight: 8
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  publish_on:
+    type: datetime_timestamp_no_default
+    weight: 52
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  publish_state:
+    type: scheduler_moderation
+    weight: 53
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  scheduler_settings:
+    weight: 50
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 12
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 18
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  sticky:
+    type: boolean_checkbox
+    weight: 9
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 19
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  unpublish_on:
+    type: datetime_timestamp_no_default
+    weight: 54
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  unpublish_state:
+    type: scheduler_moderation
+    weight: 55
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  url_redirects:
+    weight: 16
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  canvas_slot_content: true
+  langcode: true

@@ -1,0 +1,20 @@
+uuid: 52352b92-f3ff-440b-9bf6-33094c72ad2b
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+_core:
+  default_config_hash: ehguJRxQHiM4FRsn9R6uRTuaZsZcySfnvdMkjKoKPNQ
+name: rpg_natural_480
+label: 'Photo gallery: natural 480 wide'
+effects:
+  7c017ec5-fc3f-5a11-99c2-6287421dda09:
+    uuid: 7c017ec5-fc3f-5a11-99c2-6287421dda09
+    id: image_scale
+    weight: 1
+    data:
+      width: 480
+      height: null
+      upscale: false

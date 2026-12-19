@@ -1,0 +1,17 @@
+uuid: 5c9423ef-2d56-441d-8a0c-708e374dbf23
+langcode: en
+status: false
+dependencies: {  }
+id: site_type_publisher
+label: 'Site Type: Content Hub Publisher'
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/site_type/publisher
+module:
+  acquia_contenthub_publisher: 0
+theme: {  }
+complete_list: {  }
+partial_list: {  }

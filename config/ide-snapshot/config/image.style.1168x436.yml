@@ -1,0 +1,17 @@
+uuid: dae58ec3-f41e-4e16-9ded-4575c4902d3c
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1168x436
+label: 'News and events hero (1168x436)'
+effects:
+  e6dacfcc-52f0-4142-bba8-23584ef05834:
+    uuid: e6dacfcc-52f0-4142-bba8-23584ef05834
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1168
+      height: 436
+      crop_type: focal_point

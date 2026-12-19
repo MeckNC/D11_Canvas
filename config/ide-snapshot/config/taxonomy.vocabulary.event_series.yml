@@ -1,0 +1,9 @@
+uuid: 7b33e5b1-bfc3-4573-bb0b-c5c2504cc6ab
+langcode: en
+status: true
+dependencies: {  }
+name: 'Event series'
+vid: event_series
+description: 'Links separately created Meck Events that are the same recurring meeting.'
+weight: 0
+new_revision: false

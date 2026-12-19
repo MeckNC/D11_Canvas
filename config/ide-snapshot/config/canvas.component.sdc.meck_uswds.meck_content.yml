@@ -1,0 +1,41 @@
+uuid: 967f8eba-eb0f-42d2-8c8d-401ca4bdf7f3
+langcode: en
+status: false
+dependencies:
+  theme:
+    - meck_uswds
+active_version: 1195c58db3e5385a
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        value:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: '2026-11-23'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        show_weekday:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value:
+            -
+              value: true
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Meck content / AP date'
+id: sdc.meck_uswds.meck_content
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_content'

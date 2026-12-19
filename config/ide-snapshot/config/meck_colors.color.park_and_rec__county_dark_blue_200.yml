@@ -1,0 +1,32 @@
+uuid: 09e760a4-d174-40bd-bde0-075c4872a170
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: e34neSR6wioRgblfstSTxSOVhGffq7LEtI_Im_KX1kA
+id: park_and_rec__county_dark_blue_200
+label: 'County Dark Blue 200'
+group: park_and_rec
+color_key: county_dark_blue_200
+hex: '#172C58'
+weight: 1
+hidden: false
+shades:
+  dark:
+    - '#15284F'
+    - '#122346'
+    - '#101F3E'
+    - '#0E1A35'
+    - '#0C162C'
+    - '#091223'
+  light:
+    - '#2E4169'
+    - '#455679'
+    - '#5D6B8A'
+    - '#74809B'
+    - '#8B96AC'
+    - '#A2ABBC'
+shade_source: generated
+note: 'Park Explorer: Colors/Secondary/County Dark Blue/200'

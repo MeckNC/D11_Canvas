@@ -1,0 +1,47 @@
+uuid: 714225a5-515b-4dcf-b972-6dd497a559ae
+langcode: en
+status: true
+dependencies:
+  module:
+    - document_list
+active_version: 26b98021da6bc924
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: document_list
+        label: 'Document list'
+        label_display: '0'
+        provider: document_list
+        data:
+          bar_color: primary-color-teal
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          doc_source: manual
+          dam_collection: ''
+          dam_category: documentType
+          dam_page_size: '25'
+          show_filter: true
+          filter_label: 'Filter documents'
+          filter_hint: 'Type part of a title, category or description. Matching titles are suggested.'
+          show_category: true
+          show_sort: true
+          sort: newest
+          style: list
+          layout: list
+          show_date: true
+          no_match_text: 'No documents match. Try fewer letters or clear the filter.'
+          background: ''
+          docs: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Document list'
+id: block.document_list
+provider: document_list
+source: block
+source_local_id: document_list

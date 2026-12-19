@@ -1,0 +1,19 @@
+_core:
+  default_config_hash: iXJ4nBxqaJ0fXdkHw_MOg188ToD_4j-ek6VQ3ZZvLh8
+id: 949667
+is_wingify_account: false
+coll_url: dev.visualwebsiteoptimizer.com
+filter:
+  enabled: 'on'
+  userconfig: nocontrol
+  nodetypes: {  }
+  page:
+    type: listexclude
+    list: null
+  roles: {  }
+loading:
+  type: async
+  timeout:
+    settings: 2000
+    library: 2500
+  usejquery: import

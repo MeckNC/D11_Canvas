@@ -1,0 +1,12 @@
+_core:
+  default_config_hash: Cq0qEqvsPlEVfrCpF0VRzK4MFQhRHzqncneoTEKHXUc
+bulk_delete_threshold: 50
+delete_newer: false
+node_revision_delete_cron: 300
+node_revision_delete_time: 3600
+node_revision_delete_minimum_age_to_delete_time:
+  max_number: 6
+  time: months
+node_revision_delete_when_to_delete_time:
+  max_number: 6
+  time: months

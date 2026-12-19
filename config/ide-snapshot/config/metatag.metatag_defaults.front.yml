@@ -1,0 +1,27 @@
+uuid: b274e5a6-626e-44c8-bddc-4d675e3e9225
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 1noCXlegCr5HFehQRF1ViXy1jhU1jZ_sNN99a8Sj5jo
+id: front
+label: 'Front page'
+tags:
+  canonical_url: '[site:url]'
+  description: '[node:field_summary]'
+  keywords: '[node:field_categories], [node:field_tags]'
+  og_description: '[node:field_summary]'
+  og_image: '[node:field_image:entity:field_acquiadam_asset_image]'
+  og_title: '[node:title]'
+  og_type: page
+  og_url: '[node:url:absolute]'
+  schema_article_description: '[node:field_summary]'
+  schema_article_name: '[node:title]'
+  schema_article_type: Article
+  shortlink: '[site:url]'
+  title: '[node:title] | [site:name]'
+  twitter_cards_description: '[node:field_summary]'
+  twitter_cards_image: '[node:field_image:entity:field_acquiadam_asset_image]'
+  twitter_cards_page_url: '[node:url:absolute]'
+  twitter_cards_title: '[node:title]'
+  twitter_cards_type: summary_large_image

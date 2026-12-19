@@ -1,0 +1,11 @@
+uuid: f14ab35d-d541-45ac-8723-a801b7c3cd4a
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: cIo-a0IKwVN1w1pXXixmeyJyf0C4hdtP-hPDK4P8cQQ
+name: 'Ordinance topics'
+vid: ordinance_topics
+description: 'Topics for ordinances. Used by the ordinance list filter.'
+weight: 0
+new_revision: false

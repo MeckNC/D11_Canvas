@@ -1,0 +1,33 @@
+uuid: 53e3b4aa-ee25-47b8-993d-4dec3bd0e462
+langcode: en
+status: false
+dependencies:
+  theme:
+    - meck_uswds
+active_version: c53309c46a14f9b5
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        banner_icon_path:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: /themes/custom/meck_uswds/images/uswds
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions:
+        banner_links:
+          title: 'Banner links'
+          description: 'Optional links shown at the right of the banner row, such as the shared banner menu.'
+label: 'Official banner'
+id: sdc.meck_uswds.meck_official_banner
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_official_banner'

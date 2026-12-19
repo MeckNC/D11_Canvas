@@ -1,0 +1,30 @@
+uuid: 61f9c3c6-79bd-49da-bd81-cee10abdbcc5
+langcode: en
+status: true
+dependencies:
+  module:
+    - league_schedule
+active_version: 2ef8610d7ed468d5
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: league_schedule_block
+        label: 'League schedule and standings'
+        label_display: '0'
+        provider: league_schedule
+        league_id: 0
+        display: both
+        heading_level: h2
+        heading_display: ''
+        heading_text: ''
+        hide_rank_column: false
+        show_updated: true
+        show_filter: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'League schedule and standings'
+id: block.league_schedule_block
+provider: league_schedule
+source: block
+source_local_id: league_schedule_block

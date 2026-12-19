@@ -1,0 +1,48 @@
+uuid: 93f7baad-c0fc-479c-b641-eacb38263a5d
+langcode: en
+status: false
+dependencies:
+  module:
+    - property_map
+active_version: 771f9f0d9715fa22
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        item:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        instance:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        level:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Property map card'
+id: sdc.property_map.property_map_card
+provider: property_map
+source: sdc
+source_local_id: 'property_map:property_map_card'

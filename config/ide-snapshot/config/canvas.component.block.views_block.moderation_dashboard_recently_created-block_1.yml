@@ -1,0 +1,26 @@
+uuid: 0e767c81-a36b-4348-90e7-f1ed06f7eda9
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.moderation_dashboard_recently_created
+  module:
+    - views
+active_version: 70de8c1772af1c33
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:moderation_dashboard_recently_created-block_1'
+        label: 'Moderation Dashboard Recently Created: Recently created'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Moderation Dashboard Recently Created: Recently created'
+id: block.views_block.moderation_dashboard_recently_created-block_1
+provider: views
+source: block
+source_local_id: 'views_block:moderation_dashboard_recently_created-block_1'

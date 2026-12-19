@@ -1,0 +1,49 @@
+uuid: d4200b12-79b7-4f84-ae3e-da498e73583d
+langcode: en
+status: true
+dependencies:
+  module:
+    - pdf_alternative
+active_version: e6bf336c07031a40
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: pdf_alternative
+        label: 'Accessible PDF alternative'
+        label_display: '0'
+        provider: pdf_alternative
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          tag: ''
+          summary: ''
+          badge: 'Web version of the PDF'
+          published: ''
+          updated: ''
+          department: ''
+          body:
+            value: ''
+            format: null
+          toc: true
+          toc_heading: 'On this page'
+          formats_heading: 'Other formats'
+          formats_intro: 'You are reading the web version. The original file has the same content.'
+          file_text: 'Download the original'
+          file_url: ''
+          file_info: ''
+          request_text: 'Request another format'
+          request_url: ''
+          request_note: 'Large print, Braille, audio or another language.'
+          note: ''
+          background: color-faded-purple
+    fallback_metadata:
+      slot_definitions: null
+label: 'Accessible PDF alternative'
+id: block.pdf_alternative
+provider: pdf_alternative
+source: block
+source_local_id: pdf_alternative

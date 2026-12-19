@@ -1,0 +1,13 @@
+uuid: b2c3a431-f68e-4de4-87cb-d17d632799fd
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: GkpnmEV-yo7nYdPSGbo2FZ2Fq9FLkPhVv0QctxQlA8g
+id: node.search_results
+label: 'Search Results'
+description: ''
+targetEntityType: node
+cache: true

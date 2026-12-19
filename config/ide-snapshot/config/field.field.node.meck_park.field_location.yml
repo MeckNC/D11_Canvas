@@ -1,0 +1,21 @@
+uuid: 9af34ca1-fddd-420c-b665-7e775d1063c7
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_location
+    - node.type.meck_park
+_core:
+  default_config_hash: GfU15VUW-UkkLjIsqZNyGuKGGUvHnaMSTipoDp41ZfY
+id: node.meck_park.field_location
+field_name: field_location
+entity_type: node
+bundle: meck_park
+label: 'Map location'
+description: 'Latitude,longitude (for example 35.1957,-80.8400), used for the map and directions.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

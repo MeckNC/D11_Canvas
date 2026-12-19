@@ -1,0 +1,42 @@
+uuid: a6a87200-32cb-41df-9daa-89d411d993dd
+langcode: en
+status: true
+dependencies:
+  module:
+    - preparedness_checklist
+active_version: 0c29309b3ad7a25d
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: preparedness_checklist
+        label: 'Preparedness checklist'
+        label_display: '0'
+        provider: preparedness_checklist
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          remember: true
+          privacy_note: 'Your checks are saved only in this browser on this device. Nothing is sent to the county. Clearing your browser data removes them.'
+          show_progress: true
+          show_print: true
+          print_text: 'Print checklist'
+          show_clear: true
+          clear_text: 'Clear all'
+          columns: '3'
+          group_color: primary-color-purple
+          button_color: ''
+          background: ''
+          groups: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Preparedness checklist'
+id: block.preparedness_checklist
+provider: preparedness_checklist
+source: block
+source_local_id: preparedness_checklist

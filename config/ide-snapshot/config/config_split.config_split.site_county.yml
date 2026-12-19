@@ -1,0 +1,28 @@
+uuid: e4f30b5c-9083-4d5c-8783-7cfc785331a9
+langcode: en
+status: false
+dependencies: {  }
+id: site_county
+label: 'Site: County'
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/sites/county
+module: {  }
+theme: {  }
+complete_list: {  }
+partial_list:
+  - block.block.contactinfo.yml
+  - block.block.countyfooterabout.yml
+  - block.block.countyfootermenu.yml
+  - block.block.countyfootersecondary.yml
+  - block.block.countyheaderlogo.yml
+  - block.block.countyheadermainnav.yml
+  - block.block.footersecondarylayout.yml
+  - block.block.footersecondary.yml
+  - block.block.footer.yml
+  - block.block.logo.yml
+  - block.block.mainnavigation.yml
+  - block.block.officelocation.yml

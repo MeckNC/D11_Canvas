@@ -1,0 +1,26 @@
+uuid: e5e089c1-5199-41e0-ae0a-0d04830ce538
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+  enforced:
+    module:
+      - meck_page_title_color
+_core:
+  default_config_hash: kXsVtbFbPfB4dkakxygdMJSFutcffzuSS6QHU592YXU
+id: node.field_page_title_color
+field_name: field_page_title_color
+entity_type: node
+type: meck_page_title_color
+settings:
+  max_length: 255
+  case_sensitive: true
+  is_ascii: true
+module: meck_page_title_color
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

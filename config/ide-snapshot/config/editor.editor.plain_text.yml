@@ -1,0 +1,17 @@
+uuid: 2911f43b-7388-4117-9695-d4f89db67e54
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.plain_text
+  module:
+    - ckeditor5
+format: plain_text
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - '|'
+  plugins: {  }
+image_upload:
+  status: false

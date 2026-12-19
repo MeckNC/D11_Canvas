@@ -1,0 +1,33 @@
+uuid: d4a3a203-ec33-4edb-8843-97c9333655ae
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_ordinance
+active_version: 9181bcdefe81f510
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_ordinance_list
+        label: 'Ordinance list'
+        label_display: '0'
+        provider: meck_ordinance
+        heading: 'Code of Ordinances'
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        banner: true
+        intro: 'Find and read the County’s adopted ordinances, section by section.'
+        show_how: true
+        how_text: 'Each ordinance is split into articles, sections and subsections. For example, 7.000 is an article, 7.200 a section and 7.210 a subsection. Use Copy link next to any heading to share that exact section.'
+        show_official: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'Ordinance list'
+id: block.meck_ordinance_list
+provider: meck_ordinance
+source: block
+source_local_id: meck_ordinance_list

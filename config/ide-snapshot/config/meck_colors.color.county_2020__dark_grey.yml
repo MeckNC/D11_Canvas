@@ -1,0 +1,20 @@
+uuid: 7ab938a6-78db-4b19-9067-dd8a3476eabd
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: Le7r8TZeJd5ZO2BjMO1JWTutSp4sG1NnadKGqsO5TTA
+id: county_2020__dark_grey
+label: 'Dark Grey'
+group: county_2020
+color_key: dark_grey
+hex: '#5D594D'
+weight: 3
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone Warm Grey 9'

@@ -1,0 +1,32 @@
+uuid: c312e0fd-11cd-4052-9041-345c8ff484f4
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: SiXz1m-VhCSO8TPF5oCZA3Hzvhfw2rUS213SNcp_07Y
+id: county_2027__bright_blue
+label: 'Bright Blue'
+group: county_2027
+color_key: bright_blue
+hex: '#2058CA'
+weight: 1
+hidden: false
+shades:
+  dark:
+    - '#1D4FB6'
+    - '#1A46A2'
+    - '#163E8D'
+    - '#133579'
+    - '#102C65'
+    - '#0D2351'
+  light:
+    - '#3669CF'
+    - '#4D79D5'
+    - '#638ADA'
+    - '#799BDF'
+    - '#8FABE5'
+    - '#A6BCEA'
+shade_source: figma
+note: 'Park Explorer: Colors/Primary/Bright Blue (3/23 new blues)'

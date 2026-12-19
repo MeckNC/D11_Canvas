@@ -1,0 +1,40 @@
+uuid: de5c0f07-a671-5a9f-9b83-f01b332fad31
+langcode: en
+status: true
+dependencies:
+  module:
+    - menu_ui
+    - node_revision_delete
+    - scheduler
+third_party_settings:
+  menu_ui:
+    available_menus:
+      - main
+      - site-navigation
+    parent: 'site-navigation:'
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: true
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: true
+    unpublish_required: false
+    unpublish_revision: false
+  node_revision_delete:
+    minimum_age_to_delete: 0
+    minimum_revisions_to_keep: 6
+    when_to_delete: 0
+_core:
+  default_config_hash: uzmpOBiBnPWTVBuqJeYQDG5hI9dQlY8J6c5ZQ98aF0s
+name: 'Meck Facility'
+type: meck_facility
+description: 'Meck version of Facility: the same fields as Facility, with Meck sections as the default layout (Layout Builder overrides allowed). The original Facility type is unchanged.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

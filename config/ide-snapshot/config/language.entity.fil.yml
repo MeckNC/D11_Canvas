@@ -1,0 +1,9 @@
+uuid: a3c27d7f-30c8-44d3-9f4c-0b835f3ea12c
+langcode: en
+status: true
+dependencies: {  }
+id: fil
+label: Filipino
+direction: ltr
+weight: 9
+locked: false

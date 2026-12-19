@@ -1,0 +1,17 @@
+uuid: 8158e6e2-a1d1-4949-8b42-9ab83bb30862
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 400x400
+label: 'Persons remote (400x400)'
+effects:
+  27489fba-be1b-4a68-8fa6-8b6c55f0f910:
+    uuid: 27489fba-be1b-4a68-8fa6-8b6c55f0f910
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 400
+      height: 400
+      crop_type: focal_point

@@ -1,0 +1,22 @@
+uuid: c499b0b3-961d-4680-ae83-0dcfe240dcdd
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_regions
+active_version: 930d6565f4bf84a6
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: remote_county_header_utility_nav
+        label: 'County: Utility navigation'
+        label_display: '0'
+        provider: meck_regions
+    fallback_metadata:
+      slot_definitions: null
+label: 'County: Utility navigation'
+id: block.remote_county_header_utility_nav
+provider: meck_regions
+source: block
+source_local_id: remote_county_header_utility_nav

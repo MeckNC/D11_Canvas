@@ -1,0 +1,29 @@
+uuid: 667472a6-ba16-4238-bf4d-486a393bfa0e
+langcode: en
+status: true
+dependencies:
+  module:
+    - options
+    - taxonomy
+_core:
+  default_config_hash: mHP9IGX-SFTx7kwzwlt_TZW0V_B3dWz91ge-xKNBf-g
+id: taxonomy_term.field_pr_standings_style
+field_name: field_pr_standings_style
+entity_type: taxonomy_term
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: games_back
+      label: 'Games back'
+    -
+      value: points
+      label: Points
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

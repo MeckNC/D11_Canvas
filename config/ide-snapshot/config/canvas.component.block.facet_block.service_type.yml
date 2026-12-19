@@ -1,0 +1,24 @@
+uuid: f87aa1c8-0078-49fe-a0ed-fce4071632c3
+langcode: en
+status: false
+dependencies:
+  config:
+    - facets.facet.service_type
+  module:
+    - facets
+active_version: 8f49b439c8d68835
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'facet_block:service_type'
+        label: 'Service Type'
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+label: 'Service Type'
+id: block.facet_block.service_type
+provider: facets
+source: block
+source_local_id: 'facet_block:service_type'

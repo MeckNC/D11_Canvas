@@ -1,0 +1,11 @@
+uuid: 3686d733-59c7-4869-aebe-78f2dfd1c8a2
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.global
+id: node.global
+target_entity_type_id: node
+target_bundle: global
+default_langcode: site_default
+language_alterable: false

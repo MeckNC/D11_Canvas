@@ -1,0 +1,11 @@
+uuid: ea7b4e69-e828-45a0-8317-8e5c6eb90920
+langcode: en
+status: true
+dependencies: {  }
+id: dark_blue
+label: 'Dark Blue'
+css: 'linear-gradient(84deg,#213F7D 17.22%,rgba(33,63,125,.75) 41.93%,rgba(33,63,125,0) 71.49%), linear-gradient(129deg,#172C58 40.27%,rgba(23,44,88,0) 54.89%)'
+css_mobile: 'linear-gradient(252deg,rgba(33,63,125,0) 43.83%,#213F7D 91.41%)'
+weight: 0
+hidden: false
+note: 'Approved Hero gradients (Dec. 2, 2026): desktop (left side; the right side is mirrored in code) and mobile.'

@@ -1,0 +1,23 @@
+uuid: c867d9ce-c110-45b9-9096-1fb603e3b8e7
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.global
+  module:
+    - node
+id: global_path
+label: 'Global path'
+type: 'canonical_entities:node'
+pattern: '/[node:title]'
+selection_criteria:
+  002ac8a0-0bde-42f9-bfa3-d3ff8cc6a79e:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      global: global
+selection_logic: and
+weight: -5
+relationships: {  }

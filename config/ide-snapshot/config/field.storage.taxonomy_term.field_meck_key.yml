@@ -1,0 +1,23 @@
+uuid: 09d59007-ff3e-4872-88f1-497d287e32f2
+langcode: en
+status: true
+dependencies:
+  module:
+    - taxonomy
+_core:
+  default_config_hash: PZRj3VH2qs-dGnqdzRA2GzdJ07qUGOgFPzxW6wBHvmU
+id: taxonomy_term.field_meck_key
+field_name: field_meck_key
+entity_type: taxonomy_term
+type: string
+settings:
+  max_length: 64
+  case_sensitive: false
+  is_ascii: true
+module: core
+locked: true
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

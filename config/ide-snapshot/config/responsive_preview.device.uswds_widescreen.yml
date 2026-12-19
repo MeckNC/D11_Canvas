@@ -1,0 +1,12 @@
+uuid: e9373ada-83c8-444d-bbb5-eb98a5b20c47
+langcode: en
+status: 1
+dependencies: {  }
+id: uswds_widescreen
+label: 'USWDS Widescreen'
+weight: 0
+orientation: landscape
+dimensions:
+  width: 1400
+  height: 787
+  dppx: 1.0

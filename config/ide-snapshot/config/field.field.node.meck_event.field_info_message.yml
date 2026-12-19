@@ -1,0 +1,22 @@
+uuid: ae21b5fb-160e-426f-8b36-b2ff0f0700ff
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_info_message
+    - node.type.meck_event
+  module:
+    - text
+id: node.meck_event.field_info_message
+field_name: field_info_message
+entity_type: node
+bundle: meck_event
+label: 'Info message'
+description: 'Optional. A highlighted note at the top of the page, for example "This committee meets on the first Thursday of each month."'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

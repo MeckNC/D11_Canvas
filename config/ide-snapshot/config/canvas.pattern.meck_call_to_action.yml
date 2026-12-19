@@ -1,0 +1,70 @@
+uuid: 6c2ea3f1-dc50-4740-92cd-bd0486ec535d
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.buttons
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_canvas.text
+    - canvas.component.sdc.meck_layouts.meck_full_width
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - link
+    - options
+    - text
+id: meck_call_to_action
+label: 'Call to action: heading, text and buttons'
+component_tree:
+  '0:column_one:0:b0e9fc40-1b79-47b4-a24b-e0d5229f409c':
+    parent_uuid: d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8
+    slot: column_one
+    uuid: b0e9fc40-1b79-47b4-a24b-e0d5229f409c
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Ask visitors to act'
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:c5c3ff07-6fc9-4bb5-b3e0-7dbc463a8989':
+    parent_uuid: d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8
+    slot: column_one
+    uuid: c5c3ff07-6fc9-4bb5-b3e0-7dbc463a8989
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>Say what they get and what happens next, in a sentence or two.</p>'
+        format: filtered_html
+      width: '100'
+      align: left
+  '0:column_one:2:0b29492b-fe5a-4569-a532-91fc27ddd40e':
+    parent_uuid: d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8
+    slot: column_one
+    uuid: 0b29492b-fe5a-4569-a532-91fc27ddd40e
+    component_id: sdc.meck_canvas.buttons
+    component_version: fcbed37ebf342fb8
+    inputs:
+      button_1_label: 'Main action'
+      button_1_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+      button_1_style: solid_blue
+      button_2_label: 'Learn more'
+      button_2_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+      button_2_style: white_blue
+      align: left
+  '0:d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8':
+    uuid: d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove

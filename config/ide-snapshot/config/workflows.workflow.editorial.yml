@@ -1,0 +1,106 @@
+uuid: 19f48b3e-45be-4f7d-88fc-43df910d68e5
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.facility
+    - node.type.global
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_global
+    - node.type.meck_historic_property
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_park
+    - node.type.meck_service
+    - node.type.news
+    - node.type.ordinance
+    - node.type.page
+    - node.type.service
+  module:
+    - content_moderation
+id: editorial
+label: Editorial
+type: content_moderation
+type_settings:
+  states:
+    archived:
+      label: Archived
+      weight: 1
+      published: false
+      default_revision: true
+    draft:
+      label: Draft
+      weight: -4
+      published: false
+      default_revision: false
+    published:
+      label: Published
+      weight: 0
+      published: true
+      default_revision: true
+    ready_to_publish:
+      label: 'Ready to publish'
+      weight: -3
+      published: false
+      default_revision: false
+  transitions:
+    archive:
+      label: Archive
+      from:
+        - draft
+        - published
+        - ready_to_publish
+      to: archived
+      weight: 1
+    archived_published:
+      label: 'Restore from archive'
+      from:
+        - archived
+      to: published
+      weight: 2
+    create_new_draft:
+      label: 'Create New Draft'
+      from:
+        - archived
+        - draft
+        - published
+      to: draft
+      weight: -3
+    publish:
+      label: Publish
+      from:
+        - draft
+        - published
+        - ready_to_publish
+      to: published
+      weight: 0
+    send_back:
+      label: 'Send back to draft'
+      from:
+        - ready_to_publish
+      to: draft
+      weight: -1
+    submit_for_publishing:
+      label: 'Submit for publishing'
+      from:
+        - draft
+      to: ready_to_publish
+      weight: -2
+  entity_types:
+    node:
+      - facility
+      - global
+      - meck_event
+      - meck_facility
+      - meck_global
+      - meck_historic_property
+      - meck_news
+      - meck_page
+      - meck_park
+      - meck_service
+      - news
+      - ordinance
+      - page
+      - service
+  default_moderation_state: draft

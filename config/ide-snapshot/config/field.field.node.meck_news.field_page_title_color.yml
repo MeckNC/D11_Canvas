@@ -1,0 +1,24 @@
+uuid: e44b36db-e851-4443-8f69-ba0791675798
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_page_title_color
+    - node.type.meck_news
+  module:
+    - meck_page_title_color
+  enforced:
+    module:
+      - meck_page_title_color
+id: node.meck_news.field_page_title_color
+field_name: field_page_title_color
+entity_type: node
+bundle: meck_news
+label: 'Page title color'
+description: 'Choose a background for the page title. Page titles start with Light Orange Darker.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: 'Drupal\meck_page_title_color\SiteDefaults::fieldDefault'
+settings: {  }
+field_type: meck_page_title_color

@@ -1,0 +1,31 @@
+uuid: 9128c71c-f919-585d-ad19-1af002d6b999
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_news_category
+    - node.type.meck_news
+    - taxonomy.vocabulary.news_category
+_core:
+  default_config_hash: pwxKgQzn65bYQZFmLa2Rt4ttrJIWD6Dw5WeTee64vto
+id: node.meck_news.field_news_category
+field_name: field_news_category
+entity_type: node
+bundle: meck_news
+label: 'News Category'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      news_category: news_category
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

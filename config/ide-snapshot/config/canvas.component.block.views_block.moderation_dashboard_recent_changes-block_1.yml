@@ -1,0 +1,26 @@
+uuid: 57d2dddf-cd4d-4e20-be66-c5cead8af858
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.moderation_dashboard_recent_changes
+  module:
+    - views
+active_version: 046b49fc9b5621bc
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:moderation_dashboard_recent_changes-block_1'
+        label: 'Moderation Dashboard Recent Changes: Recent Changes'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Moderation Dashboard Recent Changes: Recent Changes'
+id: block.views_block.moderation_dashboard_recent_changes-block_1
+provider: views
+source: block
+source_local_id: 'views_block:moderation_dashboard_recent_changes-block_1'

@@ -1,0 +1,101 @@
+uuid: b762a7b8-b2b1-47ea-94b2-410dec6c6b59
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_facility_cards
+active_version: 7e0ba44ae51f8cb1
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_facility_cards
+        label: 'Facility listing'
+        label_display: '0'
+        provider: meck_facility_cards
+        title: ''
+        title_tag: '2'
+        title_tag_style: ''
+        card_title_tag: '3'
+        card_title_tag_style: ''
+        layout: list
+        columns: 3
+        limit: 6
+        display_images: false
+        default_image: ''
+        accent: county_2027/county_blue
+        service_types: {  }
+        program_types: {  }
+        age_groups: {  }
+        facilities: {  }
+        locations: {  }
+        departments: {  }
+        group_by: none
+        group_title_tag: '2'
+        group_title_tag_style: ''
+        show_department_description: false
+        show_department_image: false
+        department_colors: {  }
+        summary: short
+        show_facilities: true
+        link_title: ''
+        link_url: ''
+        source: filters
+        rows: {  }
+        show_address: true
+        show_tags: true
+        include_projects: false
+        include_partners: false
+        view_switch: false
+        parent_location: ''
+    fallback_metadata:
+      slot_definitions: null
+  dd60bff76bcb72db:
+    settings:
+      default_settings:
+        id: meck_facility_cards
+        label: 'Meck Facility Listing'
+        label_display: '0'
+        provider: meck_facility_cards
+        title: ''
+        title_tag: '2'
+        title_tag_style: ''
+        card_title_tag: '3'
+        card_title_tag_style: ''
+        layout: list
+        columns: 3
+        limit: 6
+        display_images: false
+        default_image: ''
+        accent: county_2027/county_blue
+        service_types: {  }
+        program_types: {  }
+        age_groups: {  }
+        facilities: {  }
+        locations: {  }
+        departments: {  }
+        group_by: none
+        group_title_tag: '2'
+        group_title_tag_style: ''
+        show_department_description: false
+        show_department_image: false
+        department_colors: {  }
+        summary: short
+        show_facilities: true
+        link_title: ''
+        link_url: ''
+        source: filters
+        rows: {  }
+        show_address: true
+        show_tags: true
+        include_projects: false
+        include_partners: false
+        view_switch: false
+        parent_location: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Facility listing'
+id: block.meck_facility_cards
+provider: meck_facility_cards
+source: block
+source_local_id: meck_facility_cards

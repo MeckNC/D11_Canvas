@@ -1,0 +1,11 @@
+uuid: a9ef97ea-67d8-4b1c-bb26-4ca4f82a806f
+langcode: en
+status: true
+dependencies: {  }
+id: dark_gold
+label: 'Dark Gold'
+css: 'linear-gradient(84deg,#5E4418 17.22%,rgba(94,68,24,.75) 41.93%,rgba(94,68,24,0) 71.49%), linear-gradient(129deg,#473312 39.75%,rgba(71,51,18,0) 55.15%)'
+css_mobile: 'linear-gradient(252deg,rgba(94,68,24,0) 43.83%,#5E4418 91.41%)'
+weight: 1
+hidden: false
+note: 'Approved Hero gradients (Dec. 2, 2026): desktop (left side; the right side is mirrored in code) and mobile.'

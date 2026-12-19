@@ -1,0 +1,25 @@
+mode: simple
+ignored_config_entities:
+  - 'acquia_connector.*'
+  - acquia_contenthub.admin_settings
+  - 'block.*'
+  - 'cohesion_*'
+  - 'config_split.config_split.site_type_publisher:status'
+  - 'config_split.config_split.site_type_subscriber:status'
+  - core.menu.static_menu_link_overrides
+  - 'meck_colors.*'
+  - 'meck_layouts.settings:spacing'
+  - 'meck_regions.settings:site_department'
+  - 'meck_search.*'
+  - 'meck_typography.*'
+  - 'miniorange_*'
+  - 'oauth_*'
+  - 'search_api.*'
+  - 'search_api_autocomplete.*'
+  - 'search_api_solr.*'
+  - 'searchstax.*'
+  - shield.shield_enable
+  - system.site
+  - 'webform.webform.*'
+  - 'webform.webform_options.*'
+enable_export_filtering: true

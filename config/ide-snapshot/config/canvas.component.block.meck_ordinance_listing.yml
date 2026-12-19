@@ -1,0 +1,31 @@
+uuid: 4030608a-a856-4b68-a1b3-2985ff792351
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_ordinance_listing
+active_version: 99f361a2ab877221
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_ordinance_listing
+        label: 'Ordinance listing'
+        label_display: '0'
+        provider: meck_ordinance_listing
+        heading: 'Find an ordinance'
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        search_hint: 'Search by keyword or ordinance name. Matches are highlighted.'
+        items_per_page: 24
+        default_topic: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Ordinance listing'
+id: block.meck_ordinance_listing
+provider: meck_ordinance_listing
+source: block
+source_local_id: meck_ordinance_listing

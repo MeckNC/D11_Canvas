@@ -1,0 +1,12 @@
+uuid: 1810742c-c16e-4538-ade1-1566abcea5d5
+langcode: en
+status: 1
+dependencies: {  }
+id: uswds_desktop
+label: 'USWDS Desktop'
+weight: 0
+orientation: landscape
+dimensions:
+  width: 1024
+  height: 576
+  dppx: 1.0

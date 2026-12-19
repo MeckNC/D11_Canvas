@@ -1,0 +1,32 @@
+uuid: 8c7e8961-9e08-4778-adcf-254a40a4898f
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: UaOei0hBy8pbxrgKVWVdQiUQR0jv5yrgACXEfNzitCc
+id: county_2027__burgundy
+label: Burgundy
+group: county_2027
+color_key: burgundy
+hex: '#602138'
+weight: 9
+hidden: false
+shades:
+  dark:
+    - '#561E32'
+    - '#4D1A2D'
+    - '#431727'
+    - '#3A1422'
+    - '#30111C'
+    - '#260D16'
+  light:
+    - '#70374C'
+    - '#804D60'
+    - '#906474'
+    - '#A07A88'
+    - '#AF909B'
+    - '#BFA6AF'
+shade_source: figma
+note: 'Figma Secondary'

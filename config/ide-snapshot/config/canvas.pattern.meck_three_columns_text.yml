@@ -1,0 +1,100 @@
+uuid: 704e9399-ede8-4c7c-8405-301506eac87a
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_canvas.text
+    - canvas.component.sdc.meck_layouts.meck_three_column
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - options
+    - text
+id: meck_three_columns_text
+label: 'Three columns of text'
+component_tree:
+  '0:bd4bf03a-6d40-48b8-85fb-6b9f252291ee':
+    uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    component_id: sdc.meck_layouts.meck_three_column
+    component_version: 387d052ca9c92285
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+      columns: 33/33/33
+      gap: md
+  '0:column_one:0:cf84235e-4194-463f-be06-1d0a385348cb':
+    parent_uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    slot: column_one
+    uuid: cf84235e-4194-463f-be06-1d0a385348cb
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Heading 1'
+      heading_level: '3'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:62fe6fdd-a744-4d8e-9d14-cccea1a82b78':
+    parent_uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    slot: column_one
+    uuid: 62fe6fdd-a744-4d8e-9d14-cccea1a82b78
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>A few sentences.</p>'
+        format: filtered_html
+      width: '100'
+      align: left
+  '0:column_three:0:e32c6422-99d8-41d8-8b9b-1c5083c47f6d':
+    parent_uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    slot: column_three
+    uuid: e32c6422-99d8-41d8-8b9b-1c5083c47f6d
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Heading 3'
+      heading_level: '3'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_three:1:753018df-bf4c-4209-8ec1-636a933f643e':
+    parent_uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    slot: column_three
+    uuid: 753018df-bf4c-4209-8ec1-636a933f643e
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>A few sentences.</p>'
+        format: filtered_html
+      width: '100'
+      align: left
+  '0:column_two:0:d766f6b5-33a5-4811-819f-d152ee73a1d0':
+    parent_uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    slot: column_two
+    uuid: d766f6b5-33a5-4811-819f-d152ee73a1d0
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Heading 2'
+      heading_level: '3'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_two:1:ab7c869e-a6b1-4bcf-8444-c553eec2ab39':
+    parent_uuid: bd4bf03a-6d40-48b8-85fb-6b9f252291ee
+    slot: column_two
+    uuid: ab7c869e-a6b1-4bcf-8444-c553eec2ab39
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>A few sentences.</p>'
+        format: filtered_html
+      width: '100'
+      align: left

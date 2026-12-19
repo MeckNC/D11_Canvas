@@ -1,0 +1,36 @@
+uuid: c5b7a47d-bac2-489f-9bb5-7be6b2ce8b2a
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: uNUZZi1P1Aue4HErmhr3dj8KkQ27yye6SfBhImBV74Q
+id: figcaption
+label: Figcaption
+element: figcaption
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1rem
+size_mobile: 1rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: 0.5rem
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 260
+hidden: false
+note: 'PLACEHOLDER: no compiled meck theme rule for figcaption was found. Seeded slightly smaller than body, Lato regular.'

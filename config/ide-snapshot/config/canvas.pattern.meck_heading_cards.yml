@@ -1,0 +1,82 @@
+uuid: 079dad4c-d04b-480c-8b75-6d703cdf798a
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.image_card
+    - canvas.component.sdc.meck_canvas.image_cards
+    - canvas.component.sdc.meck_layouts.meck_full_width
+  module:
+    - link
+    - options
+id: meck_heading_cards
+label: 'Heading and cards'
+component_tree:
+  '0:column_one:0:2dea9298-7578-4c17-ba36-a68266016cf8':
+    parent_uuid: fe4a7a36-2292-45cc-91a9-33eedc0fbb79
+    slot: column_one
+    uuid: 2dea9298-7578-4c17-ba36-a68266016cf8
+    component_id: sdc.meck_canvas.image_cards
+    component_version: b84085ef7531ff24
+    inputs:
+      heading: 'Section heading'
+      heading_level: '2'
+      heading_display: default
+      columns: '3'
+      color: county_2027/teal
+      phone: stack
+  '0:column_one:0:cards:0:ee247a94-5b71-4575-8f3d-6412b014df5a':
+    parent_uuid: 2dea9298-7578-4c17-ba36-a68266016cf8
+    slot: cards
+    uuid: ee247a94-5b71-4575-8f3d-6412b014df5a
+    component_id: sdc.meck_canvas.image_card
+    component_version: 9464af7054fd5793
+    inputs:
+      title: 'Card 1 title'
+      heading_level: '3'
+      heading_display: default
+      text: 'A sentence about this item.'
+      link_style: link
+      link_1_label: 'Learn More'
+      link_1_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+  '0:column_one:0:cards:1:e21924cb-d4c5-4be7-b6c8-ceb8b4da6bea':
+    parent_uuid: 2dea9298-7578-4c17-ba36-a68266016cf8
+    slot: cards
+    uuid: e21924cb-d4c5-4be7-b6c8-ceb8b4da6bea
+    component_id: sdc.meck_canvas.image_card
+    component_version: 9464af7054fd5793
+    inputs:
+      title: 'Card 2 title'
+      heading_level: '3'
+      heading_display: default
+      text: 'A sentence about this item.'
+      link_style: link
+      link_1_label: 'Learn More'
+      link_1_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+  '0:column_one:0:cards:2:7ee23cb7-b0c0-46b3-b0d1-2e2eab215418':
+    parent_uuid: 2dea9298-7578-4c17-ba36-a68266016cf8
+    slot: cards
+    uuid: 7ee23cb7-b0c0-46b3-b0d1-2e2eab215418
+    component_id: sdc.meck_canvas.image_card
+    component_version: 9464af7054fd5793
+    inputs:
+      title: 'Card 3 title'
+      heading_level: '3'
+      heading_display: default
+      text: 'A sentence about this item.'
+      link_style: link
+      link_1_label: 'Learn More'
+      link_1_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+  '0:fe4a7a36-2292-45cc-91a9-33eedc0fbb79':
+    uuid: fe4a7a36-2292-45cc-91a9-33eedc0fbb79
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove

@@ -1,0 +1,26 @@
+uuid: ef390895-063f-47bc-b616-c0ddb9f1def5
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: YOBfQ8GC_z3K4rDtUPpnK82_73ck5BZL--nldqZgEdI
+id: node__page
+label: 'Content: Page'
+tags:
+  description: '[node:field_summary]'
+  keywords: '[node:field_categories], [node:field_tags]'
+  og_description: '[node:field_summary]'
+  og_image: '[node:field_image:entity:field_acquiadam_asset_image]'
+  og_title: '[node:title]'
+  og_type: page
+  og_url: '[node:url:absolute]'
+  schema_article_description: '[node:field_summary]'
+  schema_article_image: 'a:2:{s:5:"@type";s:11:"ImageObject";s:3:"url";s:53:"[node:field_image:entity:field_acquiadam_asset_image]";}'
+  schema_article_name: '[node:title]'
+  schema_article_type: Article
+  title: '[current-page:title] | [site:name]'
+  twitter_cards_description: '[node:field_summary]'
+  twitter_cards_image: '[node:field_image:entity:field_acquiadam_asset_image]'
+  twitter_cards_page_url: '[node:url:absolute]'
+  twitter_cards_title: '[node:title]'
+  twitter_cards_type: summary_large_image

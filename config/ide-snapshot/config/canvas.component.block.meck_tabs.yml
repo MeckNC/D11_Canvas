@@ -1,0 +1,55 @@
+uuid: 5a49109d-06d1-45e8-8455-a1c316337550
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_tabs
+active_version: d0457d2b59ca13d9
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_tabs
+        label: Tabs
+        label_display: '0'
+        provider: meck_tabs
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          intro: ''
+          tabs: {  }
+          default_tab: ''
+          phone_mode: swipe
+          selected_color: county_2020/teal
+          underline_color: county_2020/teal
+          accent_color: county_2020/teal
+          accent_color_legacy: ''
+    fallback_metadata:
+      slot_definitions: null
+  874095e7745a7423:
+    settings:
+      default_settings:
+        id: meck_tabs
+        label: 'Meck Tabbed'
+        label_display: '0'
+        provider: meck_tabs
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          intro: ''
+          tabs: {  }
+          default_tab: ''
+          phone_mode: swipe
+          selected_color: county_2020/teal
+          underline_color: county_2020/teal
+          accent_color: county_2020/teal
+          accent_color_legacy: ''
+    fallback_metadata:
+      slot_definitions: null
+label: Tabs
+id: block.meck_tabs
+provider: meck_tabs
+source: block
+source_local_id: meck_tabs

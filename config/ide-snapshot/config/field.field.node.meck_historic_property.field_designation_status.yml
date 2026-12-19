@@ -1,0 +1,21 @@
+uuid: 2a9c214f-91a0-492b-912e-0275ecb838e7
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_designation_status
+    - node.type.meck_historic_property
+  module:
+    - options
+id: node.meck_historic_property.field_designation_status
+field_name: field_designation_status
+entity_type: node
+bundle: meck_historic_property
+label: Designation
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

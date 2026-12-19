@@ -1,0 +1,36 @@
+uuid: 7bbb4f1b-fbde-4873-8461-8751f9737c9e
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: sK0t5foZPhiurz91TxRLcWK5qAXHLPAuESpBRdU-dNY
+id: dl
+label: 'Description list'
+element: dl
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: 1em
+spacing_after: 1em
+max_width: 100%
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 210
+hidden: false
+note: 'PLACEHOLDER: no compiled meck theme rule for dl/dt/dd was found. Seeded at paragraph size with 1.5 line height and 70ch max-width.'

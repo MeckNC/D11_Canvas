@@ -1,0 +1,25 @@
+uuid: d6bc4129-9036-4b3d-b953-f09b1a66ed43
+langcode: en
+status: false
+dependencies: {  }
+id: dev
+label: Dev
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/envs/dev
+module:
+  acquia_connector: 0
+  dblog: 0
+  devel: 0
+  field_ui: 0
+  views_ui: 0
+theme: {  }
+complete_list:
+  - robotstxt.settings
+partial_list:
+  - meck_regions.settings
+  - shield.settings
+  - system.performance

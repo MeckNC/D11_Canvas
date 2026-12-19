@@ -112,3 +112,24 @@ groups:
     then: >-
       Check /style-guide: the Contents box opens over the page without moving
       it. The old Meck Page copy is archived; delete it once you're happy.
+
+  # NOT ACTIVE (Dec. 19, 2026): the Canvas, translation and accessibility
+  # stack running on the Public Information IDE (docs/ide-config-comparison.md).
+  # Uncomment site by site only after the v3.1 decisions (Azure OpenAI
+  # approved, beta-module exceptions). ai_provider_openai is the proof of
+  # concept and never goes to Stage or MEO.
+  # - label: Canvas, languages and accessibility
+  #   sites: [pid]
+  #   modules:
+  #     - canvas
+  #     - canvas_ai
+  #     - canvas_translate
+  #     - canvas_translate_ai
+  #     - meck_canvas
+  #     - ai_translate
+  #     - tmgmt
+  #     - tmgmt_content
+  #     - ai_tmgmt
+  #     - ai_provider_azure
+  #     - ai_image_alt_text
+  #     - meck_accessibility

@@ -1,0 +1,45 @@
+uuid: d01cd9e8-6cde-46f4-9fd1-8e674d21efca
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+id: GTM-N2WXR4H.68793d1226a8b6.53770789
+label: GTM-N2WXR4H
+weight: 0
+tag_container_ids:
+  - GTM-N2WXR4H
+advanced_settings:
+  consent_mode: false
+  gtm:
+    GTM-N2WXR4H:
+      data_layer: dataLayer
+      include_classes: true
+      allowlist_classes: |-
+        google
+        nonGooglePixels
+        nonGoogleScripts
+        nonGoogleIframes
+      blocklist_classes: |-
+        customScripts
+        customPixels
+      include_environment: false
+      environment_id: ''
+      environment_token: ''
+dimensions_metrics: {  }
+conditions:
+  request_path:
+    id: request_path
+    negate: true
+    pages: "/admin*\r\n/batch*\r\n/node/add*\r\n/node/*/edit\r\n/node/*/delete\r\n/user/*/edit*\r\n/user/*/cancel*"
+events:
+  sign_up:
+    method: CMS
+  webform_purchase: {  }
+  custom: {  }
+  generate_lead:
+    value: ''
+    currency: ''
+  search: {  }
+  login:
+    method: CMS

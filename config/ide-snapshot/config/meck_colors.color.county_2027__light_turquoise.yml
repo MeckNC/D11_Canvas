@@ -1,0 +1,32 @@
+uuid: f08f90e4-884c-4629-975c-746c4e09b332
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: UO0dpPD4o2l4DhFeCwqExUu5a-fwyZw-bCYVix-t5qE
+id: county_2027__light_turquoise
+label: 'Light Turquoise'
+group: county_2027
+color_key: light_turquoise
+hex: '#4DA7B4'
+weight: 14
+hidden: false
+shades:
+  dark:
+    - '#4596A2'
+    - '#3E8690'
+    - '#36757E'
+    - '#2E646C'
+    - '#27545A'
+    - '#1F4348'
+  light:
+    - '#5FB0BB'
+    - '#71B9C3'
+    - '#82C1CB'
+    - '#94CAD2'
+    - '#A6D3D9'
+    - '#B8DCE1'
+shade_source: figma
+note: 'Figma Tertiary. Park Explorer: Colors/Tertiary/Light Turquoise (/200 = light-4, /50 = light-6)'

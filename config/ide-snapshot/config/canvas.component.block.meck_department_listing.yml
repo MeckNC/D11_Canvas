@@ -1,0 +1,51 @@
+uuid: 3a2ec62c-181f-4ef0-be98-fa8334062cc6
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_department_listing
+active_version: 6940f2c330accede
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_department_listing
+        label: 'Department listing'
+        label_display: '0'
+        provider: meck_department_listing
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        card_level: auto
+        card_display: ''
+        intro: ''
+        columns: '3'
+        sort: name
+        show_divisions: true
+        exclude: {  }
+    fallback_metadata:
+      slot_definitions: null
+  97efa1488aaaf347:
+    settings:
+      default_settings:
+        id: meck_department_listing
+        label: 'Meck Department Listing'
+        label_display: '0'
+        provider: meck_department_listing
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        card_level: auto
+        card_display: ''
+        intro: ''
+        columns: '3'
+        sort: name
+        show_divisions: true
+        exclude: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Department listing'
+id: block.meck_department_listing
+provider: meck_department_listing
+source: block
+source_local_id: meck_department_listing

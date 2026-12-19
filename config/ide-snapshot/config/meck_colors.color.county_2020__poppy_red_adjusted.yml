@@ -1,0 +1,18 @@
+uuid: d9ec62e8-0691-40a5-ae49-28bd4749b793
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+id: county_2020__poppy_red_adjusted
+label: 'Poppy Red (adjusted)'
+group: county_2020
+color_key: poppy_red_adjusted
+hex: '#D93838'
+weight: 8
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Current meck theme color (primary-color-poppy-red-adjusted): poppy red darkened so white text reaches 4.5:1. The theme button color.'

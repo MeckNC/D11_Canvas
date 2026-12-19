@@ -1,0 +1,28 @@
+uuid: fe50023d-3575-4a8b-965f-5f4e77605912
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_air_quality
+active_version: 439d53db0f864e4e
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_air_quality
+        label: 'Air quality'
+        label_display: '0'
+        provider: meck_air_quality
+        heading: 'Air Quality Data'
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        refresh: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'Air quality'
+id: block.meck_air_quality
+provider: meck_air_quality
+source: block
+source_local_id: meck_air_quality

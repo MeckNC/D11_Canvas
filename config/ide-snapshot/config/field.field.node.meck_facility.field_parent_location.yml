@@ -1,0 +1,31 @@
+uuid: 6929384f-6bb3-4973-81a1-bf97601e4168
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_parent_location
+    - node.type.meck_facility
+    - node.type.meck_historic_property
+    - node.type.meck_park
+id: node.meck_facility.field_parent_location
+field_name: field_parent_location
+entity_type: node
+bundle: meck_facility
+label: 'Parent location'
+description: 'The facility, park or historic property this facility is part of.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      meck_facility: meck_facility
+      meck_park: meck_park
+      meck_historic_property: meck_historic_property
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+field_type: entity_reference

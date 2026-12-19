@@ -1,0 +1,320 @@
+uuid: 1bf9b5aa-83b1-4e70-9264-ba0e8b3529c7
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_display.node.global.default
+    - core.entity_view_display.node.meck_event.default
+    - core.entity_view_display.node.meck_facility.default
+    - core.entity_view_display.node.meck_park.default
+    - core.entity_view_display.node.page.default
+    - core.entity_view_display.node.service.full
+    - entity_browser.browser.meck_dam_image_modal_browser
+    - filter.format.filtered_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+    - media.type.acquia_dam_archive_asset
+    - media.type.acquia_dam_audio_asset
+    - media.type.acquia_dam_document
+    - media.type.acquia_dam_generic_asset
+    - media.type.acquia_dam_image
+    - media.type.acquia_dam_pdf_asset
+    - media.type.acquia_dam_spinset_asset
+    - media.type.acquia_dam_video_asset
+    - media.type.document
+    - media.type.image
+    - node.type.facility
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_historic_property
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_park
+    - node.type.meck_service
+    - node.type.news
+    - node.type.ordinance
+    - node.type.page
+    - node.type.service
+    - taxonomy.vocabulary.age_group
+    - taxonomy.vocabulary.categories
+    - taxonomy.vocabulary.department
+    - taxonomy.vocabulary.event_series
+    - taxonomy.vocabulary.events_category
+    - taxonomy.vocabulary.facility_category
+    - taxonomy.vocabulary.meck_audience
+    - taxonomy.vocabulary.meck_historic_area
+    - taxonomy.vocabulary.meck_historic_neighborhood
+    - taxonomy.vocabulary.meck_historic_property_type
+    - taxonomy.vocabulary.meck_park_amenity
+    - taxonomy.vocabulary.meck_park_region
+    - taxonomy.vocabulary.meck_park_type
+    - taxonomy.vocabulary.meck_service_category
+    - taxonomy.vocabulary.news_category
+    - taxonomy.vocabulary.ordinance_topics
+    - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.pr_age_group
+    - taxonomy.vocabulary.pr_facility
+    - taxonomy.vocabulary.pr_region
+    - taxonomy.vocabulary.pr_season
+    - taxonomy.vocabulary.pr_sport
+    - taxonomy.vocabulary.program_type
+    - taxonomy.vocabulary.service_type
+    - taxonomy.vocabulary.tags
+    - taxonomy.vocabulary.user_type
+    - workflows.workflow.editorial
+  module:
+    - acquia_dam
+    - acquia_optimize
+    - canvas
+    - canvas_ai
+    - content_moderation
+    - content_translation
+    - contextual
+    - editoria11y
+    - entity_browser
+    - entity_clone
+    - feeds
+    - file
+    - filter
+    - honeypot
+    - jsonrpc
+    - layout_builder
+    - media
+    - navigation
+    - navigation_plus
+    - node
+    - responsive_preview
+    - scheduler
+    - section_library
+    - smart_date_recur
+    - system
+    - taxonomy
+    - toolbar
+id: content_admin
+label: 'Communication Specialist'
+weight: -7
+is_admin: null
+permissions:
+  - 'access content'
+  - 'access content overview'
+  - 'access contextual links'
+  - 'access feed overview'
+  - 'access files overview'
+  - 'access meck_dam_image_modal_browser entity browser pages'
+  - 'access media overview'
+  - 'access navigation'
+  - 'access responsive preview'
+  - 'access taxonomy overview'
+  - 'access toolbar'
+  - 'authorize with acquia dam'
+  - 'bypass honeypot protection'
+  - 'cancel smart date recur instances'
+  - 'clone node entity'
+  - 'configure editable global node layout overrides'
+  - 'configure editable meck_event node layout overrides'
+  - 'configure editable meck_facility node layout overrides'
+  - 'configure editable meck_park node layout overrides'
+  - 'configure editable page node layout overrides'
+  - 'configure editable service node layout overrides'
+  - 'create acquia_dam_archive_asset media'
+  - 'create acquia_dam_audio_asset media'
+  - 'create acquia_dam_document media'
+  - 'create acquia_dam_generic_asset media'
+  - 'create acquia_dam_image media'
+  - 'create acquia_dam_pdf_asset media'
+  - 'create acquia_dam_spinset_asset media'
+  - 'create acquia_dam_video_asset media'
+  - 'create and edit custom blocks'
+  - 'create content translations'
+  - 'create document media'
+  - 'create image media'
+  - 'create meck_event content'
+  - 'create meck_news content'
+  - 'create media'
+  - 'create news content'
+  - 'delete all revisions'
+  - 'delete any acquia_dam_archive_asset media'
+  - 'delete any acquia_dam_archive_asset media revisions'
+  - 'delete any acquia_dam_audio_asset media'
+  - 'delete any acquia_dam_audio_asset media revisions'
+  - 'delete any acquia_dam_document media'
+  - 'delete any acquia_dam_document media revisions'
+  - 'delete any acquia_dam_generic_asset media'
+  - 'delete any acquia_dam_generic_asset media revisions'
+  - 'delete any acquia_dam_image media'
+  - 'delete any acquia_dam_image media revisions'
+  - 'delete any acquia_dam_pdf_asset media'
+  - 'delete any acquia_dam_pdf_asset media revisions'
+  - 'delete any acquia_dam_spinset_asset media'
+  - 'delete any acquia_dam_spinset_asset media revisions'
+  - 'delete any acquia_dam_video_asset media'
+  - 'delete any acquia_dam_video_asset media revisions'
+  - 'delete any document media'
+  - 'delete any document media revisions'
+  - 'delete any image media'
+  - 'delete any image media revisions'
+  - 'delete content translations'
+  - 'delete media'
+  - 'delete own acquia_dam_archive_asset media'
+  - 'delete own acquia_dam_audio_asset media'
+  - 'delete own acquia_dam_document media'
+  - 'delete own acquia_dam_generic_asset media'
+  - 'delete own acquia_dam_image media'
+  - 'delete own acquia_dam_pdf_asset media'
+  - 'delete own acquia_dam_spinset_asset media'
+  - 'delete own acquia_dam_video_asset media'
+  - 'delete own document media'
+  - 'delete own files'
+  - 'delete own image media'
+  - 'edit any acquia_dam_archive_asset media'
+  - 'edit any acquia_dam_audio_asset media'
+  - 'edit any acquia_dam_document media'
+  - 'edit any acquia_dam_generic_asset media'
+  - 'edit any acquia_dam_image media'
+  - 'edit any acquia_dam_pdf_asset media'
+  - 'edit any acquia_dam_spinset_asset media'
+  - 'edit any acquia_dam_video_asset media'
+  - 'edit any document media'
+  - 'edit any facility content'
+  - 'edit any image media'
+  - 'edit any meck_event content'
+  - 'edit any meck_facility content'
+  - 'edit any meck_historic_property content'
+  - 'edit any meck_news content'
+  - 'edit any meck_page content'
+  - 'edit any meck_park content'
+  - 'edit any meck_service content'
+  - 'edit any news content'
+  - 'edit any ordinance content'
+  - 'edit any page content'
+  - 'edit any service content'
+  - 'edit own acquia_dam_archive_asset media'
+  - 'edit own acquia_dam_audio_asset media'
+  - 'edit own acquia_dam_document media'
+  - 'edit own acquia_dam_generic_asset media'
+  - 'edit own acquia_dam_image media'
+  - 'edit own acquia_dam_pdf_asset media'
+  - 'edit own acquia_dam_spinset_asset media'
+  - 'edit own acquia_dam_video_asset media'
+  - 'edit own document media'
+  - 'edit own facility content'
+  - 'edit own image media'
+  - 'edit own meck_event content'
+  - 'edit own meck_facility content'
+  - 'edit own meck_historic_property content'
+  - 'edit own meck_news content'
+  - 'edit own meck_page content'
+  - 'edit own meck_park content'
+  - 'edit own meck_service content'
+  - 'edit own news content'
+  - 'edit own ordinance content'
+  - 'edit own page content'
+  - 'edit own service content'
+  - 'import template from section library'
+  - 'make smart dates recur'
+  - 'mark as hidden in editoria11y'
+  - 'publish auto-saves'
+  - 'rebuild node access permissions'
+  - 'reschedule smart date recur instances'
+  - 'revert all revisions'
+  - 'revert any acquia_dam_archive_asset media revisions'
+  - 'revert any acquia_dam_audio_asset media revisions'
+  - 'revert any acquia_dam_document media revisions'
+  - 'revert any acquia_dam_generic_asset media revisions'
+  - 'revert any acquia_dam_image media revisions'
+  - 'revert any acquia_dam_pdf_asset media revisions'
+  - 'revert any acquia_dam_spinset_asset media revisions'
+  - 'revert any acquia_dam_video_asset media revisions'
+  - 'revert any document media revisions'
+  - 'revert any image media revisions'
+  - 'scan acquia optimize'
+  - 'schedule publishing of media'
+  - 'schedule publishing of nodes'
+  - 'schedule publishing of taxonomy_term'
+  - 'take_ownership_on_clone node entity'
+  - 'translate any entity'
+  - 'translate categories taxonomy_term'
+  - 'translate document media'
+  - 'translate editable entities'
+  - 'translate facility_category taxonomy_term'
+  - 'translate image media'
+  - 'translate news_category taxonomy_term'
+  - 'translate service_type taxonomy_term'
+  - 'translate tags taxonomy_term'
+  - 'update any media'
+  - 'update content translations'
+  - 'update media'
+  - 'use Drupal Canvas AI'
+  - 'use editorial transition archive'
+  - 'use editorial transition create_new_draft'
+  - 'use editorial transition publish'
+  - 'use editorial transition send_back'
+  - 'use editorial transition submit_for_publishing'
+  - 'use jsonrpc services'
+  - 'use text format filtered_html'
+  - 'use text format full_html'
+  - 'use text format meck_safe_embed'
+  - 'use text format simple'
+  - 'use toolbar plus edit mode'
+  - 'view all media revisions'
+  - 'view all revisions'
+  - 'view any acquia_dam_archive_asset media revisions'
+  - 'view any acquia_dam_audio_asset media revisions'
+  - 'view any acquia_dam_document media revisions'
+  - 'view any acquia_dam_generic_asset media revisions'
+  - 'view any acquia_dam_image media revisions'
+  - 'view any acquia_dam_pdf_asset media revisions'
+  - 'view any acquia_dam_spinset_asset media revisions'
+  - 'view any acquia_dam_video_asset media revisions'
+  - 'view any document media revisions'
+  - 'view any image media revisions'
+  - 'view any unpublished content'
+  - 'view editoria11y checker'
+  - 'view facility revisions'
+  - 'view latest version'
+  - 'view meck_event revisions'
+  - 'view meck_facility revisions'
+  - 'view meck_historic_property revisions'
+  - 'view meck_news revisions'
+  - 'view meck_page revisions'
+  - 'view meck_park revisions'
+  - 'view meck_service revisions'
+  - 'view media'
+  - 'view news revisions'
+  - 'view ordinance revisions'
+  - 'view own unpublished content'
+  - 'view own unpublished media'
+  - 'view page revisions'
+  - 'view scheduled content'
+  - 'view scheduled media'
+  - 'view scheduled taxonomy_term'
+  - 'view section library templates'
+  - 'view service revisions'
+  - 'view term revisions in age_group'
+  - 'view term revisions in categories'
+  - 'view term revisions in department'
+  - 'view term revisions in event_series'
+  - 'view term revisions in events_category'
+  - 'view term revisions in facility_category'
+  - 'view term revisions in meck_audience'
+  - 'view term revisions in meck_historic_area'
+  - 'view term revisions in meck_historic_neighborhood'
+  - 'view term revisions in meck_historic_property_type'
+  - 'view term revisions in meck_park_amenity'
+  - 'view term revisions in meck_park_region'
+  - 'view term revisions in meck_park_type'
+  - 'view term revisions in meck_service_category'
+  - 'view term revisions in news_category'
+  - 'view term revisions in ordinance_topics'
+  - 'view term revisions in person_group'
+  - 'view term revisions in pr_age_group'
+  - 'view term revisions in pr_facility'
+  - 'view term revisions in pr_region'
+  - 'view term revisions in pr_season'
+  - 'view term revisions in pr_sport'
+  - 'view term revisions in program_type'
+  - 'view term revisions in service_type'
+  - 'view term revisions in tags'
+  - 'view term revisions in user_type'
+  - 'view the administration theme'
+  - 'view vocabulary labels'

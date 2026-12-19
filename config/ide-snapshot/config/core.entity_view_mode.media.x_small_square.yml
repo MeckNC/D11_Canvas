@@ -1,0 +1,11 @@
+uuid: 91a210f3-67d2-4667-81bd-afdb98530d53
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.x_small_square
+label: 'X Small square'
+description: ''
+targetEntityType: media
+cache: true

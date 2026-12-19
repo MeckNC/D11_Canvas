@@ -1,0 +1,21 @@
+uuid: a278a7d0-d04c-545d-bb3e-028338774f82
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_location
+    - node.type.meck_facility
+_core:
+  default_config_hash: PEkQzEb4gmkPGa0MDS0fpTnPvWaCaI5VyH46-nCTywg
+id: node.meck_facility.field_location
+field_name: field_location
+entity_type: node
+bundle: meck_facility
+label: Location
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

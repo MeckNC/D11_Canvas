@@ -1,0 +1,17 @@
+uuid: 2bf58485-61fe-4f5b-885c-1bd403978385
+langcode: en
+status: false
+dependencies: {  }
+id: site_hl
+label: 'Site: Historic Landmarks'
+description: 'hl.mecknc.gov: the property header and details blocks for Meck Historic Property pages. Switched on by hostname (factory-hooks/post-settings-php/meo-splits.php).'
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/sites/hl
+module:
+  meck_property_page: 0
+theme: {  }
+complete_list: {  }
+partial_list: {  }

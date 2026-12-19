@@ -1,0 +1,26 @@
+uuid: 44680b01-2f82-555f-b25e-ca05dfae3a92
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_details
+    - node.type.meck_event
+  module:
+    - text_with_summary
+_core:
+  default_config_hash: pMkDOyNui0xqb7ssRuxL1P7abEdmyxWQQq6T_dyIjqg
+id: node.meck_event.field_details
+field_name: field_details
+entity_type: node
+bundle: meck_event
+label: Details
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  display_summary: false
+  required_summary: false
+  allowed_formats: {  }
+field_type: text_with_summary

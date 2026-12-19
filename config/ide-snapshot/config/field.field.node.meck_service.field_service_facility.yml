@@ -1,0 +1,31 @@
+uuid: 8f3aae65-7f84-52bb-bdd8-9ea50b47e35b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_service_facility
+    - node.type.facility
+    - node.type.meck_service
+_core:
+  default_config_hash: 1Wsw4Ab1JcCdkRY2Sty1eeAd3aXRvhhnN3eIpvDlrW8
+id: node.meck_service.field_service_facility
+field_name: field_service_facility
+entity_type: node
+bundle: meck_service
+label: Facility
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      facility: facility
+    sort:
+      field: title
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

@@ -1,0 +1,26 @@
+uuid: 2952233c-68f8-49cf-ad40-1a97f13128f4
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.department_listing
+  module:
+    - views
+active_version: 236244363dca9518
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:department_listing-block_1'
+        label: 'Department listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Department listing'
+id: block.views_block.department_listing-block_1
+provider: views
+source: block
+source_local_id: 'views_block:department_listing-block_1'

@@ -1,0 +1,12 @@
+uuid: 2e181722-afb2-428d-b455-8d880c1a72eb
+langcode: en
+status: 1
+dependencies: {  }
+id: uswds_mobile
+label: 'USWDS Mobile'
+weight: 0
+orientation: portrait
+dimensions:
+  width: 960
+  height: 1624
+  dppx: 2.0

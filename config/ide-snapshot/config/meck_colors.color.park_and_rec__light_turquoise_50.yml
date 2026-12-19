@@ -1,0 +1,32 @@
+uuid: 7db2ec75-940a-4af4-b3b0-9a4446c4473e
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: 1lxNKKyRgyMN_-KHSksoei2hv36hGOT13IxV168XUms
+id: park_and_rec__light_turquoise_50
+label: 'Light Turquoise 50'
+group: park_and_rec
+color_key: light_turquoise_50
+hex: '#B8DCE1'
+weight: 8
+hidden: false
+shades:
+  dark:
+    - '#A6C6CB'
+    - '#93B0B4'
+    - '#819A9E'
+    - '#6E8487'
+    - '#5C6E71'
+    - '#4A585A'
+  light:
+    - '#BFE0E4'
+    - '#C6E3E7'
+    - '#CDE7EA'
+    - '#D4EAED'
+    - '#DCEEF0'
+    - '#E3F1F3'
+shade_source: generated
+note: 'Park Explorer: Colors/Tertiary/Light Turquoise/50'

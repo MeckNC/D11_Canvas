@@ -1,0 +1,38 @@
+uuid: ef504cc5-9dc1-46aa-8d1f-5d169188a84e
+langcode: en
+status: true
+dependencies:
+  module:
+    - interactive_timeline
+active_version: fd78fe95c18d3cd5
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: interactive_timeline
+        label: 'Interactive timeline'
+        label_display: '0'
+        provider: interactive_timeline
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro:
+            value: ''
+            format: null
+          layout: vertical
+          collapse_more: true
+          animate: true
+          background: ''
+          start: ''
+          entries: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Interactive timeline'
+id: block.interactive_timeline
+provider: interactive_timeline
+source: block
+source_local_id: interactive_timeline

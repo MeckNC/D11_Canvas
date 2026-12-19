@@ -1,0 +1,22 @@
+uuid: 8483aad6-43f3-4210-bc60-7e05e540d121
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+_core:
+  default_config_hash: NTAW8BQTIobFaeXAdEAhgJ8stfur0QjHr5CYYDa5lqE
+id: node.field_park_amenities
+field_name: field_park_amenities
+entity_type: node
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

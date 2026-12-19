@@ -1,0 +1,80 @@
+_core:
+  default_config_hash: dcoQD3G8QpjQB0wUINaTPMaJsME1QfAqsNm2zhOzVeQ
+editorial_workflow: true
+spacing:
+  section_outer:
+    xs:
+      desktop: 24
+      mobile: 16
+    sm:
+      desktop: 30
+      mobile: 24
+    md:
+      desktop: 36
+      mobile: 32
+    lg:
+      desktop: 46
+      mobile: 32
+    xl:
+      desktop: 60
+      mobile: 36
+  section_inner:
+    xs:
+      desktop: 48
+      mobile: 32
+    sm:
+      desktop: 60
+      mobile: 48
+    md:
+      desktop: 72
+      mobile: 64
+    lg:
+      desktop: 92
+      mobile: 64
+    xl:
+      desktop: 120
+      mobile: 72
+  block_outer:
+    xs:
+      desktop: 8
+      mobile: 8
+    sm:
+      desktop: 16
+      mobile: 12
+    md:
+      desktop: 24
+      mobile: 16
+    lg:
+      desktop: 32
+      mobile: 24
+    xl:
+      desktop: 40
+      mobile: 32
+  block_inner:
+    xs:
+      desktop: 16
+      mobile: 12
+    sm:
+      desktop: 24
+      mobile: 16
+    md:
+      desktop: 32
+      mobile: 24
+    lg:
+      desktop: 40
+      mobile: 32
+    xl:
+      desktop: 48
+      mobile: 36
+  column_gap:
+    sm:
+      desktop: 2
+      mobile: 2
+    md:
+      desktop: 24
+      mobile: 24
+    lg:
+      desktop: 32
+      mobile: 32
+www_url: 'https://www.mecknc.gov'
+pull_enabled: true

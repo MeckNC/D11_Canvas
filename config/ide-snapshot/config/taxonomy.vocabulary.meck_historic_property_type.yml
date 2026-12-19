@@ -1,0 +1,9 @@
+uuid: 32f41c33-1dcc-48c7-bf9a-507b2a50e4f4
+langcode: en
+status: true
+dependencies: {  }
+name: 'Historic property types'
+vid: meck_historic_property_type
+description: 'What a historic property is: House, Church, Cemetery, School, Mill and so on.'
+weight: 0
+new_revision: false

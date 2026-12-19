@@ -1,0 +1,32 @@
+uuid: e0e0af9f-e02a-4b7c-be0a-f1149d4e7d93
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: ylkIeRDQSAl_g85J4RnTdLzU-Bh5ZsRvg2-KiDdzKY0
+id: park_and_rec__county_blue_600
+label: 'County Blue 600'
+group: park_and_rec
+color_key: county_blue_600
+hex: '#A9B2C9'
+weight: 9
+hidden: false
+shades:
+  dark:
+    - '#98A0B5'
+    - '#878EA1'
+    - '#767D8D'
+    - '#656B79'
+    - '#555965'
+    - '#444750'
+  light:
+    - '#B2BACE'
+    - '#BAC1D4'
+    - '#C3C9D9'
+    - '#CBD1DF'
+    - '#D4D9E4'
+    - '#DDE0E9'
+shade_source: generated
+note: 'Park Explorer: Colors/Secondary/County Blue/600'

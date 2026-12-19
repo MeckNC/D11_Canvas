@@ -1,0 +1,21 @@
+uuid: 7d6f80b0-f8e7-422b-b8d7-9d78b61f8286
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_layouts.meck_card_container
+    - canvas.component.sdc.meck_layouts.meck_four_column
+    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_one_column
+    - canvas.component.sdc.meck_layouts.meck_three_column
+    - canvas.component.sdc.meck_layouts.meck_two_column
+name: Sections
+configEntityTypeId: component
+weight: 0
+items:
+  - sdc.meck_layouts.meck_card_container
+  - sdc.meck_layouts.meck_four_column
+  - sdc.meck_layouts.meck_full_width
+  - sdc.meck_layouts.meck_one_column
+  - sdc.meck_layouts.meck_three_column
+  - sdc.meck_layouts.meck_two_column

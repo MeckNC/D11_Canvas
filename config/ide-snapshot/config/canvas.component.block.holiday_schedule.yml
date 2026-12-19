@@ -1,0 +1,53 @@
+uuid: 16d44ec0-efae-49f3-bc0c-7c2e2e6fdaf3
+langcode: en
+status: true
+dependencies:
+  module:
+    - holiday_schedule
+active_version: ae8ee6f11dc0a59a
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: holiday_schedule
+        label: 'Holiday and closure schedule'
+        label_display: '0'
+        provider: holiday_schedule
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          tag: ''
+          summary:
+            value: ''
+            format: null
+          caption: 'Holidays and service status'
+          first_column: Holiday
+          service_1: 'County offices'
+          service_2: ''
+          service_3: ''
+          service_4: ''
+          service_5: ''
+          service_6: ''
+          callout_heading: ''
+          callout_body:
+            value: ''
+            format: null
+          callout_icon: info
+          calendar_text: 'Download calendar'
+          calendar_url: ''
+          calendar_info: ''
+          hide_past: false
+          note: ''
+          background: color-faded-purple
+          holidays: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Holiday and closure schedule'
+id: block.holiday_schedule
+provider: holiday_schedule
+source: block
+source_local_id: holiday_schedule

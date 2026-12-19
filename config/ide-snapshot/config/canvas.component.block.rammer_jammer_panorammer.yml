@@ -1,0 +1,51 @@
+uuid: 0ff5d60f-0e05-49f8-b4d3-3c037cd6d1c7
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+    - rammer_jammer_panorammer
+active_version: ab790cd49f425903
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: rammer_jammer_panorammer
+        label: '360° panorama viewer'
+        label_display: '0'
+        provider: rammer_jammer_panorammer
+        media_uuid: ''
+        alt_mode: ''
+        alt_override: ''
+        description_override: ''
+        viewer:
+          image_style: ''
+          preview_image_style: ''
+          type: equirectangular
+          haov: 360.0
+          vaov: 180.0
+          v_offset: 0.0
+          yaw: 0.0
+          pitch: 0.0
+          hfov: 100.0
+          auto_rotate: 0.0
+          auto_load: true
+          show_controls: true
+          aspect_ratio: '16 / 9'
+          use_title_as_description: true
+          show_media_name: false
+          missing_file: thumbnail
+          description_field: ''
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+    fallback_metadata:
+      slot_definitions: null
+label: '360° panorama viewer'
+id: block.rammer_jammer_panorammer
+provider: rammer_jammer_panorammer
+source: block
+source_local_id: rammer_jammer_panorammer

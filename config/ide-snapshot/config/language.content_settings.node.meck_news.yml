@@ -1,0 +1,16 @@
+uuid: 8e65c921-6587-4d30-adce-ba7d421e4a45
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_news
+  module:
+    - content_translation
+third_party_settings:
+  content_translation:
+    enabled: true
+id: node.meck_news
+target_entity_type_id: node
+target_bundle: meck_news
+default_langcode: site_default
+language_alterable: true

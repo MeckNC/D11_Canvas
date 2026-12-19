@@ -1,0 +1,17 @@
+uuid: c34c79d3-d459-4e9c-b928-494b0240c1b2
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1024x620
+label: 'Image w textbox - tablet (1024x620)'
+effects:
+  56adb4b2-cbb4-428b-84c0-9afc2a98548b:
+    uuid: 56adb4b2-cbb4-428b-84c0-9afc2a98548b
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1024
+      height: 620
+      crop_type: focal_point

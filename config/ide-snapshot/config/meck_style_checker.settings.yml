@@ -1,0 +1,514 @@
+_core:
+  default_config_hash: aPXz5vwLNs8oglG4Qve_gqr7d8-O5suvMcm2p3Sq3YA
+ap_groups:
+  dates: true
+  times: true
+  percent: true
+  numbers: true
+  states: false
+save_reminder: true
+rules:
+  -
+    find: 'the county'
+    replace: 'the County'
+    why: 'Editorial Style Guide, County: capitalize County whenever it means Mecklenburg County.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'The county'
+    replace: 'The County'
+    why: 'Editorial Style Guide, County: capitalize County whenever it means Mecklenburg County.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'Mecklenburg county'
+    replace: 'Mecklenburg County'
+    why: 'Editorial Style Guide, County: capitalize County.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'county manager'
+    replace: 'County manager'
+    why: 'Editorial Style Guide, Job titles: County stays capitalized (Dena R. Diorio, County manager).'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'county commissioners'
+    replace: 'County commissioners'
+    why: 'Editorial Style Guide, Job titles: County stays capitalized when it means Mecklenburg.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'county commissioner'
+    replace: 'County commissioner'
+    why: 'Editorial Style Guide, Job titles: County stays capitalized when it means Mecklenburg.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: countywide
+    replace: County-wide
+    why: 'Editorial Style Guide, Wide (as a suffix): use a hyphen, County-wide.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'county wide'
+    replace: County-wide
+    why: 'Editorial Style Guide, Wide (as a suffix): use a hyphen, County-wide.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: county-wide
+    replace: County-wide
+    why: 'Editorial Style Guide, Wide (as a suffix): County-wide, with County capitalized.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: citywide
+    replace: city-wide
+    why: 'Editorial Style Guide, Wide (as a suffix): use a hyphen, city-wide.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'city wide'
+    replace: city-wide
+    why: 'Editorial Style Guide, Wide (as a suffix): use a hyphen, city-wide.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'Charlotte-Mecklenburg Library'
+    replace: 'Charlotte Mecklenburg Library'
+    why: 'Editorial Style Guide, Mecklenburg County departments: Charlotte Mecklenburg Library, no hyphen.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: "Sheriff's Department"
+    replace: "Sheriff's Office"
+    why: "Editorial Style Guide, Departments and offices: Sheriff's Office, not Sheriff's Department."
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'Sheriff’s Department'
+    replace: "Sheriff's Office"
+    why: "Editorial Style Guide, Departments and offices: Sheriff's Office, not Sheriff's Department."
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: BOCC
+    replace: 'Mecklenburg Board of County Commissioners (BOCC)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: spell out on first reference, then use BOCC.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: DSS
+    replace: 'Mecklenburg County Department of Social Services (DSS)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: spell out on first reference, then use DSS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: LUESA
+    replace: 'Mecklenburg County Land Use and Environmental Services Agency (LUESA)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: spell out on first reference, then use LUESA.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: GIS
+    replace: 'Mecklenburg County Geospatial Information Systems (GIS)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: spell out on first reference, then use GIS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: HR
+    replace: 'Mecklenburg County Human Resources Department (HR)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: spell out on first reference, then use HR.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: 'P&R'
+    replace: 'Mecklenburg County Park and Recreation Department (P&R)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: spell out on first reference, then use P&R.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: 'Health Department'
+    replace: 'Mecklenburg County Public Health Department'
+    why: 'Editorial Style Guide, Mecklenburg County departments: full name first, then Health Department.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: Medic
+    replace: 'Mecklenburg EMS Agency (Medic)'
+    why: 'Editorial Style Guide, Mecklenburg County departments: Mecklenburg EMS Agency first, then Medic.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: AFM
+    replace: 'Asset and Facility Management (AFM)'
+    why: 'Acronym Guide (Asset & Facility Management) and Editorial Style Guide, Abbreviations: spell out on first reference, then use AFM.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CSS
+    replace: 'Community Support Services (CSS)'
+    why: 'Acronym Guide (Community Support Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CSS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CSE
+    replace: 'Child Support Enforcement (CSE)'
+    why: 'Acronym Guide (Child Support Enforcement) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CSE.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CMO
+    replace: "County Manager's Office (CMO)"
+    why: "Acronym Guide (County Manager's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CMO."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CAO
+    replace: "County Assessor's Office (CAO)"
+    why: "Acronym Guide (County Assessor's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CAO."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: OTC
+    replace: 'Office of the Tax Collector (OTC)'
+    why: 'Acronym Guide (Office of the Tax Collector) and Editorial Style Guide, Abbreviations: spell out on first reference, then use OTC.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: ROD
+    replace: 'Register of Deeds (ROD)'
+    why: 'Acronym Guide (Register of Deeds) and Editorial Style Guide, Abbreviations: spell out on first reference, then use ROD.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: ITS
+    replace: 'Information Technology Services (ITS)'
+    why: 'Acronym Guide (Information Technology Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use ITS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: PID
+    replace: 'Public Information Department (PID)'
+    why: 'Acronym Guide (Public Information) and Editorial Style Guide, Abbreviations: spell out on first reference, then use PID.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: MCAQ
+    replace: 'Mecklenburg County Air Quality (MCAQ)'
+    why: 'Acronym Guide (Land Use and Environmental Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use MCAQ.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: BOE
+    replace: 'Board of Elections (BOE)'
+    why: 'Acronym Guide (Board of Elections) and Editorial Style Guide, Abbreviations: spell out on first reference, then use BOE.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CMGC
+    replace: 'Charlotte-Mecklenburg Government Center (CMGC)'
+    why: 'Acronym Guide (Public Information) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CMGC.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CPCC
+    replace: 'Central Piedmont Community College (CPCC)'
+    why: "Acronym Guide (County Manager's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CPCC."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: UNCC
+    replace: 'University of North Carolina at Charlotte (UNCC)'
+    why: "Acronym Guide (County Manager's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use UNCC."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: NACo
+    replace: 'National Association of Counties (NACo)'
+    why: "Acronym Guide (County Manager's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use NACo."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: NCACC
+    replace: 'North Carolina Association of County Commissioners (NCACC)'
+    why: "Acronym Guide (County Manager's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use NCACC."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: ADA
+    replace: 'Americans with Disabilities Act (ADA)'
+    why: 'Acronym Guide (Human Resources) and Editorial Style Guide, Abbreviations: spell out on first reference, then use ADA.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: HUD
+    replace: 'U.S. Department of Housing and Urban Development (HUD)'
+    why: 'Acronym Guide (Community Support Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use HUD.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: APS
+    replace: 'Adult Protective Services (APS)'
+    why: 'Acronym Guide (Department of Social Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use APS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CPS
+    replace: 'Child Protective Services (CPS)'
+    why: 'Acronym Guide (Department of Social Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use CPS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: FNS
+    replace: 'Food and Nutrition Services (FNS)'
+    why: 'Acronym Guide (Community Support Services) and Editorial Style Guide, Abbreviations: spell out on first reference, then use FNS.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: EOC
+    replace: 'Emergency Operations Center (EOC)'
+    why: 'Acronym Guide (Health) and Editorial Style Guide, Abbreviations: spell out on first reference, then use EOC.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: EAP
+    replace: 'Employee Assistance Program (EAP)'
+    why: 'Acronym Guide (Human Resources) and Editorial Style Guide, Abbreviations: spell out on first reference, then use EAP.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: NCGS
+    replace: 'North Carolina General Statute (NCGS)'
+    why: "Acronym Guide (County Manager's Office) and Editorial Style Guide, Abbreviations: spell out on first reference, then use NCGS."
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: 'Dena Diorio'
+    replace: 'Dena R. Diorio'
+    why: 'Editorial Style Guide, Job titles and names: use her middle initial in all references.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'Vilma Leake'
+    replace: 'Vilma D. Leake'
+    why: 'Editorial Style Guide, Job titles and names: use her middle initial in all references.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'an historic'
+    replace: 'a historic'
+    why: 'Editorial Style Guide, A, an, and: a historic, not an historic.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'BA degree'
+    replace: BA
+    why: "Editorial Style Guide, Academic degrees: no 'degree' after an abbreviation."
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'BS degree'
+    replace: BS
+    why: "Editorial Style Guide, Academic degrees: no 'degree' after an abbreviation."
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'bachelors degree'
+    replace: "bachelor's degree"
+    why: "Editorial Style Guide, Academic degrees: bachelor's degree."
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'masters degree'
+    replace: "master's degree"
+    why: "Editorial Style Guide, Academic degrees: master's degree."
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: e-mail
+    replace: email
+    why: 'Editorial Style Guide, Web terminology: email.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'web site'
+    replace: website
+    why: 'Editorial Style Guide, Web terminology: website.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'home page'
+    replace: homepage
+    why: 'Editorial Style Guide, Web terminology: homepage.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: on-line
+    replace: online
+    why: 'Editorial Style Guide, Web terminology: online.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: facebook
+    replace: Facebook
+    why: 'Editorial Style Guide, Web terminology: Facebook page.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: mecknc.gov
+    replace: MeckNC.gov
+    why: 'Editorial Style Guide, Web terminology: MeckNC.gov.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: Mecknc.gov
+    replace: MeckNC.gov
+    why: 'Editorial Style Guide, Web terminology: MeckNC.gov.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: www.MeckNC.gov
+    replace: MeckNC.gov
+    why: 'Editorial Style Guide, URLs: use the shortest URL possible.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: Meckweb
+    replace: MeckWeb
+    why: 'Editorial Style Guide, Web terminology: MeckWeb.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: 'Meck Web'
+    replace: MeckWeb
+    why: 'Editorial Style Guide, Web terminology: MeckWeb.'
+    whole_word: true
+    match_case: false
+    first_reference: false
+  -
+    find: 'http://'
+    replace: 'https://'
+    why: 'Editorial Style Guide, URLs: always use https.'
+    whole_word: false
+    match_case: false
+    first_reference: false
+  -
+    find: 'Charlotte, NC'
+    replace: 'Charlotte, N.C.'
+    why: 'Editorial Style Guide: use AP state abbreviations with a city (Charlotte, N.C.); mailing addresses with a ZIP code are skipped.'
+    whole_word: true
+    match_case: true
+    first_reference: false
+  -
+    find: ’
+    replace: "'"
+    why: 'Editorial Style Guide: use straight quotes and apostrophes on the web.'
+    whole_word: false
+    match_case: true
+    first_reference: false
+  -
+    find: ‘
+    replace: "'"
+    why: 'Editorial Style Guide: use straight quotes and apostrophes on the web.'
+    whole_word: false
+    match_case: true
+    first_reference: false
+  -
+    find: “
+    replace: '"'
+    why: 'Editorial Style Guide: use straight quotes and apostrophes on the web.'
+    whole_word: false
+    match_case: true
+    first_reference: false
+  -
+    find: ”
+    replace: '"'
+    why: 'Editorial Style Guide: use straight quotes and apostrophes on the web.'
+    whole_word: false
+    match_case: true
+    first_reference: false
+  -
+    find: DCM
+    replace: 'Deputy County Manager (DCM)'
+    why: 'Acronym Guide: spell out DCM on first reference.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: CMS
+    replace: 'Charlotte-Mecklenburg Schools (CMS)'
+    why: 'Acronym Guide: spell out CMS on first reference.'
+    whole_word: true
+    match_case: true
+    first_reference: true
+  -
+    find: NACIO
+    replace: 'National Association of County Information Officers (NACIO)'
+    why: 'Acronym Guide: spell out NACIO on first reference.'
+    whole_word: true
+    match_case: true
+    first_reference: true

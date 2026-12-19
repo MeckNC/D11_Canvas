@@ -1,0 +1,19 @@
+uuid: 07f2958a-4eed-4a98-a1b6-8f27b92499b9
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_plain
+    - node.type.ordinance
+id: node.ordinance.field_ord_plain
+field_name: field_ord_plain
+entity_type: node
+bundle: ordinance
+label: 'In plain words'
+description: 'Optional. 3 to 5 short points in everyday words, one point per line. Plain text only, no HTML. Shown in an "In plain words" box under the title and summary, above the Official version notice and Article 1, with a note that the full text is the official version. Aim for grade 8 or lower; editors see the reading grade on the page once there are at least 12 words. Leave blank to hide the box.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

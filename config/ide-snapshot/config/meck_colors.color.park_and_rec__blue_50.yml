@@ -1,0 +1,32 @@
+uuid: 1aab7dea-d8b5-4519-bd04-0ca4ebb0c84d
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: '-8A2CgaVIwIiqnQXnITzeUtCVMCT52T4wcrFudOZqrk'
+id: park_and_rec__blue_50
+label: 'Blue 50'
+group: park_and_rec
+color_key: blue_50
+hex: '#337687'
+weight: 5
+hidden: false
+shades:
+  dark:
+    - '#2E6A7A'
+    - '#295E6C'
+    - '#24535F'
+    - '#1F4751'
+    - '#1A3B44'
+    - '#142F36'
+  light:
+    - '#478493'
+    - '#5C919F'
+    - '#709FAB'
+    - '#85ADB7'
+    - '#99BBC3'
+    - '#ADC8CF'
+shade_source: generated
+note: 'Park Explorer: Colors/Primary/Blue/50'

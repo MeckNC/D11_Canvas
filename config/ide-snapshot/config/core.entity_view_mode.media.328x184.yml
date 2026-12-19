@@ -1,0 +1,11 @@
+uuid: 8b04f24d-c027-4fcb-82cc-c21b9be32847
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.328x184
+label: 328x184
+description: ''
+targetEntityType: media
+cache: true

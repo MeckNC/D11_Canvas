@@ -1,0 +1,19 @@
+uuid: e9b7a9ad-89d6-4759-a470-8231a6c6d4bb
+langcode: en
+status: true
+dependencies:
+  module:
+    - link
+    - node
+id: node.field_title_buttons
+field_name: field_title_buttons
+entity_type: node
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 2
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

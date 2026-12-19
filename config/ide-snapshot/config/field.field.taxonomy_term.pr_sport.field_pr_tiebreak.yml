@@ -1,0 +1,25 @@
+uuid: 8f64557c-4332-4cc8-aa39-010399ae1b81
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_tiebreak
+    - taxonomy.vocabulary.pr_sport
+  module:
+    - options
+_core:
+  default_config_hash: LNtDi_1o4W7KJ7m9ML9QQvGz2B5pVdyLKyrQa1IcUK0
+id: taxonomy_term.pr_sport.field_pr_tiebreak
+field_name: field_pr_tiebreak
+entity_type: taxonomy_term
+bundle: pr_sport
+label: 'Default tiebreak'
+description: 'First tiebreak used when teams have the same record.'
+required: true
+translatable: true
+default_value:
+  -
+    value: head_to_head
+default_value_callback: ''
+settings: {  }
+field_type: list_string

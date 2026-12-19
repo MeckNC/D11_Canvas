@@ -1,0 +1,22 @@
+uuid: 20f85bbe-bc28-4622-b6ae-5d8c6474bd10
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_facility_address
+    - taxonomy.vocabulary.meck_facilities
+  enforced:
+    module:
+      - meck_service_locations
+id: taxonomy_term.meck_facilities.field_facility_address
+field_name: field_facility_address
+entity_type: taxonomy_term
+bundle: meck_facilities
+label: Address
+description: 'One line, for example "2845 Beatties Ford Road, Charlotte, NC 28216". Shown on service pages with a Directions link.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

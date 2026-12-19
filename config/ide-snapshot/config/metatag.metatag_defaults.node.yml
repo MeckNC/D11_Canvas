@@ -1,0 +1,12 @@
+uuid: 7f05f3f1-7323-4d79-8628-b3b1846ee1c6
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: rpwvgyEURXLz_JjgMCrkS1rUv-0k3L79BpO-ReN7fDI
+id: node
+label: Content
+tags:
+  canonical_url: '[node:url]'
+  description: '[node:field_summary]'
+  title: '[node:title] | [site:name]'

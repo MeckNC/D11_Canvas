@@ -1,0 +1,9 @@
+uuid: 42e28ca9-a61a-41b6-9e5d-9bf42d8cdb9e
+langcode: en
+status: true
+dependencies: {  }
+name: 'Historic areas'
+vid: meck_historic_area
+description: 'The larger areas hl.mecknc.gov groups landmarks by (Charlotte areas such as South Inner and Uptown, and the towns).'
+weight: 0
+new_revision: false

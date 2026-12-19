@@ -1,0 +1,30 @@
+uuid: 304bd679-af98-42ef-a487-95e52e6b0bbd
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_news_gallery
+    - media.type.acquia_dam_image
+    - media.type.image
+    - node.type.meck_news
+id: node.meck_news.field_news_gallery
+field_name: field_news_gallery
+entity_type: node
+bundle: meck_news
+label: 'Photo gallery'
+description: 'Optional. Photos shown as a gallery under the story.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      acquia_dam_image: acquia_dam_image
+      image: image
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+field_type: entity_reference

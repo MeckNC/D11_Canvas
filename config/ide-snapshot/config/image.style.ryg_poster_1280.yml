@@ -1,0 +1,20 @@
+uuid: 59e0504a-d3c0-4ebb-8f76-2450d22d618e
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_youtube_gallery
+_core:
+  default_config_hash: pyovlsE9mKjZyBn26Ftsv3cqwbTxK3L_9xndTl51pcQ
+name: ryg_poster_1280
+label: 'YouTube gallery poster 16:9 1280'
+effects:
+  14b0b9e5-c16e-5f55-9604-e8400f532755:
+    uuid: 14b0b9e5-c16e-5f55-9604-e8400f532755
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 1280
+      height: 720
+      anchor: center-center

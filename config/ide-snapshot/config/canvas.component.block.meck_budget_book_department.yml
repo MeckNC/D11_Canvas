@@ -1,0 +1,23 @@
+uuid: 2f89f33a-58b1-4d34-bbc5-b26b8afa44b3
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_budget_book
+active_version: dcf0537f70bc6c4f
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_budget_book_department
+        label: 'Department budget'
+        label_display: '0'
+        provider: meck_budget_book
+        department: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Department budget'
+id: block.meck_budget_book_department
+provider: meck_budget_book
+source: block
+source_local_id: meck_budget_book_department

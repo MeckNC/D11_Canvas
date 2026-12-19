@@ -1,0 +1,54 @@
+uuid: f1081a96-b6af-41e3-8393-15c4edc40eaf
+langcode: en
+status: true
+dependencies:
+  module:
+    - office_hours_card
+active_version: 234ffcdad3f27d4e
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: office_hours_card
+        label: 'Office hours and contact card'
+        label_display: '0'
+        provider: office_hours_card
+        data:
+          bar_color: primary-color-teal
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          variant: single
+          group_days: true
+          show_filter: true
+          show_open_only: true
+          details_text: Details
+          full_hours_text: 'See full hours'
+          full_hours_url: ''
+          directions_text: 'Get directions'
+          map_type: none
+          map_zoom: ''
+          map_click_to_load: false
+          soon_minutes: '30'
+          label_open: 'Open now'
+          label_soon: 'Closing soon'
+          label_closed: 'Closed now'
+          label_holiday: 'Closed today (holiday)'
+          label_special: 'Closed today'
+          hs_source: ''
+          hs_service: '1'
+          button_color: ''
+          background: ''
+          locations: {  }
+          closures: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Office hours and contact card'
+id: block.office_hours_card
+provider: office_hours_card
+source: block
+source_local_id: office_hours_card

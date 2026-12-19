@@ -1,0 +1,23 @@
+uuid: 14b3047c-ecb3-47cb-a53c-e959b5a3351e
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_join_online
+    - node.type.meck_event
+  module:
+    - link
+id: node.meck_event.field_join_online
+field_name: field_join_online
+entity_type: node
+bundle: meck_event
+label: 'Join Online link'
+description: 'Optional. Adds a Join Online button. With a location, the event shows as Hybrid; without one, as Online.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  title: 0
+  link_type: 16
+field_type: link

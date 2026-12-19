@@ -1,0 +1,16 @@
+uuid: d5916b9d-e8a9-4666-b4ae-3907b26ccd39
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_historic_property
+  module:
+    - content_translation
+third_party_settings:
+  content_translation:
+    enabled: true
+id: node.meck_historic_property
+target_entity_type_id: node
+target_bundle: meck_historic_property
+default_langcode: site_default
+language_alterable: true

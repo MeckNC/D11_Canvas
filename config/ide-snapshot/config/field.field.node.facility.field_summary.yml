@@ -1,0 +1,21 @@
+uuid: 4528b72e-917c-48cd-af7c-a5aad1fb395c
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_summary
+    - node.type.facility
+  module:
+    - text
+id: node.facility.field_summary
+field_name: field_summary
+entity_type: node
+bundle: facility
+label: Summary
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

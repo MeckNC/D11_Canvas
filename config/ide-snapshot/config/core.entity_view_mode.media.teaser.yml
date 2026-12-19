@@ -1,0 +1,11 @@
+uuid: 70c63b8f-95e6-445d-a92d-1eef2090e31e
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.teaser
+label: Teaser
+description: ''
+targetEntityType: media
+cache: true

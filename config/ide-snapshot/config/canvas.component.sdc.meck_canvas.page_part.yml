@@ -1,0 +1,31 @@
+uuid: fc587844-abaa-4d78-a465-5c46d9aab580
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+    - options
+active_version: c31745911fb770a4
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        part:
+          required: true
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: about
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Page details'
+id: sdc.meck_canvas.page_part
+provider: meck_canvas
+source: sdc
+source_local_id: 'meck_canvas:page_part'
