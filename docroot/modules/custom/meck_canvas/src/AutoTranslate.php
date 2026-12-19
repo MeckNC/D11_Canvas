@@ -64,6 +64,48 @@ final class AutoTranslate implements DestructableInterface {
    */
   private array $pending = [];
 
+  /**
+   * When set, only these languages are translated (drush
+   * meck-canvas:translate-now --languages=es,vi). Must be active languages.
+   *
+   * @var string[]|null
+   */
+  private ?array $only = NULL;
+
+  /**
+   * Limits this run to some of the active languages (NULL: all of them).
+   */
+  public function only(?array $codes): void {
+    $this->only = $codes;
+  }
+
+  /**
+   * Every published page whose type is set up for translation.
+   *
+   * @return int[]
+   */
+  public function translatablePages(): array {
+    if (!\Drupal::moduleHandler()->moduleExists('content_translation')) {
+      return [];
+    }
+    $manager = \Drupal::service('content_translation.manager');
+    $bundles = array_keys(array_filter(
+      \Drupal::service('entity_type.bundle.info')->getBundleInfo('node'),
+      static fn($info, $bundle): bool => $manager->isEnabled('node', (string) $bundle),
+      ARRAY_FILTER_USE_BOTH,
+    ));
+    if (!$bundles) {
+      return [];
+    }
+    return array_map('intval', array_values($this->entityTypeManager->getStorage('node')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', $bundles, 'IN')
+      ->condition('status', 1)
+      ->condition('default_langcode', 1)
+      ->sort('nid')
+      ->execute()));
+  }
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly LanguageManagerInterface $languageManager,
@@ -112,6 +154,12 @@ final class AutoTranslate implements DestructableInterface {
     @set_time_limit($seconds + 60);
     while (time() < $end && ($item = $queue->claimItem(600))) {
       $nid = (int) ($item->data['nid'] ?? 0);
+      // A page queued for some languages only (translate-now --languages)
+      // keeps that limit, also when cron runs it later.
+      $before = $this->only;
+      if (!empty($item->data['languages']) && is_array($item->data['languages'])) {
+        $this->only = $item->data['languages'];
+      }
       try {
         // The same page may be queued more than once; one run brings it up to
         // date, so the other items are spent.
@@ -127,6 +175,9 @@ final class AutoTranslate implements DestructableInterface {
         $queue->deleteItem($item);
         \Drupal::logger('meck_canvas')->error('Automatic translation of node @nid failed: @message', ['@nid' => $nid, '@message' => $e->getMessage()]);
       }
+      finally {
+        $this->only = $before;
+      }
     }
     return $done;
   }
@@ -138,7 +189,8 @@ final class AutoTranslate implements DestructableInterface {
    * @return string[]
    */
   public function languages(): array {
-    return $this->languages->targets();
+    $targets = $this->languages->targets();
+    return $this->only === NULL ? $targets : array_values(array_intersect($targets, $this->only));
   }
 
   /**

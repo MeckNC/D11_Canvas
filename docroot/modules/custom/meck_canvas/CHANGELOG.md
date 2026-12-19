@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.1 – Dec. 18, 2026
+
+- `drush meck-canvas:translate-now --all --languages=es,vi`: translates
+  every published page that can be translated, into only the languages
+  given (they must be active). The limit stays with each queued page, so
+  pages left for cron are not translated into other languages.
+- `drush meck-canvas:ai-setup [--model=...]`: connects AI Translate to
+  ChatGPT (OpenAI). The key's value is read from the environment secrets
+  file ($config['key.key.openai']['key_provider_settings']['key_value']),
+  never saved in the database or the repository.
+
 ## 0.14.0 – Dec. 18, 2026
 
 - County languages page (Configuration > Regional and language > County
