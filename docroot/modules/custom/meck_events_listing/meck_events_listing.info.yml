@@ -3,7 +3,7 @@ type: module
 description: 'Layout Builder block: upcoming events as Figma event cards (linked facilities and addresses; optional image from the existing Image field; 2, 3 or 4 card columns) with a List view and a month Grid view (week strip on phones). Same data, filters, sorting, item counts and pager as the Datum "Events component" and "Event listing" blocks (views.view.event_listing, Search API index "content"). Taxonomy filters are read live from the Event Category, Age Group and Program Type vocabularies.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.2'
+version: '1.8.0'
 dependencies:
   - drupal:node
   - drupal:taxonomy

@@ -104,6 +104,12 @@ final class PatternBuilder {
           ['meck_news_listing', []],
         ]]),
       ]],
+      // 0.15.6: upcoming events (the listing prints its own heading).
+      'meck_upcoming_events' => ['Upcoming events', [
+        $this->section('meck_full_width', [], ['column_one' => [
+          ['meck_events_listing', ['title' => 'Upcoming Events']],
+        ]]),
+      ]],
       'meck_services' => ['Services', [
         $this->section('meck_full_width', [], ['column_one' => [
           $this->heading('Services'),

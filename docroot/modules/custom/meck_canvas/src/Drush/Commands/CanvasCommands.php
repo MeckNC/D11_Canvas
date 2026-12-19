@@ -371,6 +371,66 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
+   * Adds a pattern from the Canvas library to the end of a page.
+   *
+   * 0.15.6: for adding a section without the Canvas editor (for example
+   * from a phone). The page gets a new revision; its workflow state is kept.
+   * Without a page ID, the site's front page.
+   */
+  #[CLI\Command(name: 'meck-canvas:add-pattern')]
+  #[CLI\Argument(name: 'pattern', description: 'Pattern ID, for example meck_upcoming_events (drush meck-canvas:patterns --save makes them).')]
+  #[CLI\Argument(name: 'nid', description: 'Page ID. Omit for the front page.')]
+  #[CLI\Option(name: 'save', description: 'Save the page. Without it, only checks.')]
+  public function addPattern(string $pattern, string $nid = '', array $options = ['save' => FALSE]): int {
+    $entity = \Drupal::entityTypeManager()->getStorage(\Drupal\canvas\Entity\Pattern::ENTITY_TYPE_ID)->load($pattern);
+    if (!$entity) {
+      $this->logger()->error("No pattern $pattern. Run drush meck-canvas:patterns --save first.");
+      return self::EXIT_FAILURE;
+    }
+    if ($nid === '') {
+      $front = (string) \Drupal::config('system.site')->get('page.front');
+      $path = \Drupal::service('path_alias.manager')->getPathByAlias($front);
+      $nid = preg_match('#^/node/(\d+)$#', $path, $m) ? $m[1] : '';
+    }
+    $node = $nid !== '' ? \Drupal::entityTypeManager()->getStorage('node')->load((int) $nid) : NULL;
+    if (!$node instanceof \Drupal\node\NodeInterface || !$node->hasField(TemplateBuilder::FIELD)) {
+      $this->logger()->error('No Canvas page ' . ($nid ?: '(front page)') . '.');
+      return self::EXIT_FAILURE;
+    }
+    // New UUIDs for the copied items, parents mapped to them.
+    $items = $entity->getComponentTree()->getValue();
+    $map = [];
+    foreach ($items as $item) {
+      $map[$item['uuid']] = \Drupal::service('uuid')->generate();
+    }
+    foreach ($items as &$item) {
+      $item['uuid'] = $map[$item['uuid']];
+      if (!empty($item['parent_uuid'])) {
+        $item['parent_uuid'] = $map[$item['parent_uuid']] ?? $item['parent_uuid'];
+      }
+    }
+    unset($item);
+    $tree = array_merge($node->get(TemplateBuilder::FIELD)->getValue(), $items);
+    $node->set(TemplateBuilder::FIELD, $tree);
+    $violations = $node->get(TemplateBuilder::FIELD)->validate();
+    if (count($violations)) {
+      $this->logger()->error('Not added: ' . $violations->get(0)->getPropertyPath() . ' ' . $violations->get(0)->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    $label = $node->label() . ' (node ' . $node->id() . ')';
+    if (!$options['save']) {
+      $this->output()->writeln("READY  $pattern (" . count($items) . " components) at the end of $label. Add --save to save.");
+      return self::EXIT_SUCCESS;
+    }
+    $node->setNewRevision(TRUE);
+    $node->setRevisionLogMessage("Added the $pattern pattern (drush meck-canvas:add-pattern).");
+    $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+    $node->save();
+    $this->output()->writeln("SAVED  $pattern added at the end of $label.");
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
    * Translates News stories published since a date.
    *
    * 0.15.5 (Mike, Dec. 19, 2026): News and Meck News stories whose Published
