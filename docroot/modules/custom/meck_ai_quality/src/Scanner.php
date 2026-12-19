@@ -193,7 +193,7 @@ final class Scanner {
     $r = $f['result'];
     $e = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES);
     $site = (string) \Drupal::config('system.site')->get('name');
-    $out = '<p><strong>' . ($f['rule'] === 'link-broken' ? 'Broken link' : 'Link that redirects') . '</strong> found by the County AI website QA agent (A10), ' . date('M j, Y g:i a') . '.</p><ul>';
+    $out = '<p><strong>' . ($f['rule'] === 'link-broken' ? 'Broken link' : 'Link that redirects') . '</strong> found by the County AI website QA agent (A10), ' . \Drupal\meck_component_base\ApDate::date(time()) . ', ' . \Drupal\meck_component_base\ApDate::time(time()) . '.</p><ul>';
     $out .= '<li>Site: ' . $e($site) . '</li>';
     $out .= '<li>Page: <a href="' . $e($pageUrl) . '">' . $e($node->label()) . '</a> (node ' . (int) $node->id() . ')</li>';
     $out .= '<li>Link text: "' . $e($f['text']) . '"</li>';

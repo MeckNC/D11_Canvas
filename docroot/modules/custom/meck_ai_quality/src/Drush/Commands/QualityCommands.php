@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_quality\Drush\Commands;
 
+use Drupal\meck_ai_quality\OptimizeSync;
+use Drupal\meck_ai_quality\SaveCheck;
 use Drupal\meck_ai_quality\Scanner;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
@@ -16,6 +18,8 @@ final class QualityCommands extends DrushCommands {
 
   public function __construct(
     private readonly Scanner $scanner,
+    private readonly OptimizeSync $optimizeSync,
+    private readonly SaveCheck $saveCheck,
   ) {
     parent::__construct();
   }
@@ -24,7 +28,7 @@ final class QualityCommands extends DrushCommands {
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('meck_ai_quality.scanner'));
+    return new self($container->get('meck_ai_quality.scanner'), $container->get('meck_ai_quality.optimize_sync'), $container->get('meck_ai_quality.save_check'));
   }
 
   /**
@@ -74,6 +78,47 @@ final class QualityCommands extends DrushCommands {
     }
     $this->output()->writeln(sprintf('Done: %d accessibility findings, %d broken, %d redirecting, %d errors, %d fixed in drafts, %d ticket(s). See /admin/config/meck-ai.',
       $totals['a11y'] ?? 0, $totals['broken'] ?? 0, $totals['redirect'] ?? 0, $totals['error'] ?? 0, $totals['fixed'] ?? 0, $totals['tickets'] ?? 0));
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Acquia Optimize broken links and accessibility errors to Monday.com.
+   *
+   * Runs on its own the first Sunday of each month (cron). One item per page
+   * and kind; unchanged pages get nothing, changed pages get an update.
+   * Without --ticket, only reports what it would do.
+   */
+  #[CLI\Command(name: 'meck-ai:optimize')]
+  #[CLI\Option(name: 'ticket', description: 'Write the Monday.com items (otherwise report only).')]
+  #[CLI\Usage(name: 'drush meck-ai:optimize', description: 'What would be ticketed.')]
+  public function optimize(array $options = ['ticket' => FALSE]): int {
+    $this->optimizeSync->run((bool) $options['ticket'], fn(string $l) => $this->output()->writeln($l));
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * The page check (accessibility and links) for one page, as on save.
+   */
+  #[CLI\Command(name: 'meck-ai:check-page')]
+  #[CLI\Argument(name: 'nid', description: 'Node ID (the latest revision is checked).')]
+  public function checkPage(int $nid): int {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $vid = $storage->getLatestRevisionId($nid);
+    $node = $vid ? $storage->loadRevision($vid) : NULL;
+    if (!$node) {
+      $this->logger()->error("No node $nid.");
+      return self::EXIT_FAILURE;
+    }
+    $r = $this->saveCheck->run($node, TRUE);
+    $this->saveCheck->store($node, $r);
+    $c = SaveCheck::counts($r);
+    $this->output()->writeln(sprintf('%s: %d error(s), %d warning(s), %d broken link(s), %d outdated.', $node->label(), $c['errors'], $c['warnings'], $c['broken'], $c['redirect']));
+    foreach ($r['a11y'] ?? [] as $f) {
+      $this->output()->writeln(sprintf('  %-8s %-20s %s', in_array($f['severity'], ['critical', 'serious'], TRUE) ? 'ERROR' : 'warning', $f['rule'], $f['evidence']));
+    }
+    foreach ($r['links'] ?? [] as $l) {
+      $this->output()->writeln(sprintf('  %-8s %s%s', strtoupper($l['status']), $l['url'], $l['replacement'] ? ' -> ' . $l['replacement'] : ''));
+    }
     return self::EXIT_SUCCESS;
   }
 

@@ -43,9 +43,18 @@ final class PageFetcher {
     catch (\Throwable) {
     }
     // Fallback: the node's own render (no header, menus or footer).
+    return ['html' => $this->render($node), 'status' => 200, 'path' => $path];
+  }
+
+  /**
+   * This revision of a node rendered alone (also drafts and unsaved
+   * changes), wrapped in a minimal page with <main>.
+   */
+  public function render(NodeInterface $node): string {
     $build = $this->entityTypeManager->getViewBuilder('node')->view($node, 'full');
     $html = (string) $this->renderer->renderInIsolation($build);
-    return ['html' => '<!DOCTYPE html><html lang="en"><body><main>' . $html . '</main></body></html>', 'status' => 200, 'path' => $path];
+    $lang = $node->language()->getId();
+    return '<!DOCTYPE html><html lang="' . htmlspecialchars($lang === 'und' || $lang === 'zxx' ? 'en' : $lang) . '"><body><main>' . $html . '</main></body></html>';
   }
 
   /**

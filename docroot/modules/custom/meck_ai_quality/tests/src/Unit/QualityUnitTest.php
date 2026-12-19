@@ -59,4 +59,38 @@ final class QualityUnitTest extends UnitTestCase {
     ], $rules);
   }
 
+
+  public function testContentChecks(): void {
+    $html = '<!DOCTYPE html><html lang="en"><body><main><h1>Page</h1>'
+      . '<p style="text-align: justify">Justified paragraph text that goes on for a while.</p>'
+      . '<p class="text-align-center">This centered paragraph is long enough to count as body text here.</p>'
+      . '<p>• First fake bullet</p><p>• Second fake bullet</p>'
+      . '<p>Lines:<br>- one<br>- two<br>- three</p>'
+      . '<p><strong>Fees and hours</strong></p><p>Body follows.</p>'
+      . '<ul><li>Real</li><li> </li><p>wrong child</p></ul>'
+      . '<img src="/a.jpg" alt="IMG_4032.jpg"><img src="/b.jpg" alt="image of a park"><img src="/c.jpg" alt="">'
+      . '<a href="https://www.mecknc.gov/some/very/long/page/address">https://www.mecknc.gov/some/very/long/page/address</a>'
+      . '<a href="/files/budget.pdf">Budget</a><a href="/files/plan.pdf">Plan (PDF, 2 MB)</a>'
+      . '<a href="/a" target="_blank">Parks calendar</a>'
+      . '<a href="/x">Apply now</a><a href="/y">Apply now</a>'
+      . '<p>PLEASE READ THESE IMPORTANT INSTRUCTIONS</p><p><u>Important</u></p>'
+      . '<p>&nbsp;</p><p></p>'
+      . '</main></body></html>';
+    $rules = array_count_values(array_column((new A11yChecker())->check(PageFetcher::dom($html)), 'rule'));
+    foreach (['text-justified', 'text-centered', 'heading-fake', 'list-invalid', 'list-empty-item', 'img-alt-poor', 'link-url-text', 'link-file-type', 'link-new-window', 'link-same-name', 'text-all-caps', 'underline-not-link', 'empty-paragraphs'] as $rule) {
+      $this->assertArrayHasKey($rule, $rules, $rule);
+    }
+    $this->assertSame(2, $rules['list-fake'], 'Separate paragraphs and <br> lines.');
+    $this->assertSame(2, $rules['img-alt-poor'], 'alt="" is fine.');
+    $this->assertSame(1, $rules['link-file-type'], 'A link that says PDF is fine.');
+  }
+
+  public function testPoorAlt(): void {
+    $this->assertSame('', A11yChecker::poorAlt('Crews repave Tuckaseegee Road'));
+    $this->assertStringContainsString('generic', A11yChecker::poorAlt('Photo'));
+    $this->assertStringContainsString('file name', A11yChecker::poorAlt('DSC_0042'));
+    $this->assertStringContainsString('file name', A11yChecker::poorAlt('park-shelter-2024'));
+    $this->assertStringContainsString('too long', A11yChecker::poorAlt(str_repeat('word ', 40)));
+  }
+
 }

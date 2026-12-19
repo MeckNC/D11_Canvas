@@ -94,6 +94,7 @@ final class LinkFixer {
     $draft->setRevisionLogMessage('A10 link fix (County AI, evidence-backed; needs review and publishing): ' . implode('; ', $lines));
     $draft->setRevisionCreationTime(\Drupal::time()->getRequestTime());
     $draft->setRevisionTranslationAffected(TRUE);
+    $draft->meckAiSkipCheck = TRUE;
     $draft->save();
     $out['applied'] = TRUE;
     $out['revision_id'] = (int) $draft->getRevisionId();

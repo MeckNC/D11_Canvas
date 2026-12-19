@@ -19,3 +19,14 @@ services:
   meck_ai_quality.scanner:
     class: Drupal\meck_ai_quality\Scanner
     arguments: ['@meck_ai_quality.pages', '@meck_ai_quality.links', '@meck_ai_quality.fixer', '@meck_ai_quality.monday', '@meck_ai_quality.a11y', '@meck_ai_quality.findings', '@meck_ai_core.gate', '@entity_type.manager']
+  meck_ai_quality.save_check:
+    class: Drupal\meck_ai_quality\SaveCheck
+    arguments: ['@meck_ai_quality.pages', '@meck_ai_quality.links', '@meck_ai_quality.a11y', '@meck_ai_core.gate', '@keyvalue', '@entity_type.manager', '@datetime.time']
+    tags:
+      - { name: needs_destruction }
+  meck_ai_quality.optimize:
+    class: Drupal\meck_ai_quality\Optimize
+    arguments: ['@http_client']
+  meck_ai_quality.optimize_sync:
+    class: Drupal\meck_ai_quality\OptimizeSync
+    arguments: ['@meck_ai_quality.optimize', '@meck_ai_quality.monday', '@meck_ai_quality.findings', '@meck_ai_core.gate', '@database', '@state', '@path.validator', '@datetime.time']
