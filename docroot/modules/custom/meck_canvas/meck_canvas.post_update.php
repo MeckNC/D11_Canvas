@@ -103,3 +103,41 @@ function meck_canvas_post_update_glossary_config(): string {
   }
   return \Drupal\meck_canvas\Glossary::apply();
 }
+
+/**
+ * Clears saved "Non-translatable field elements" errors (0.26.1).
+ *
+ * Canvas keeps the errors from each page's Page data check and shows them
+ * again at every publish, until that page's Page data is edited again. The
+ * ones saved before 0.25.0 (when core's synchronized-fields rule still ran on
+ * Canvas pages) kept blocking publishing. This removes those messages; any
+ * other saved error stays.
+ */
+function meck_canvas_post_update_clear_translation_rule_errors(): string {
+  $store = \Drupal::keyValue('canvas.form_violations');
+  $messages = [
+    'Non-translatable field elements can only be changed when updating the original language.',
+    'Non-translatable field elements can only be changed when updating the current revision.',
+  ];
+  $cleared = 0;
+  foreach ($store->getAll() as $key => $violations) {
+    if (!$violations instanceof \Symfony\Component\Validator\ConstraintViolationListInterface) {
+      continue;
+    }
+    $kept = new \Symfony\Component\Validator\ConstraintViolationList();
+    foreach ($violations as $violation) {
+      if (in_array((string) $violation->getMessage(), $messages, TRUE)) {
+        $cleared++;
+        continue;
+      }
+      $kept->add($violation);
+    }
+    if ($kept->count() === 0) {
+      $store->delete($key);
+    }
+    elseif ($kept->count() !== $violations->count()) {
+      $store->set($key, $kept);
+    }
+  }
+  return $cleared ? "Cleared $cleared saved translation-rule errors." : 'No saved translation-rule errors.';
+}
