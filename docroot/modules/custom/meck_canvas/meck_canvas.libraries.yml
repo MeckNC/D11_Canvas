@@ -7,7 +7,7 @@ accordion:
     - meck_accordion/accordion
 
 color_widget:
-  version: 0.16.0
+  version: 0.16.1
   css:
     component:
       css/color-widget.css: {}

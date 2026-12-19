@@ -133,11 +133,17 @@
       if (!b) {
         return;
       }
-      const radio = radios(picker).find((r) => r.value === b.dataset.ref);
-      if (radio && !radio.checked) {
-        radio.click();
-      }
-      refresh(picker);
+      const ref = b.dataset.ref;
+      // Click the radio after this click has finished: a click started
+      // inside another click is not seen by Canvas's React form, which then
+      // puts the old value back.
+      setTimeout(() => {
+        const radio = radios(picker).find((r) => r.value === ref);
+        if (radio && !radio.checked) {
+          radio.click();
+        }
+        setTimeout(() => refresh(picker), 50);
+      }, 0);
       panel.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.textContent = 'Choose…';
