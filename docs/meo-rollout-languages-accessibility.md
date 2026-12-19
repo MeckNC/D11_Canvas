@@ -45,9 +45,11 @@ Each MEO site has its own database, so these run once per site
 3. AI key: in `/mnt/files/<group>.<env>/secrets.settings.php` (never in
    git). `drush meck-canvas:ai-setup` connects it.
 4. Translate pages: `drush meck-canvas:translate-now --all --languages=es,vi`
-5. Translate site text: open one page per language (so the site records the
+5. Translate news (optional, from a date): `drush meck-canvas:translate-news --since=2026-07-01 --languages=es,vi --dry-run`,
+   then the same without `--dry-run`.
+6. Translate site text: open one page per language (so the site records the
    text it shows), then `drush meck-canvas:translate-site --languages=es,vi`.
-6. Accessibility (only once approved): `drush en meck_accessibility -y`, and
+7. Accessibility (only once approved): `drush en meck_accessibility -y`, and
    set `$settings['meck_accessibility_provider']` per environment.
    Without the setting, non-IDE environments stay on Recite Me (`legacy`).
 
