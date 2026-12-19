@@ -58,19 +58,40 @@
   height: 0.875em;
 }
 
-/* Phones: the tab gives way to the globe button in the navy bar. */
+/* Phones: the tab gives way to the globe button in the navy bar: no
+   background (like the other header buttons); a round ring, centered on the
+   icon, when hovered, open or focused. */
 .meck-tool--lang {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
+  background: transparent;
 }
 .meck-tool--lang:hover,
 .meck-tool--lang[aria-expanded="true"] {
   box-shadow: inset 0 0 0 2px #fff;
 }
+.meck-tool--lang:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #fff;
+}
 .meck-tool--lang .meck-tool__icon {
   width: 24px;
   height: 24px;
+  margin: 0;
   font-size: 24px;
+  line-height: 1;
+}
+.meck-tool--lang .meck-tool__icon > *,
+.meck-tool--lang .meck-fa {
+  display: block;
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  line-height: 1;
+  vertical-align: 0;
 }
 @media (width >= 1024px) {
   .meck-tool--lang {

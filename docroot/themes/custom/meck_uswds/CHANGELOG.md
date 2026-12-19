@@ -4,6 +4,11 @@
 
 
 
+## 1.0.171 – Dec. 18, 2026
+
+- Phone globe button: no background (like the other header buttons), and
+  its ring is centered on the icon when hovered, open or focused.
+
 ## 1.0.170 – Dec. 18, 2026
 
 - "Select a language" offers only the languages that are active on the
