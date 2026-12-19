@@ -46,6 +46,26 @@ for dir in ui/mdxeditor ui/json-schema-editor modules/ai_ckeditor; do
   fi
 done
 
+# The site also has the separate drupal/ai_ckeditor project
+# (docroot/modules/contrib/ai_ckeditor), and Drupal loads that copy. Its
+# plugin sources match the AI module's own ai_ckeditor, so the same built
+# files are copied there too when the sources are identical.
+standalone="docroot/modules/contrib/ai_ckeditor"
+copy_standalone() {
+  local dest="$1"
+  if [ -d "$src/modules/ai_ckeditor/js/build" ] && [ -d "$dest/$standalone/js/ckeditor5_plugins" ]; then
+    if diff -rq "$src/modules/ai_ckeditor/js/ckeditor5_plugins" "$dest/$standalone/js/ckeditor5_plugins" >/dev/null; then
+      rm -rf "$dest/$standalone/js/build"
+      mkdir -p "$dest/$standalone/js/build"
+      cp -R "$src/modules/ai_ckeditor/js/build/." "$dest/$standalone/js/build/"
+      git -C "$dest" add -f "$standalone/js/build"
+      echo "   also copied to $standalone"
+    else
+      echo "   $standalone has different plugin sources; build it separately." >&2
+    fi
+  fi
+}
+
 copied=0
 if [ -n "$target" ]; then
   echo "3/3 Copying the built files into $target..."
@@ -58,6 +78,7 @@ if [ -n "$target" ]; then
       copied=$((copied + 1))
     fi
   done
+  copy_standalone "$target"
   echo "Done: $copied built folder(s) for AI $version."
   exit 0
 fi
@@ -76,6 +97,7 @@ for built in ui/mdxeditor/dist ui/json-schema-editor/dist modules/ai_ckeditor/js
   fi
 done
 [ "$copied" -gt 0 ] || { echo "Nothing was built; nothing pushed." >&2; exit 1; }
+copy_standalone "$tmp/wt"
 
 echo "4/4 Committing and pushing..."
 git -C "$tmp/wt" -c user.name="Mike Taylor" -c user.email="Mike.Taylor@mecklenburgcountync.gov" \
