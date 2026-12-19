@@ -235,6 +235,18 @@ final class CanvasHooks {
   }
 
   /**
+   * Core's synchronized-fields rule skips Canvas pages (0.25.0).
+   *
+   * @see \Drupal\meck_canvas\Plugin\Validation\Constraint\CanvasSynchronizedFieldsConstraintValidator
+   */
+  #[Hook('validation_constraint_alter')]
+  public function canvasTranslationRule(array &$definitions): void {
+    if (isset($definitions['ContentTranslationSynchronizedFields'])) {
+      $definitions['ContentTranslationSynchronizedFields']['class'] = \Drupal\meck_canvas\Plugin\Validation\Constraint\CanvasSynchronizedFieldsConstraint::class;
+    }
+  }
+
+  /**
    * How Canvas reads the Meck pickers' values.
    */
   #[Hook('field_widget_info_alter')]

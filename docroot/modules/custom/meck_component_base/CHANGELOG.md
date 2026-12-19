@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 – Dec. 19, 2026
+
+- AltText::mediaAlt() returns the photo's alt text in the page's language once
+  it is translated (stored by meck_canvas); until then the English text.
+
 ## 1.7.1 – Dec. 19, 2026
 
 - "Alt text for this block" gets a "Suggest alt text (AI)" button (Meck AI

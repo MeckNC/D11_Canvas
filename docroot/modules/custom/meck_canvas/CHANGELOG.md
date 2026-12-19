@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.25.0 – Dec. 19, 2026
+
+- Translated pages publish: core's synchronized-fields rule ("Non-translatable
+  field elements can only be changed when updating the original language")
+  is skipped for entities with a Canvas layout, everywhere (publish and the
+  Page data checks), not only in Canvas's publish step.
+- Photo alt texts are translated: a photo's own alt text (DAM description)
+  on a Spanish or Vietnamese page is translated once with AI Translate and
+  stored (AltTranslations, queue meck_canvas_alt_translate; run after each
+  page translation and on cron).
+- Page summaries (field_summary) are translatable and translated with the
+  page.
+- AI Translate uses a County prompt and glossary (Glossary): County names
+  stay as written and terms like "Top Stories" always get the same
+  translation.
+
 ## 0.24.2 – Dec. 19, 2026
 
 - Suggest alt text uses the shared A06 endpoint in Meck AI Editor

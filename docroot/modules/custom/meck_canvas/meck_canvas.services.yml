@@ -56,3 +56,5 @@ services:
     arguments: ['@current_route_match', '@language_manager', '@meck_canvas.languages', '@path_alias.manager']
     tags:
       - { name: event_subscriber }
+  meck_canvas.alt_translations:
+    class: Drupal\meck_canvas\AltTranslations

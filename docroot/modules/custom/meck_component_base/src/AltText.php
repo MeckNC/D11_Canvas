@@ -92,10 +92,46 @@ final class AltText {
       return '';
     }
     if (static::isDam($media)) {
-      return static::plainField($media, self::DESCRIPTION_FIELD);
+      return static::translated(static::plainField($media, self::DESCRIPTION_FIELD), $media);
     }
     $alt = static::defaultMediaAlt($media);
-    return static::isTitle($alt, $media) ? '' : $alt;
+    return static::isTitle($alt, $media) ? '' : static::translated($alt, $media);
+  }
+
+  /**
+   * Key-value collection of translated alt texts (1.7.2).
+   *
+   * Keys are "{langcode}:{sha1 of the English alt text}". Filled by
+   * meck_canvas (AltTranslations), which translates alt texts on the
+   * Spanish, Vietnamese… pages with AI Translate.
+   */
+  public const TRANSLATIONS = 'meck_alt_translations';
+
+  /**
+   * The photo's alt text in the page's language, once it is translated.
+   *
+   * A DAM description (or image alt) is English only. On a page in another
+   * language this returns its stored translation; until there is one, the
+   * English text, and the text is queued for translation (meck_canvas).
+   */
+  public static function translated(string $alt, MediaInterface $media): string {
+    if ($alt === '' || !\Drupal::hasService('language_manager') || !\Drupal::hasService('keyvalue')) {
+      return $alt;
+    }
+    $language = \Drupal::languageManager()->getCurrentLanguage(\Drupal\Core\Language\LanguageInterface::TYPE_CONTENT)->getId();
+    $source = \Drupal::languageManager()->getDefaultLanguage()->getId();
+    if ($language === $source) {
+      return $alt;
+    }
+    $key = $language . ':' . sha1($alt);
+    $found = \Drupal::keyValue(self::TRANSLATIONS)->get($key);
+    if (is_string($found) && $found !== '') {
+      return $found;
+    }
+    if (\Drupal::hasService('meck_canvas.alt_translations')) {
+      \Drupal::service('meck_canvas.alt_translations')->request($alt, $language, (int) $media->id());
+    }
+    return $alt;
   }
 
   /**
