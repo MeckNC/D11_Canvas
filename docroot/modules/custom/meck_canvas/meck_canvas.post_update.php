@@ -7,10 +7,48 @@
 
 declare(strict_types=1);
 
+use Drupal\language\Entity\ContentLanguageSettings;
+
 /**
  * Turns on translation for Canvas pages (Canvas Translate status error).
  */
 function meck_canvas_post_update_canvas_page_translation(): string {
   $changes = \Drupal::service('meck_canvas.translation')->enablePages(TRUE);
   return $changes ? 'Canvas pages: ' . implode(', ', $changes) . '.' : 'Canvas pages were already translatable.';
+}
+
+/**
+ * Lets Canvas publish layout changes on translated nodes.
+ *
+ * Canvas shares a page's layout (which components, in what order) across
+ * all its translations and stores only the text per language. With content
+ * translation's "Hide non translatable fields on translation forms" on,
+ * Drupal refuses to save the original language when that shared layout
+ * changes, so publishing showed "Non-translatable field elements can only be
+ * changed when updating the original language." Canvas turns this setting
+ * off for its own Canvas pages; this does the same for every node type that
+ * has a Canvas layout field.
+ */
+function meck_canvas_post_update_shared_layout_translation(): string {
+  $field_manager = \Drupal::service('entity_field.manager');
+  $changed = [];
+  foreach (array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('node')) as $bundle) {
+    $has_tree = FALSE;
+    foreach ($field_manager->getFieldDefinitions('node', $bundle) as $definition) {
+      if ($definition->getType() === 'component_tree') {
+        $has_tree = TRUE;
+        break;
+      }
+    }
+    if (!$has_tree) {
+      continue;
+    }
+    $settings = ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle);
+    if ($settings->getThirdPartySetting('content_translation', 'untranslatable_fields_hide')) {
+      $settings->setThirdPartySetting('content_translation', 'untranslatable_fields_hide', FALSE)->save();
+      $changed[] = $bundle;
+    }
+  }
+  \Drupal::service('entity_type.bundle.info')->clearCachedBundles();
+  return $changed ? 'Shared Canvas layouts can now be published on: ' . implode(', ', $changed) . '.' : 'No node type needed a change.';
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.2 – Dec. 19, 2026
+
+- Translated pages can publish layout changes again: turns off "Hide non
+  translatable fields on translation forms" for node types with a Canvas
+  layout, as Canvas does for its own pages.
+
 ## 0.15.6 – Dec. 19, 2026
 
 - New Canvas pattern "Upcoming events" (the Events listing block).
