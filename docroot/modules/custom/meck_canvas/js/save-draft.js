@@ -1,13 +1,19 @@
 /**
  * @file
- * "Save draft" beside Canvas's Review button (meck_canvas 0.17.0).
+ * "Save draft" and "Undo changes" beside Canvas's Review button
+ * (meck_canvas 0.18.0).
  *
- * Canvas keeps every change in a draft that only editors see, saved as
- * they work, until it is published. Editors asked for a button that says
- * so: "Save draft" waits for Canvas to finish saving, checks with the
- * server that the draft is stored, and confirms it with the time. Nothing
- * is published. The button sits outside Canvas's React app (in <body>),
- * placed beside the Review button, so Canvas's own buttons are untouched.
+ * Canvas stores each edit at once as a working copy (its preview needs
+ * that). Editors choose what is kept:
+ * - "Save draft" keeps the working copy as the saved draft. It is greyed
+ *   out ("Draft saved") until something changes again.
+ * - "Undo changes" drops everything since the last saved draft (or, with
+ *   none, since the published page) and reloads the editor.
+ * - Leaving the editor with unsaved changes asks first; opening it with
+ *   unsaved changes from before offers to keep or undo them.
+ * Publishing is unchanged ("Review changes"). The buttons sit outside
+ * Canvas's React app (in <body>), placed beside the Review button.
+ * Server side: \Drupal\meck_canvas\Controller\DraftController.
  */
 (() => {
   if (window.meckSaveDraft) {
@@ -15,86 +21,131 @@
   }
   window.meckSaveDraft = true;
 
-  // Count Canvas saves still in progress.
+  const entityPath = () => {
+    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
+    return m ? `/meck-canvas/draft/${m[1]}/${m[2]}` : null;
+  };
+
+  // Count Canvas saves in progress; any Canvas write means unsaved changes.
   let busy = 0;
+  let unsaved = false;
+  let checked = false;
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init = {}) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     const method = (init.method || (input && input.method) || 'GET').toUpperCase();
-    const saving = method !== 'GET' && url.includes('/canvas/api/');
-    if (!saving) {
+    const write = method !== 'GET' && url.includes('/canvas/api/') && !url.includes('/auto-saves/publish');
+    const publish = method !== 'GET' && url.includes('/auto-saves/publish');
+    if (!write && !publish) {
       return realFetch(input, init);
     }
     busy += 1;
-    return realFetch(input, init).finally(() => {
+    return realFetch(input, init).then((response) => {
+      if (write && response.ok) {
+        // Ask the server whether this differs from the saved draft (an edit
+        // put back the way it was is not a change).
+        clearTimeout(window.meckDraftCheck);
+        window.meckDraftCheck = setTimeout(() => { refresh(); }, 700);
+      }
+      if (publish && response.ok) {
+        // Published: nothing is waiting.
+        setTimeout(refresh, 1500);
+      }
+      return response;
+    }).finally(() => {
       busy = Math.max(0, busy - 1);
     });
   };
 
+  let token = null;
+  const csrf = async () => {
+    if (!token) {
+      token = await (await realFetch('/session/token', { credentials: 'same-origin' })).text();
+    }
+    return token;
+  };
+  const api = async (suffix = '', method = 'GET') => {
+    const base = entityPath();
+    if (!base) {
+      return null;
+    }
+    const headers = { Accept: 'application/json' };
+    if (method !== 'GET') {
+      headers['X-CSRF-Token'] = await csrf();
+    }
+    const response = await realFetch(base + suffix, { method, credentials: 'same-origin', headers });
+    return response.ok ? response.json() : null;
+  };
+
   const style = document.createElement('style');
   style.textContent = `
-    .meck-save-draft { position: fixed; z-index: 1000; display: inline-flex; align-items: center; gap: .35rem; height: 32px; padding: 0 .85rem; border: 2px solid #283e79; border-radius: 6px; background: #fff; color: #283e79; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
-    .meck-save-draft:hover:not(:disabled) { background: #f0f4fa; }
-    .meck-save-draft:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
-    .meck-save-draft:disabled { border-color: #c6cace; color: #71767a; cursor: default; }
-    .meck-save-draft.is-saved { border-color: #2e7d32; color: #2e7d32; }
-    .meck-save-draft-note { position: fixed; z-index: 1000; max-width: 22rem; padding: .6rem .8rem; border-radius: 6px; background: #1b1b1b; color: #fff; font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
-    .meck-save-draft-note[hidden] { display: none; }
+    .meck-draft-btn { position: fixed; z-index: 1000; display: inline-flex; align-items: center; height: 32px; padding: 0 .85rem; border: 2px solid #283e79; border-radius: 6px; background: #fff; color: #283e79; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+    .meck-draft-btn:hover:not(:disabled) { background: #f0f4fa; }
+    .meck-draft-btn:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
+    .meck-draft-btn:disabled { border-color: #c6cace; color: #71767a; background: #f7f7f7; cursor: default; }
+    .meck-draft-btn--undo { border-color: #b50909; color: #b50909; }
+    .meck-draft-note { position: fixed; z-index: 1000; max-width: 24rem; padding: .7rem .85rem; border-radius: 6px; background: #1b1b1b; color: #fff; font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+    .meck-draft-note[hidden] { display: none; }
+    .meck-draft-note button { margin: .5rem .5rem 0 0; padding: .3rem .7rem; border: 0; border-radius: 4px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
   `;
   (document.head || document.documentElement).append(style);
 
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'meck-save-draft';
-  button.textContent = 'Save draft';
-  button.hidden = true;
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'meck-draft-btn';
+  save.textContent = 'Save draft';
+  save.hidden = true;
+  const undo = document.createElement('button');
+  undo.type = 'button';
+  undo.className = 'meck-draft-btn meck-draft-btn--undo';
+  undo.textContent = 'Undo changes';
+  undo.hidden = true;
   const note = document.createElement('div');
-  note.className = 'meck-save-draft-note';
+  note.className = 'meck-draft-note';
   note.setAttribute('role', 'status');
   note.hidden = true;
-  // The script loads in <head>, before <body> exists.
   const attach = () => {
-    if (!button.isConnected) {
-      document.body.append(button, note);
+    if (!save.isConnected && document.body) {
+      document.body.append(undo, save, note);
     }
   };
-  if (document.body) {
-    attach();
-  }
-  else {
-    document.addEventListener('DOMContentLoaded', attach);
-  }
 
-  // Canvas's Review button: "Review 2 changes" or "No changes".
-  const review = () => [...document.querySelectorAll('button')].find((b) => b !== button && /^(Review \d+ changes?|No changes)$/.test(b.textContent.trim()));
-  const time = () => {
-    const d = new Date();
+  const review = () => [...document.querySelectorAll('button')].find((b) => b !== save && b !== undo && /^(Review \d+ changes?|No changes)$/.test(b.textContent.trim()));
+  const clock = (seconds) => {
+    const d = seconds ? new Date(seconds * 1000) : new Date();
     let h = d.getHours();
     const m = d.getMinutes();
     const ap = h >= 12 ? 'p.m.' : 'a.m.';
     h = h % 12 || 12;
     return m ? `${h}:${String(m).padStart(2, '0')} ${ap}` : `${h} ${ap}`;
   };
-  let savedAt = '';
+  let savedTime = 0;
   let hideNote = 0;
+  const say = (html, ms = 8000) => {
+    note.innerHTML = '';
+    if (typeof html === 'string') {
+      note.textContent = html;
+    }
+    else {
+      note.append(...html);
+    }
+    note.hidden = false;
+    clearTimeout(hideNote);
+    if (ms) {
+      hideNote = setTimeout(() => { note.hidden = true; }, ms);
+    }
+  };
 
   const place = () => {
-    if (!document.body) {
-      return;
-    }
     attach();
     const target = review();
-    if (!target) {
-      button.hidden = true;
-      note.hidden = true;
+    if (!target || !document.body) {
+      save.hidden = undo.hidden = true;
       return;
     }
-    // Sit left of the whole group of buttons around Review (language,
-    // preview, Review), not on top of them.
     let group = target;
     for (let n = target.parentElement; n && n !== document.body; n = n.parentElement) {
-      const box = n.getBoundingClientRect();
-      if (box.width > window.innerWidth * 0.45) {
+      if (n.getBoundingClientRect().width > window.innerWidth * 0.45) {
         break;
       }
       if (n.querySelectorAll('button').length >= 2) {
@@ -103,64 +154,115 @@
     }
     const r = target.getBoundingClientRect();
     const left = Math.min(group.getBoundingClientRect().left, r.left);
-    button.hidden = false;
-    const width = button.offsetWidth;
-    button.style.top = `${Math.round(r.top + (r.height - 32) / 2)}px`;
-    button.style.left = `${Math.round(left - width - 12)}px`;
+    const top = `${Math.round(r.top + (r.height - 32) / 2)}px`;
+    save.hidden = false;
+    save.style.top = top;
+    save.style.left = `${Math.round(left - save.offsetWidth - 12)}px`;
+    undo.hidden = !unsaved;
+    undo.style.top = top;
+    undo.style.left = `${Math.round(left - save.offsetWidth - undo.offsetWidth - 20)}px`;
     note.style.top = `${Math.round(r.bottom + 8)}px`;
     note.style.right = `${Math.round(window.innerWidth - r.right)}px`;
+    if (save.classList.contains('is-working')) {
+      return;
+    }
     const changes = !/^No changes$/.test(target.textContent.trim());
-    if (!button.classList.contains('is-working')) {
-      button.disabled = !changes;
-      if (!changes) {
-        button.textContent = 'All saved';
-        button.classList.remove('is-saved');
-      }
-      else if (!button.classList.contains('is-saved')) {
-        button.textContent = 'Save draft';
-      }
+    if (unsaved) {
+      save.disabled = false;
+      save.textContent = 'Save draft';
+    }
+    else {
+      save.disabled = true;
+      save.textContent = changes ? `Draft saved${savedTime ? ` ${clock(savedTime)}` : ''}` : 'No changes';
     }
   };
 
-  const say = (text, ms = 8000) => {
-    note.textContent = text;
-    note.hidden = false;
-    clearTimeout(hideNote);
-    hideNote = setTimeout(() => { note.hidden = true; }, ms);
+  const refresh = async () => {
+    try {
+      const status = await api();
+      if (status) {
+        unsaved = status.unsaved;
+        savedTime = status.savedTime || 0;
+      }
+    }
+    catch (e) {
+      // Keep the last known state.
+    }
+    place();
+    return null;
   };
 
-  button.addEventListener('click', async () => {
-    button.classList.add('is-working');
-    button.classList.remove('is-saved');
-    button.disabled = true;
-    button.textContent = 'Saving…';
-    // Let Canvas finish its last save (up to 15 seconds).
+  const doUndo = async () => {
+    const back = savedTime ? `the draft saved at ${clock(savedTime)}` : 'the published page';
+    // eslint-disable-next-line no-alert
+    if (!window.confirm(`Undo every change since ${back}? This cannot be undone.`)) {
+      return;
+    }
+    undo.disabled = true;
+    const result = await api('/undo', 'POST');
+    if (result && result.ok) {
+      unsaved = false;
+      window.removeEventListener('beforeunload', leave);
+      window.location.reload();
+    }
+    else {
+      undo.disabled = false;
+      say('The changes could not be undone. Try again in a moment.');
+    }
+  };
+
+  save.addEventListener('click', async () => {
+    save.classList.add('is-working');
+    save.disabled = true;
+    save.textContent = 'Saving…';
     for (let i = 0; i < 60 && busy > 0; i++) {
       await new Promise((r) => setTimeout(r, 250));
     }
-    let ok = false;
-    try {
-      const response = await realFetch('/canvas/api/v0/auto-saves/pending', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-      ok = response.ok && busy === 0;
-    }
-    catch (e) {
-      ok = false;
-    }
-    button.classList.remove('is-working');
-    button.disabled = false;
-    if (ok) {
-      savedAt = time();
-      button.textContent = 'Draft saved ✓';
-      button.classList.add('is-saved');
-      say(`Draft saved at ${savedAt.replace(/\.$/, '')}. Only editors can see it; visitors still see the published page. Publish it with "Review changes" when it is ready, or discard it there.`);
-      setTimeout(() => { button.classList.remove('is-saved'); place(); }, 6000);
+    const result = await api('/save', 'POST').catch(() => null);
+    save.classList.remove('is-working');
+    if (result && result.ok) {
+      unsaved = false;
+      savedTime = result.savedTime || Math.floor(Date.now() / 1000);
+      say(`Draft saved at ${clock(savedTime).replace(/\.$/, '')}. Only editors can see it; visitors still see the published page. Publish it with "Review changes" when it is ready.`);
     }
     else {
-      button.textContent = 'Save draft';
-      say('The draft could not be confirmed. Check your connection, wait a moment and try again. Your changes are not lost.', 10000);
+      say('The draft could not be saved. Check your connection and try again. Your changes are still here.', 10000);
     }
+    place();
   });
+  undo.addEventListener('click', doUndo);
 
-  setInterval(place, 400);
+  // Leaving with unsaved changes asks first.
+  const leave = (event) => {
+    if (unsaved) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  };
+  window.addEventListener('beforeunload', leave);
+
+  // Opening the editor with unsaved changes from before: keep or undo.
+  const firstCheck = async () => {
+    if (checked || !entityPath() || !review()) {
+      return;
+    }
+    checked = true;
+    await refresh();
+    if (unsaved) {
+      const keep = document.createElement('button');
+      keep.type = 'button';
+      keep.textContent = 'Keep them';
+      keep.addEventListener('click', () => { note.hidden = true; });
+      const drop = document.createElement('button');
+      drop.type = 'button';
+      drop.textContent = 'Undo them';
+      drop.addEventListener('click', () => { note.hidden = true; doUndo(); });
+      const text = document.createElement('div');
+      text.textContent = `This page has changes that were not saved as a draft${savedTime ? ` (last draft saved ${clock(savedTime)})` : ''}.`;
+      say([text, keep, drop], 0);
+    }
+  };
+
+  setInterval(() => { place(); firstCheck(); }, 400);
   window.addEventListener('resize', place);
 })();
