@@ -21,7 +21,7 @@ Update this file with each pull request in this area.
 | #24–#27 | Site text (menus, header, footer, views, search) translated: `translate-site`, cron | meck_canvas, meck_regions, meck_uswds |
 | #28 | Department menu home link and first breadcrumb translated | meck_uswds 1.0.176 |
 | #29 | translate-site also covers t() text in the theme's PHP and the search page summary | meck_canvas 0.15.4 |
-| branch feature/meck-accessibility | Native accessibility panel; Recite Me off unless provider is `legacy` | meck_accessibility 0.1.0, meck_reciteme 1.2.0, meck_uswds 1.0.177 |
+| branch feature/meck-accessibility | Native accessibility panel; Recite Me off unless provider is `legacy`; phone menu opens with Language and Accessibility buttons (icons moved out of the navy bar) | meck_accessibility 0.1.1, meck_reciteme 1.2.0, meck_uswds 1.0.178 |
 
 The accessibility branch is on the IDE for testing only and is not merged.
 

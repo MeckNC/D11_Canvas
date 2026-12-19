@@ -1,0 +1,836 @@
+/**
+ * @file
+ * Mecklenburg County accessibility tools: the effects (classes and custom
+ * properties set on <html> by js/a11y-head.js) and the panel.
+ *
+ * Effects never touch the panel itself (.meck-a11y), so it stays readable
+ * whatever is chosen.
+ */
+
+:root {
+  --meck-a11y-teal: var(--meck-county-2027-teal, #0e6e77);
+  --meck-a11y-teal-light: #e7f6f6;
+  --meck-a11y-navy: var(--meck-county-2027-navy, #1b2a4e);
+  --meck-a11y-line: #dfe1e2;
+  --meck-a11y-muted: #565c65;
+}
+
+/* ---------------------------------------------------------------- Text */
+
+/* The theme sizes text in rem (about 730 sizes), so the root size scales it. */
+html.a11y-scale {
+  font-size: calc(var(--a11y-scale, 1) * 100%);
+}
+html.a11y-bold body :where(*):not(:where(.meck-a11y, .meck-a11y *, svg, svg *)) {
+  font-weight: 700 !important;
+}
+html.a11y-font-readable body :where(*):not(:where(.meck-a11y, .meck-a11y *, [class*="meck-fa"], .fa, svg, svg *)) {
+  font-family: Verdana, Tahoma, "Segoe UI", Arial, sans-serif !important;
+}
+html.a11y-font-serif body :where(*):not(:where(.meck-a11y, .meck-a11y *, [class*="meck-fa"], .fa, svg, svg *)) {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+html.a11y-lh body :where(p, li, dd, dt, td, th, label, blockquote, figcaption, h1, h2, h3, h4, h5, h6, a, div, span):not(:where(.meck-a11y, .meck-a11y *)) {
+  line-height: var(--a11y-lh) !important;
+}
+html.a11y-ls body :where(*):not(:where(.meck-a11y, .meck-a11y *)) {
+  letter-spacing: var(--a11y-ls) !important;
+}
+html.a11y-ws body :where(*):not(:where(.meck-a11y, .meck-a11y *)) {
+  word-spacing: var(--a11y-ws) !important;
+}
+html.a11y-ps body :where(p, ul, ol, dl, blockquote, table):not(:where(.meck-a11y, .meck-a11y *)) {
+  margin-bottom: var(--a11y-ps) !important;
+}
+html.a11y-narrow body :where(main, [role="main"]) :where(p, li, dd, blockquote, h1, h2, h3, h4, h5, h6):not(:where(.meck-a11y *)) {
+  max-width: 62ch !important;
+}
+
+/* -------------------------------------------------------------- Themes */
+
+/* Dark, high contrast, light contrast and custom colors repaint the page
+   with fixed pairs that meet WCAG contrast; pictures stay as they are. */
+html.a11y-theme-dark body,
+html.a11y-theme-dark body :where(*):not(:where(.meck-a11y, .meck-a11y *, img, video, svg, svg *, iframe, canvas, picture)) {
+  background-color: #14181f !important;
+  background-image: none !important;
+  color: #e8eaed !important;
+  border-color: #5f6670 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html.a11y-theme-dark body :where(a, a *):not(:where(.meck-a11y *)) {
+  color: #8ab4f8 !important;
+}
+html.a11y-theme-dark body :where(button, .usa-button, .meck-button, input, select, textarea):not(:where(.meck-a11y *)) {
+  background-color: #222833 !important;
+  color: #e8eaed !important;
+  border: 1px solid #8a919c !important;
+}
+
+html.a11y-theme-high body,
+html.a11y-theme-high body :where(*):not(:where(.meck-a11y, .meck-a11y *, img, video, svg, svg *, iframe, canvas, picture)) {
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html.a11y-theme-high body :where(a, a *):not(:where(.meck-a11y *)) {
+  color: #ffec5c !important;
+  text-decoration: underline !important;
+}
+html.a11y-theme-high body :where(button, .usa-button, .meck-button, input, select, textarea):not(:where(.meck-a11y *)) {
+  background-color: #000 !important;
+  color: #ffec5c !important;
+  border: 2px solid #ffec5c !important;
+}
+html.a11y-theme-high body :where(h1, h2, h3, h4, h5, h6):not(:where(.meck-a11y *)) {
+  color: #fff !important;
+}
+
+html.a11y-theme-light body,
+html.a11y-theme-light body :where(*):not(:where(.meck-a11y, .meck-a11y *, img, video, svg, svg *, iframe, canvas, picture)) {
+  background-color: #fff !important;
+  background-image: none !important;
+  color: #000 !important;
+  border-color: #000 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html.a11y-theme-light body :where(a, a *):not(:where(.meck-a11y *)) {
+  color: #0000c8 !important;
+  text-decoration: underline !important;
+}
+html.a11y-theme-light body :where(button, .usa-button, .meck-button, input, select, textarea):not(:where(.meck-a11y *)) {
+  background-color: #fff !important;
+  color: #000 !important;
+  border: 2px solid #000 !important;
+}
+
+html.a11y-custom body,
+html.a11y-custom body :where(*):not(:where(.meck-a11y, .meck-a11y *, img, video, svg, svg *, iframe, canvas, picture)) {
+  background-color: var(--a11y-c-bg) !important;
+  background-image: none !important;
+  color: var(--a11y-c-text) !important;
+  border-color: var(--a11y-c-text) !important;
+  box-shadow: none !important;
+}
+html.a11y-custom body :where(a, a *):not(:where(.meck-a11y *)) {
+  color: var(--a11y-c-link) !important;
+  text-decoration: underline !important;
+}
+html.a11y-custom body :where(button, .usa-button, .meck-button, input, select, textarea):not(:where(.meck-a11y *)) {
+  border: 2px solid var(--a11y-c-text) !important;
+}
+
+/* Color filters: on <body>'s children (not the panel), so fixed layers keep
+   their place. The SVG filters are added by js/a11y.js. */
+html.a11y-filter-grayscale body > *:not(.meck-a11y) {
+  filter: grayscale(1);
+}
+html.a11y-filter-muted body > *:not(.meck-a11y) {
+  filter: saturate(0.6) brightness(0.92);
+}
+html.a11y-filter-redgreen body > *:not(.meck-a11y) {
+  filter: url("#meck-a11y-redgreen");
+}
+html.a11y-filter-blueyellow body > *:not(.meck-a11y) {
+  filter: url("#meck-a11y-blueyellow");
+}
+
+/* --------------------------------------------------------------- Motion */
+
+html.a11y-motion *,
+html.a11y-motion *::before,
+html.a11y-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ------------------------------------------------- Focus and highlights */
+
+html.a11y-links body :where(a[href]):not(:where(.meck-a11y *)) {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 0.18em !important;
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+}
+html.a11y-headings body :where(h1, h2, h3, h4, h5, h6):not(:where(.meck-a11y *)) {
+  outline: 3px solid #ffbe2e !important;
+  outline-offset: 4px;
+  background-color: rgba(255, 190, 46, 0.14);
+}
+html.a11y-buttons body :where(button, [role="button"], input[type="submit"], input[type="button"], .usa-button, .meck-button):not(:where(.meck-a11y *)) {
+  outline: 3px solid currentColor !important;
+  outline-offset: 2px !important;
+}
+html.a11y-noimg body :where(img, picture, video, svg[role="img"], [role="img"]):not(:where(.meck-a11y *, header *, .meck-header *)) {
+  visibility: hidden !important;
+}
+html.a11y-noimg body :where([style*="background-image"], .meck-hero, .meck-hero-search--photo):not(:where(.meck-a11y *)) {
+  background-image: none !important;
+}
+/* Important information: alerts, notices, dates, deadlines and anything
+   marked data-meck-important. */
+html.a11y-important body :where(.usa-alert, .meck-alert, [role="alert"], [role="status"], .messages, time, [data-meck-important], .meck-event__date, mark):not(:where(.meck-a11y *)) {
+  outline: 3px solid #d83933 !important;
+  outline-offset: 3px;
+  background-color: #fff3c4 !important;
+  color: #1b1b1b !important;
+}
+html.a11y-important body :where(.usa-alert, .meck-alert, [role="alert"], [data-meck-important]):not(:where(.meck-a11y *))::before {
+  content: "⚠ ";
+  font-weight: 700;
+}
+
+/* Focus spotlight: the focused control is ringed and the rest of the page
+   is dimmed around it. */
+html.a11y-spotlight body :focus-visible:not(:where(.meck-a11y *)) {
+  outline: 4px solid #ffbe2e !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55) !important;
+  position: relative;
+  z-index: 10;
+}
+
+/* Enhanced keyboard focus: a thick two-color ring on every focusable. */
+html.a11y-focus body :focus-visible:not(:where(.meck-a11y *)) {
+  outline: 4px solid #ffbe2e !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 7px #1b1b1b !important;
+}
+
+/* ----------------------------------------------------------- Navigation */
+
+html.a11y-cursor,
+html.a11y-cursor body :where(*):not(:where(.meck-a11y *)) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 11.2-6.6 1 4 8.2-3 1.4-4-8.2L4 20z' fill='%23000' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E") 6 2, auto !important;
+}
+html.a11y-cursor body :where(a, button, [role="button"], label, summary, select, input[type="checkbox"], input[type="radio"]):not(:where(.meck-a11y *)) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M9 11V4.5a1.5 1.5 0 013 0V10h.5V8.5a1.5 1.5 0 013 0V10h.5V9.5a1.5 1.5 0 013 0V15c0 4-2.5 7-6.5 7S8 19.5 6.6 17.2L4.2 13a1.4 1.4 0 012.3-1.6L9 14z' fill='%23000' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E") 18 4, pointer !important;
+}
+html.a11y-targets body :where(a, button, [role="button"], input, select, textarea, summary, label):not(:where(.meck-a11y *, p a, li p a, td a)) {
+  min-height: 44px;
+  min-width: 44px;
+}
+html.a11y-targets body :where(p, li, td) a:not(:where(.meck-a11y *)) {
+  padding-block: 0.3em;
+  line-height: 2;
+}
+html.a11y-targets body :where(input[type="checkbox"], input[type="radio"]):not(:where(.meck-a11y *)) {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* Distraction-free reading: side content, banners, feedback prompts and
+   motion are put away; the main content stays. */
+html.a11y-calm body :where(aside, [role="complementary"], .meck-page-feedback, .mpf, .meck-alerts, iframe[src*="youtube"], video[autoplay]):not(:where(.meck-a11y *)) {
+  display: none !important;
+}
+html.a11y-calm *,
+html.a11y-calm *::before,
+html.a11y-calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* --------------------------------------------- Reading ruler and mask */
+
+.meck-a11y-ruler {
+  position: fixed;
+  z-index: 2147483000;
+  left: 0;
+  right: 0;
+  height: 3.2em;
+  border-block: 3px solid #ffbe2e;
+  background: rgba(255, 190, 46, 0.12);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.meck-a11y-mask {
+  position: fixed;
+  z-index: 2147483000;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+.meck-a11y-mask--top {
+  top: 0;
+}
+.meck-a11y-mask--bottom {
+  bottom: 0;
+}
+
+/* -------------------------------------------- Skip links and outline */
+
+.meck-a11y-skip {
+  position: fixed;
+  z-index: 2147483100;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--meck-a11y-navy);
+  font: 600 1rem/1.3 system-ui, sans-serif;
+}
+.meck-a11y-skip a {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--meck-a11y-navy);
+  text-decoration: underline;
+}
+html.a11y-skipbar body {
+  padding-top: 3rem;
+}
+
+/* ----------------------------------------------------------- The panel */
+
+.meck-a11y {
+  --pad: 1.25rem;
+  position: fixed;
+  z-index: 2147483200;
+  top: var(--meck-a11y-top, 5rem);
+  right: var(--meck-a11y-right, 1rem);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(24.5rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - var(--meck-a11y-top, 5rem) - 1rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #1b1b1b;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.14);
+  font: 400 16px/1.4 Roboto, "Source Sans Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: start;
+  filter: none !important;
+}
+.meck-a11y[hidden] {
+  display: none;
+}
+.meck-a11y *,
+.meck-a11y *::before,
+.meck-a11y *::after {
+  box-sizing: border-box;
+  font-family: inherit;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+/* The little arrow pointing at the header button (desktop). */
+.meck-a11y::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: var(--meck-a11y-arrow, 1.6rem);
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  transform: rotate(45deg);
+  border-radius: 3px 0 0 0;
+}
+.meck-a11y__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.1rem var(--pad) 0.75rem;
+}
+.meck-a11y__title {
+  flex: 1;
+  margin: 0;
+  color: var(--meck-a11y-navy);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.meck-a11y .meck-a11y__title:focus,
+.meck-a11y .meck-a11y__title:focus-visible {
+  outline: none;
+}
+.meck-a11y__icon-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef1f5;
+  color: var(--meck-a11y-navy);
+  cursor: pointer;
+}
+.meck-a11y__icon-btn--plain {
+  background: transparent;
+}
+.meck-a11y__icon-btn:hover {
+  background: #dfe5ee;
+}
+.meck-a11y svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.meck-a11y__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--pad) 0.75rem;
+}
+.meck-a11y__intro {
+  margin: 0 0 0.9rem;
+  color: var(--meck-a11y-muted);
+}
+.meck-a11y__label {
+  margin: 1rem 0 0.5rem;
+  color: #3d4f6a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Rows: preset card, steppers, switches, tools list. */
+.meck-a11y__card,
+.meck-a11y__tool,
+.meck-a11y__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--meck-a11y-line);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.meck-a11y__card {
+  border-color: #9fd3d6;
+  background: var(--meck-a11y-teal-light);
+  color: var(--meck-a11y-teal);
+}
+.meck-a11y__tool {
+  border: 0;
+  border-bottom: 1px solid var(--meck-a11y-line);
+  border-radius: 0;
+  padding-inline: 0;
+}
+.meck-a11y__tool:hover .meck-a11y__name,
+.meck-a11y__card:hover .meck-a11y__name {
+  text-decoration: underline;
+}
+.meck-a11y__choice + .meck-a11y__choice {
+  margin-top: 0.6rem;
+}
+.meck-a11y__choice[aria-checked="true"],
+.meck-a11y__choice[aria-pressed="true"] {
+  border: 2px solid var(--meck-a11y-teal);
+  padding: calc(0.8rem - 1px) calc(0.9rem - 1px);
+  background: var(--meck-a11y-teal-light);
+}
+.meck-a11y__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.meck-a11y__name {
+  color: var(--meck-a11y-navy);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.meck-a11y__card .meck-a11y__name,
+.meck-a11y__choice[aria-checked="true"] .meck-a11y__name {
+  color: var(--meck-a11y-teal);
+}
+.meck-a11y__desc {
+  color: var(--meck-a11y-muted);
+  font-size: 0.9rem;
+}
+.meck-a11y__radio {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px solid #8e929f;
+  border-radius: 50%;
+}
+[aria-checked="true"] > .meck-a11y__radio {
+  border: 6px solid var(--meck-a11y-teal);
+}
+.meck-a11y__row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--meck-a11y-line);
+}
+.meck-a11y__row > .meck-a11y__name {
+  flex: 1;
+  font-weight: 400;
+}
+.meck-a11y__row-icon {
+  color: var(--meck-a11y-teal);
+}
+.meck-a11y__stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.meck-a11y__step {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #eef1f5;
+  color: var(--meck-a11y-navy);
+  font: 500 1.4rem/1 inherit;
+  cursor: pointer;
+}
+.meck-a11y__step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.meck-a11y__value {
+  min-width: 3.6rem;
+  font-size: 1.05rem;
+  text-align: center;
+}
+.meck-a11y__seg {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.75rem 0;
+}
+.meck-a11y__seg button {
+  min-height: 2.9rem;
+  margin: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--meck-a11y-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--meck-a11y-navy);
+  font: 500 1rem/1.2 inherit;
+  cursor: pointer;
+}
+.meck-a11y__seg button[aria-pressed="true"] {
+  border: 2px solid var(--meck-a11y-teal);
+  background: var(--meck-a11y-teal-light);
+  color: var(--meck-a11y-teal);
+}
+.meck-a11y__seg button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.meck-a11y__seg .meck-a11y__swatch--dark {
+  border-color: #1b2a4e;
+  background: #1b2a4e;
+  color: #fff;
+}
+.meck-a11y__seg .meck-a11y__swatch--high {
+  border-color: #000;
+  background: #000;
+  color: #ffec5c;
+}
+.meck-a11y__switch {
+  position: relative;
+  flex: none;
+  width: 3.4rem;
+  height: 1.9rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #71767a;
+  cursor: pointer;
+}
+.meck-a11y__switch::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.meck-a11y__switch[aria-checked="true"] {
+  background: var(--meck-a11y-teal);
+}
+.meck-a11y__switch[aria-checked="true"]::after {
+  transform: translateX(1.5rem);
+}
+.meck-a11y__note {
+  margin: 0.9rem 0 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: #eef3fa;
+  color: #3d4551;
+}
+.meck-a11y__colors {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.meck-a11y__colors input[type="color"] {
+  width: 3rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid #8e929f;
+  border-radius: 6px;
+  background: none;
+}
+.meck-a11y__ratio {
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+.meck-a11y__ratio--ok {
+  color: #00703c;
+}
+.meck-a11y__ratio--bad {
+  color: #b50909;
+}
+.meck-a11y__foot {
+  flex: none;
+  padding: 0.85rem var(--pad) 1rem;
+  border-top: 1px solid var(--meck-a11y-line);
+  border-radius: 0 0 18px 18px;
+  background: #f5f7fa;
+}
+.meck-a11y__remember {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  color: var(--meck-a11y-navy);
+  cursor: pointer;
+}
+.meck-a11y__remember input {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  accent-color: var(--meck-a11y-teal);
+}
+.meck-a11y__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.meck-a11y__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--meck-a11y-teal);
+  font: 600 1rem inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.meck-a11y__link:disabled {
+  color: #8e929f;
+  cursor: not-allowed;
+}
+.meck-a11y__done {
+  min-width: 7rem;
+  min-height: 2.9rem;
+  margin: 0;
+  padding: 0.5rem 1.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--meck-a11y-teal);
+  color: #fff;
+  font: 700 1.05rem inherit;
+  cursor: pointer;
+}
+.meck-a11y :focus-visible {
+  outline: 3px solid #2058ca;
+  outline-offset: 2px;
+}
+.meck-a11y__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Page outline dialog. */
+.meck-a11y-outline {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: min(80dvh, 40rem);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+  font: 400 16px/1.4 Roboto, system-ui, sans-serif;
+}
+.meck-a11y-outline::backdrop {
+  background: rgba(11, 22, 48, 0.5);
+}
+.meck-a11y-outline__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.5rem;
+}
+.meck-a11y-outline__head h2 {
+  margin: 0;
+  color: var(--meck-a11y-navy);
+  font-size: 1.35rem;
+}
+.meck-a11y-outline ol {
+  margin: 0;
+  padding: 0 1.25rem 1.25rem;
+  list-style: none;
+}
+.meck-a11y-outline a {
+  display: block;
+  padding: 0.45rem 0.25rem;
+  border-bottom: 1px solid var(--meck-a11y-line);
+  color: var(--meck-a11y-navy);
+}
+.meck-a11y-outline .is-landmark {
+  font-weight: 700;
+}
+
+/* Phones: the panel is a sheet under the navy bar, full width. */
+@media (width < 1024px) {
+  .meck-a11y {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100dvh - var(--meck-a11y-top, 4.5rem));
+    border-radius: 18px 18px 0 0;
+  }
+  .meck-a11y::before {
+    display: none;
+  }
+  .meck-a11y__foot {
+    border-radius: 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meck-a11y__switch::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .meck-a11y {
+    border: 1px solid CanvasText;
+  }
+  .meck-a11y__switch[aria-checked="true"],
+  .meck-a11y__choice[aria-checked="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* ------------------------------------------------- The panel's own theme */
+
+/* 0.1.2 (Mike, Dec. 18, 2026): Dark and High contrast repaint the panel
+   too, so it matches the page. The theme previews (Dark / High contrast
+   swatches) keep their own colors. Other effects still leave the panel
+   alone. */
+html.a11y-theme-dark .meck-a11y,
+html.a11y-theme-dark .meck-a11y-outline {
+  --meck-a11y-teal: #7fd6dc;
+  --meck-a11y-teal-light: #16393d;
+  --meck-a11y-navy: #f1f3f6;
+  --meck-a11y-line: #3d4656;
+  --meck-a11y-muted: #c3c8d0;
+  background: #1b2230;
+  color: #e8eaed;
+}
+html.a11y-theme-dark .meck-a11y::before { background: #1b2230; }
+html.a11y-theme-dark .meck-a11y :is(.meck-a11y__icon-btn, .meck-a11y__step) { background: #2a3343; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__icon-btn:hover { background: #364053; }
+html.a11y-theme-dark .meck-a11y :is(.meck-a11y__choice, .meck-a11y__tool, .meck-a11y__seg button:not([class*="swatch"])) { background: #1b2230; }
+html.a11y-theme-dark .meck-a11y :is(.meck-a11y__choice[aria-pressed="true"], .meck-a11y__seg button[aria-pressed="true"]:not([class*="swatch"])) { background: var(--meck-a11y-teal-light); }
+html.a11y-theme-dark .meck-a11y .meck-a11y__label { color: #c3c8d0; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__note { background: #222c3c; color: #e8eaed; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__radio { border-color: #8a919c; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__switch { background: #5f6670; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__foot { background: #161c27; border-color: #3d4656; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__done { background: var(--meck-a11y-teal); color: #0b1a1c; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__link:disabled { color: #8a919c; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__ratio--ok { color: #7ee2a8; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__ratio--bad { color: #ff9b95; }
+html.a11y-theme-dark .meck-a11y :focus-visible { outline-color: #8ab4f8; }
+
+html.a11y-theme-high .meck-a11y,
+html.a11y-theme-high .meck-a11y-outline {
+  --meck-a11y-teal: #ffec5c;
+  --meck-a11y-teal-light: #000;
+  --meck-a11y-navy: #fff;
+  --meck-a11y-line: #fff;
+  --meck-a11y-muted: #fff;
+  background: #000;
+  color: #fff;
+  outline: 2px solid #fff;
+}
+html.a11y-theme-high .meck-a11y::before { background: #000; border: 2px solid #fff; border-width: 2px 0 0 2px; }
+html.a11y-theme-high .meck-a11y :is(.meck-a11y__icon-btn, .meck-a11y__step) { background: #000; border: 2px solid #fff; color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__icon-btn:hover { background: #333; }
+html.a11y-theme-high .meck-a11y :is(.meck-a11y__choice, .meck-a11y__tool, .meck-a11y__seg button:not([class*="swatch"])) { background: #000; color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__card { border: 2px solid #ffec5c; }
+html.a11y-theme-high .meck-a11y .meck-a11y__label { color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__note { background: #000; border: 1px solid #fff; color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__radio { border-color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__switch { background: #000; border: 2px solid #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__switch[aria-checked="true"] { background: #ffec5c; }
+html.a11y-theme-high .meck-a11y .meck-a11y__switch[aria-checked="true"]::after { background: #000; }
+html.a11y-theme-high .meck-a11y .meck-a11y__foot { background: #000; border-top: 2px solid #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__done { background: #ffec5c; color: #000; }
+html.a11y-theme-high .meck-a11y .meck-a11y__link { color: #ffec5c; }
+html.a11y-theme-high .meck-a11y .meck-a11y__link:disabled { color: #aaa; }
+html.a11y-theme-high .meck-a11y .meck-a11y__ratio--ok { color: #7ee2a8; }
+html.a11y-theme-high .meck-a11y .meck-a11y__ratio--bad { color: #ff9b95; }
+html.a11y-theme-high .meck-a11y :focus-visible { outline-color: #ffec5c; }
+
+/* The theme's menu bars are drawn with a background: keep them visible when
+   a theme repaints backgrounds. */
+html:is(.a11y-theme-dark, .a11y-theme-high, .a11y-theme-light) .meck-tool__bars span {
+  background-color: currentColor !important;
+}
+/* Inside the header's round buttons, icons keep a clear background (themes
+   would otherwise paint a box behind each icon). */
+html:is(.a11y-theme-dark, .a11y-theme-high, .a11y-theme-light) :is(.meck-tool, .meck-mobile-tool, .meck-mobile-a11y) :where(*):not(.meck-tool__bars span) {
+  background-color: transparent !important;
+  border: 0 !important;
+}

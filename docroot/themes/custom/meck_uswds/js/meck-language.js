@@ -119,7 +119,10 @@
           toggles().forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
           search.value = '';
           filter();
-          opener?.focus();
+          // 1.0.178: opened from the phone menu, which has closed: back to
+          // the menu button instead.
+          const back = opener && opener.getClientRects().length ? opener : document.querySelector('[data-meck-menu-toggle]');
+          back?.focus();
           opener = null;
         });
 

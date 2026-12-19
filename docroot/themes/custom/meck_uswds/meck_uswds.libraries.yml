@@ -51,7 +51,7 @@ banner:
     - core/once
     - uswds/uswds
 language:
-  version: '1.0.174'
+  version: '1.0.178'
   # Language select: banner tab, globe button and "Select a language" card.
   css:
     component:
@@ -64,7 +64,7 @@ language:
 header:
   # Navy bar, primary dropdowns, search panel, department mega, phone menu,
   # sticky bar. Rebuilt from old header.js + the approved child-mega JS.
-  version: '1.0.166'
+  version: '1.0.178'
   css:
     component:
       assets/css/meck-header.css: {}

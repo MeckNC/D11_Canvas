@@ -1958,3 +1958,92 @@ div.reciteme-button:not([data-meck-recite]) {
     margin-left: var(--meck-space-md, 1rem);
   }
 }
+
+/* 1.0.176: the accessibility button for the County's own panel
+   (meck_accessibility). Shown on phones too, beside the language button;
+   ringed while the panel is open, as in the Dec. 18 mockups. */
+.meck-tool--a11y-native {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 50%;
+}
+/* 1.0.178: the same white ring as the language button (it was teal). */
+.meck-tool--a11y-native:hover,
+.meck-tool--a11y-native[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.meck-tool--a11y-native:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #fff;
+}
+@media (width < 1024px) {
+  .meck-tool--a11y.meck-tool--a11y-native {
+    display: inline-grid;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* 1.0.178: the phone menu opens with two buttons, icon and text (language,
+   Accessibility), in place of the one large blue button. The round icons in
+   the navy bar are hidden on phones: they moved into the menu. */
+.meck-mobile-menu__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.meck-mobile-tool {
+  display: flex;
+  flex: 1 1 9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--meck-theme-primary-vivid, #2058ca);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--meck-theme-primary, #172c58);
+  font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.meck-mobile-tool:hover,
+.meck-mobile-tool[aria-expanded="true"] {
+  background: var(--meck-theme-primary-vivid, #2058ca);
+  color: #fff;
+}
+.meck-mobile-tool:focus-visible {
+  outline: 3px solid var(--meck-theme-primary-vivid, #2058ca);
+  outline-offset: 2px;
+}
+.meck-mobile-tool__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  line-height: 1;
+}
+.meck-mobile-tool__icon svg,
+.meck-mobile-tool__icon .meck-fa {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.meck-mobile-tool__text {
+  overflow-wrap: anywhere;
+}
+@media (width < 1024px) {
+  .meck-header:has(.meck-mobile-menu__tools) .meck-tool--lang,
+  .meck-header:has(.meck-mobile-menu__tools) .meck-tool--a11y-native,
+  .meck-header:has(.meck-mobile-menu__tools) .meck-tool--a11y.meck-tool--a11y-native {
+    display: none;
+  }
+}

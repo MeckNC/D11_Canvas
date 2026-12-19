@@ -22,6 +22,8 @@
  *   1.0.46: pills and pills_heading from Appearance > Meck Search).
  * - meck_a11y_url: accessibility support link (no longer used by the header icon, 1.0.54).
  * - meck_recite_enabled: Recite Me tools are available.
+ * - meck_a11y_native: the County's own accessibility panel is on
+ *   (meck_accessibility); the header button opens it instead of Recite Me.
  * - meck_page_title: webform page h1 (1.0.10), or empty.
 
  */
@@ -89,7 +91,7 @@
             {{ icons.close('meck-tool__icon meck-tool__icon--close') }}
           </button>
           {# Only when Recite Me is on (1.0.54); no fallback link. #}
-          {% if meck_recite_enabled %}
+          {% if meck_recite_enabled and not meck_a11y_native %}
             <button type="button" class="meck-tool meck-tool--a11y" data-meck-recite aria-haspopup="dialog">
               <span class="visually-hidden">{{ 'Languages and accessibility'|t }}</span>
               <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
@@ -98,6 +100,15 @@
           {# Phones: the language select as a globe button (1.0.168). #}
           {% if meck_language %}
             {% include '@meck_uswds/chrome/language-toggle.html.twig' with { language: meck_language, variant: 'tool' } only %}
+          {% endif %}
+          {# 1.0.176: the County's own accessibility panel (meck_accessibility,
+             provider "native") on the same button; on phones too, beside the
+             language button. #}
+          {% if meck_a11y_native %}
+            <button type="button" class="meck-tool meck-tool--a11y meck-tool--a11y-native" aria-controls="meck-a11y-panel" aria-expanded="false" data-meck-a11y-toggle>
+              <span class="visually-hidden">{{ 'Accessibility'|t }}</span>
+              <span class="meck-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
+            </button>
           {% endif %}
           <button type="button" class="meck-tool meck-tool--menu" aria-label="{{ 'Menu'|t }}" aria-expanded="false" aria-controls="meck-mobile-menu" data-meck-menu-toggle>
             <span class="meck-tool__bars" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -126,7 +137,24 @@
       {# Phones: languages and accessibility as a full-width button above the
          search; the header icon is hidden under 1024px (1.0.53). Only shown
          when Recite Me is on (1.0.54). #}
-      {% if meck_recite_enabled %}
+      {# 1.0.178 (Mike, Dec. 18, 2026): with the County's own panel, the
+         phone menu opens with two buttons, icon and text: the language select
+         and Accessibility. They replace the one large blue button, and the
+         header bar's round language and accessibility icons are hidden on
+         phones (they moved here). #}
+      {% if meck_a11y_native or (meck_language and not meck_recite_enabled) %}
+        <div class="meck-mobile-menu__a11y meck-mobile-menu__tools">
+          {% if meck_language %}
+            {% include '@meck_uswds/chrome/language-toggle.html.twig' with { language: meck_language, variant: 'menu' } only %}
+          {% endif %}
+          {% if meck_a11y_native %}
+            <button type="button" class="meck-mobile-tool" aria-controls="meck-a11y-panel" aria-expanded="false" data-meck-a11y-toggle>
+              <span class="meck-mobile-tool__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>
+              <span class="meck-mobile-tool__text">{{ 'Accessibility'|t }}</span>
+            </button>
+          {% endif %}
+        </div>
+      {% elseif meck_recite_enabled %}
         <div class="meck-mobile-menu__a11y">
           <button type="button" class="meck-mobile-a11y" data-meck-recite aria-haspopup="dialog">
             <span class="meck-mobile-a11y__icon" aria-hidden="true">{{ meck_header_access_icon ?: icons.accessibility('') }}</span>

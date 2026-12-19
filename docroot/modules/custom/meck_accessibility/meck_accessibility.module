@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * @file
+ * Mecklenburg County accessibility panel.
+ */
+
+use Drupal\Core\Render\Markup;
+use Drupal\meck_accessibility\Provider;
+
+/**
+ * TRUE on public pages of the County theme, where the panel belongs.
+ */
+function _meck_accessibility_applies(): bool {
+  return Provider::native()
+    && \Drupal::theme()->getActiveTheme()->getName() === 'meck_uswds'
+    && !\Drupal::service('router.admin_context')->isAdminRoute();
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * The saved preferences are applied by a small script inlined at the top of
+ * <head> (js/a11y-head.js), before anything is drawn, so there is no flash
+ * of the default look. It is the same for every visitor: page caching is
+ * unchanged. The panel's script and styles load deferred; the magnifier only
+ * when it is turned on.
+ */
+function meck_accessibility_page_attachments(array &$attachments): void {
+  if (!_meck_accessibility_applies()) {
+    return;
+  }
+  $path = \Drupal::service('extension.list.module')->getPath('meck_accessibility');
+  $head = (string) file_get_contents(DRUPAL_ROOT . '/' . $path . '/js/a11y-head.js');
+  // Comments out, to keep the inline script small.
+  $head = trim((string) preg_replace('#/\*.*?\*/#s', '', $head));
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'script',
+      '#value' => Markup::create($head),
+      '#weight' => -1000,
+    ],
+    'meck_accessibility_head',
+  ];
+  $attachments['#attached']['library'][] = 'meck_accessibility/panel';
+  $version = \Drupal::service('extension.list.module')->getExtensionInfo('meck_accessibility')['version'] ?? '0';
+  $attachments['#attached']['drupalSettings']['meckA11y'] = [
+    'magnifier' => \Drupal::service('file_url_generator')->generateString($path . '/js/a11y-magnifier.js') . '?v=' . rawurlencode((string) $version),
+  ];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page templates.
+ *
+ * Tells the header (meck_uswds page.html.twig) to show its accessibility
+ * button for this panel.
+ */
+function meck_accessibility_preprocess_page(array &$variables): void {
+  if (_meck_accessibility_applies()) {
+    $variables['meck_a11y_native'] = TRUE;
+  }
+}
