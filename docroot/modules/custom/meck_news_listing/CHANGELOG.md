@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 – Dec. 19, 2026
+
+- The fallback in 1.6.0 now also starts when Search API aborts the query
+  instead of failing (what it does when the search server is unreachable,
+  as on the IDE), so the list is no longer empty there.
+
 ## 1.6.0 – Dec. 19, 2026
 
 - When the search server fails (SearchStax down, or no token on the IDE), the
