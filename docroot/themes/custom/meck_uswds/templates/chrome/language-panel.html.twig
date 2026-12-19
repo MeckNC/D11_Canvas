@@ -1,0 +1,85 @@
+{#
+/**
+ * @file
+ * "Select a language" window (1.0.169), from the Dec. 18 design. The
+ * banner tab (desktop) and the globe button (phones) open it.
+ *
+ * A modal <dialog>: a centered window on desktop and a sheet under the navy
+ * bar on phones. It has a search box, "Quick access" tiles, every other
+ * language A to Z by its English name, and "Remember my choice on this
+ * device" (kept in this browser only; see js/meck-language.js).
+ *
+ * Each language is a link to this page in that language, named in its own
+ * language (with lang and dir), with its English name. Flags are decorative
+ * (alt=""): a flag stands for a country, the name for the language. The
+ * current language has aria-current and a check.
+ *
+ * Variables: language (items, quick, more, current, check, search).
+ */
+#}
+{% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+{% macro row(item, check, class) %}
+  <a class="{{ class }}{{ item.current ? ' is-current' }}" href="{{ item.href }}" hreflang="{{ item.code }}" lang="{{ item.code }}" data-meck-lang-code="{{ item.code }}"{% if item.current %} aria-current="true"{% endif %}>
+    <img class="meck-lang-panel__flag" src="{{ item.flag }}" alt="" width="45" height="30" loading="lazy">
+    <span class="meck-lang-panel__names">
+      <span class="meck-lang-panel__name" dir="{{ item.dir }}">{{ item.name }}</span>
+      {% if item.english %}<span class="meck-lang-panel__english" lang="en" dir="ltr">{{ item.english }}</span>{% endif %}
+    </span>
+    {% if item.current %}<span class="meck-lang-panel__check" aria-hidden="true">{{ check }}</span>{% endif %}
+  </a>
+{% endmacro %}
+{% import _self as lang %}
+<dialog class="meck-lang-panel" id="meck-language-panel" aria-labelledby="meck-language-title" data-meck-lang-panel>
+  <div class="meck-lang-panel__frame">
+    <div class="meck-lang-panel__head">
+      <h2 class="meck-lang-panel__title" id="meck-language-title" tabindex="-1">{{ 'Select a language'|t }}</h2>
+      <button type="button" class="meck-lang-panel__close" data-meck-lang-close>
+        <span class="visually-hidden">{{ 'Close'|t }}</span>
+        {{ icons.close('meck-lang-panel__close-icon') }}
+      </button>
+    </div>
+
+    <div class="meck-lang-panel__search" role="search">
+      <label class="visually-hidden" for="meck-language-search">{{ 'Search by language name'|t }}</label>
+      <span class="meck-lang-panel__search-icon" aria-hidden="true">{{ language.search }}</span>
+      <input class="meck-lang-panel__search-input" id="meck-language-search" type="search" autocomplete="off" spellcheck="false" placeholder="{{ 'Search by language name'|t }}" aria-controls="meck-language-results" data-meck-lang-search>
+    </div>
+
+    <div class="meck-lang-panel__body">
+      <div data-meck-lang-browse>
+        {% if language.quick %}
+          <h3 class="meck-lang-panel__label" id="meck-language-quick">{{ 'Quick access'|t }}</h3>
+          <ul class="meck-lang-panel__quick" aria-labelledby="meck-language-quick">
+            {% for item in language.quick %}
+              <li>{{ lang.row(item, language.check, 'meck-lang-panel__tile') }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if language.more %}
+          <h3 class="meck-lang-panel__label" id="meck-language-more">{{ language.quick ? 'More languages'|t : 'Languages'|t }}</h3>
+          <ul class="meck-lang-panel__more" aria-labelledby="meck-language-more">
+            {% for item in language.more %}
+              <li>{{ lang.row(item, language.check, 'meck-lang-panel__link') }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div id="meck-language-results" hidden data-meck-lang-results>
+        <h3 class="meck-lang-panel__label" aria-live="polite" data-meck-lang-count data-label="{{ 'Search results (@count)'|t({'@count': '@count'}) }}" data-none="{{ 'No languages match your search.'|t }}"></h3>
+        <ul class="meck-lang-panel__results">
+          {% for item in language.items %}
+            <li data-meck-lang-terms="{{ [item.name, item.english, item.code]|join(' ')|lower }}">{{ lang.row(item, language.check, 'meck-lang-panel__link') }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="meck-lang-panel__foot">
+      <label class="meck-lang-panel__remember">
+        <input type="checkbox" checked data-meck-lang-remember>
+        <span>{{ 'Remember my choice on this device'|t }}</span>
+      </label>
+    </div>
+  </div>
+</dialog>

@@ -39,7 +39,7 @@ accordion:
   dependencies:
     - uswds/uswds
 banner:
-  version: '1.0.14'
+  version: '1.0.15'
   # Official website banner ("Here's how you know").
   css:
     component:
@@ -50,6 +50,17 @@ banner:
     - core/drupal
     - core/once
     - uswds/uswds
+language:
+  version: '1.0.169'
+  # Language select: banner tab, globe button and "Select a language" card.
+  css:
+    component:
+      assets/css/meck-language.css: {}
+  js:
+    js/meck-language.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
 header:
   # Navy bar, primary dropdowns, search panel, department mega, phone menu,
   # sticky bar. Rebuilt from old header.js + the approved child-mega JS.
