@@ -163,9 +163,28 @@
         });
         panel.addEventListener('click', (event) => {
           const link = event.target.closest('a[data-meck-lang-code]');
-          if (link) {
-            store(remember.checked ? link.dataset.meckLangCode : null);
+          if (!link) {
+            return;
           }
+          store(remember.checked ? link.dataset.meckLangCode : null);
+          // Move the check to the chosen language right away (in every list
+          // it is in), so the tap shows while the page in that language loads.
+          const code = link.dataset.meckLangCode;
+          const check = panel.querySelector('.meck-lang-panel__check');
+          panel.querySelectorAll('a[data-meck-lang-code]').forEach((a) => {
+            const chosen = a.dataset.meckLangCode === code;
+            a.classList.toggle('is-current', chosen);
+            if (chosen) {
+              a.setAttribute('aria-current', 'true');
+              if (check && !a.querySelector('.meck-lang-panel__check')) {
+                a.appendChild(check.cloneNode(true));
+              }
+            }
+            else {
+              a.removeAttribute('aria-current');
+              a.querySelector('.meck-lang-panel__check')?.remove();
+            }
+          });
         });
         // Clearing the box forgets the choice right away.
         remember.addEventListener('change', () => {

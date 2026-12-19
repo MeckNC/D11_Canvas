@@ -4,6 +4,11 @@
 
 
 
+## 1.0.172 – Dec. 18, 2026
+
+- "Select a language": the check moves to the tapped language right away,
+  while the page in that language loads.
+
 ## 1.0.171 – Dec. 18, 2026
 
 - Phone globe button: no background (like the other header buttons), and
