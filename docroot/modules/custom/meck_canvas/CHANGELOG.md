@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.2 – Dec. 18, 2026
+
+- translate-site paces its requests and, when OpenAI refuses one (its
+  per-minute limit), waits and tries again (5, 15, 30, 60 seconds) instead
+  of leaving the text untranslated.
+
 ## 0.15.1 – Dec. 18, 2026
 
 - translate-site also translates any other text Drupal showed on a page in
