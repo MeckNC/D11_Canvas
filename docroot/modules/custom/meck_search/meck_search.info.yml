@@ -3,4 +3,4 @@ type: module
 description: 'Mecklenburg search customizations'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.9.2'
+version: '1.9.3'
