@@ -46,6 +46,7 @@ final class SiteTranslate {
     'meck_regions.',
     'meck_not_found_feedback.',
     'meck_footer_blocks.',
+    'meck_search.site_settings',
   ];
 
   public function __construct(
@@ -240,6 +241,18 @@ final class SiteTranslate {
           preg_match_all('/(["\'])((?:(?!\1)[^\\\\]|\\\\.)+?)\1\s*\|\s*t\b(?!\s*\(\s*\{[^}]*context)/', $body, $m);
           foreach ($m[2] as $text) {
             $found[] = stripcslashes($text);
+          }
+        }
+        elseif (str_ends_with($path, '.theme') || (str_ends_with($path, '.php') && str_contains($path, '/themes/'))) {
+          // 0.15.4: t('Text') in the theme's PHP (banner links such as
+          // Employment and Accessibility Support, the search page summary);
+          // only literal text without a context.
+          $body = (string) file_get_contents($path);
+          preg_match_all('/(?<![\\w$>])t\(\s*([\'"])((?:(?!\1)[^\\\\]|\\\\.)+?)\1\s*\)/', $body, $m);
+          foreach ($m[2] as $text) {
+            if (!str_contains($text, '@') && !str_contains($text, '%') && !str_contains($text, '!')) {
+              $found[] = stripcslashes($text);
+            }
           }
         }
         elseif (str_ends_with($path, '.js') && !str_ends_with($path, '.min.js')) {
