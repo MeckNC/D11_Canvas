@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_ai_editor;
 
 use Drupal\meck_ai_core\Model;
+use Drupal\meck_ai_core\Style;
 
 /**
  * A01 and A07 bounded tasks: preset prompts, structured output, checks.
@@ -18,8 +19,8 @@ final class Assistant {
 
   public const PROMPT_VERSION = 'meck_ai_editor 0.2.0';
 
-  private const STYLE = <<<'TXT'
-You help Mecklenburg County (North Carolina) government web writers. Follow AP style with these County habits: write "Mecklenburg County" in full on first use; use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; spell out an acronym the first time; no exclamation marks; no marketing language.
+  private const STYLE = Style::AP . "\n" . <<<'TXT'
+You help Mecklenburg County government web writers. Use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; no marketing language.
 Never invent facts, numbers, dates, eligibility rules, quotes or services. Never change a number, date, time, dollar amount, phone number, email address, street address or web address. If something is unclear or unsupported, say so instead of guessing.
 TXT;
 

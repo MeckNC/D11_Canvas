@@ -31,6 +31,12 @@ settings forms), new or changed.
 
 ## Other house rules
 
+- All English text follows AP style (Mike's rule, Dec. 19, 2026): labels,
+  help text, messages, default component text, docs, Monday tickets and
+  everything the AI agents write. Format dates and times with the Meck
+  `ApDate` helpers ("Oct. 6, 2026", "9 a.m.", "noon"), never PHP `date()`
+  patterns like "October 6th" or "9:00 AM". Agent prompts start from
+  `Drupal\meck_ai_core\Style::AP`.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.
