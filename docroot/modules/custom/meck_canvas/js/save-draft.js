@@ -80,6 +80,7 @@
   const style = document.createElement('style');
   style.textContent = `
     .meck-draft-btn { position: fixed; z-index: 1000; display: inline-flex; align-items: center; height: 32px; padding: 0 .85rem; border: 2px solid #283e79; border-radius: 6px; background: #fff; color: #283e79; font: 600 14px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+    .meck-draft-btn[hidden] { display: none; }
     .meck-draft-btn:hover:not(:disabled) { background: #f0f4fa; }
     .meck-draft-btn:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
     .meck-draft-btn:disabled { border-color: #c6cace; color: #71767a; background: #f7f7f7; cursor: default; }
@@ -98,7 +99,9 @@
   const undo = document.createElement('button');
   undo.type = 'button';
   undo.className = 'meck-draft-btn meck-draft-btn--undo';
-  undo.textContent = 'Undo changes';
+  undo.textContent = 'Undo';
+  undo.title = 'Undo the changes since the last saved draft';
+  undo.setAttribute('aria-label', 'Undo the changes since the last saved draft');
   undo.hidden = true;
   const note = document.createElement('div');
   note.className = 'meck-draft-note';
