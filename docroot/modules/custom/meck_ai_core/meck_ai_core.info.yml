@@ -3,6 +3,6 @@ type: module
 description: "The County AI control plane (Enterprise AI Web Platform v3.1, chapters 4 and 5): the 15-agent catalog with authority tiers, tool permissions, budgets and kill switches; one gate every AI action passes; the audit log; the County AI Center page."
 package: 'Mecklenburg AI'
 core_version_requirement: ^10.3 || ^11
-version: '0.1.0'
+version: '0.2.0'
 dependencies:
   - drupal:node

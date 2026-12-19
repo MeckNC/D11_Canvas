@@ -221,6 +221,34 @@ final class CanvasHooks {
   }
 
   /**
+   * Canvas photos need alt text or "Decorative" (0.24.0).
+   *
+   * @see \Drupal\meck_canvas\PhotoAlt
+   */
+  #[Hook('entity_type_alter')]
+  public function photoAltConstraint(array &$entity_types): void {
+    foreach (['node', 'canvas_page'] as $id) {
+      if (isset($entity_types[$id])) {
+        $entity_types[$id]->addConstraint('MeckCanvasPhotoAlt');
+      }
+    }
+  }
+
+  /**
+   * Tells the settings panel whether to offer AI suggestions (0.24.0).
+   */
+  #[Hook('page_attachments')]
+  public function aiEditorSetting(array &$attachments): void {
+    $route = (string) \Drupal::routeMatch()->getRouteName();
+    if (!str_starts_with($route, 'canvas.')) {
+      return;
+    }
+    $attachments['#attached']['drupalSettings']['meckCanvas']['aiEditor'] = \Drupal::hasService('meck_ai_editor.assistant')
+      && \Drupal::currentUser()->hasPermission('use meck ai editor');
+    $attachments['#cache']['contexts'][] = 'user.permissions';
+  }
+
+  /**
    * How Canvas reads the Meck pickers' values.
    */
   #[Hook('field_widget_info_alter')]
@@ -244,6 +272,7 @@ final class CanvasHooks {
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/this_page_changes';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/inline_actions';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/panel_save';
+      $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/settings_assist';
     }
   }
 

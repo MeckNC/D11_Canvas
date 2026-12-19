@@ -54,3 +54,44 @@ meck_canvas.site_menu:
   methods: [GET]
   requirements:
     _user_is_logged_in: 'TRUE'
+
+# 0.24.0: alt text and AI suggestions in Canvas's settings panel.
+meck_canvas.photo_alt:
+  path: '/meck-canvas/photo-alt/{media}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PhotoAltController::show'
+  methods: [GET]
+  requirements:
+    _custom_access: '\Drupal\meck_canvas\Controller\PhotoAltController::viewAccess'
+    media: '\d+'
+  options:
+    parameters:
+      media:
+        type: 'entity:media'
+
+meck_canvas.photo_alt.suggest:
+  path: '/meck-canvas/photo-alt/{media}/suggest'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PhotoAltController::suggest'
+  methods: [POST]
+  requirements:
+    _custom_access: '\Drupal\meck_canvas\Controller\PhotoAltController::viewAccess'
+    _permission: 'use meck ai editor'
+    _csrf_request_header_token: 'TRUE'
+    media: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      media:
+        type: 'entity:media'
+
+meck_canvas.ai_text:
+  path: '/meck-canvas/ai/text'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PhotoAltController::text'
+  methods: [POST]
+  requirements:
+    _permission: 'use meck ai editor'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

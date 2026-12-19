@@ -186,3 +186,103 @@
 [data-testid="language-select-trigger"] {
   display: none !important;
 }
+
+/* 0.24.0: alt text hint and AI suggestions in the settings panel. */
+.meck-alt-hint {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #005ea2;
+  background: #f0f4fa;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1b1b1b;
+}
+.meck-alt-hint--warn {
+  border-left-color: #b50909;
+  background: #fbe9e9;
+}
+.meck-alt-hint[hidden] {
+  display: none;
+}
+.meck-ai-suggest {
+  appearance: none;
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  border: 1px solid #001e62;
+  border-radius: 4px;
+  background: #fff;
+  color: #001e62;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.meck-ai-suggest:hover:not(:disabled) {
+  background: #f0f4fa;
+}
+.meck-ai-suggest:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.meck-ai-suggest:focus-visible,
+.meck-ai-card:focus-visible,
+.meck-ai-undo:focus-visible {
+  outline: 2px solid #001e62;
+  outline-offset: 2px;
+}
+.meck-ai-cards,
+.meck-ai-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1b1b1b;
+}
+.meck-ai-cards:empty,
+.meck-ai-status:empty {
+  display: none;
+}
+.meck-ai-help {
+  margin: 0;
+  color: #4a4a4a;
+}
+.meck-ai-card {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #c6cace;
+  border-radius: 4px;
+  background: #fff;
+  color: #1b1b1b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.meck-ai-card:hover {
+  border-color: #001e62;
+}
+.meck-ai-card[aria-pressed="true"] {
+  border-color: #001e62;
+  box-shadow: inset 3px 0 0 #001e62;
+  background: #f0f4fa;
+}
+.meck-ai-card__flag {
+  display: block;
+  margin-top: 4px;
+  color: #b50909;
+  font-size: 11px;
+}
+.meck-ai-undo {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #001e62;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

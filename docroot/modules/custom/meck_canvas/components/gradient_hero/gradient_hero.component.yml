@@ -64,6 +64,25 @@ props:
       $ref: json-schema-definitions://canvas.module/image
       type: object
       title: Photo
+    image_alt_mode:
+      type: string
+      title: Alternative text
+      description: What a screen reader says for the photo.
+      enum:
+        - media
+        - decorative
+        - custom
+      meta:enum:
+        media: "Use the photo's own alt text"
+        decorative: 'Decorative: the text next to it already says it'
+        custom: Write alt text for this block only
+      default: media
+      examples:
+        - media
+    image_alt:
+      type: string
+      title: Alt text for this block
+      description: 'Describe what the photo shows, in 150 characters or fewer. Used only with "Write alt text for this block only."'
     gradient:
       type: string
       title: Color over the photo

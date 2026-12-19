@@ -17,7 +17,7 @@ use Drupal\meck_ai_core\Style;
  */
 final class Assistant {
 
-  public const PROMPT_VERSION = 'meck_ai_editor 0.2.0';
+  public const PROMPT_VERSION = 'meck_ai_editor 0.4.0';
 
   private const STYLE = Style::AP . "\n" . <<<'TXT'
 You help Mecklenburg County government web writers. Use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; no marketing language.
@@ -123,6 +123,41 @@ TXT;
     if ($out['bullets']) {
       $items = array_map(static fn(string $b): string => '<li>' . self::boldKeyValues($b) . '</li>', $out['bullets']);
       $out['html'] = "<ul>\n" . implode("\n", $items) . "\n</ul>";
+    }
+    return $out;
+  }
+
+  /**
+   * A01: up to 3 rewrites of one short field (a card title, tag or text).
+   *
+   * For the Suggest buttons in Canvas's settings panel. A rewrite that drops
+   * or adds a number, date, phone, email or link is removed, and one longer
+   * than $max characters is flagged.
+   *
+   * @return array{options: array<int, array{text: string, length: int, flags: string[]}>, dropped: int, notes: string[]}
+   */
+  public function fieldText(string $text, string $label, string $page = '', int $max = 0, array $context = []): array {
+    $text = trim(self::plain($text));
+    $limit = $max > 0 ? " Each option must be $max characters or fewer." : '';
+    $user = "Field: $label\nCurrent text: $text" . ($page !== '' ? "\nThe page it is on: " . mb_substr(self::plain($page), 0, 1500) : '');
+    $data = $this->model->json('A01', self::STYLE . "\nTask: suggest up to 3 better versions of this one field for a County web page: plain language, AP style, correct grammar and spelling, the same meaning and roughly the same length.$limit Return {\"options\": [strings], \"notes\": [problems you noticed]}. If the text is already good, return fewer options or none.", $user, $context);
+    $out = ['options' => [], 'dropped' => 0, 'notes' => array_values(array_filter(array_map('strval', (array) ($data['notes'] ?? []))))];
+    $kept = self::protectedValues($text);
+    foreach ((array) ($data['options'] ?? []) as $option) {
+      $option = trim(preg_replace('/\s+/u', ' ', (string) $option));
+      if ($option === '' || $option === $text) {
+        continue;
+      }
+      $values = self::protectedValues($option);
+      if (array_diff($kept, $values) || array_diff($values, $kept)) {
+        $out['dropped']++;
+        continue;
+      }
+      $flags = ($max > 0 && mb_strlen($option) > $max) ? [sprintf('%d characters, over %d', mb_strlen($option), $max)] : [];
+      $out['options'][] = ['text' => $option, 'length' => mb_strlen($option), 'flags' => $flags];
+      if (count($out['options']) === 3) {
+        break;
+      }
     }
     return $out;
   }

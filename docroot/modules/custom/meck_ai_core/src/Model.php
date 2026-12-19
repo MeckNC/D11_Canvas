@@ -6,6 +6,7 @@ namespace Drupal\meck_ai_core;
 
 use Drupal\ai\OperationType\Chat\ChatInput;
 use Drupal\ai\OperationType\Chat\ChatMessage;
+use Drupal\ai\OperationType\GenericType\ImageFile;
 
 /**
  * Bounded model calls for Meck agents, through the gate.
@@ -58,6 +59,39 @@ class Model {
       $input->setSystemPrompt($system);
     }
     $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
+    return trim((string) $output->getNormalized()->getText());
+  }
+
+  /**
+   * One chat call with an image; returns the reply text (A06 alt text).
+   *
+   * The site's default chat model must accept images.
+   *
+   * @throws \Drupal\meck_ai_core\GateDeniedException
+   *   When the gate refuses.
+   * @throws \RuntimeException
+   *   When no chat provider is set up.
+   */
+  public function vision(string $agent, string $system, string $user, string $binary, string $mime, string $filename, array $context = []): string {
+    $this->gate->require($agent, 'model.chat', $context);
+    if (!$this->available()) {
+      throw new \RuntimeException('No AI chat provider is set up (Administration > Configuration > AI).');
+    }
+    $manager = \Drupal::service('ai.provider');
+    $default = $manager->getDefaultProviderForOperationType('chat');
+    $provider = $manager->createInstance($default['provider_id']);
+    if (method_exists($provider, 'setChatSystemRole')) {
+      $provider->setChatSystemRole($system);
+    }
+    $image = new ImageFile();
+    $image->setBinary($binary);
+    $image->setMimeType($mime);
+    $image->setFilename($filename);
+    $input = new ChatInput([new ChatMessage('user', $user, [$image])]);
+    if (method_exists($input, 'setSystemPrompt')) {
+      $input->setSystemPrompt($system);
+    }
+    $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent, 'ai_image_alt_text']);
     return trim((string) $output->getNormalized()->getText());
   }
 

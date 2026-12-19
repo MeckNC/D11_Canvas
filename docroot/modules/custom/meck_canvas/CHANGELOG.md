@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.24.0 – Dec. 19, 2026
+
+- Photos in Canvas get the same "Alternative text" choice as every Meck image
+  picker: the photo's own alt text (a DAM photo's DAM description),
+  Decorative, or alt text written for this block only. Image card, Image and
+  text item, Hero, Gradient hero and News story have new image_alt_mode and
+  image_alt props (new component versions: run drush meck-canvas:upgrade).
+- The settings panel shows what screen readers will read, or a warning when
+  the photo has no alt text. "Alt text for this block" shows only when it is
+  chosen.
+- A photo with no alt text blocks publishing (MeckCanvasPhotoAlt constraint
+  on nodes and Canvas pages), with a link to the card.
+- AI: "Suggest alt text" (A06, looks at the photo; may use a name the card's
+  text gives) and "Suggest" under short text fields (A01, plain language and
+  AP style, as clickable cards). Shown to users with "Use AI suggestions on
+  content forms".
+
 ## 0.23.3 – Dec. 19, 2026
 
 - Hides the language button (EN) in Canvas's top bar. Translations open at
