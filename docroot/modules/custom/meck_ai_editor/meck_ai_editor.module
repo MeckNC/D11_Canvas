@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\meck_ai_core\GateDeniedException;
 use Drupal\meck_ai_editor\Assistant;
 
@@ -100,7 +101,9 @@ function _meck_ai_editor_ajax(array &$form, FormStateInterface $form_state): arr
     if ($trigger === 'meck_ai_a07') {
       $summary = Assistant::plain((string) ($input['field_summary'][0]['value'] ?? ''));
       $r = $assistant->metadata((string) ($input['title'][0]['value'] ?? ''), $summary, $body, $context);
-      $out['list'] = ['#markup' => _meck_ai_editor_metadata_html($r, $form)];
+      // Markup::create: the cards are <button>s, which #markup's admin XSS
+      // filter strips; every value in them is escaped with Html::escape().
+      $out['list'] = ['#markup' => Markup::create(_meck_ai_editor_metadata_html($r, $form))];
       \Drupal::service('meck_ai_core.gate')->record('A07', 'draft.propose', 'proposed', $context + ['detail' => ['prompt' => Assistant::PROMPT_VERSION]]);
     }
     elseif ($trigger === 'meck_ai_a01') {
@@ -109,7 +112,7 @@ function _meck_ai_editor_ajax(array &$form, FormStateInterface $form_state): arr
         return $out;
       }
       $r = $assistant->plainLanguage($body, $context);
-      $out['list'] = ['#markup' => _meck_ai_editor_plain_html($r, $field)];
+      $out['list'] = ['#markup' => Markup::create(_meck_ai_editor_plain_html($r, $field))];
       \Drupal::service('meck_ai_core.gate')->record('A01', 'draft.propose', 'proposed', $context + ['detail' => ['prompt' => Assistant::PROMPT_VERSION, 'suggestions' => count($r['suggestions']), 'dropped' => $r['dropped']]]);
     }
   }
