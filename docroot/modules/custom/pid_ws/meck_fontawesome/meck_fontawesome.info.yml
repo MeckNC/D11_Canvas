@@ -3,7 +3,7 @@ type: module
 description: 'Self-hosted Font Awesome webfont (no kit, no CDN, no keys) with a visual icon picker for Meck components. www is the single source of truth for which styles and icons sites may use: it publishes a public read-only list, and every other county site reads it on cron (cached, last good list kept) and shows it read-only. The font loads only on pages that show an icon.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.1.1'
 configure: meck_fontawesome.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.4.2)

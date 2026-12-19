@@ -4,7 +4,7 @@ description: 'A core Single Directory Component listed in Drupal Canvas. A tabbe
 configure: meck_tabs.settings
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.1'
+version: '1.7.2'
 dependencies:
   - drupal:block
   - meck_component_base:meck_component_base (>=1.4.2)
