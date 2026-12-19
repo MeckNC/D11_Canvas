@@ -25,3 +25,94 @@ input.meck-canvas-swatch:focus-visible {
 input.meck-canvas-swatch--none {
   background: linear-gradient(to top right, #fff calc(50% - 1px), #b50909 50%, #fff calc(50% + 1px));
 }
+
+/* 0.16.0: the Meck color picker's look (js/color-widget.js). The radios stay
+   in the page for Canvas; they are hidden once the picker is drawn. */
+.field--widget-meck-canvas-color:has(.meck-canvas-colors[data-meck-ready]) .js-form-type-radio {
+  display: none;
+}
+.meck-canvas-colors__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.meck-canvas-colors__current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+.meck-canvas-colors__chip {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid #71767a;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex: none;
+}
+.meck-canvas-colors__chip--none {
+  background: linear-gradient(to top right, #fff calc(50% - 1px), #b50909 50%, #fff calc(50% + 1px));
+}
+.meck-canvas-colors__name { font-weight: 600; }
+.meck-canvas-colors__hex { color: #565c65; font-size: 0.8125rem; }
+.meck-canvas-colors__choose {
+  margin-inline-start: auto;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid #283e79;
+  border-radius: 4px;
+  background: #fff;
+  color: #283e79;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.meck-canvas-colors__choose:hover { background: #f0f4fa; }
+.meck-canvas-colors__choose:focus-visible,
+.meck-canvas-colors__swatch:focus-visible {
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}
+.meck-canvas-colors__panel {
+  margin-block-start: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid #c6cace;
+  border-radius: 6px;
+  background: #fff;
+  max-block-size: 22rem;
+  overflow: auto;
+}
+.meck-canvas-colors__group + .meck-canvas-colors__group { margin-block-start: 0.5rem; }
+.meck-canvas-colors__group-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #3d4551;
+}
+.meck-canvas-colors__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.375rem;
+}
+.meck-canvas-colors__swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  text-align: center;
+  color: #1b1b1b;
+  cursor: pointer;
+}
+.meck-canvas-colors__swatch:hover { border-color: #71767a; }
+.meck-canvas-colors__swatch[aria-pressed="true"] { border: 2px solid #005ea2; background: #f0f4fa; }
+.meck-canvas-colors__chip--tile { inline-size: 2.25rem; block-size: 2.25rem; }
