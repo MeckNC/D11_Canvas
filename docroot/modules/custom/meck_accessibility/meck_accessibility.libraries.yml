@@ -1,0 +1,13 @@
+# The panel and the effects. The magnifier (js/a11y-magnifier.js) is not a
+# library: js/a11y.js loads it only when the magnifier is turned on.
+panel:
+  version: 0.1.0
+  css:
+    theme:
+      css/a11y.css: {}
+  js:
+    js/a11y.js: { attributes: { defer: true } }
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

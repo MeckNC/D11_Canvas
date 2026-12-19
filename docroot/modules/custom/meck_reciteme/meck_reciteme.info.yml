@@ -3,6 +3,6 @@ type: module
 description: Connects the Meck USWDS masthead to Recite Me.
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.0'
+version: '1.2.0'
 dependencies:
   - meck_keys:meck_keys (>=1.0.0)

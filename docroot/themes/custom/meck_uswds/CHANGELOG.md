@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.177 – Dec. 18, 2026
+
+- When meck_accessibility's native panel is on (meck_a11y_native), the header
+  accessibility button (desktop and phone menu) opens it instead of Recite Me.
+  The Recite Me button is kept for the "legacy" provider.
+
 ## 1.0.176 – Dec. 18, 2026
 
 - The site's own name (the department menu's first link, "Public Information

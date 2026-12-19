@@ -1958,3 +1958,28 @@ div.reciteme-button:not([data-meck-recite]) {
     margin-left: var(--meck-space-md, 1rem);
   }
 }
+
+/* 1.0.176: the accessibility button for the County's own panel
+   (meck_accessibility). Shown on phones too, beside the language button;
+   ringed while the panel is open, as in the Dec. 18 mockups. */
+.meck-tool--a11y-native {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 50%;
+}
+.meck-tool--a11y-native[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px #7fc7cc;
+}
+.meck-tool--a11y-native:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #fff;
+}
+@media (width < 1024px) {
+  .meck-tool--a11y.meck-tool--a11y-native {
+    display: inline-grid;
+    width: 48px;
+    height: 48px;
+  }
+}

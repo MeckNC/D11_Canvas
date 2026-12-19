@@ -11,6 +11,22 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\meck_keys\Form\KeysSettingsForm;
 
 /**
+ * TRUE when Recite Me may load (1.2.0).
+ *
+ * With meck_accessibility on, its provider switch decides
+ * ($settings['meck_accessibility_provider']: legacy, native or disabled);
+ * only "legacy" loads Recite Me. Without it, Recite Me loads as before. The
+ * key, the Asset Injector script and this module's settings are kept either
+ * way, so setting "legacy" again brings Recite Me back unchanged.
+ */
+function _meck_reciteme_active(): bool {
+  if (\Drupal::moduleHandler()->moduleExists('meck_accessibility') && class_exists('\Drupal\meck_accessibility\Provider')) {
+    return \Drupal\meck_accessibility\Provider::reciteMe();
+  }
+  return TRUE;
+}
+
+/**
  * Implements hook_meck_keys_info().
  */
 function meck_reciteme_meck_keys_info(): array {
@@ -27,6 +43,9 @@ function meck_reciteme_meck_keys_info(): array {
  * Implements hook_preprocess_HOOK() for page templates.
  */
 function meck_reciteme_preprocess_page(array &$variables): void {
+  if (!_meck_reciteme_active()) {
+    return;
+  }
   if (\Drupal::theme()->getActiveTheme()->getName() !== 'meck_uswds'
     || \Drupal::service('router.admin_context')->isAdminRoute()) {
     return;
@@ -99,5 +118,25 @@ function meck_reciteme_asset_injector_library_info_build_alter(array &$libraries
  * every page and theme, the hub sign-in page included.
  */
 function meck_reciteme_page_attachments(array &$attachments): void {
-  $attachments['#attached']['library'][] = 'meck_reciteme/a11y';
+  if (_meck_reciteme_active()) {
+    $attachments['#attached']['library'][] = 'meck_reciteme/a11y';
+  }
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * 1.2.0: when Recite Me is not the active provider, its Asset Injector
+ * script (asset_injector/js.meck_reciteme, which downloads Recite Me from
+ * api.reciteme.com) is not attached at all: nothing of Recite Me reaches the
+ * browser. The Asset Injector entry itself stays as it is.
+ */
+function meck_reciteme_page_attachments_alter(array &$attachments): void {
+  if (_meck_reciteme_active() || empty($attachments['#attached']['library'])) {
+    return;
+  }
+  $attachments['#attached']['library'] = array_values(array_filter(
+    $attachments['#attached']['library'],
+    static fn($library): bool => $library !== 'asset_injector/js.meck_reciteme',
+  ));
 }
