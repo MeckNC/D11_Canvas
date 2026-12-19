@@ -146,6 +146,11 @@ class NewsSource {
         ListingSearch::apply($view, $keys, self::SORTS[$sort][1] ?? self::SORTS['relevance'][1]);
       }
       $view->execute();
+      // 1.6.1: Search API does not throw when the server fails (no token on
+      // the IDE, an outage): it aborts the query and returns no rows.
+      if (method_exists($view->query, 'shouldAbort') && $view->query->shouldAbort()) {
+        throw new \RuntimeException('the search query was aborted (search server unavailable)');
+      }
     }
     catch (\Throwable $e) {
       \Drupal::logger('meck_news_listing')->warning('News listing view failed: @m. Showing this site\'s own news instead.', ['@m' => $e->getMessage()]);
