@@ -205,6 +205,15 @@ html.meck-lang-open {
   font: inherit;
   font-size: 1rem;
 }
+/* The site's search boxes drop their right border for an attached button;
+   this one has none. */
+#meck-language-panel .meck-lang-panel__search-input {
+  border: 1px solid #a9aeb1;
+  border-radius: 8px;
+}
+#meck-language-panel .meck-lang-panel__search-input:focus {
+  border-color: var(--meck-lang-teal);
+}
 .meck-lang-panel__search-input::placeholder {
   color: #565c65;
 }
