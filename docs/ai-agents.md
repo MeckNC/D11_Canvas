@@ -7,7 +7,7 @@ for the Public Information IDE. Nothing here publishes; people publish.
 | --- | --- |
 | `meck_ai_core` 0.1.0 | The 15-agent catalog (tiers A0-A4, tools, owners), the gate every AI action passes, the audit log, monthly budgets, a stop-all switch, the County AI Center (`/admin/config/meck-ai`), and a subscriber that puts every Drupal AI module call (AI CKEditor, AI Image Alt Text, AI Translate, Canvas AI) through the gate |
 | `meck_ai_quality` 0.1.0 | A10 link checks, evidence-backed fixes saved as draft revisions, Monday.com tickets; A05 deterministic accessibility checks |
-| `meck_ai_editor` 0.1.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; the County A06 alt-text prompt |
+| `meck_ai_editor` 0.2.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; A01 "Draft the summary from the full text" in the Plain Language Summary component (plain_language 1.3.0); the County A06 alt-text prompt |
 
 ## The gate
 

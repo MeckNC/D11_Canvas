@@ -16,7 +16,7 @@ use Drupal\meck_ai_core\Model;
  */
 final class Assistant {
 
-  public const PROMPT_VERSION = 'meck_ai_editor 0.1.0';
+  public const PROMPT_VERSION = 'meck_ai_editor 0.2.0';
 
   private const STYLE = <<<'TXT'
 You help Mecklenburg County (North Carolina) government web writers. Follow AP style with these County habits: write "Mecklenburg County" in full on first use; use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; spell out an acronym the first time; no exclamation marks; no marketing language.
@@ -84,6 +84,64 @@ TXT;
       $out['suggestions'][] = ['original' => $original, 'proposed' => $proposed, 'reason' => trim((string) ($s['reason'] ?? ''))];
     }
     return $out;
+  }
+
+  /**
+   * A01: a plain-language summary of official text, as 3 to 6 bullets.
+   *
+   * For the Plain Language Summary component. Every number, date, time,
+   * amount, phone, email and link in a bullet must appear in the source;
+   * a bullet that brings in one that does not is dropped. Those values are
+   * bolded, as the component's guidance asks. The editor reviews and edits
+   * the draft; nothing is published by this.
+   *
+   * @return array{html: string, bullets: string[], dropped: int, notes: string[]}
+   */
+  public function summary(string $html, array $context = []): array {
+    $source = self::plain($html);
+    $data = $this->model->json('A01', self::STYLE . "\nTask: write a plain-language summary of this official text for residents, at about a 6th to 8th grade reading level. Return {\"bullets\": [3 to 6 short bullet points, each under 20 words, covering what a resident most needs to know: who it affects, what they must or may do, deadlines, costs and where to get help], \"notes\": [anything important you left out, or wording that is unclear or could be read more than one way]}. Use only facts in the text. Do not give legal advice. Keep every number, date, time and amount exactly as written.", mb_substr($source, 0, 12000), $context);
+    $flat = preg_replace('/\s+/u', ' ', $source);
+    $out = ['html' => '', 'bullets' => [], 'dropped' => 0, 'notes' => array_values(array_filter(array_map('strval', (array) ($data['notes'] ?? []))))];
+    foreach ((array) ($data['bullets'] ?? []) as $bullet) {
+      $bullet = trim(preg_replace('/\s+/u', ' ', ltrim(trim((string) $bullet), "-*\u{2022} ")));
+      if ($bullet === '') {
+        continue;
+      }
+      $values = self::protectedValues($bullet);
+      foreach ($values as $value) {
+        if (!str_contains($flat, $value)) {
+          $out['dropped']++;
+          continue 2;
+        }
+      }
+      $out['bullets'][] = $bullet;
+      if (count($out['bullets']) === 6) {
+        break;
+      }
+    }
+    if ($out['bullets']) {
+      $items = array_map(static fn(string $b): string => '<li>' . self::boldKeyValues($b) . '</li>', $out['bullets']);
+      $out['html'] = "<ul>\n" . implode("\n", $items) . "\n</ul>";
+    }
+    return $out;
+  }
+
+  /**
+   * Escapes text and bolds dates, times, amounts and percentages.
+   */
+  public static function boldKeyValues(string $text): string {
+    $months = 'Jan(?:uary|\.)?|Feb(?:ruary|\.)?|March|April|May|June|July|Aug(?:ust|\.)?|Sept(?:ember|\.)?|Oct(?:ober|\.)?|Nov(?:ember|\.)?|Dec(?:ember|\.)?';
+    $pattern = '~(?:(?:' . $months . ')\s+\d{1,2}(?:,\s*\d{4})?)|\$\d[\d,]*(?:\.\d+)?(?:\s(?:million|billion))?|\b\d{1,2}(?::\d{2})?\s?(?:a\.m\.|p\.m\.)|\b\d+(?:\.\d+)?%~u';
+    $parts = preg_split($pattern, $text, -1, PREG_SPLIT_OFFSET_CAPTURE);
+    preg_match_all($pattern, $text, $m);
+    $html = '';
+    foreach ($parts as $i => [$chunk]) {
+      $html .= htmlspecialchars($chunk, ENT_QUOTES | ENT_HTML5);
+      if (isset($m[0][$i])) {
+        $html .= '<strong>' . htmlspecialchars($m[0][$i], ENT_QUOTES | ENT_HTML5) . '</strong>';
+      }
+    }
+    return $html;
   }
 
   /**

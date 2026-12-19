@@ -175,6 +175,29 @@ class PlainLanguageBuilder extends FormElementBase {
       }
     }
 
+    // 1.3.0: "Draft the summary from the full text" (A01, meck_ai_editor),
+    // only when that module is on and the editor may use it. The draft
+    // replaces the Summary field; the earlier text can be put back.
+    if (static::aiAvailable() && isset($element['plain'])) {
+      $element['plain']['ai'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['plg-builder__ai']],
+        'draft' => $button('ai', 'summary', 0, new TranslatableMarkup('Draft the summary from the full text'), 'ai-summary'),
+        'help' => [
+          '#type' => 'html_tag',
+          '#tag' => 'p',
+          '#value' => new TranslatableMarkup('Writes 3 to 6 plain-language bullets from "Full text" below, using AI. Numbers, dates and amounts are kept as written. Check every bullet against the full text before you save.'),
+          '#attributes' => ['class' => ['description']],
+        ],
+      ];
+      // Place it right after the Summary field.
+      $element['plain']['plain_body']['#weight'] = $element['plain']['plain_body']['#weight'] ?? 0;
+      $element['plain']['ai']['#weight'] = $element['plain']['plain_body']['#weight'] + 0.5;
+      if (!empty($state['previous'])) {
+        $element['plain']['ai']['undo'] = $button('ai', 'undo', 0, new TranslatableMarkup('Put back the earlier summary'), 'ai-undo');
+      }
+    }
+
     // Repeating lists.
     foreach ($spec['lists'] as $list => $info) {
       $items = $section[$list];
@@ -561,6 +584,10 @@ class PlainLanguageBuilder extends FormElementBase {
     }
     $section = PlainLanguageData::normalize($section, TRUE);
     $list = (string) $trigger['#mk_list'];
+    if ($list === 'ai') {
+      static::aiOperation($section, (string) $trigger['#mk_op'], $key, $parents, $form_state);
+      return;
+    }
     $info = $spec['lists'][$list];
     $label = (string) new TranslatableMarkup($info['label']);
     $items = $section[$list];
@@ -604,6 +631,79 @@ class PlainLanguageBuilder extends FormElementBase {
       'focus' => $focus,
     ]);
     // Clear the submitted input so the rebuilt form shows the new order.
+    $input = $form_state->getUserInput();
+    NestedArray::unsetValue($input, $parents);
+    $form_state->setUserInput($input);
+    $form_state->setRebuild();
+  }
+
+  /**
+   * Whether the AI summary button is offered (meck_ai_editor on, and the
+   * user may use it). The gate is checked when the button is pressed.
+   */
+  public static function aiAvailable(): bool {
+    return \Drupal::moduleHandler()->moduleExists('meck_ai_editor')
+      && \Drupal::hasService('meck_ai_editor.assistant')
+      && \Drupal::currentUser()->hasPermission('use meck ai editor');
+  }
+
+  /**
+   * Drafts the summary from the full text (A01), or puts the earlier one
+   * back.
+   */
+  protected static function aiOperation(array $section, string $op, array $key, array $parents, FormStateInterface $form_state): void {
+    $previous = $form_state->get($key)['previous'] ?? NULL;
+    $message = '';
+    $focus = 'ai-summary';
+    if ($op === 'undo' && is_array($previous)) {
+      $section['plain_body'] = $previous;
+      $previous = NULL;
+      $message = new TranslatableMarkup('The earlier summary is back.');
+    }
+    elseif ($op === 'summary') {
+      $full = (string) ($section['full_body']['value'] ?? '');
+      if (trim(strip_tags($full)) === '') {
+        $message = new TranslatableMarkup('Add the official wording under "Full text" first; the draft is written from it.');
+      }
+      elseif (!static::aiAvailable()) {
+        $message = new TranslatableMarkup('AI suggestions are not available to you.');
+      }
+      else {
+        try {
+          $result = \Drupal::service('meck_ai_editor.assistant')->summary($full, ['detail' => 'plain_language summary']);
+          if ($result['html'] === '') {
+            $message = new TranslatableMarkup('No summary could be drafted from this text. Write it by hand.');
+          }
+          else {
+            $current = $section['plain_body'] ?? ['value' => '', 'format' => NULL];
+            if (trim(strip_tags((string) ($current['value'] ?? ''))) !== '') {
+              $previous = $current;
+            }
+            $section['plain_body'] = ['value' => $result['html'], 'format' => $current['format'] ?? NULL];
+            $count = count($result['bullets']);
+            $message = new TranslatableMarkup('Draft summary added: @count bullets. Check each one against the full text before you save.', ['@count' => $count]);
+            if ($result['dropped']) {
+              $message .= ' ' . new TranslatableMarkup('@n left out because they had a number or date that is not in the full text.', ['@n' => $result['dropped']]);
+            }
+            if ($result['notes']) {
+              $message .= ' ' . new TranslatableMarkup('Notes: @notes', ['@notes' => implode(' ', array_slice($result['notes'], 0, 3))]);
+            }
+            $focus = 'section-plain_body';
+          }
+        }
+        catch (\Throwable $e) {
+          $reason = $e instanceof \Drupal\meck_ai_core\GateDeniedException ? $e->getMessage() : 'the AI service did not answer';
+          $message = new TranslatableMarkup('No draft: @reason. Write the summary by hand, or ask a site administrator.', ['@reason' => $reason]);
+          \Drupal::logger('plain_language')->warning('AI summary failed: @m', ['@m' => $e->getMessage()]);
+        }
+      }
+    }
+    $form_state->set($key, [
+      'section' => $section,
+      'message' => (string) $message,
+      'focus' => $focus,
+      'previous' => $previous,
+    ]);
     $input = $form_state->getUserInput();
     NestedArray::unsetValue($input, $parents);
     $form_state->setUserInput($input);
