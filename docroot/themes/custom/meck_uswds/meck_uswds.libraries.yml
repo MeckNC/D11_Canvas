@@ -51,7 +51,7 @@ banner:
     - core/once
     - uswds/uswds
 language:
-  version: '1.0.169'
+  version: '1.0.171'
   # Language select: banner tab, globe button and "Select a language" card.
   css:
     component:
