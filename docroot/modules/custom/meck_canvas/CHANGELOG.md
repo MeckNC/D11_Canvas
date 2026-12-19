@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.2 – Dec. 18, 2026
+
+- Translations keep the page's links. The AI module removes every link the
+  AI returns unless its site is on its allowed list; while a page is
+  translated, the sites its English version already links to are allowed
+  too. A link the AI adds on its own is still removed.
+
 ## 0.14.1 – Dec. 18, 2026
 
 - `drush meck-canvas:translate-now --all --languages=es,vi`: translates
