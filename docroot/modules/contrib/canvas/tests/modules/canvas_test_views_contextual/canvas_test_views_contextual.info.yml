@@ -6,7 +6,7 @@ dependencies:
   - drupal:user
 package: Testing
 
-# Information added by Drupal.org packaging script on 2026-12-09
-version: '1.14.1'
+# Information added by Drupal.org packaging script on 2026-12-16
+version: '1.14.2'
 project: 'canvas'
-datestamp: 1796837173
+datestamp: 1797446807

@@ -1821,8 +1821,8 @@ class CanvasAiPageBuilderHelper {
       [
         "name" => "json_api_client",
         "type" => "Bundled npm package",
-        "description" => "A JSON:API client for fetching Drupal content from code components. Use it with drupal-jsonapi-params to build query strings and swr to load and cache remote data.",
-        "code" => "```js\nimport { JsonApiClient } from '@drupal-api-client/json-api-client';\nimport { DrupalJsonApiParams } from 'drupal-jsonapi-params';\nimport useSWR from 'swr';\n```",
+        "description" => "A JSON:API client for fetching Drupal content from code components, returned by the useJsonApiClient() hook inside the component. Use it with drupal-jsonapi-params to build query strings and swr to load and cache remote data. HTTP errors reject with JsonApiError; check them with isJsonApiError().",
+        "code" => "```js\nimport { isJsonApiError } from 'drupal-canvas';\nimport { useJsonApiClient } from 'drupal-canvas/react';\nimport { DrupalJsonApiParams } from 'drupal-jsonapi-params';\nimport useSWR from 'swr';\n```",
       ],
       [
         "name" => "drupal_jsonapi_params",
@@ -1841,6 +1841,12 @@ class CanvasAiPageBuilderHelper {
         "type" => "Bundled npm package",
         "description" => "A utility function to efficiently merge Tailwind CSS classes in JS without style conflicts.",
         "code" => "```js\nimport { twMerge } from 'tailwind-merge';\n\ntwMerge('px-2 py-1 bg-red hover:bg-dark-red', 'p-3 bg-[#B91C1C]');\n// → 'hover:bg-dark-red p-3 bg-[#B91C1C]'\n```",
+      ],
+      [
+        "name" => "date_formatter",
+        "type" => "Built-in custom package",
+        "description" => "A hook that formats `date` and `date-time` props, which arrive as raw ISO strings, in the site's interface language. Use it to display every date prop instead of `Date` methods such as `toLocaleDateString()`. Optional `dateStyle` and `timeStyle` options take `'full'`, `'long'`, `'medium'` or `'short'`. When options are passed, only the parts they set are shown, so pass both to show the date and time of a `date-time` prop.",
+        "code" => "```jsx\nimport { useDateFormatter } from 'drupal-canvas/react';\n\nexport default function Event({ date }) {\n  const formatDate = useDateFormatter();\n  return <p>{formatDate(date, { dateStyle: 'long' })}</p>;\n}\n```",
       ],
       [
         "name" => 'tailwindcss_typography',
