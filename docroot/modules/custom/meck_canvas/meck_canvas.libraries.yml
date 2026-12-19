@@ -35,6 +35,6 @@ languages_admin:
 
 save_draft:
   # "Save draft" beside Canvas's Review button (0.17.0).
-  version: 0.17.0
+  version: 0.17.1
   js:
     js/save-draft.js: {}

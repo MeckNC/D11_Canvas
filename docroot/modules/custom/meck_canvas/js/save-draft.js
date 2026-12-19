@@ -41,7 +41,7 @@
     .meck-save-draft-note { position: fixed; z-index: 1000; max-width: 22rem; padding: .6rem .8rem; border-radius: 6px; background: #1b1b1b; color: #fff; font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
     .meck-save-draft-note[hidden] { display: none; }
   `;
-  document.head.append(style);
+  (document.head || document.documentElement).append(style);
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -52,7 +52,18 @@
   note.className = 'meck-save-draft-note';
   note.setAttribute('role', 'status');
   note.hidden = true;
-  document.body.append(button, note);
+  // The script loads in <head>, before <body> exists.
+  const attach = () => {
+    if (!button.isConnected) {
+      document.body.append(button, note);
+    }
+  };
+  if (document.body) {
+    attach();
+  }
+  else {
+    document.addEventListener('DOMContentLoaded', attach);
+  }
 
   // Canvas's Review button: "Review 2 changes" or "No changes".
   const review = () => [...document.querySelectorAll('button')].find((b) => b !== button && /^(Review \d+ changes?|No changes)$/.test(b.textContent.trim()));
@@ -68,6 +79,10 @@
   let hideNote = 0;
 
   const place = () => {
+    if (!document.body) {
+      return;
+    }
+    attach();
     const target = review();
     if (!target) {
       button.hidden = true;
