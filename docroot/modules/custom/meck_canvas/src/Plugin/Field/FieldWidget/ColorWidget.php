@@ -106,7 +106,7 @@ final class ColorWidget extends WidgetBase {
           'class' => ['meck-canvas-colors'],
           'data-meck-canvas-colors' => json_encode(array_map(static fn($ref) => [
             'ref' => (string) $ref,
-            'name' => preg_replace('/ \\((#[0-9A-Fa-f]+)\\)( · .*)?$/u', '', (string) $options[$ref]) . (in_array($ref, $unreadable, TRUE) ? ' (' . new TranslatableMarkup('not shown: no readable text color') . ')' : ''),
+            'name' => preg_replace('/ \\((#[0-9A-Fa-f]+)\\)( · .*)?$/u', '', (string) $options[$ref]) . (in_array($ref, $unreadable, TRUE) ? ' (' . new TranslatableMarkup('too light for white text, too dark for black: no background shows; pick another color') . ')' : ''),
             'hex' => $hex[$ref] ?? '',
             'group' => $groups[$ref] ?? '',
           ], array_keys($options)), JSON_UNESCAPED_UNICODE),
