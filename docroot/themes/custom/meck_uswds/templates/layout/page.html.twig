@@ -43,7 +43,7 @@
     {% include '@meck_uswds/chrome/official-banner.html.twig' with {
       chevrons: meck_header_chevrons,
       banner_icon_path: meck_banner_icon_path,
-      banner_links: meck_banner_links,
+      banner_links: meck_banner_row ?: meck_banner_links,
     } only %}
 
     <div class="meck-navbar" data-meck-navbar>
