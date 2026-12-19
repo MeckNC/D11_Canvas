@@ -213,6 +213,47 @@ final class AutoTranslate implements DestructableInterface {
    *   When no AI provider answers: the page stays queued.
    */
   public function translate(int $nid): array {
+    // The AI module removes every link the AI returns unless its site is on
+    // the allowed list (Configuration > AI > AI settings). A translation
+    // returns the page's own links, so for this page the sites its English
+    // version already links to are allowed too; a link the AI adds on its
+    // own is still removed.
+    $filter = \Drupal::hasService('ai.hostname_filter_service') ? \Drupal::service('ai.hostname_filter_service') : NULL;
+    $node = $this->entityTypeManager->getStorage('node')->load($nid);
+    if ($filter === NULL || !$node instanceof NodeInterface) {
+      return $this->translatePage($nid);
+    }
+    $snapshot = $filter->snapshotSettings();
+    try {
+      $filter->setAllowedDomains(array_values(array_unique(array_merge($filter->getAllowedDomains(), $this->linkedHosts($node->getUntranslated())))));
+      return $this->translatePage($nid);
+    }
+    finally {
+      $filter->restoreSettings($snapshot);
+    }
+  }
+
+  /**
+   * The sites a page links to or shows images from (host names).
+   *
+   * @return string[]
+   */
+  public function linkedHosts(NodeInterface $node): array {
+    $text = json_encode($node->toArray(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '';
+    $text = html_entity_decode(str_replace(['\\/', '\\u0022'], ['/', '"'], $text));
+    preg_match_all('#\bhttps?://([a-z0-9.-]+\.[a-z]{2,})(?::\d+)?#i', $text, $m);
+    $hosts = array_map('strtolower', $m[1] ?? []);
+    // The site itself, for absolute links to its own pages.
+    $hosts[] = \Drupal::request()->getHost();
+    return array_values(array_unique(array_filter($hosts)));
+  }
+
+  /**
+   * Translates one page (see translate()).
+   *
+   * @return array<string, string>
+   */
+  private function translatePage(int $nid): array {
     $storage = $this->entityTypeManager->getStorage('node');
     $storage->resetCache([$nid]);
     $node = $storage->load($nid);
