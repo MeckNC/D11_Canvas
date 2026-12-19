@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 – Dec. 19, 2026
+
+- Duplicate, Move up, Move down and Delete buttons on the selected section
+  or component in the preview, like Layout Builder. They use Canvas's own
+  menu, so undo and drafts work as usual.
+
 ## 0.20.0 – Dec. 19, 2026
 
 - "Unpublished changes" lists only the page being edited, so Publish covers
