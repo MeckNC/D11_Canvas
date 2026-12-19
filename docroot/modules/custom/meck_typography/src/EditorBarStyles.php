@@ -42,8 +42,8 @@ final class EditorBarStyles {
         'element' => '<h2 class="' . $class . '">',
       ];
     }
-    $styles[] = ['label' => self::PREFIX . 'none', 'element' => '<h2 class="meck-bar-none">'];
-    $names = array_merge(array_keys($classes), ['meck-bar-none']);
+    // Every H2 has a bar (Mike, Dec. 19, 2026): no "H2 bar: none" style.
+    $names = array_keys($classes);
 
     $done = [];
     foreach (Editor::loadMultiple() as $id => $editor) {

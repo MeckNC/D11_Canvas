@@ -814,3 +814,16 @@ function meck_typography_update_10015(): string {
   \Drupal::service('meck_typography.typography')->invalidate();
   return $done ? 'Body text set to 1.125rem for ' . implode(', ', $done) . '.' : 'Body text is already 1.125rem.';
 }
+
+/**
+ * Every H2 has the accent bar (1.1.7, Mike, Dec. 19, 2026).
+ *
+ * Removes the "H2 bar: none" style from the editors' Styles dropdown and
+ * clears the generated stylesheet, which no longer hides any H2 bar.
+ */
+function meck_typography_update_10016(): string {
+  $done = \Drupal\meck_typography\EditorBarStyles::apply();
+  \Drupal::service('cache.default')->delete('meck_typography:css');
+  \Drupal\Core\Cache\Cache::invalidateTags(\Drupal\meck_typography\Typography::TAGS);
+  return $done ? 'H2 bar styles (no "none") in: ' . implode(', ', array_keys($done)) . '.' : 'No editor with the Styles plugin, or no palette.';
+}

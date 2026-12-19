@@ -3,7 +3,7 @@ type: module
 description: 'County font families and text styles with live specimens, 3-layer CSS typography tokens (core fonts and sizes, semantic --meck-type-*, per-site overrides) and WCAG 2.2 guards. The tokens are CSS variables only; the meck theme reads the heading, paragraph, lead and small size and line-height tokens (theme branch meckco-theme/typography-vars).'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.1.6'
+version: '1.1.7'
 configure: meck_typography.overview
 dependencies:
   - meck_component_base:meck_component_base (>=1.4.1)

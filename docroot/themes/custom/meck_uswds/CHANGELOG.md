@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.180 – Dec. 19, 2026
+
+- Every H2 in the page content has the accent bar, wherever it lives
+  (Mike, Dec. 19, 2026). Components with their own bar keep it.
+
 ## 1.0.178 – Dec. 18, 2026
 
 - Phone menu: the one large blue button is replaced by two buttons with icon

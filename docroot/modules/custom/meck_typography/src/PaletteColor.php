@@ -254,7 +254,7 @@ final class PaletteColor {
     foreach ($classes as $class => $c) {
       $lines[] = '.' . $class . ' { --meck-heading-bar: ' . $c['css'] . '; }';
     }
-    $lines[] = 'h2.meck-bar-none::after { content: none !important; }';
+    // 1.x (Mike, Dec. 19, 2026): every H2 has a bar; there is no "none".
     return implode("\n", $lines) . "\n";
   }
 

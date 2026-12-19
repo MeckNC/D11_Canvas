@@ -136,10 +136,6 @@
   margin-block: var(--meck-type-h6-spacing-before, 1.5em) var(--meck-type-h6-spacing-after, 0.5em);
 }
 
-/* 1.3.0: no accent bar under headings (meck_uswds meck-headings.css adds one
-   to every H2 in text) unless the editor chose one: an "H2 bar" color in the
-   Styles menu, or a highlight. */
-.meck-text :is(h2, .meckco-heading-2):not([class*="meck-bar-"], .meckco-highlight)::after { content: none; }
 
 /* Paragraphs. */
 .meck-text p {

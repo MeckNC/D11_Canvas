@@ -60,7 +60,8 @@ final class MeckTypographyH2SectionTest extends KernelTestBase {
     $this->assertSame('county_2020/teal', $bars['meck-bar-county-2020-teal']['ref']);
     $css = $this->container->get('meck_typography.typography')->css()['css'];
     $this->assertStringContainsString('.meck-bar-county-2020-teal { --meck-heading-bar: var(--meck-county-2020-teal', $css);
-    $this->assertStringContainsString('h2.meck-bar-none::after', $css);
+    // Every H2 has a bar (Dec. 19, 2026): no "none" rule.
+    $this->assertStringNotContainsString('h2.meck-bar-none::after', $css);
   }
 
 

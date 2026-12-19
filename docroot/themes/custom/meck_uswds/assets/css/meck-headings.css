@@ -12,8 +12,8 @@
  * a heading color picked in the component); otherwise the level's
  * Typography color.
  *
- * H2s get the County section heading accent bar (72px by 6px, 10px under
- * the text). Components that draw their own bar keep it, with the color
+ * Every H2 in the page content gets the County section heading accent bar
+ * (72px by 6px, 10px under the text; 1.0.180). Components that draw their own bar keep it, with the color
  * picked in the component; text H2s and highlighted H2s use
  * --meck-heading-bar (default Light Orange Darker).
  *
@@ -110,6 +110,20 @@ body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-
 body :is(.meck-text, .text-formatted, .field--type-text-long, .field--type-text-with-summary, .ck-content, .meck-news-story__body, .meck-embed-code) .meckco-heading-2::after,
 body h2:is(.mlx__heading, .mitc__heading):not([class*="meckco-heading-"])::after,
 body :is(.meckco-heading-2, h2:not([class*="meckco-heading-"])).meckco-highlight::after {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 6px;
+  margin-top: 0.625rem;
+  border-radius: 3px;
+  background: var(--meck-heading-bar);
+}
+/* 1.0.180 (Mike, Dec. 19, 2026): every H2 on the page content has the
+   accent bar, wherever it lives (text, Meck Text blocks, component titles,
+   listings, Canvas and Layout Builder). Components that draw their own bar
+   keep their own color and position (same ::after). Screen-reader-only H2s
+   are left alone. */
+body main :is(h2, .meckco-heading-2):not(.visually-hidden, .usa-sr-only, .sr-only, .element-invisible)::after {
   content: "";
   display: block;
   width: 4.5rem;
