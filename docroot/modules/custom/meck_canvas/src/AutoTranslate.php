@@ -34,48 +34,6 @@ use Drupal\node\NodeInterface;
 final class AutoTranslate implements DestructableInterface {
 
   /**
-   * The approved languages, in the order of the language select (after
-   * English). Codes are Drupal's where it has one; Hmong (hmn) and Dari
-   * (prs) are added as custom languages.
-   */
-  public const LANGUAGES = [
-    'es', 'te', 'vi', 'fr', 'zh-hans', 'zh-hant', 'ru', 'ar', 'pt-br', 'ht',
-    'ko', 'gu', 'hi', 'my', 'ne', 'ta', 'hmn', 'fil', 'uk', 'prs', 'de',
-  ];
-
-  /**
-   * Each approved language's name in that language, for the language select.
-   */
-  public const NATIVE_NAMES = [
-    'es' => 'Español',
-    'te' => 'తెలుగు',
-    'vi' => 'Tiếng Việt',
-    'fr' => 'Français',
-    'zh-hans' => '简体中文',
-    'zh-hant' => '繁體中文',
-    'ru' => 'Русский',
-    'ar' => 'العربية',
-    'pt-br' => 'Português',
-    'ht' => 'Kreyòl ayisyen',
-    'ko' => '한국어',
-    'gu' => 'ગુજરાતી',
-    'hi' => 'हिन्दी',
-    'my' => 'မြန်မာဘာသာ',
-    'ne' => 'नेपाली',
-    'ta' => 'தமிழ்',
-    'hmn' => 'Hmoob',
-    'fil' => 'Filipino',
-    'uk' => 'Українська',
-    'prs' => 'دری',
-    'de' => 'Deutsch',
-  ];
-
-  /**
-   * Languages written right to left that Drupal does not already know.
-   */
-  public const RTL = ['ar', 'prs'];
-
-  /**
    * The queue's name.
    */
   public const QUEUE = 'meck_canvas_auto_translate';
@@ -110,6 +68,7 @@ final class AutoTranslate implements DestructableInterface {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly LanguageManagerInterface $languageManager,
     private readonly QueueFactory $queueFactory,
+    private readonly Languages $languages,
   ) {}
 
   /**
@@ -173,12 +132,13 @@ final class AutoTranslate implements DestructableInterface {
   }
 
   /**
-   * The approved languages that exist on this site.
+   * The active languages pages are translated into (County languages page),
+   * that exist on this site.
    *
    * @return string[]
    */
   public function languages(): array {
-    return array_values(array_filter(self::LANGUAGES, fn(string $code): bool => $this->languageManager->getLanguage($code) !== NULL));
+    return $this->languages->targets();
   }
 
   /**

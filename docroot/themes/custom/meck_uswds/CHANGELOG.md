@@ -4,6 +4,12 @@
 
 
 
+## 1.0.170 – Dec. 18, 2026
+
+- "Select a language" offers only the languages that are active on the
+  County languages page (meck_canvas 0.14.0), with its Quick access order,
+  names and flags.
+
 ## 1.0.169 – Dec. 18, 2026
 
 - "Select a language" redone from the Dec. 18 design: a centered window on

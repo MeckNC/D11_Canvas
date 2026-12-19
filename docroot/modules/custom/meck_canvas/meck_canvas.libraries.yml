@@ -19,3 +19,14 @@ icon_widget:
       css/icon-widget.css: {}
   js:
     js/icon-widget.js: {}
+
+languages_admin:
+  version: 0.14.0
+  css:
+    theme:
+      css/languages-admin.css: {}
+  js:
+    js/languages-admin.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

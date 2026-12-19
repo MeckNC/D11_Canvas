@@ -8,6 +8,7 @@ use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Routing\TrustedRedirectResponse;
+use Drupal\meck_canvas\Languages;
 use Drupal\node\NodeInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -18,7 +19,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *
  * Visitors only see pages that are translated: /es/some-page with no
  * published Spanish version goes to /some-page (302, so it follows once the
- * page is translated). Only for viewing a page; editing and admin pages are
+ * page is translated). A language made inactive on the County languages
+ * page goes there too, even where a translation is kept. Only for viewing a page; editing and admin pages are
  * left alone.
  */
 final class UntranslatedRedirect implements EventSubscriberInterface {
@@ -26,6 +28,7 @@ final class UntranslatedRedirect implements EventSubscriberInterface {
   public function __construct(
     private readonly RouteMatchInterface $routeMatch,
     private readonly LanguageManagerInterface $languageManager,
+    private readonly Languages $languages,
   ) {}
 
   /**
@@ -53,7 +56,7 @@ final class UntranslatedRedirect implements EventSubscriberInterface {
     if ($asked === $own || in_array($asked, [LanguageInterface::LANGCODE_NOT_SPECIFIED, LanguageInterface::LANGCODE_NOT_APPLICABLE], TRUE)) {
       return;
     }
-    if ($node->hasTranslation($asked) && $node->getTranslation($asked)->isPublished()) {
+    if ($this->languages->isActive($asked) && $node->hasTranslation($asked) && $node->getTranslation($asked)->isPublished()) {
       return;
     }
     $url = $node->getUntranslated()->toUrl('canonical', [
@@ -64,6 +67,7 @@ final class UntranslatedRedirect implements EventSubscriberInterface {
     $response = new TrustedRedirectResponse($url, 302);
     $response->getCacheableMetadata()
       ->addCacheableDependency($node)
+      ->addCacheTags(['config:meck_canvas.languages'])
       ->addCacheContexts(['languages:language_content', 'url.query_args']);
     $event->setResponse($response);
   }

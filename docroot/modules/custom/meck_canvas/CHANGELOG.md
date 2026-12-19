@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.14.0 – Dec. 18, 2026
+
+- County languages page (Configuration > Regional and language > County
+  languages), laid out like Font Awesome icons: language tiles in Quick
+  access (up to four, English first, arrows set the order), More languages
+  (A to Z) and Inactive (every other language Drupal knows, plus Hmong, with
+  a search). Buttons on each tile move it; Save adds any new active language
+  to the site, named in its own language. Needs "Administer languages".
+- The language select and automatic translation use the active languages
+  from that page (until it is saved, the County's 22 of Dec. 18). An
+  inactive language is no longer offered or translated; its translations
+  are kept, and its addresses go to the page in English.
+- New service meck_canvas.languages (src/Languages.php) with the names,
+  flags and groups; config meck_canvas.languages.
+
 ## 0.13.1 – Dec. 18, 2026
 
 - Visitors only see pages that are translated: a page's address in a
