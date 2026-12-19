@@ -65,3 +65,11 @@ panel_save:
   version: 0.22.0
   js:
     js/panel-save.js: {}
+
+settings_assist:
+  # Alt text choice and AI suggestions in the settings panel (0.24.0).
+  version: 0.24.0
+  js:
+    js/settings-assist.js: {}
+  dependencies:
+    - core/drupalSettings

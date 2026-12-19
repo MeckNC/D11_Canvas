@@ -64,7 +64,7 @@ class CanvasComponentsTest extends CanvasKernelTestBase {
    */
   public function testSettingsFollowCanvasRules(): void {
     $files = glob(dirname(__DIR__, 3) . '/components/*/*.component.yml');
-    $this->assertCount(22, $files);
+    $this->assertCount(24, $files);
     foreach ($files as $file) {
       $props = Yaml::decode((string) file_get_contents($file))['props'];
       foreach (($props["properties"] ?? []) as $name => $prop) {

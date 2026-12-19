@@ -98,7 +98,7 @@ final class ContentTwigExtension extends AbstractExtension {
   /**
    * The photo Canvas passes, in the shape the templates use, or NULL.
    */
-  public static function image(mixed $image): ?array {
+  public static function image(mixed $image, array $props = []): ?array {
     if (!is_array($image) || trim((string) ($image['src'] ?? '')) === '') {
       return NULL;
     }
@@ -109,7 +109,8 @@ final class ContentTwigExtension extends AbstractExtension {
       'sizes' => '100vw',
       'width' => $width,
       'height' => (int) ($image['height'] ?? 0) ?: NULL,
-      'alt' => (string) ($image['alt'] ?? ''),
+      // 0.24.0: the photo's own alt text, decorative, or this block's.
+      'alt' => PhotoAlt::resolve($image, $props),
     ];
   }
 
@@ -225,7 +226,7 @@ final class ContentTwigExtension extends AbstractExtension {
       'secondary_url' => static::link($props, 'secondary_url'),
     ]);
     if ($build !== []) {
-      $build['#image'] = static::image($props['image'] ?? NULL);
+      $build['#image'] = static::image($props['image'] ?? NULL, $props);
     }
     return $build;
   }
@@ -248,7 +249,7 @@ final class ContentTwigExtension extends AbstractExtension {
       $settings["button{$key}_uri"] = $url === '' ? '' : LinkField::toUrl($url)->toUriString();
     }
     $build = $this->block('meck_gradient_hero', $settings);
-    $build['#image'] = static::image($props['image'] ?? NULL);
+    $build['#image'] = static::image($props['image'] ?? NULL, $props);
     return $build;
   }
 
@@ -522,7 +523,7 @@ final class ContentTwigExtension extends AbstractExtension {
         'item' => [
           'side' => static::str($props, 'side') === 'right' ? 'right' : 'left',
           'tag' => static::str($props, 'tag'),
-          'image' => static::image($props['image'] ?? NULL),
+          'image' => static::image($props['image'] ?? NULL, $props),
           'title' => $title,
           'accent' => $accent === '' ? '' : (string) ImageTextData::cssVar($accent),
           'paragraphs' => ImageTextData::paragraphs(static::str($props, 'text')),
@@ -580,7 +581,7 @@ final class ContentTwigExtension extends AbstractExtension {
     }
     $card = [
       'tag' => static::str($props, 'tag'),
-      'image' => static::image($props['image'] ?? NULL),
+      'image' => static::image($props['image'] ?? NULL, $props),
       'title' => $title,
       'text' => static::str($props, 'text'),
       'link' => NULL,

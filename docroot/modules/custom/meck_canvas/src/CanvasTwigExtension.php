@@ -141,7 +141,7 @@ final class CanvasTwigExtension extends AbstractExtension {
       '#image' => $has_image ? [
         '#theme' => 'image',
         '#uri' => (string) $image['src'],
-        '#alt' => (string) ($image['alt'] ?? ''),
+        '#alt' => PhotoAlt::resolve($image, $props),
         '#width' => $image['width'] ?? NULL,
         '#height' => $image['height'] ?? NULL,
         '#attributes' => array_filter([
