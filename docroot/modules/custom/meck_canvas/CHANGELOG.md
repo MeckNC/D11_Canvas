@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.26.0 – Dec. 19, 2026
+
+- Appearance > MeckNC Translation Glossary
+  (/admin/config/mecknc/translation-glossary): names kept as written, and a
+  table of English terms with the preferred translation in each active County
+  language. Saving rebuilds the AI Translate prompt; "Save and translate all
+  pages again" queues every page. "Add names from the County style checker"
+  brings in the County names from the CKEditor "Check style" rules (full
+  names as terms, their short forms such as DSS kept as written).
+- The first list: the starting terms plus the style checker's names
+  (post-update).
+
 ## 0.25.0 – Dec. 19, 2026
 
 - Translated pages publish: core's synchronized-fields rule ("Non-translatable
