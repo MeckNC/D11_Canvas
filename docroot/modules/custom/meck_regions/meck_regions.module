@@ -195,6 +195,12 @@ function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormS
   $form['meck_breadcrumb_title']['#open'] = trim((string) $value) !== '';
   $form['meck_breadcrumb_title']['#weight'] = 31;
   $form['meck_breadcrumb_title']['#attributes']['class'][] = 'meck-breadcrumb-settings';
+  // Canvas's hook_form_alter() runs before this base-form alter and hid the
+  // field because it was not in the sidebar yet; it is now.
+  if (str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'canvas.api.')) {
+    $edited = $form_state->getFormObject()->getEntity();
+    $form['meck_breadcrumb_title']['#access'] = $edited instanceof \Drupal\Core\Entity\FieldableEntityInterface && $edited->hasField('meck_breadcrumb_title') && $edited->get('meck_breadcrumb_title')->access('edit');
+  }
   // 1.0.18 (Mike, Dec. 11, 2026): show what the breadcrumb uses when the
   // field is empty (the page title), so an empty box is never a mystery.
   $node = $form_state->getFormObject()->getEntity();
