@@ -33,8 +33,14 @@ function meck_search_views_data_alter(array &$data) {
  */
 function meck_search_entity_base_field_info_alter(&$fields, EntityTypeInterface $entity_type) {
   if ($entity_type->id() === 'node' || $entity_type->id() === 'taxonomy_term') {
+    // 1.9.3 (Dec. 19, 2026): fields added in an alter hook do not get the
+    // name and entity type that Drupal sets for hook_entity_base_field_info().
+    // Without them content_moderation's field access threw "The "" entity
+    // type does not exist" and Canvas could not publish.
     $fields['absolute_url'] = BaseFieldDefinition::create('string')
-      ->setName('Absolute URL')
+      ->setName('absolute_url')
+      ->setTargetEntityTypeId($entity_type->id())
+      ->setProvider('meck_search')
       ->setLabel(t('Absolute URL'))
       ->setComputed(TRUE)
       ->setClass(AbsoluteUrlComputedField::class);
