@@ -84,6 +84,11 @@ final class SiteTranslate {
     foreach ($storage->getStrings(['context' => self::CONTEXT]) as $string) {
       $strings[] = [$string->getString(), self::CONTEXT];
     }
+    // Any other text Drupal showed on a page in one of these languages (not
+    // an admin page), such as text set in a module's code.
+    foreach ($this->seenOnPages(array_map(static fn($l) => $l->getId(), $languages)) as [$text, $context]) {
+      $strings[] = [$text, $context];
+    }
     $lids = [];
     foreach ($strings as [$text, $context]) {
       $source = $storage->findString(['source' => $text, 'context' => $context]);
@@ -294,6 +299,50 @@ final class SiteTranslate {
       }
     }
     return $texts;
+  }
+
+  /**
+   * Text Drupal recorded on pages shown in these languages: [text, context].
+   *
+   * Drupal notes the page address where it first needed a translation of a
+   * text; this takes those noted under /es/..., /vi/... and so on, leaving
+   * out admin, edit and Canvas pages.
+   *
+   * @param string[] $codes
+   *
+   * @return array<int, array{0: string, 1: string}>
+   */
+  public function seenOnPages(array $codes): array {
+    $prefixes = (array) $this->configFactory->get('language.negotiation')->get('url.prefixes');
+    $database = \Drupal::database();
+    $query = $database->select('locales_location', 'l');
+    $query->join('locales_source', 's', 's.lid = l.lid');
+    $query->fields('s', ['source', 'context'])->condition('l.type', 'path');
+    $or = $query->orConditionGroup();
+    foreach ($codes as $code) {
+      $prefix = $prefixes[$code] ?? $code;
+      if ($prefix === '') {
+        continue;
+      }
+      $or->condition('l.name', '/' . $database->escapeLike($prefix), '=');
+      $or->condition('l.name', '/' . $database->escapeLike($prefix) . '/%', 'LIKE');
+      $or->condition('l.name', '/' . $database->escapeLike($prefix) . '?%', 'LIKE');
+    }
+    if (!count($or->conditions()) || count($or->conditions()) === 1) {
+      return [];
+    }
+    $query->condition($or);
+    foreach (['/admin', '/edit', '/canvas', '/user', '/batch', '/system/'] as $skip) {
+      $query->condition('l.name', '%' . $database->escapeLike($skip) . '%', 'NOT LIKE');
+    }
+    $query->distinct();
+    $out = [];
+    foreach ($query->execute() as $row) {
+      if (trim((string) $row->source) !== '' && mb_strlen((string) $row->source) < 1000) {
+        $out[] = [(string) $row->source, (string) $row->context];
+      }
+    }
+    return $out;
   }
 
   /**
