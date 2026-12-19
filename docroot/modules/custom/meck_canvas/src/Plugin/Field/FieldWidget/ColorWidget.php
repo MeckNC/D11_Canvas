@@ -54,6 +54,25 @@ final class ColorWidget extends WidgetBase {
     $value = (string) ($items[$delta]->value ?? '');
     $refs = $list ? array_values(array_diff(array_map('strval', array_keys($allowed)), [self::NONE])) : NULL;
     [$options, $hex, $groups] = static::colors($refs, $value);
+    // 0.17.0 (Dec. 19, 2026): a section background (bg_color) needs white or
+    // County black text at 4.5:1, or the section drops it when it renders
+    // (meck_layouts SectionAttributes). Offer only those colors, so a pick
+    // never silently shows no background. A saved color that fails stays
+    // listed, marked, so the editor can see why.
+    $unreadable = [];
+    if ($this->fieldDefinition->getName() === 'bg_color' && class_exists('Drupal\\meck_layouts\\SectionSettings')) {
+      foreach ($hex as $ref => $color) {
+        if (\Drupal\meck_layouts\SectionSettings::textOn(strtolower($color)) === NULL) {
+          if ($ref === $value) {
+            $unreadable[] = $ref;
+          }
+          else {
+            unset($options[$ref], $hex[$ref], $groups[$ref]);
+          }
+        }
+      }
+      $element['#description'] = trim(($element['#description'] ?? '') . ' ' . new TranslatableMarkup('Only colors that white or County black text can be read on (4.5:1) are offered.'));
+    }
     if ($list && isset($allowed[self::NONE])) {
       $options = [self::NONE => (string) $allowed[self::NONE]] + $options;
     }
@@ -87,7 +106,7 @@ final class ColorWidget extends WidgetBase {
           'class' => ['meck-canvas-colors'],
           'data-meck-canvas-colors' => json_encode(array_map(static fn($ref) => [
             'ref' => (string) $ref,
-            'name' => preg_replace('/ \((#[0-9A-Fa-f]+)\)( · .*)?$/u', '', (string) $options[$ref]),
+            'name' => preg_replace('/ \\((#[0-9A-Fa-f]+)\\)( · .*)?$/u', '', (string) $options[$ref]) . (in_array($ref, $unreadable, TRUE) ? ' (' . new TranslatableMarkup('not shown: no readable text color') . ')' : ''),
             'hex' => $hex[$ref] ?? '',
             'group' => $groups[$ref] ?? '',
           ], array_keys($options)), JSON_UNESCAPED_UNICODE),
