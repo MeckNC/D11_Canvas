@@ -2414,7 +2414,9 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
   $variables['meck_language'] = NULL;
   $language = _meck_uswds_language_data();
   if ($language) {
-    $language['globe'] = _meck_uswds_icon('globe');
+    // Font Awesome "language" icon (1.0.173; was "globe"), on the banner tab
+    // and the phone button.
+    $language['globe'] = _meck_uswds_icon('language');
     $language['check'] = _meck_uswds_icon('check');
     $language['search'] = _meck_uswds_icon('magnifying-glass');
     $language['chevrons'] = $variables['meck_header_chevrons'] ?? [

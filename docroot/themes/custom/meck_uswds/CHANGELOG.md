@@ -4,6 +4,11 @@
 
 
 
+## 1.0.173 – Dec. 18, 2026
+
+- Language select buttons (banner tab and phone button) use the Font
+  Awesome "language" icon instead of "globe".
+
 ## 1.0.172 – Dec. 18, 2026
 
 - "Select a language": the check moves to the tapped language right away,
