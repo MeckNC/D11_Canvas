@@ -1,6 +1,6 @@
 diff --git a/src/Controller/ApiAutoSaveController.php b/src/Controller/ApiAutoSaveController.php
---- a/src/Controller/ApiAutoSaveController.php	2026-12-19 15:05:48.300228181 -0500
-+++ b/src/Controller/ApiAutoSaveController.php	2026-12-19 15:05:48.301861931 -0500
+--- a/src/Controller/ApiAutoSaveController.php	2026-12-19 16:20:28.739913915 -0500
++++ b/src/Controller/ApiAutoSaveController.php	2026-12-19 16:20:28.741488511 -0500
 @@ -22,6 +22,7 @@
  use Drupal\Component\Datetime\TimeInterface;
  use Drupal\Component\Render\PlainTextOutput;
@@ -9,13 +9,14 @@ diff --git a/src/Controller/ApiAutoSaveController.php b/src/Controller/ApiAutoSa
  use Drupal\Core\Cache\CacheableJsonResponse;
  use Drupal\Core\Cache\CacheableMetadata;
  use Drupal\Core\Config\ConfigFactoryInterface;
-@@ -679,7 +680,28 @@
+@@ -679,7 +680,29 @@
      // up in the `meta` of each JSON:API-style error object.
      // @see \Drupal\canvas\Controller\ApiControllerBase::createJsonResponseFromViolationSets()
      // @see \Drupal\canvas\EventSubscriber\ApiExceptionSubscriber::violationToJsonApiStyleErrorObject()
 -    $violations = new EntityConstraintViolationList($entity, $validation_entity->validate());
 +    $clone_violations = $validation_entity->validate();
-+    if ($validation_entity !== $entity) {
++    // Meck patch (also when no sibling translation has a draft).
++    if (TRUE) {
 +      // Meck patch: Canvas publishes an entity's pending translations
 +      // together, in one default revision, with the shared layout
 +      // synchronized across them (see includeSiblingTranslationAutoSaves()).
