@@ -15,11 +15,16 @@
 #    from origin/main (the module's .gitignore excludes them, so they are
 #    added with -f), commits as Mike Taylor and pushes.
 # Nothing in ~/project changes; the files arrive with the pull request.
+#
+# AI_ASSETS_TARGET=/path/to/checkout: build for the AI version in that
+# checkout and copy the files there, without a branch or commit (used by
+# scripts/ide-composer-update.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$(pwd)"
 module="docroot/modules/contrib/ai"
-version="$(sed -n "s/^version: '\(.*\)'/\1/p" "$module/ai.info.yml")"
+target="${AI_ASSETS_TARGET:-}"
+version="$(sed -n "s/^version: '\(.*\)'/\1/p" "${target:-$repo}/$module/ai.info.yml")"
 [ -n "$version" ] || { echo "Could not read the AI module version." >&2; exit 1; }
 tmp="$(mktemp -d)"
 trap 'git -C "$repo" worktree remove --force "$tmp/wt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
@@ -41,13 +46,27 @@ for dir in ui/mdxeditor ui/json-schema-editor modules/ai_ckeditor; do
   fi
 done
 
+copied=0
+if [ -n "$target" ]; then
+  echo "3/3 Copying the built files into $target..."
+  for built in ui/mdxeditor/dist ui/json-schema-editor/dist modules/ai_ckeditor/js/build; do
+    if [ -d "$src/$built" ]; then
+      rm -rf "$target/$module/$built"
+      mkdir -p "$target/$module/$built"
+      cp -R "$src/$built/." "$target/$module/$built/"
+      git -C "$target" add -f "$module/$built"
+      copied=$((copied + 1))
+    fi
+  done
+  echo "Done: $copied built folder(s) for AI $version."
+  exit 0
+fi
 echo "3/4 Copying the built files to a new branch..."
 stamp="$(date +%Y%m%d-%H%M)"
 branch="ide/ai-assets-$stamp"
 git fetch -q origin main
 git worktree prune
 git worktree add -q -b "$branch" "$tmp/wt" origin/main
-copied=0
 for built in ui/mdxeditor/dist ui/json-schema-editor/dist modules/ai_ckeditor/js/build; do
   if [ -d "$src/$built" ]; then
     mkdir -p "$tmp/wt/$module/$built"
