@@ -23,15 +23,60 @@ abstract class RemoteRegionBaseBlock extends BlockBase {
       '#type' => 'inline_template',
       '#template' => '{{ block_html|raw }}',
       '#context' => [
-        'block_html' => $markup,
+        'block_html' => static::siteText($markup),
       ],
       '#cache' => [
         'max-age' => 1800,
         'tags' => $this->getCacheTags(),
+        'contexts' => ['languages:language_interface'],
       ],
     ];
 
     return $build;
+  }
+
+  /**
+   * The County's region HTML with its visible text in the visitor's language.
+   *
+   * In any language but the site's own, each piece of visible text (not
+   * scripts, styles or attributes other than aria-label and title) goes
+   * through t() with the context "meck site text", like the menus (see
+   * meck_uswds _meck_uswds_site_text()); meck_canvas translates that text
+   * with AI. In the site's own language the HTML is returned as it is.
+   */
+  public static function siteText(string $markup): string {
+    $manager = \Drupal::languageManager();
+    if ($markup === '' || !\Drupal::moduleHandler()->moduleExists('locale') || !$manager->isMultilingual()
+      || $manager->getCurrentLanguage()->getId() === $manager->getDefaultLanguage()->getId()) {
+      return $markup;
+    }
+    $dom = \Drupal\Component\Utility\Html::load($markup);
+    $xpath = new \DOMXPath($dom);
+    $translate = static function (string $text): string {
+      $trimmed = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+      if ($trimmed === '' || !preg_match('/\p{L}{2}/u', $trimmed)) {
+        return $text;
+      }
+      $translated = (string) t($trimmed, [], ['context' => 'meck site text']);
+      if ($translated === $trimmed) {
+        return $text;
+      }
+      // Keep the spaces around the text.
+      preg_match('/^\s*/u', $text, $lead);
+      preg_match('/\s*$/u', $text, $trail);
+      return ($lead[0] ?? '') . $translated . ($trail[0] ?? '');
+    };
+    foreach ($xpath->query('//body//text()[not(ancestor::script) and not(ancestor::style)]') as $node) {
+      $node->nodeValue = $translate($node->nodeValue);
+    }
+    foreach ($xpath->query('//body//*[@aria-label or @title]') as $element) {
+      foreach (['aria-label', 'title'] as $attribute) {
+        if ($element->hasAttribute($attribute)) {
+          $element->setAttribute($attribute, $translate($element->getAttribute($attribute)));
+        }
+      }
+    }
+    return \Drupal\Component\Utility\Html::serialize($dom);
   }
 
   /**

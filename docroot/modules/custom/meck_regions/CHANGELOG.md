@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.21 – Dec. 18, 2026
+
+- County regions shown on a department site (footer menu, footer contact
+  and the like, sent as HTML) show their visible text in the visitor's
+  language: in any language but the site's own, each text goes through t()
+  with the context "meck site text" (meck_canvas translates it with AI).
+  Links and markup are unchanged; in the site's own language the HTML is
+  shown as it is.
+
 ## 1.0.20 – Dec. 12, 2026
 
 - #991: a meta description for every page. When a page's summary is empty, or the same summary

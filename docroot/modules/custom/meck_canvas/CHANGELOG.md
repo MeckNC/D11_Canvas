@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.1 – Dec. 18, 2026
+
+- translate-site also translates any other text Drupal showed on a page in
+  one of the languages (not admin, edit or Canvas pages), such as text set
+  in a module's code ("Was this page helpful?").
+
 ## 0.15.0 – Dec. 18, 2026
 
 - Site text translation (src/SiteTranslate.php): everything around the
