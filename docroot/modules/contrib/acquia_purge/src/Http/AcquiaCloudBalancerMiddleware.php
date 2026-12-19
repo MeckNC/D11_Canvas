@@ -32,17 +32,17 @@ class AcquiaCloudBalancerMiddleware {
               throw new AcquiaCloudBalancerException($msg, $req, $rsp);
             };
 
-            // Flag up suspicious response types.
-            if ($status === 403) {
-              $e('Invalid response (403), please contact Acquia Support.');
-            }
-            elseif ($status == 405) {
-              $e('Invalid response (405), please contact Acquia Support.');
+            // Handle 421 with specific VCL guidance before other checks.
+            if ($status == 421) {
+              $e('Invalid response (421 Misdirected Request), check that your custom VCL ACL includes all application and web server EIPs.');
             }
 
             // Test response codes and reply messages per type of invalidation.
             if ($method == 'PURGE') {
               if (!in_array($status, [200, 404])) {
+                if ($status >= 400 && $status < 500) {
+                  $e("Invalid response ($status), please contact Acquia Support.");
+                }
                 $e('Invalid response (no 200/404), please contact Acquia Support.');
               }
             }
@@ -50,6 +50,9 @@ class AcquiaCloudBalancerMiddleware {
               $path = $req->getRequestTarget();
               $reply = $rsp->getReasonPhrase();
               if ($status !== 200) {
+                if ($status >= 400 && $status < 500) {
+                  $e("Invalid response ($status), please contact Acquia Support.");
+                }
                 $e('Invalid response (not 200), please contact Acquia Support.');
               }
               elseif (($path == '/site') && ($reply !== 'Site banned.')) {

@@ -16,3 +16,8 @@ services:
   acquia_optimize.api_client:
     class: Drupal\acquia_optimize\ApiClient
     factory: [ '@acquia_optimize.api_client_factory', 'create' ]
+  # Drupal 11.1 and later register hook classes on their own. This definition
+  # is what the #[LegacyHook] functions in acquia_optimize.module use on
+  # Drupal 10.
+  Drupal\acquia_optimize\Hook\AcquiaOptimizeHooks:
+    class: Drupal\acquia_optimize\Hook\AcquiaOptimizeHooks

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\acquia_optimize\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Tests\BrowserTestBase;
 
 /**
@@ -9,6 +11,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group acquia_optimize
  */
+#[Group('acquia_optimize')]
+#[RunTestsInSeparateProcesses]
 class CreatePageContentTest extends BrowserTestBase {
 
   /**

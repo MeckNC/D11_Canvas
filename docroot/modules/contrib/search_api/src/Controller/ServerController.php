@@ -39,7 +39,7 @@ class ServerController extends ControllerBase {
    *   The messenger.
    */
   public function getMessenger() {
-    return $this->messenger ?: \Drupal::service('messenger');
+    return $this->messenger ?: \Drupal::getContainer()->get('messenger');
   }
 
   /**

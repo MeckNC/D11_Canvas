@@ -2,18 +2,21 @@
 
 namespace Drupal\Tests\searchstax\Functional;
 
+use Drupal\searchstax\Plugin\search_api_attachments\SearchStaxExtractor;
 use Drupal\searchstax_test_mock_http\MockHttpTestTrait;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the functionality of our Search API Attachments plugin.
  *
  * @group searchstax
- *
- * @coversDefaultClass \Drupal\searchstax\Plugin\search_api_attachments\SearchStaxExtractor
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversClass(SearchStaxExtractor::class)]
 class AttachmentTextExtractionTest extends BrowserTestBase {
 
   use MockHttpTestTrait;

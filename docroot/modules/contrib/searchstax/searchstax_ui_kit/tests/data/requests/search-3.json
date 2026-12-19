@@ -1,0 +1,5 @@
+{
+    "method": "GET",
+    "uri": "https://searchcloud-2-us-east-1.searchstax.com/12345/test_app-123/emselect?fl=bar&q=foo&model=test1&language=en",
+    "auth_header": "Basic YXBwMTA4NDoxMjM0NTY="
+}

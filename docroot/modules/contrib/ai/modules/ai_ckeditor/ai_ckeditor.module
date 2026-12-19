@@ -73,5 +73,5 @@ function ai_ckeditor_form_alter(array &$form, FormStateInterface $form_state, st
  */
 #[LegacyHook]
 function ai_ckeditor_form_system_modules_uninstall_confirm_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
-  \Drupal::service(AiCKEditorHooks::class)->formSystemModulesUninstallConfirmFormAlter($form, $form_id, $form_state);
+  \Drupal::service(AiCKEditorHooks::class)->formSystemModulesUninstallConfirmFormAlter($form, $form_state, $form_id);
 }

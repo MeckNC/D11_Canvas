@@ -8,6 +8,7 @@ use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Item\Item;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class SerializationTest extends KernelTestBase {
 
   /**
@@ -65,7 +67,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that serialization of index entities doesn't lead to data loss.
    */
-  public function testIndexSerialization() {
+  public function testIndexSerialization(): void {
     $index = $this->index;
 
     // Make some changes to the index to ensure they're saved, too.
@@ -120,7 +122,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that serialization of server entities doesn't lead to data loss.
    */
-  public function testServerSerialization() {
+  public function testServerSerialization(): void {
     // As our test server, just use the one from the DB Defaults module.
     $path = __DIR__ . '/../../../../modules/search_api_db/search_api_db_defaults/config/optional/search_api.server.default_server.yml';
     $values = Yaml::decode(file_get_contents($path));
@@ -135,7 +137,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that serialization of search queries works correctly.
    */
-  public function testQuerySerialization() {
+  public function testQuerySerialization(): void {
     $query = $this->createTestQuery();
 
     $serialized = unserialize(serialize($query));
@@ -153,7 +155,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that cloning of search queries works correctly.
    */
-  public function testQueryCloning() {
+  public function testQueryCloning(): void {
     $query = $this->createTestQuery();
     // Since Drupal's DB layer sometimes has problems with side-effects of
     // __toString(), we here try to make sure this won't happen to us.
@@ -187,7 +189,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that serialization of search results works correctly.
    */
-  public function testResultSerialization() {
+  public function testResultSerialization(): void {
     $item = $this->createTestItem();
     $results = $this->createTestQuery()->getResults()
       ->setResultCount(3)
@@ -210,7 +212,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that serialization of items works correctly.
    */
-  public function testItemSerialization() {
+  public function testItemSerialization(): void {
     $item = $this->createTestItem();
 
     /** @var \Drupal\search_api\Query\ResultSetInterface $serialized */
@@ -225,7 +227,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that cloning of items works correctly.
    */
-  public function testItemCloning() {
+  public function testItemCloning(): void {
     $item = $this->createTestItem();
 
     $clone = clone $item;
@@ -248,7 +250,7 @@ class SerializationTest extends KernelTestBase {
   /**
    * Tests that serialization of fields works correctly.
    */
-  public function testFieldSerialization() {
+  public function testFieldSerialization(): void {
     $field = $this->createTestField('test', 'entity:entity:entity_test_mulrev_changed');
 
     $serialized = unserialize(serialize($field));

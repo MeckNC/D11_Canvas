@@ -6,4 +6,6 @@ include:
       - "/includes/include.drupalci.variables.yml"
       - "/includes/include.drupalci.workflows.yml"
 variables:
-  _CSPELL_WORDS: 'webform'
+  _CSPELL_WORDS: "ajaxorg,noconflict,vardot,webform"
+  # Test against the next major (Drupal 12) development branch.
+  OPT_IN_TEST_NEXT_MAJOR: "1"

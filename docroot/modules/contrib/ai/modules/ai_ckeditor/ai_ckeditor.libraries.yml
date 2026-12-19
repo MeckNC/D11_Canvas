@@ -25,3 +25,7 @@ ai_ckeditor.dialog:
       css/status.css: {}
   js:
     js/ai_ckeditor.js: { preprocess: false, minified: true }
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once

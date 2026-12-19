@@ -6,8 +6,10 @@
  */
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\Entity\ConfigEntityTypeInterface;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -114,6 +116,8 @@ function entity_clone_entity_type_build(array &$entity_types) {
  *
  * @param \Drupal\Core\Entity\EntityInterface $entity
  *   The entity on which the linked operations will be performed.
+ * @param \Drupal\Core\Cache\CacheableMetadata|null $cacheability
+ *   The cacheability of the operations, passed since Drupal 11.3.
  *
  * @return array
  *   An operations array as returned by
@@ -121,7 +125,7 @@ function entity_clone_entity_type_build(array &$entity_types) {
  *
  * @see \Drupal\Core\Entity\EntityListBuilderInterface::getOperations()
  */
-function entity_clone_entity_operation(EntityInterface $entity) {
+function entity_clone_entity_operation(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
   if ($entity->hasLinkTemplate('clone-form') && $entity->access('clone') && !$entity->isNew()) {
     return [
       'clone' => [
@@ -167,6 +171,18 @@ function entity_clone_entity_access(EntityInterface $entity, $operation, Account
     return $access->addCacheableDependency($cache);
   }
 
+  // Deny access if the user cannot view the entity, as the clone form shows
+  // and copies its content. Config entities are left out, their "view" access
+  // has other meanings, such as block visibility.
+  if ($entity instanceof ContentEntityInterface) {
+    $access = _entity_clone_view_access($entity, $account);
+    $cache->addCacheableDependency($access);
+    $cache->addCacheableDependency($entity);
+    if (!$access->isAllowed()) {
+      return AccessResult::forbidden()->addCacheableDependency($cache);
+    }
+  }
+
   // Deny access if the user can clone but cannot create new entities of this
   // type. However, we have some exceptions in which the access control handler
   // doesn't have a say in things. In these cases, we go based on the clone
@@ -197,4 +213,26 @@ function entity_clone_entity_access(EntityInterface $entity, $operation, Account
   }
 
   return AccessResult::allowed()->addCacheableDependency($cache);
+}
+
+/**
+ * Checks view access to every translation of an entity, as all are cloned.
+ *
+ * Files are checked like a download, which honours private file access.
+ *
+ * @param \Drupal\Core\Entity\ContentEntityInterface $entity
+ *   The entity to check.
+ * @param \Drupal\Core\Session\AccountInterface|null $account
+ *   The user to check, defaults to the current user.
+ *
+ * @return \Drupal\Core\Access\AccessResultInterface
+ *   The access result.
+ */
+function _entity_clone_view_access(ContentEntityInterface $entity, ?AccountInterface $account = NULL): AccessResultInterface {
+  $operation = $entity->getEntityTypeId() === 'file' ? 'download' : 'view';
+  $access = AccessResult::allowed();
+  foreach ($entity->getTranslationLanguages() as $langcode => $language) {
+    $access = $access->andIf($entity->getTranslation($langcode)->access($operation, $account, TRUE));
+  }
+  return $access;
 }

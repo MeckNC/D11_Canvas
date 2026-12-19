@@ -5,10 +5,10 @@ namespace Drupal\search_api\Form;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Messenger\MessengerInterface;
-use Drupal\search_api\Utility\IndexingBatchHelperInterface;
-use Drupal\search_api\SearchApiException;
 use Drupal\search_api\IndexInterface;
+use Drupal\search_api\SearchApiException;
 use Drupal\search_api\Task\IndexTaskManagerInterface;
+use Drupal\search_api\Utility\IndexingBatchHelperInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -54,7 +54,7 @@ class IndexStatusForm extends FormBase {
    *   The index task manager.
    */
   public function getIndexTaskManager() {
-    return $this->indexTaskManager ?: \Drupal::service('search_api.index_task_manager');
+    return $this->indexTaskManager ?: \Drupal::getContainer()->get('search_api.index_task_manager');
   }
 
   /**

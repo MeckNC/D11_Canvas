@@ -3,12 +3,16 @@
 namespace Drupal\Tests\crop\Kernel;
 
 use Drupal\crop\Entity\Crop;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the crop entity CRUD operations.
  *
  * @group crop
  */
+#[Group('crop')]
+#[RunTestsInSeparateProcesses]
 class CropCRUDTest extends CropUnitTestBase {
 
   /**
@@ -111,6 +115,35 @@ class CropCRUDTest extends CropUnitTestBase {
     $this->assertEquals($crop->uri->value, $loaded_crop->uri->value, 'Crop::findCrop() correctly loaded crop entity.');
     $this->assertNull(Crop::findCrop('public://nonexistent.png', $this->cropType->id()), 'Crop::findCrop() correctly handled nonexistent crop.');
     $this->assertNull(Crop::findCrop('public://nonexistent.png', 'nonexistent_crop'), 'Crop::findCrop() correctly handled nonexistent crop.');
+  }
+
+  /**
+   * Tests that saving without a new revision keeps the revision log message.
+   */
+  public function testRevisionLogIsKept(): void {
+    $file = $this->getTestFile();
+    $file->save();
+
+    /** @var \Drupal\crop\CropInterface $crop */
+    $crop = $this->cropStorage->create([
+      'type' => $this->cropType->id(),
+      'entity_id' => $file->id(),
+      'entity_type' => $file->getEntityTypeId(),
+      'x' => '100',
+      'y' => '150',
+      'width' => '200',
+      'height' => '250',
+      'revision_log' => 'Initial crop.',
+    ]);
+    $crop->save();
+
+    $crop = $this->cropStorage->loadUnchanged($crop->id());
+    $crop->setNewRevision(FALSE);
+    $crop->set('revision_log', NULL);
+    $crop->save();
+
+    $crop = $this->cropStorage->loadUnchanged($crop->id());
+    $this->assertSame('Initial crop.', $crop->get('revision_log')->value);
   }
 
   /**

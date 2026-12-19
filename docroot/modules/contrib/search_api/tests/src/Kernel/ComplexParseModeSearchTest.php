@@ -8,17 +8,19 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\IndexInterface;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests keyword searches with the Complex parse mode on the DB backend.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\parse_mode\Complex
  * @see \Drupal\search_api_db\Plugin\search_api\backend\Database
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ComplexParseModeSearchTest extends KernelTestBase {
 
   use ExampleContentTrait;
@@ -32,16 +34,6 @@ class ComplexParseModeSearchTest extends KernelTestBase {
    * The plugin ID of the parse mode being tested.
    */
   protected const PARSE_MODE_ID = 'complex';
-
-  /**
-   * Disable strict config schema checks for this test class.
-   *
-   * We do not touch index config anymore, but some shared fixtures may carry
-   * optional keys not covered by schema in older branches.
-   *
-   * @var bool
-   */
-  protected $strictConfigSchema = FALSE;
 
   /**
    * {@inheritdoc}
@@ -68,6 +60,11 @@ class ComplexParseModeSearchTest extends KernelTestBase {
    * {@inheritdoc}
    */
   public function setUp(): void {
+    // Unfortunately, we cannot just switch this in the declaration since the
+    // property has incompatible definitions in Drupal 11 and 12.
+    // @todo Move back to property once we depend on Drupal 12+.
+    $this->strictConfigSchema = FALSE;
+
     parent::setUp();
 
     $this->installSchema('search_api', ['search_api_item']);

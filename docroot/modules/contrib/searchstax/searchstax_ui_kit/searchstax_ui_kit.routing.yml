@@ -1,0 +1,68 @@
+searchstax_ui_kit.proxy_request:
+  path: '/searchstax-ui-kit/proxy-request/{searchstax_ui_kit_app}/{endpoint}'
+  defaults:
+    _controller: 'Drupal\searchstax_ui_kit\Controller\ProxyRequestController::proxyRequest'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: 'TRUE'
+
+searchstax_ui_kit.overview:
+  path: '/admin/config/search/searchstax-ui-kit'
+  defaults:
+    _title: 'SearchStax UI Kit'
+    _entity_list: 'searchstax_ui_kit_app'
+  requirements:
+    _permission: 'administer site configuration'
+
+entity.searchstax_ui_kit_app.add_form:
+  path: '/admin/config/search/searchstax-ui-kit/add-app'
+  defaults:
+    _entity_form: 'searchstax_ui_kit_app.default'
+  requirements:
+    _entity_create_access: 'searchstax_ui_kit_app'
+
+entity.searchstax_ui_kit_app.canonical:
+  path: '/admin/config/search/searchstax-ui-kit/app/{searchstax_ui_kit_app}'
+  defaults:
+    _controller: '\Drupal\searchstax_ui_kit\Controller\AppController::page'
+    _title_callback: '\Drupal\searchstax_ui_kit\Controller\AppController::pageTitle'
+  requirements:
+    _entity_access: 'searchstax_ui_kit_app.view'
+  options:
+    parameters:
+      searchstax_ui_kit_app:
+        with_config_overrides: TRUE
+
+entity.searchstax_ui_kit_app.edit_form:
+  path: '/admin/config/search/searchstax-ui-kit/app/{searchstax_ui_kit_app}/edit'
+  defaults:
+    _entity_form: 'searchstax_ui_kit_app.edit'
+  requirements:
+    _entity_access: 'searchstax_ui_kit_app.edit'
+
+entity.searchstax_ui_kit_app.delete_form:
+  path: '/admin/config/search/searchstax-ui-kit/app/{searchstax_ui_kit_app}/delete'
+  defaults:
+    _entity_form: 'searchstax_ui_kit_app.delete'
+  requirements:
+    _entity_access: 'searchstax_ui_kit_app.delete'
+  options:
+    parameters:
+      searchstax_ui_kit_app:
+        with_config_overrides: TRUE
+
+entity.searchstax_ui_kit_app.enable:
+  path: '/admin/config/search/searchstax-ui-kit/app/{searchstax_ui_kit_app}/enable'
+  defaults:
+    _controller: 'Drupal\searchstax_ui_kit\Controller\AppController::appBypassEnable'
+  requirements:
+    _entity_access: 'searchstax_ui_kit_app.enable'
+    _csrf_token: 'TRUE'
+
+entity.searchstax_ui_kit_app.disable:
+  path: '/admin/config/search/searchstax-ui-kit/app/{searchstax_ui_kit_app}/disable'
+  defaults:
+    _entity_form: 'searchstax_ui_kit_app.disable'
+  requirements:
+    _entity_access: 'searchstax_ui_kit_app.disable'

@@ -545,6 +545,11 @@ class FieldWidgetActionFormInputTest extends KernelTestBase {
    * editor's in-flight edits to the main textarea are not clobbered.
    */
   public function testSummaryPluginMergesOnlySummary(): void {
+    // Drupal 11.5 moved this field type and its config schema to the
+    // text_with_summary module.
+    if ($this->container->get('extension.list.module')->exists('text_with_summary')) {
+      $this->enableModules(['text_with_summary']);
+    }
     $this->createField('field_body', 'text_with_summary', 1);
     $node = Node::create([
       'type' => 'article',

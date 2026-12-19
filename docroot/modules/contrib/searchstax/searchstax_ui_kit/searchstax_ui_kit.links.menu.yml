@@ -1,0 +1,5 @@
+searchstax_ui_kit.overview:
+  title: SearchStax UI Kit
+  description: 'Set up links to SearchStax apps for use in SearchStax UI Kit pages.'
+  route_name: searchstax_ui_kit.overview
+  parent: system.admin_config_search

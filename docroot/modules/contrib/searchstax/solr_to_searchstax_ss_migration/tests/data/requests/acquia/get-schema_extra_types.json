@@ -1,4 +1,0 @@
-{
-    "method": "GET",
-    "uri": "https://example.prod.acquia.com/solr/abc-12345.prod.example/admin/file?file=schema_extra_types.xml&wt=json&json.nl=flat"
-}

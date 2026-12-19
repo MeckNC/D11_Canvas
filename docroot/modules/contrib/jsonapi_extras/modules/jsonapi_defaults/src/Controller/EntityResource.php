@@ -3,13 +3,13 @@
 namespace Drupal\jsonapi_defaults\Controller;
 
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
-use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\jsonapi\Controller\EntityResource as JsonApiEntityResource;
 use Drupal\jsonapi\Query\OffsetPage;
 use Drupal\jsonapi\Query\Sort;
 use Drupal\jsonapi\ResourceType\ResourceType;
 use Drupal\jsonapi_defaults\JsonapiDefaultsInterface;
 use Drupal\jsonapi_extras\Entity\JsonapiResourceConfig;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -27,9 +27,9 @@ class EntityResource extends JsonApiEntityResource {
   /**
    * The logger service.
    *
-   * @var \Drupal\Core\Logger\LoggerChannelInterface
+   * @var \Psr\Log\LoggerInterface
    */
-  protected LoggerChannelInterface $logger;
+  protected LoggerInterface $logger;
 
   /**
    * Sets the jsonapi defaults service.
@@ -65,7 +65,12 @@ class EntityResource extends JsonApiEntityResource {
       $resourceConfig = $this->jsonapiDefaults->getResourceConfigFromRequest($request);
     }
     catch (\LengthException $e) {
-      $this->logger->error($e);
+      // A field that can reference multiple bundles (e.g. a media
+      // reference field spanning several media types) has no single
+      // config to pull defaults from. This is expected, not a fault:
+      // fall back to core JSON:API behavior without logging it as an
+      // error. See https://www.drupal.org/project/jsonapi_extras/issues/3363302
+      $this->logger->notice('@message', ['@message' => $e->getMessage()]);
       $resourceConfig = NULL;
     }
 
@@ -133,12 +138,14 @@ class EntityResource extends JsonApiEntityResource {
    * {@inheritdoc}
    */
   public function getIncludes(Request $request, $data) {
-    if (!$request->get('_on_relationship')) {
+    if (!$request->attributes->get('_on_relationship')) {
       try {
         $resourceConfig = $this->jsonapiDefaults->getResourceConfigFromRequest($request);
       }
       catch (\LengthException $e) {
-        $this->logger->error($e);
+        // See the note in getJsonApiParams(): expected for fields that
+        // can reference multiple bundles, not an application error.
+        $this->logger->notice('@message', ['@message' => $e->getMessage()]);
         $resourceConfig = NULL;
       }
 

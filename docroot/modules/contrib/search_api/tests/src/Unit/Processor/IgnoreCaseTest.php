@@ -7,14 +7,17 @@ use Drupal\search_api\Item\Field;
 use Drupal\search_api\Plugin\search_api\processor\IgnoreCase;
 use Drupal\search_api\Query\Condition;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Ignore case" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\IgnoreCase
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class IgnoreCaseTest extends UnitTestCase {
 
   use ProcessorTestTrait;
@@ -38,7 +41,8 @@ class IgnoreCaseTest extends UnitTestCase {
    *
    * @dataProvider processDataProvider
    */
-  public function testProcess($passed_value, $expected_value) {
+  #[DataProvider('processDataProvider')]
+  public function testProcess($passed_value, $expected_value): void {
     $this->invokeMethod('process', [&$passed_value]);
     $this->assertEquals($passed_value, $expected_value);
   }
@@ -64,9 +68,9 @@ class IgnoreCaseTest extends UnitTestCase {
    *
    * @see https://www.drupal.org/project/search_api/issues/3212925
    */
-  public function testIsNullConditions() {
+  public function testIsNullConditions(): void {
     $this->setUpMockContainer();
-    $index = $this->createMock(IndexInterface::class);
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getFields')->willReturn([
       'field' => (new Field($index, 'field'))->setType('string'),
     ]);

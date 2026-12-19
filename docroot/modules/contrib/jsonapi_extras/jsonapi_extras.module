@@ -5,44 +5,48 @@
  * Module implementation file.
  */
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\jsonapi_extras\Hook\JsonapiExtrasHooks;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\field\FieldConfigInterface;
 
 /**
  * Implements hook_help().
  */
+#[LegacyHook]
 function jsonapi_extras_help($route_name, RouteMatchInterface $route_match) {
-  switch ($route_name) {
-    case 'entity.jsonapi_resource_config.collection':
-      $output = '';
-      $output .= '<p>' . t('The following table shows the list of JSON:API resource types available.') . '</p>';
-      $output .= '<p>' . t("Use the overwrite operation to overwrite a resource type's configuration. You can revert back to the default configuration using the revert operation.") . '</p>';
-      return $output;
-  }
+  return \Drupal::service(JsonapiExtrasHooks::class)->help($route_name, $route_match);
 }
 
 /**
  * Implements hook_theme().
  */
+#[LegacyHook]
 function jsonapi_extras_theme() {
-  return [
-    'expandable_rows_table' => [
-      'variables' => [
-        'header' => NULL,
-        'rows' => NULL,
-        'footer' => NULL,
-        'attributes' => [],
-        'caption' => NULL,
-        'colgroups' => [],
-        'sticky' => FALSE,
-        'responsive' => TRUE,
-        'empty' => '',
-      ],
-    ],
-  ];
+  return \Drupal::service(JsonapiExtrasHooks::class)->theme();
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for 'field_config'.
+ */
+function jsonapi_extras_field_config_insert(FieldConfigInterface $field_config) {
+  \Drupal::service('jsonapi_extras.field_config_synchronizer')
+    ->onFieldConfigInsert($field_config);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for 'field_config'.
+ */
+function jsonapi_extras_field_config_delete(FieldConfigInterface $field_config) {
+  \Drupal::service('jsonapi_extras.field_config_synchronizer')
+    ->onFieldConfigDelete($field_config);
 }
 
 /**
  * Prepares variables for expandable rows table template.
+ *
+ * Only used on Drupal versions before 11.2. Later versions use the 'initial
+ * preprocess' callback from the theme hook.
  *
  * @param array $variables
  *   An associative array containing:
@@ -50,5 +54,5 @@ function jsonapi_extras_theme() {
  *     rendered as a table.
  */
 function template_preprocess_expandable_rows_table(array &$variables) {
-  template_preprocess_table($variables);
+  \Drupal::service(JsonapiExtrasHooks::class)->preprocessExpandableRowsTable($variables);
 }

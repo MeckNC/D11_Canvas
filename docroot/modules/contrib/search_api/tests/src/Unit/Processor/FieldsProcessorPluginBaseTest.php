@@ -6,33 +6,33 @@ use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Plugin\search_api\data_type\value\TextToken;
 use Drupal\search_api\Plugin\search_api\data_type\value\TextValue;
+use Drupal\search_api\Processor\FieldsProcessorPluginBase;
 use Drupal\search_api\Query\Condition;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\MockObject\Stub;
 
 /**
  * Tests the base class for fields-based processors.
  *
- * @coversDefaultClass \Drupal\search_api\Processor\FieldsProcessorPluginBase
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversClass(FieldsProcessorPluginBase::class)]
 class FieldsProcessorPluginBaseTest extends UnitTestCase {
 
   use TestItemsTrait;
 
   /**
    * A search index mock to use in this test case.
-   *
-   * @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject
    */
-  protected $index;
+  protected IndexInterface&Stub $index;
 
   /**
    * The class under test.
-   *
-   * @var \Drupal\Tests\search_api\Unit\Processor\TestFieldsProcessorPlugin
    */
-  protected $processor;
+  protected TestFieldsProcessorPlugin $processor;
 
   /**
    * Creates a new processor object for use in the tests.
@@ -41,15 +41,11 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
     parent::setUp();
 
     $this->setUpMockContainer();
-    $this->index = $this->createMock(IndexInterface::class);
-    $this->index->expects($this->any())
-      ->method('status')
-      ->willReturn(TRUE);
+    $this->index = $this->createStub(IndexInterface::class);
+    $this->index->method('status')->willReturn(TRUE);
     $items = $this->getTestItem();
     $fields = $items[$this->itemIds[0]]->getFields();
-    $this->index->expects($this->any())
-      ->method('getFields')
-      ->willReturn($fields);
+    $this->index->method('getFields')->willReturn($fields);
 
     $this->processor = new TestFieldsProcessorPlugin(['#index' => $this->index], '', []);
   }
@@ -57,7 +53,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether the processor handles field changes correctly.
    */
-  public function testFieldRenaming() {
+  public function testFieldRenaming(): void {
     $configuration['fields'] = [
       'float_field',
       'float_field_2',
@@ -105,7 +101,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
    * added to the processor, without adding unsupported ones or keeping old ones
    * that were removed.
    */
-  public function testAllFields() {
+  public function testAllFields(): void {
     $configuration['all_fields'] = TRUE;
     $configuration['fields'] = [
       'float_field',
@@ -120,8 +116,8 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
 
     // Since it's not possible to override an already specified method on a mock
     // object, we need to create a new mock object for the index in this test.
-    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject $index */
-    $index = $this->createMock(IndexInterface::class);
+    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\Stub $index */
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getFields')->willReturn([
       'float_field' => (new Field($this->index, ''))->setType('float'),
       'float_field_2' => (new Field($this->index, ''))->setType('float'),
@@ -146,7 +142,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether the default implementation of testType() works correctly.
    */
-  public function testTestTypeDefault() {
+  public function testTestTypeDefault(): void {
     $items = $this->getTestItem();
     $this->processor->preprocessIndexItems($items);
     $this->assertFieldsProcessed($items, ['text_field', 'string_field']);
@@ -155,7 +151,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether overriding of testType() works correctly.
    */
-  public function testTestTypeOverride() {
+  public function testTestTypeOverride(): void {
     $override = function ($type) {
       return \Drupal::getContainer()
         ->get('search_api.data_type_helper')
@@ -171,7 +167,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether selecting fields works correctly.
    */
-  public function testTestField() {
+  public function testTestField(): void {
     // testType() shouldn't have any effect anymore when fields are configured.
     $override = function () {
       return FALSE;
@@ -188,8 +184,8 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether overriding of processFieldValue() works correctly.
    */
-  public function testProcessFieldValueOverride() {
-    $override = function (&$value, &$type) {
+  public function testProcessFieldValueOverride(): void {
+    $override = function (&$value, $type) {
       // Check whether the passed $type matches the one included in the value.
       if (str_contains($value, "{$type}_field")) {
         $value = "&$value";
@@ -208,7 +204,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether removing values in processFieldValue() works correctly.
    */
-  public function testProcessFieldRemoveValue() {
+  public function testProcessFieldRemoveValue(): void {
     $override = function (&$value) {
       if ($value != 'bar') {
         $value = "*$value";
@@ -239,7 +235,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether the processField() method operates correctly.
    */
-  public function testProcessFieldsTokenized() {
+  public function testProcessFieldsTokenized(): void {
     $override = function (&$value, $type) {
       switch ($type) {
         case 'integer':
@@ -394,7 +390,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether preprocessing of queries without search keys works correctly.
    */
-  public function testProcessKeysNoKeys() {
+  public function testProcessKeysNoKeys(): void {
     $query = \Drupal::getContainer()
       ->get('search_api.query_helper')
       ->createQuery($this->index);
@@ -407,7 +403,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether preprocessing of simple search keys works correctly.
    */
-  public function testProcessKeysSimple() {
+  public function testProcessKeysSimple(): void {
     $query = \Drupal::getContainer()
       ->get('search_api.query_helper')
       ->createQuery($this->index);
@@ -422,7 +418,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether preprocessing of complex search keys works correctly.
    */
-  public function testProcessKeysComplex() {
+  public function testProcessKeysComplex(): void {
     $query = \Drupal::getContainer()
       ->get('search_api.query_helper')
       ->createQuery($this->index);
@@ -456,7 +452,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether overriding of processKey() works correctly.
    */
-  public function testProcessKeyOverride() {
+  public function testProcessKeyOverride(): void {
     $override = function (&$value) {
       if ($value != 'baz') {
         $value = "&$value";
@@ -499,7 +495,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether preprocessing search conditions works correctly.
    */
-  public function testProcessConditions() {
+  public function testProcessConditions(): void {
     $query = \Drupal::getContainer()
       ->get('search_api.query_helper')
       ->createQuery($this->index);
@@ -536,7 +532,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether preprocessing nested search conditions works correctly.
    */
-  public function testProcessConditionsNestedConditions() {
+  public function testProcessConditionsNestedConditions(): void {
     $query = \Drupal::getContainer()
       ->get('search_api.query_helper')
       ->createQuery($this->index);
@@ -574,7 +570,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether overriding processConditionValue() works correctly.
    */
-  public function testProcessConditionValueOverride() {
+  public function testProcessConditionValueOverride(): void {
     $override = function (&$value) {
       if (isset($value)) {
         $value = '';
@@ -601,7 +597,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
   /**
    * Tests whether overriding processConditionValue() works correctly.
    */
-  public function testProcessConditionValueArrayHandling() {
+  public function testProcessConditionValueArrayHandling(): void {
     $override = function (&$value) {
       $length = strlen($value);
       if ($length == 2) {
@@ -647,7 +643,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
    * @return \Drupal\search_api\Item\ItemInterface[]
    *   An array containing one item.
    */
-  protected function getTestItem($types = NULL) {
+  protected function getTestItem(?array $types = NULL): array {
     if ($types === NULL) {
       $types = ['text', 'string', 'integer', 'float'];
     }
@@ -676,7 +672,7 @@ class FieldsProcessorPluginBaseTest extends UnitTestCase {
    * @param string $prefix
    *   (optional) The prefix that processed fields receive.
    */
-  protected function assertFieldsProcessed(array $items, array $processed_fields, $prefix = "*") {
+  protected function assertFieldsProcessed(array $items, array $processed_fields, string $prefix = '*'): void {
     $processed_fields = array_fill_keys($processed_fields, TRUE);
     foreach ($items as $item) {
       foreach ($item->getFields() as $field_id => $field) {

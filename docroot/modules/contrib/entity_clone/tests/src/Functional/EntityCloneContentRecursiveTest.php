@@ -2,7 +2,10 @@
 
 namespace Drupal\Tests\entity_clone\Functional;
 
+use Drupal\Core\Recipe\Recipe;
+use Drupal\Core\Recipe\RecipeRunner;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\Tests\node\Functional\NodeTestBase;
@@ -59,6 +62,12 @@ class EntityCloneContentRecursiveTest extends NodeTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+
+    // Since Drupal 11.4 the standard profile no longer ships the tags field,
+    // it comes with the article_tags recipe instead.
+    if (!FieldStorageConfig::loadByName('node', 'field_tags')) {
+      RecipeRunner::processRecipe(Recipe::createFromDirectory(DRUPAL_ROOT . '/core/recipes/article_tags'));
+    }
 
     $this->adminUser = $this->drupalCreateUser($this->permissions);
     $this->drupalLogin($this->adminUser);

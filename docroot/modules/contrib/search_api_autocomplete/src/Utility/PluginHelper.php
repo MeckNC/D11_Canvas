@@ -97,7 +97,7 @@ class PluginHelper implements PluginHelperInterface {
       try {
         $plugins[$plugin_id] = $this->createPlugin($search, $type, $plugin_id, $configuration);
       }
-      catch (SearchApiAutocompleteException $e) {
+      catch (SearchApiAutocompleteException) {
         // Ignore unknown plugins.
       }
     }

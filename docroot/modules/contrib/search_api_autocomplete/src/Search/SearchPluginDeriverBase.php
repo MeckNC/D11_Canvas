@@ -37,7 +37,7 @@ abstract class SearchPluginDeriverBase extends DeriverBase implements ContainerD
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, $base_plugin_id) {
+  public static function create(ContainerInterface $container, $base_plugin_id): static {
     $deriver = new static();
 
     $deriver->setEntityTypeManager($container->get('entity_type.manager'));
@@ -55,7 +55,7 @@ abstract class SearchPluginDeriverBase extends DeriverBase implements ContainerD
    *   (optional) If given, only reset the caches on derivers for the given base
    *   plugin ID.
    */
-  public static function resetStaticDerivativeCaches($base_plugin_id = NULL) {
+  public static function resetStaticDerivativeCaches($base_plugin_id = NULL): void {
     $instances = static::$instances;
     if ($base_plugin_id) {
       $instances = !empty($instances[$base_plugin_id]) ? $instances[$base_plugin_id] : [];
@@ -71,7 +71,7 @@ abstract class SearchPluginDeriverBase extends DeriverBase implements ContainerD
    * @return \Drupal\Core\Entity\EntityTypeManagerInterface
    *   The entity manager.
    */
-  public function getEntityTypeManager() {
+  public function getEntityTypeManager(): EntityTypeManagerInterface {
     return $this->entityTypeManager;
   }
 
@@ -83,7 +83,7 @@ abstract class SearchPluginDeriverBase extends DeriverBase implements ContainerD
    *
    * @return $this
    */
-  public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager) {
+  public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager): static {
     $this->entityTypeManager = $entity_type_manager;
     return $this;
   }

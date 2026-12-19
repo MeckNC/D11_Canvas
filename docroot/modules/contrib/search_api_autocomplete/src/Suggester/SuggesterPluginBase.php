@@ -35,7 +35,15 @@ abstract class SuggesterPluginBase extends PluginBase implements SuggesterInterf
   public function alterAutocompleteElement(array &$element) {}
 
   /**
-   * {@inheritdoc}
+   * Determines whether this plugin supports the given search.
+   *
+   * @param \Drupal\search_api_autocomplete\SearchInterface $search
+   *   The search in question.
+   *
+   * @return bool
+   *   TRUE if this plugin supports the given search, FALSE otherwise.
+   *
+   * @see SuggesterInterface::supportsSearch()
    */
   public static function supportsSearch(SearchInterface $search) {
     return TRUE;

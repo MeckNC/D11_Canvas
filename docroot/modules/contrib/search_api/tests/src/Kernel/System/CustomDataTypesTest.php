@@ -6,6 +6,7 @@ use Drupal\entity_test\Entity\EntityTestMulRevChanged;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class CustomDataTypesTest extends KernelTestBase {
 
   /**
@@ -109,7 +111,7 @@ class CustomDataTypesTest extends KernelTestBase {
   /**
    * Tests custom data types integration.
    */
-  public function testCustomDataTypes() {
+  public function testCustomDataTypes(): void {
     $original_value = $this->entities[1]->get('name')->getValue()[0]['value'];
     $original_type = $this->index->getField('name')->getType();
 

@@ -11,6 +11,7 @@ use Drupal\search_api_test\PluginTestTrait;
 use Drupal\Tests\searchstax\Functional\TestAssertionsTrait;
 use Drupal\Tests\searchstax\Functional\TestSolrConnectorTrait;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -22,6 +23,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class AutocompleteTest extends WebDriverTestBase {
 
   use PluginTestTrait;
@@ -146,7 +148,9 @@ class AutocompleteTest extends WebDriverTestBase {
     // At first, all SearchStax functionality is disabled so we're expecting no
     // tracking and regular Solr requests.
     // Search view request with empty keys:
-    $q = urlencode('*:*');
+    $local_params = str_replace('something', '[^&]+', urlencode('{something}'));
+    $space = '(\+|%20)';
+    $q = "($local_params)?$space*" . urlencode('*:*');
     $uri_regex_empty_keys = "#^select\\?(.+&)?q=$q#";
     $this->addExpectedSolrRequests($uri_regex_empty_keys);
     $view_request_empty_keys = $this->assertSearchViewTriggersSolrRequest(NULL, $uri_regex_empty_keys);

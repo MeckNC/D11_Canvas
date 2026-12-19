@@ -9,7 +9,7 @@ dependencies:
 type: module
 package: Testing
 
-# Information added by Drupal.org packaging script on 2026-07-22
-version: '8.x-1.12'
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '8.x-1.13'
 project: 'search_api_autocomplete'
-datestamp: 1784726904
+datestamp: 1796755566

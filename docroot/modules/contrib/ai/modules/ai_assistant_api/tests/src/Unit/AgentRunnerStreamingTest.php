@@ -19,11 +19,11 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 // If the optional ai_agents module is not loaded during standalone unit runs,
 // define the interface and wrapper stubs so instanceof and typing checks pass.
-// phpcs:disable Drupal.Classes.InterfaceName, Drupal.Classes.ClassFileName, Drupal.Commenting
+// phpcs:disable Drupal.Classes.ClassFileName, Drupal.Commenting
 if (!interface_exists(ConfigAiAgentInterface::class)) {
-  interface ConfigAiAgentInterfaceStub {
+  interface ConfigAiAgentStubInterface {
   }
-  class_alias(ConfigAiAgentInterfaceStub::class, ConfigAiAgentInterface::class);
+  class_alias(ConfigAiAgentStubInterface::class, ConfigAiAgentInterface::class);
 }
 
 if (!class_exists(AiAgentEntityWrapper::class)) {

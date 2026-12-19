@@ -3,25 +3,27 @@
 namespace Drupal\Tests\search_api\Unit;
 
 use Drupal\search_api\DataType\DataTypeInterface;
+use Drupal\search_api\DataType\DataTypePluginManager;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Item\Field;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests functionality of the field class.
  *
- * @coversDefaultClass \Drupal\search_api\Item\Field
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversMethod(Field::class, 'addValue')]
+#[CoversMethod(Field::class, 'setValues')]
 class ItemFieldTest extends UnitTestCase {
 
   /**
    * The field object being tested.
-   *
-   * @var \Drupal\search_api\Item\Field
    */
-  protected $field;
+  protected Field $field;
 
   /**
    * {@inheritdoc}
@@ -29,23 +31,16 @@ class ItemFieldTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $data_type = $this->createMock(DataTypeInterface::class);
-    $data_type->expects($this->any())
-      ->method('getValue')
+    $data_type = $this->createStub(DataTypeInterface::class);
+    $data_type->method('getValue')
       ->willReturnCallback(function ($v) {
         return "*$v";
       });
 
-    /** @var \Drupal\search_api\DataType\DataTypePluginManager|\PHPUnit\Framework\MockObject\MockObject $data_type_manager */
-    $data_type_manager = $this->getMockBuilder('Drupal\search_api\DataType\DataTypePluginManager')
-      ->disableOriginalConstructor()
-      ->getMock();
-    $data_type_manager->expects($this->any())
-      ->method('hasDefinition')
-      ->willReturn(TRUE);
-    $data_type_manager->expects($this->any())
-      ->method('createInstance')
-      ->willReturn($data_type);
+    /** @var DataTypePluginManager|\PHPUnit\Framework\MockObject\Stub\Stub $data_type_manager */
+    $data_type_manager = $this->createStub(DataTypePluginManager::class);
+    $data_type_manager->method('hasDefinition')->willReturn(TRUE);
+    $data_type_manager->method('createInstance')->willReturn($data_type);
 
     $index = new Index([], 'search_api_index');
 
@@ -56,10 +51,8 @@ class ItemFieldTest extends UnitTestCase {
 
   /**
    * Tests setting the Values.
-   *
-   * @covers ::setValues
    */
-  public function testSetValues() {
+  public function testSetValues(): void {
     $values = ['*foo', '*bar'];
     $this->field->setValues($values);
     $this->assertEquals($values, $this->field->getValues());
@@ -70,10 +63,8 @@ class ItemFieldTest extends UnitTestCase {
    *
    * Ensures that a string passed to addValue() is processed by the data type
    * plugin.
-   *
-   * @covers ::addValue
    */
-  public function testAddValue() {
+  public function testAddValue(): void {
     $this->field->setValues(['*foo']);
     $this->field->addValue('bar');
     $this->assertEquals(['*foo', '*bar'], $this->field->getValues());

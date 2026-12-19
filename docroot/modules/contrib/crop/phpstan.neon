@@ -1,0 +1,30 @@
+parameters:
+    level: 0
+    fileExtensions:
+        - php
+        - module
+        - inc
+        - install
+        - theme
+        - profile
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # new static() is a best practice in Drupal, so we cannot fix that.
+        - "#^Unsafe usage of new static#"
+        # Hook and PHPUnit attributes are used on every supported core version
+        # but only exist on the newer ones. PHP ignores an attribute whose class
+        # is missing.
+        - identifier: attribute.notFound
+        # CropEffect takes the crop and crop type storages as constructor
+        # arguments. Changing that would break classes that extend it.
+        - identifier: drupal.entityStorageDirectInjection
+          path: src/Plugin/ImageEffect/CropEffect.php
+        - identifier: drupal.entityStoragePropertyAssignment
+          path: src/Plugin/ImageEffect/CropEffect.php
+        # The entity storage is a constructor argument of the parent class.
+        - identifier: drupal.entityStorageDirectInjection
+          path: src/CropTypeListBuilder.php
+        # The storages are protected properties that test classes extending
+        # this base class use.
+        - identifier: drupal.entityStoragePropertyAssignment
+          path: tests/src/Kernel/CropUnitTestBase.php

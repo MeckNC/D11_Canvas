@@ -573,6 +573,9 @@ class AiProviderConfiguration extends FormElementBase {
           '#required' => $definition['required'] ?? FALSE,
           '#value' => $field_value,
         ];
+        if (($definition['type'] ?? '') === 'float') {
+          $container[$key]['#step'] = 'any';
+        }
 
         // Set description and description_display if description exists.
         if (!empty($description)) {
@@ -698,7 +701,7 @@ class AiProviderConfiguration extends FormElementBase {
 
     return match ($definition['type'] ?? 'string') {
       'boolean' => 'checkbox',
-      'int', 'float' => 'textfield',
+      'int', 'integer', 'float' => 'number',
       'string_long' => 'textarea',
       'string' => 'textfield',
       default => 'textfield',

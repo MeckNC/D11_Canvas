@@ -5,14 +5,17 @@ namespace Drupal\Tests\search_api\Unit\Processor;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Plugin\search_api\processor\Stopwords;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Stopwords" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\Stopwords
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class StopwordsTest extends UnitTestCase {
 
   use ProcessorTestTrait, TestItemsTrait;
@@ -38,7 +41,8 @@ class StopwordsTest extends UnitTestCase {
    *
    * @dataProvider processDataProvider
    */
-  public function testProcess($passed_value, $expected_value, array $stopwords) {
+  #[DataProvider('processDataProvider')]
+  public function testProcess($passed_value, $expected_value, array $stopwords): void {
     $this->processor->setConfiguration(['stopwords' => $stopwords]);
     $this->invokeMethod('process', [&$passed_value]);
     $this->assertEquals($expected_value, $passed_value);
@@ -94,10 +98,9 @@ class StopwordsTest extends UnitTestCase {
   /**
    * Tests the processor's preprocessSearchQuery() method.
    */
-  public function testPreprocessSearchQuery() {
-    $index = $this->createMock(IndexInterface::class);
-    $index->expects($this->any())
-      ->method('status')
+  public function testPreprocessSearchQuery(): void {
+    $index = $this->createStub(IndexInterface::class);
+    $index->method('status')
       ->willReturn(TRUE);
     /** @var \Drupal\search_api\IndexInterface $index */
 

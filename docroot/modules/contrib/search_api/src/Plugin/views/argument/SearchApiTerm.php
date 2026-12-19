@@ -52,7 +52,7 @@ class SearchApiTerm extends SearchApiStandard {
    *   The entity repository.
    */
   public function getEntityRepository() {
-    return $this->entityRepository ?: \Drupal::service('entity.repository');
+    return $this->entityRepository ?: \Drupal::getContainer()->get('entity.repository');
   }
 
   /**

@@ -4,9 +4,10 @@ namespace Drupal\Tests\search_api\Kernel\Server;
 
 use Drupal\Core\Config\Entity\ConfigEntityStorage;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\search_api\ServerInterface;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\search_api\ServerInterface;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ServerStorageTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -49,7 +51,7 @@ class ServerStorageTest extends KernelTestBase {
   /**
    * Tests all CRUD operations as a queue of operations.
    */
-  public function testServerCrud() {
+  public function testServerCrud(): void {
     $this->assertInstanceOf(ConfigEntityStorage::class, $this->entityTypeManager->getStorage('search_api_server'), 'The Search API Server storage controller is loaded.');
 
     $server = $this->serverCreate();

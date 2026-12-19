@@ -7,25 +7,28 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
+use Drupal\search_api\Plugin\search_api\processor\NumberFieldBoost;
 use Drupal\search_api\Query\Query;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSetInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Number field boost" processor.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\NumberFieldBoost
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(NumberFieldBoost::class)]
 class NumberFieldBoostTest extends ProcessorTestBase {
 
   /**
    * The processor used for this test.
    *
-   * @var \Drupal\search_api\Plugin\search_api\processor\NumberFieldBoost
+   * @var NumberFieldBoost
    */
   protected $processor;
 
@@ -139,7 +142,7 @@ class NumberFieldBoostTest extends ProcessorTestBase {
    *
    * @throws \Drupal\search_api\SearchApiException
    */
-  public function testNumberFieldBoost() {
+  public function testNumberFieldBoost(): void {
     $this->indexItems();
 
     $this->assertArrayHasKey('number_field_boost', $this->index->getProcessors(), 'Number field boost processor is added.');

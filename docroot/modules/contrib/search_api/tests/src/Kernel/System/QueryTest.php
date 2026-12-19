@@ -6,10 +6,14 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Query\ConditionGroup;
 use Drupal\search_api\Query\Query;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -18,6 +22,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(Query::class)]
 class QueryTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -37,10 +43,8 @@ class QueryTest extends KernelTestBase {
 
   /**
    * The search index used for testing.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * {@inheritdoc}
@@ -93,7 +97,8 @@ class QueryTest extends KernelTestBase {
    *
    * @dataProvider processingLevelTestDataProvider
    */
-  public function testProcessingLevel($level, $hooks_and_processors_invoked = TRUE) {
+  #[DataProvider('processingLevelTestDataProvider')]
+  public function testProcessingLevel(int $level, bool $hooks_and_processors_invoked = TRUE): void {
     /** @var \Drupal\search_api\Processor\ProcessorInterface $processor */
     $processor = $this->container->get('plugin.manager.search_api.processor')
       ->createInstance('search_api_test', ['#index' => $this->index]);
@@ -142,7 +147,7 @@ class QueryTest extends KernelTestBase {
    *   Arrays of method arguments for the
    *   \Drupal\Tests\search_api\Kernel\QueryTest::testProcessingLevel() method.
    */
-  public static function processingLevelTestDataProvider() {
+  public static function processingLevelTestDataProvider(): array {
     return [
       'none' => [QueryInterface::PROCESSING_NONE, FALSE],
       'basic' => [QueryInterface::PROCESSING_BASIC],
@@ -153,7 +158,7 @@ class QueryTest extends KernelTestBase {
   /**
    * Tests that queries can be cloned.
    */
-  public function testQueryCloning() {
+  public function testQueryCloning(): void {
     $query = $this->index->query();
     $this->assertEquals(0, $query->getResults()->getResultCount());
     $cloned_query = clone $query;
@@ -165,7 +170,7 @@ class QueryTest extends KernelTestBase {
   /**
    * Tests that serialization of queries works correctly.
    */
-  public function testQuerySerialization() {
+  public function testQuerySerialization(): void {
     $query = Query::create($this->index);
     $tags = ['tag1', 'tag2'];
     $query->keys('foo bar')
@@ -189,7 +194,7 @@ class QueryTest extends KernelTestBase {
   /**
    * Tests that the results cache works correctly.
    */
-  public function testResultsCache() {
+  public function testResultsCache(): void {
     /** @var \Drupal\search_api\Query\QueryInterface[] $results */
     $results = [];
     $search_ids = ['foo', 'bar'];
@@ -216,7 +221,7 @@ class QueryTest extends KernelTestBase {
   /**
    * Tests whether the display plugin integration works correctly.
    */
-  public function testDisplayPluginIntegration() {
+  public function testDisplayPluginIntegration(): void {
     $query = $this->index->query();
     $this->assertNull($query->getSearchId(FALSE));
     $this->assertSame('search_1', $query->getSearchId());
@@ -230,7 +235,7 @@ class QueryTest extends KernelTestBase {
   /**
    * Tests the getOriginalQuery() method.
    */
-  public function testGetOriginalQuery() {
+  public function testGetOriginalQuery(): void {
     $this->getCalledMethods('backend');
 
     $query = $this->index->query()
@@ -259,8 +264,6 @@ class QueryTest extends KernelTestBase {
 
   /**
    * Tests the ConditionGroup::isEmpty() method.
-   *
-   * @covers \Drupal\search_api\Query\ConditionGroup::isEmpty
    */
   public function testConditionGroupIsEmpty(): void {
     $condition_group = new ConditionGroup();

@@ -76,7 +76,7 @@ class PlatformBase extends PluginBase implements PlatformInterface {
    * {@inheritdoc}
    */
   public function getUrl() {
-    return Url::fromUri($this->getUrlPrefix() . $this->getValue() . $this->getUrlSuffix());
+    return Url::fromUri($this->getUrlPrefix() . ($this->value ?? '') . $this->getUrlSuffix());
   }
 
   /**

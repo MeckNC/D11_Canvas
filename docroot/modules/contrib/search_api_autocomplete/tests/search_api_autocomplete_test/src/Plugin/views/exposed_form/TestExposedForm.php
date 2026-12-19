@@ -2,10 +2,8 @@
 
 namespace Drupal\search_api_autocomplete_test\Plugin\views\exposed_form;
 
-use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
-use Drupal\Core\Render\Element\RenderElement;
 use Drupal\Core\Render\Element\RenderElementBase;
 use Drupal\Core\Render\ElementInfoManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
@@ -90,14 +88,8 @@ class TestExposedForm extends Basic {
       // Workaround to add support for #group FAPI to all elements currently not
       // supported.
       if (!in_array('processGroup', array_column($element['#process'], 1))) {
-        $class = DeprecationHelper::backwardsCompatibleCall(
-          \Drupal::VERSION,
-          '10.3.0',
-          fn () => RenderElementBase::class,
-          fn () => RenderElement::class,
-        );
-        $element['#process'][] = [$class, 'processGroup'];
-        $element['#pre_render'][] = [$class, 'preRenderGroup'];
+        $element['#process'][] = [RenderElementBase::class, 'processGroup'];
+        $element['#pre_render'][] = [RenderElementBase::class, 'preRenderGroup'];
       }
     }
 

@@ -58,14 +58,14 @@ abstract class JsonApiExtrasFunctionalTestBase extends JsonApiFunctionalTestBase
     $config = \Drupal::configFactory()->getEditable('jsonapi_extras.settings');
     $config->set('path_prefix', 'api');
     $config->set('include_count', TRUE);
-    $config->save(TRUE);
+    $config->save();
     static::overrideResources();
     $this->resetAll();
     $role = $this->user->get('roles')[0]->entity;
-    $this->grantPermissions(
-        $role,
-        ['administer nodes', 'administer site configuration']
-    );
+    $this->grantPermissions($role, [
+      'administer nodes',
+      'administer json api extra configuration',
+    ]);
   }
 
   /**
@@ -73,7 +73,7 @@ abstract class JsonApiExtrasFunctionalTestBase extends JsonApiFunctionalTestBase
    *
    * Appends the 'application/vnd.api+json' if there's no Accept header.
    */
-  protected function drupalGet($path, array $options = [], array $headers = []) {
+  protected function drupalGet($path, array $options = [], array $headers = []): string {
     if (empty($headers['Accept']) && empty($headers['accept'])) {
       $headers['Accept'] = 'application/vnd.api+json';
     }

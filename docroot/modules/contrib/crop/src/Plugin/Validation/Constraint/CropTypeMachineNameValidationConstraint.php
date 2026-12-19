@@ -2,17 +2,18 @@
 
 namespace Drupal\crop\Plugin\Validation\Constraint;
 
-use Symfony\Component\Validator\Constraint;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Validation\Attribute\Constraint;
+use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 
 /**
  * Supports validating crop type machine name.
- *
- * @Constraint(
- *   id = "CropTypeMachineNameValidation",
- *   label = @Translation("Crop Type machine name", context = "Validation")
- * )
  */
-class CropTypeMachineNameValidationConstraint extends Constraint {
+#[Constraint(
+  id: 'CropTypeMachineNameValidation',
+  label: new TranslatableMarkup('Crop Type machine name', [], ['context' => 'Validation']),
+)]
+class CropTypeMachineNameValidationConstraint extends SymfonyConstraint {
 
   /**
    * The default violation message.

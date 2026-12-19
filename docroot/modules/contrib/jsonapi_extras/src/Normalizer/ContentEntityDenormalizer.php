@@ -5,6 +5,8 @@ namespace Drupal\jsonapi_extras\Normalizer;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\jsonapi\ResourceType\ResourceType;
+use Drupal\jsonapi_extras\ResourceType\ConfigurableResourceType;
+use Shaper\Util\Context;
 
 /**
  * Override ContentEntityNormalizer to prepare input.
@@ -86,13 +88,24 @@ class ContentEntityDenormalizer extends JsonApiNormalizerDecoratorBase {
       if (!$resource_type->isFieldEnabled($internal_name) && $uuid_key !== $internal_name) {
         continue;
       }
-      $enhancer = $resource_type->getFieldEnhancer($public_field_name, 'publicName');
+      $enhancer = $resource_type instanceof ConfigurableResourceType
+        ? $resource_type->getFieldEnhancer($public_field_name, 'publicName')
+        : NULL;
+      // Build the enhancer context once. Every enhancer implements
+      // ResourceFieldEnhancerInterface, whose transform() accepts an optional
+      // context, so it can be passed unconditionally. On denormalize the entity
+      // does not exist yet, so the field identity is provided explicitly.
+      $enhancer_context = new Context([
+        'entity_type' => $entity_type_id,
+        'bundle' => $resource_type->getBundle(),
+        'field_name' => $internal_name,
+      ]);
 
       if (isset($field_storage_definitions[$internal_name])) {
         $field_storage_definition = $field_storage_definitions[$internal_name];
         if ($field_storage_definition->getCardinality() === 1) {
           try {
-            $field_value = $enhancer ? $enhancer->transform($field_value) : $field_value;
+            $field_value = $enhancer ? $enhancer->transform($field_value, $enhancer_context) : $field_value;
           }
           catch (\TypeError $exception) {
             $field_value = NULL;
@@ -101,7 +114,9 @@ class ContentEntityDenormalizer extends JsonApiNormalizerDecoratorBase {
         elseif (is_array($field_value)) {
           foreach ($field_value as $key => $individual_field_value) {
             try {
-              $field_value[$key] = $enhancer ? $enhancer->transform($individual_field_value) : $individual_field_value;
+              $field_value[$key] = $enhancer
+                ? $enhancer->transform($individual_field_value, $enhancer_context)
+                : $individual_field_value;
             }
             catch (\TypeError $exception) {
               $field_value[$key] = NULL;

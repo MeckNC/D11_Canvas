@@ -1,0 +1,7 @@
+services:
+  _defaults:
+    autowire: true
+
+  # Hook classes. Drupal 11.1 and later register them on their own; these
+  # definitions are for the procedural hooks that earlier versions call.
+  Drupal\social_media_links_field\Hook\SocialMediaLinksFieldThemeHooks: ~

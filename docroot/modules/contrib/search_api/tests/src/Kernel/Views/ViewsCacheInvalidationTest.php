@@ -10,16 +10,17 @@ use Drupal\search_api\Entity\Index;
 use Drupal\Tests\search_api\Kernel\PostRequestIndexingTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\views\Tests\AssertViewsCacheTagsTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore angua littlebottom überwald
-
 /**
  * Tests that cached Search API views get invalidated at the right occasions.
  *
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ViewsCacheInvalidationTest extends KernelTestBase {
 
   use AssertViewsCacheTagsTrait;
@@ -183,7 +184,7 @@ class ViewsCacheInvalidationTest extends KernelTestBase {
   /**
    * Tests that a cached views query result is invalidated at the right moments.
    */
-  public function testQueryCacheInvalidation() {
+  public function testQueryCacheInvalidation(): void {
     // We are testing two variants of the view, one for users that have
     // permission to view unpublished entities, and one for users that do not.
     // Initially both variants should be uncached.

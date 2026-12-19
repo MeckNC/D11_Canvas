@@ -11,7 +11,7 @@ use Drupal\Core\Logger\LoggerChannelTrait;
  *
  * This asset file storage class implements a content-addressed file system
  * where each file is stored in a location like so:
- * public://asset_injector/[extension]/[name]-[md5].[extension]
+ * assets://asset_injector/[extension]/[name]-[hash].[extension]
  * Note that the name and extension-dir are redundant and purely for DX.
  *
  * Due to the nature of the config override system, the content of any asset
@@ -22,7 +22,7 @@ use Drupal\Core\Logger\LoggerChannelTrait;
  * with a file name that is unique by their content, and only deleted on cache
  * flush.
  *
- * @see asset_injector_page_attachments().
+ * @see \Drupal\asset_injector\Hook\AssetInjectorHooks::pageAttachments()
  * @package Drupal\asset_injector
  */
 final class AssetFileStorage {
@@ -32,53 +32,54 @@ final class AssetFileStorage {
   /**
    * Asset with file storage.
    *
-   * @var AssetInjectorInterface
+   * @var \Drupal\asset_injector\AssetInjectorInterface
    */
   protected $asset;
 
   /**
+   * The file system.
+   */
+  protected FileSystemInterface $fileSystem;
+
+  /**
    * AssetFileStorage constructor.
    *
-   * @param AssetInjectorInterface $asset
+   * @param \Drupal\asset_injector\AssetInjectorInterface $asset
    *   The asset.
+   * @param \Drupal\Core\File\FileSystemInterface|null $file_system
+   *   The file system. Defaults to the file_system service.
    */
-  public function __construct(AssetInjectorInterface $asset) {
+  public function __construct(AssetInjectorInterface $asset, ?FileSystemInterface $file_system = NULL) {
     $this->asset = $asset;
+    $this->fileSystem = $file_system ?? self::getFileSystemService();
   }
 
   /**
    * Get the URI where the assets will be stored.
    *
    * @return string
-   *   Internal URI using either public:// or assets:// stream wrapper.
-   *   assets:// was introduced in Drupal 10.1.0
-   *   @see https://www.drupal.org/node/3328126
+   *   Internal URI using the assets:// stream wrapper.
+   *
+   * @see https://www.drupal.org/node/3328126
    */
   public static function getDirectoryUri(): string {
-    $directory_uri = 'public://asset_injector';
-
-    if (version_compare(\Drupal::VERSION, '10.1', '>=')) {
-      $directory_uri = 'assets://asset_injector';
-    }
-
-    return $directory_uri;
+    return 'assets://asset_injector';
   }
 
   /**
    * Create file and return internal uri.
    *
    * @return string
-   *   Internal file URI using public:// stream wrapper.
+   *   Internal file URI using the assets:// stream wrapper.
    */
   public function createFile() {
-    $internal_uri = self::internalFileUri();
+    $internal_uri = $this->internalFileUri();
     if (!is_file($internal_uri)) {
       $directory = dirname($internal_uri);
-      $file_system = self::getFileSystemService();
 
       try {
-        $file_system->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
-        $file_system->saveData($this->asset->getCode(), $internal_uri, FileExists::Replace);
+        $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+        $this->fileSystem->saveData($this->asset->getCode(), $internal_uri, FileExists::Replace);
       }
       catch (\Throwable $e) {
         $this->getLogger('asset_injector')
@@ -98,34 +99,33 @@ final class AssetFileStorage {
    * overrides.
    */
   public function deleteFiles() {
-    $pattern = $this->internalFileUri(TRUE);
-    $paths = glob($pattern);
-    foreach ($paths as $path) {
-      self::getFileSystemService()->delete($path);
+    $directory = self::getDirectoryUri() . '/' . $this->asset->extension();
+    if (!is_dir($directory)) {
+      return;
+    }
+    // Match this asset's files exactly, so deleting "foo" leaves the files of
+    // an asset named "foo-bar" alone. The hash is 32 hex characters for both
+    // the current xxh128 names and older md5 ones.
+    $mask = sprintf('/^%s-[0-9a-f]{32}\.%s$/',
+      preg_quote($this->asset->id(), '/'),
+      preg_quote($this->asset->extension(), '/'),
+    );
+    foreach ($this->fileSystem->scanDirectory($directory, $mask, ['recurse' => FALSE]) as $file) {
+      $this->fileSystem->delete($file->uri);
     }
   }
 
   /**
-   * Create internal file URI or pattern.
-   *
-   * @param bool $pattern
-   *   Get Pattern instead of internal file URI.
+   * Create the internal file URI.
    *
    * @return string
    *   File uri.
    */
-  protected function internalFileUri($pattern = FALSE) {
+  protected function internalFileUri() {
     $name = $this->asset->id();
     $extension = $this->asset->extension();
-    $hash = $pattern ? '*' : md5($this->asset->getCode());
-    $all_assets_directory = self::getDirectoryUri();
-    if ($pattern) {
-      // glob() does not understand stream wrappers. Sigh.
-      $all_assets_directory = self::getFileSystemService()
-        ->realpath($all_assets_directory);
-    }
-    $internal_uri = "$all_assets_directory/$extension/$name-$hash.$extension";
-    return $internal_uri;
+    $hash = hash('xxh128', $this->asset->getCode());
+    return self::getDirectoryUri() . "/$extension/$name-$hash.$extension";
   }
 
   /**
@@ -141,11 +141,14 @@ final class AssetFileStorage {
   /**
    * Delete all asset files.
    *
-   * @see asset_injector_cache_flush()
+   * @param \Drupal\Core\File\FileSystemInterface|null $file_system
+   *   The file system. Defaults to the file_system service.
+   *
+   * @see \Drupal\asset_injector\Hook\AssetInjectorHooks::cacheFlush()
    */
-  public static function deleteAllFiles() {
+  public static function deleteAllFiles(?FileSystemInterface $file_system = NULL) {
     if (file_exists(self::getDirectoryUri())) {
-      self::getFileSystemService()->deleteRecursive(self::getDirectoryUri());
+      ($file_system ?? self::getFileSystemService())->deleteRecursive(self::getDirectoryUri());
     }
   }
 

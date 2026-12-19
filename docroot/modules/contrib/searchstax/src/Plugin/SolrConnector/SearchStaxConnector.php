@@ -15,6 +15,7 @@ use Drupal\search_api_solr\Plugin\SolrConnector\StandardSolrConnector;
 use Drupal\search_api_solr\SearchApiSolrException;
 use Solarium\Core\Client\Endpoint;
 use Solarium\Core\Client\Response;
+use Solarium\Core\Query\QueryInterface;
 use Solarium\Core\Query\Result\ResultInterface;
 use Solarium\Exception\HttpException;
 use Solarium\QueryType\Update\Query\Command\Add;
@@ -182,6 +183,7 @@ class SearchStaxConnector extends StandardSolrConnector {
       'update_token' => '',
       'autosuggest_endpoint' => '',
       'key_id' => '',
+      'suggest_build_use_autocomplete_endpoint' => FALSE,
     ] + parent::defaultConfiguration();
   }
 
@@ -292,6 +294,13 @@ class SearchStaxConnector extends StandardSolrConnector {
     $form['advanced']['solr_install_dir'] = [
       '#type' => 'value',
       '#value' => '',
+    ];
+
+    $form['workarounds']['suggest_build_use_autocomplete_endpoint'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Use <code>/autocomplete</code> endpoint to build suggester instead of <code>/suggest</code>'),
+      '#description' => $this->t('To support spellchecking and dictionary-based autocomplete suggestions, the Solr module builds a Solr-internal dictionary at regular intervals during Cron runs. However, the <code>/suggest</code> endpoint used for this is blocked on SearchStax servers leading to these requests failing and spellchecking/autocomplete not working. Enabling this option changes the requests to use the <code>/autocomplete</code> endpoint instead.'),
+      '#default_value' => !empty($this->configuration['suggest_build_use_autocomplete_endpoint']),
     ];
 
     return $form;
@@ -818,6 +827,24 @@ class SearchStaxConnector extends StandardSolrConnector {
     }
 
     return $last_result;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function execute(QueryInterface $query, ?Endpoint $endpoint = NULL) {
+    // If the "suggest_build_use_autocomplete_endpoint" option is enabled, send
+    // dictionary rebuild requests to the "/autocomplete" endpoint instead of
+    // "/suggest".
+    if (
+      !empty($this->configuration['suggest_build_use_autocomplete_endpoint'])
+      && $query->getHandler() === 'suggest'
+      && !empty($query->getParams()['suggest.buildAll'])
+    ) {
+      $query->setHandler('autocomplete');
+    }
+
+    return parent::execute($query, $endpoint);
   }
 
   /**

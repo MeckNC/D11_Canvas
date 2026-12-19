@@ -6,6 +6,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class IndexLoadItemsTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -63,7 +65,7 @@ class IndexLoadItemsTest extends KernelTestBase {
   /**
    * Verifies that missing items are correctly detected and removed.
    */
-  public function testMissingItems() {
+  public function testMissingItems(): void {
     $item_ids = [
       'search_api_test/1',
       'search_api_test/2',

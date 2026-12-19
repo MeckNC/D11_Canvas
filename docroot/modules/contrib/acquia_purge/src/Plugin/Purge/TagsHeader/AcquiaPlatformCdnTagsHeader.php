@@ -4,19 +4,19 @@ namespace Drupal\acquia_purge\Plugin\Purge\TagsHeader;
 
 use Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface;
 use Drupal\acquia_purge\AcquiaPlatformCdn\BackendFactory;
+use Drupal\purge\Attribute\PurgeTagsHeader;
 use Drupal\purge\Plugin\Purge\TagsHeader\TagsHeaderBase;
 use Drupal\purge\Plugin\Purge\TagsHeader\TagsHeaderInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Exports a tags header for the current Platform CDN backend.
- *
- * @PurgeTagsHeader(
- *   id = "acquiapurgecdntagsheader",
- *   header_name = "X-Acquia-Purge-Cdn-Unconfigured",
- *   dependent_purger_plugins = {"acquia_platform_cdn"},
- * )
  */
+#[PurgeTagsHeader(
+  id: 'acquiapurgecdntagsheader',
+  header_name: 'X-Acquia-Purge-Cdn-Unconfigured',
+  dependent_purger_plugins: ['acquia_platform_cdn'],
+)]
 class AcquiaPlatformCdnTagsHeader extends TagsHeaderBase implements TagsHeaderInterface {
 
   /**
@@ -58,6 +58,9 @@ class AcquiaPlatformCdnTagsHeader extends TagsHeaderBase implements TagsHeaderIn
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -80,6 +83,9 @@ class AcquiaPlatformCdnTagsHeader extends TagsHeaderBase implements TagsHeaderIn
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The header value.
    */
   public function getValue(array $tags) {
     if ($this->backendClass) {

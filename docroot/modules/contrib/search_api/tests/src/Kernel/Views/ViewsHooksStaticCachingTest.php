@@ -6,6 +6,8 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Event\MappingViewsFieldHandlersEvent;
 use Drupal\search_api\Event\MappingViewsHandlersEvent;
 use Drupal\search_api\Hook\SearchApiViewsHooks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -13,10 +15,10 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * Tests caching in the Views hooks class.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Hook\SearchApiViewsHooks
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(SearchApiViewsHooks::class)]
 class ViewsHooksStaticCachingTest extends KernelTestBase {
 
   /**
@@ -63,9 +65,6 @@ class ViewsHooksStaticCachingTest extends KernelTestBase {
 
   /**
    * Tests static caching for the handler mappings.
-   *
-   * @covers ::getHandlerMapping
-   * @covers ::getFieldHandlerMapping
    */
   public function testStaticCaching(): void {
     $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
@@ -74,7 +73,7 @@ class ViewsHooksStaticCachingTest extends KernelTestBase {
         $this->triggeredEvents[] = get_class($event);
       });
 
-    $hooks = \Drupal::service(SearchApiViewsHooks::class);
+    $hooks = \Drupal::getContainer()->get(SearchApiViewsHooks::class);
     /* @see SearchApiViewsHooks::$eventDispatcher */
     (new \ReflectionProperty(SearchApiViewsHooks::class, 'eventDispatcher'))
       ->setValue($hooks, $event_dispatcher);

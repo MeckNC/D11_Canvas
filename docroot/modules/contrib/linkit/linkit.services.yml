@@ -8,3 +8,7 @@ services:
     parent: default_plugin_manager
   linkit.suggestion_manager:
     class: Drupal\linkit\SuggestionManager
+
+  Drupal\linkit\Hook\LinkitHooks:
+    class: Drupal\linkit\Hook\LinkitHooks
+    autowire: true

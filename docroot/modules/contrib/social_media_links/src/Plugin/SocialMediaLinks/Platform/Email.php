@@ -3,24 +3,25 @@
 namespace Drupal\social_media_links\Plugin\SocialMediaLinks\Platform;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\social_media_links\Attribute\Platform;
 use Drupal\social_media_links\PlatformBase;
 
 /**
  * Provides 'email' platform.
- *
- * @Platform(
- *   id = "email",
- *   name = @Translation("E-Mail"),
- * )
  */
+#[Platform(
+  id: 'email',
+  name: new TranslatableMarkup('E-Mail'),
+)]
 class Email extends PlatformBase {
 
   /**
    * {@inheritdoc}
    */
   public function getUrl() {
-    return Url::fromUri('mailto:' . $this->getValue());
+    return Url::fromUri('mailto:' . ($this->value ?? ''));
   }
 
   /**

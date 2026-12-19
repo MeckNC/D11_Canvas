@@ -6,14 +6,14 @@ namespace Drupal\Tests\linkit\Kernel\Matchers;
 
 use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests user matcher.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class UserMatcherTest extends LinkitKernelTestBase {
 
   /**

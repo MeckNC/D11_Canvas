@@ -8,6 +8,8 @@ use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\search_api_autocomplete\Tests\TestsHelper;
 use Drupal\search_api_test\PluginTestTrait;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +17,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group search_api_autocomplete
  */
+#[Group('search_api_autocomplete')]
 #[RunTestsInSeparateProcesses]
 class DependencyRemovalTest extends KernelTestBase {
 
@@ -144,6 +147,7 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider searchPluginDependencyDataProvider
    */
+  #[DataProvider('searchPluginDependencyDataProvider')]
   public function testSearchPluginDependency($removable) {
     $dependency_key = $this->dependency->getConfigDependencyKey();
     $dependency_name = $this->dependency->getConfigDependencyName();
@@ -206,6 +210,7 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider suggesterDependencyDataProvider
    */
+  #[DataProvider('suggesterDependencyDataProvider')]
   public function testSuggesterDependency($removable, $second_suggester) {
     $dependency_key = $this->dependency->getConfigDependencyKey();
     $dependency_name = $this->dependency->getConfigDependencyName();

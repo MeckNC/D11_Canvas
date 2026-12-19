@@ -12,6 +12,8 @@ use Drupal\search_api\Entity\Index;
 use Drupal\Tests\search_api\Kernel\TestTimeService;
 use Drupal\views\Tests\AssertViewsCacheTagsTrait;
 use Drupal\views\ViewExecutable;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -20,6 +22,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ViewsDisplayCachingTest extends KernelTestBase {
 
   use AssertViewsCacheTagsTrait;
@@ -141,7 +144,8 @@ class ViewsDisplayCachingTest extends KernelTestBase {
    *
    * @dataProvider displayCacheabilityProvider
    */
-  public function testDisplayCacheability($display_id, array $expected_cache_tags, array $expected_cache_contexts, $expected_max_age, $expected_results_cache) {
+  #[DataProvider('displayCacheabilityProvider')]
+  public function testDisplayCacheability($display_id, array $expected_cache_tags, array $expected_cache_contexts, $expected_max_age, $expected_results_cache): void {
     $view = $this->getView('search_api_test_cache', $display_id);
 
     // Before the search is executed, the query should not be cached.

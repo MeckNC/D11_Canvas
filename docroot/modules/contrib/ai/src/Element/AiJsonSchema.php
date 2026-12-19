@@ -35,7 +35,7 @@ class AiJsonSchema extends FormElementBase {
     return [
       '#input' => TRUE,
       '#process' => [
-              [$class, 'processElement'],
+        [$class, 'processElement'],
       ],
       '#theme_wrappers' => ['form_element'],
     ];

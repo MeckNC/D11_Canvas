@@ -30,7 +30,13 @@ class ContentQuickScanController extends AcquiaOptimizeController {
   protected $renderer;
 
   /**
-   * {@inheritdoc}
+   * Instantiates a new instance of this class.
+   *
+   * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
+   *   The service container.
+   *
+   * @return static
+   *   A new instance of this class.
    */
   public static function create(ContainerInterface $container) {
     $instance = parent::create($container);

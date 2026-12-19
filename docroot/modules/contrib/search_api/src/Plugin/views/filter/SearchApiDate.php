@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Plugin\views\filter;
 
-use Drupal\views\Attribute\ViewsFilter;
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\Date;
 
 /**

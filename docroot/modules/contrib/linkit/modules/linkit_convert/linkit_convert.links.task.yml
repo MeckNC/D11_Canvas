@@ -1,0 +1,10 @@
+linkit_convert.convert_links:
+  route_name: linkit_convert.convert_links
+  base_route: linkit_convert.convert_links
+  title: 'Convert links'
+
+linkit_convert.settings:
+  route_name: linkit_convert.settings
+  base_route: linkit_convert.convert_links
+  title: 'Settings'
+  weight: 10

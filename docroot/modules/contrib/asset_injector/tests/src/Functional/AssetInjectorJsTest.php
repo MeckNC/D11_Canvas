@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\asset_injector\Functional;
 
+use Drupal\asset_injector\AssetInjectorManager;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Tests\BrowserTestBase;
 
@@ -9,9 +12,9 @@ use Drupal\Tests\BrowserTestBase;
  * Test JS Asset Injector.
  *
  * @package Drupal\Tests\asset_injector\Functional
- *
- * @group asset_injector
  */
+#[Group('asset_injector')]
+#[RunTestsInSeparateProcesses]
 class AssetInjectorJsTest extends BrowserTestBase {
 
   use StringTranslationTrait;
@@ -80,6 +83,17 @@ class AssetInjectorJsTest extends BrowserTestBase {
     $this->drupalGet('admin/config/development/asset-injector/js/add');
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains($this->t('Code'));
+
+    // Every remote Ace file is loaded with Sub-resource Integrity.
+    $ace_scripts = $this->getSession()
+      ->getPage()
+      ->findAll('css', 'script[src*="cdnjs.cloudflare.com/ajax/libs/ace/"]');
+    $this->assertCount(3, $ace_scripts);
+    foreach ($ace_scripts as $script) {
+      $this->assertStringStartsWith('sha512-', $script->getAttribute('integrity'));
+      $this->assertSame('anonymous', $script->getAttribute('crossorigin'));
+    }
+
     $this->submitForm([
       'label' => $this->t('Blocks'),
       'id' => $this->t('blocks'),
@@ -89,7 +103,8 @@ class AssetInjectorJsTest extends BrowserTestBase {
     $this->getSession()->getPage()->hasContent('asset_injector/js/blocks');
 
     /** @var \Drupal\asset_injector\Entity\AssetInjectorJs $asset */
-    foreach (asset_injector_get_assets(NULL, ['asset_injector_js']) as $asset) {
+    foreach (\Drupal::service(AssetInjectorManager::class)
+      ->getAssets(NULL, ['asset_injector_js']) as $asset) {
       $path = parse_url(\Drupal::service('file_url_generator')
         ->generateAbsoluteString($asset->internalFileUri()), PHP_URL_PATH);
       $path = str_replace(base_path(), '/', $path);

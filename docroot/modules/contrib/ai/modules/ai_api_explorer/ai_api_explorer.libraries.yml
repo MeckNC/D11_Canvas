@@ -8,6 +8,10 @@ stream:
   css:
     theme:
       css/stream.css: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once
 multiselect:
   js:
     js/multiple-select/multiple-select.js: { attributes: { type: module }}
@@ -15,3 +19,6 @@ multiselect:
   css:
     theme:
       css/multiple-select/multiple-select.css: {}
+  dependencies:
+    - core/jquery
+    - core/drupal

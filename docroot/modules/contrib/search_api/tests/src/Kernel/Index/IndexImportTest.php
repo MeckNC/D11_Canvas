@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Kernel\Index;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class IndexImportTest extends KernelTestBase {
 
   /**
@@ -58,7 +60,7 @@ class IndexImportTest extends KernelTestBase {
   /**
    * Tests processors are set after import.
    */
-  public function testIndexImport() {
+  public function testIndexImport(): void {
     // Check initial conditions.
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = $this->entityTypeManager->getStorage('search_api_index')->load('database_search_index');

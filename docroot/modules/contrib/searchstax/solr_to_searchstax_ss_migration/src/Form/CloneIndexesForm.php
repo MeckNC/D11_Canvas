@@ -130,7 +130,8 @@ class CloneIndexesForm extends FormBase implements TrustedCallbackInterface {
     foreach ($indexes as $index_id => $index) {
       $server_id = $index->getServerId();
       if (
-        !array_key_exists($server_id, $solr_servers_to_migrated)
+        !$server_id
+        || !array_key_exists($server_id, $solr_servers_to_migrated)
         || empty($servers[$server_id])
       ) {
         continue;

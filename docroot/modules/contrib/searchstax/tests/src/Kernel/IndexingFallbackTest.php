@@ -8,6 +8,10 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api_solr\Controller\SolrConfigSetController;
 use Drupal\search_api_solr\SearchApiSolrException;
 use Drupal\searchstax\Plugin\SolrConnector\SearchStaxConnector;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\MockObject\MockObject;
 use Solarium\Client as SolariumClient;
@@ -22,11 +26,12 @@ use Solarium\QueryType\Update\Result as UpdateResult;
 /**
  * Tests the fallback functionality for index requests with too many documents.
  *
- * @coversDefaultClass \Drupal\searchstax\Plugin\SolrConnector\SearchStaxConnector
- *
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversMethod(SearchStaxConnector::class, 'updateFallback')]
+#[AllowMockObjectsWithoutExpectations]
 class IndexingFallbackTest extends KernelTestBase {
 
   /**
@@ -102,10 +107,9 @@ class IndexingFallbackTest extends KernelTestBase {
    *   more than 0.1 MB, meaning that 99 documents can fit into a single update
    *   request before SearchStax's maximum request size is reached.
    *
-   * @covers ::updateFallback
-   *
    * @dataProvider updateFallbackTestDataProvider
    */
+  #[DataProvider('updateFallbackTestDataProvider')]
   public function testUpdateFallback(
     int $num_docs,
     array $expected_solr_requests,

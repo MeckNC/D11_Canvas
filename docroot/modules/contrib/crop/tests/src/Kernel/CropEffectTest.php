@@ -2,11 +2,16 @@
 
 namespace Drupal\Tests\crop\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
 /**
  * Tests the crop image effect.
  *
  * @group crop
  */
+#[Group('crop')]
+#[RunTestsInSeparateProcesses]
 class CropEffectTest extends CropUnitTestBase {
 
   /**
@@ -20,6 +25,9 @@ class CropEffectTest extends CropUnitTestBase {
    * Tests manual crop image effect.
    */
   public function testCropEffect() {
+    // The image factory reads the default toolkit from system.image.
+    $this->installConfig(['system']);
+
     // Create image to be cropped.
     $file = $this->getTestFile();
     $file->save();

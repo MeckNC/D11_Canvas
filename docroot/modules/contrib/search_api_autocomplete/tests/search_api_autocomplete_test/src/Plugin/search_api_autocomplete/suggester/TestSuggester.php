@@ -28,7 +28,7 @@ class TestSuggester extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public static function supportsSearch(SearchInterface $search) {
+  public static function supportsSearch(SearchInterface $search): bool {
     $key = 'search_api_test.suggester.method.' . __FUNCTION__;
     $override = \Drupal::state()->get($key);
     if ($override) {
@@ -40,7 +40,7 @@ class TestSuggester extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     $this->logMethodCall(__FUNCTION__, func_get_args());
     if ($override = $this->getMethodOverride(__FUNCTION__)) {
       return call_user_func($override, $this, $form, $form_state);
@@ -51,7 +51,7 @@ class TestSuggester extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function validateConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function validateConfigurationForm(array &$form, FormStateInterface $form_state): void {
     $this->logMethodCall(__FUNCTION__, func_get_args());
     if ($override = $this->getMethodOverride(__FUNCTION__)) {
       call_user_func($override, $this, $form, $form_state);
@@ -61,7 +61,7 @@ class TestSuggester extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
     $this->logMethodCall(__FUNCTION__, func_get_args());
     if ($override = $this->getMethodOverride(__FUNCTION__)) {
       call_user_func($override, $this, $form, $form_state);

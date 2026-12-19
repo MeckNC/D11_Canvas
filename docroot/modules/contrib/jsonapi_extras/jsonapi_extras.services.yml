@@ -3,7 +3,12 @@ services:
     public: false
     class: Drupal\jsonapi_extras\ResourceType\ConfigurableResourceTypeRepository
     decorates: jsonapi.resource_type.repository
-    parent: jsonapi.resource_type.repository
+    arguments:
+      - '@entity_type.manager'
+      - '@entity_type.bundle.info'
+      - '@entity_field.manager'
+      - '@cache.jsonapi_resource_types'
+      - '@event_dispatcher'
     calls:
       - [setEntityRepository, ['@entity.repository']]
       - [setEnhancerManager, ['@plugin.manager.resource_field_enhancer']]
@@ -78,3 +83,11 @@ services:
   logger.channel.jsonapi_extras:
     parent: logger.channel_base
     arguments: ['jsonapi_extras']
+
+  jsonapi_extras.field_config_synchronizer:
+    class: Drupal\jsonapi_extras\FieldConfigSynchronizer
+    arguments: ['@entity_type.manager']
+
+  Drupal\jsonapi_extras\Hook\JsonapiExtrasHooks:
+    class: Drupal\jsonapi_extras\Hook\JsonapiExtrasHooks
+    autowire: true

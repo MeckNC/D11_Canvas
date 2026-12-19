@@ -4,17 +4,20 @@ namespace Drupal\Tests\search_api_db\Functional\Update;
 
 use Drupal\FunctionalTests\Update\UpdatePathTestBase;
 use Drupal\Tests\search_api_db\DatabaseTestsTrait;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests whether search_api_db_update_8102() works correctly.
  *
- * @group search_api
- * @group legacy
- *
  * @see https://www.drupal.org/node/2884451
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[IgnoreDeprecations]
 class SearchApiDbUpdate8102Test extends UpdatePathTestBase {
 
   use DatabaseTestsTrait;
@@ -44,7 +47,7 @@ class SearchApiDbUpdate8102Test extends UpdatePathTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function setDatabaseDumpFiles() {
+  protected function setDatabaseDumpFiles(): void {
     $core_dump_file = glob(DRUPAL_ROOT . '/core/modules/system/tests/fixtures/update/drupal-*.bare.standard.php.gz')[0];
     $this->databaseDumpFiles = [
       $core_dump_file,
@@ -58,7 +61,7 @@ class SearchApiDbUpdate8102Test extends UpdatePathTestBase {
    *
    * @see https://www.drupal.org/node/2884451
    */
-  public function testUpdate8102() {
+  public function testUpdate8102(): void {
     $this->assertNotHasPrimaryKey('search_api_db_index_1');
     $this->assertHasPrimaryKey('search_api_db_index_2');
 

@@ -197,6 +197,16 @@ class RuleBaseTranslationStub implements TranslationInterface {
     return strtr($template, $args);
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function selectPluralForm(int|float $count, string $string, ?string $langcode = NULL): string {
+    // Drupal 11.5 adds this method to the interface. The plural forms are
+    // joined with the PoItem::DELIMITER character.
+    $forms = explode("\03", $string);
+    return $count == 1 ? $forms[0] : ($forms[1] ?? $forms[0]);
+  }
+
 }
 
 /**

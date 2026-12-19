@@ -1,0 +1,19 @@
+linkit_convert.settings:
+  type: config_object
+  label: 'Linkit link converter settings'
+  mapping:
+    convert_on_save:
+      type: boolean
+      label: 'Convert links when content is saved'
+    ignore_selector:
+      type: string
+      label: 'Ignore links matching this CSS selector'
+    local_urls:
+      type: sequence
+      label: 'Additional URLs of this site'
+      sequence:
+        type: string
+        label: 'URL'
+    redirects:
+      type: boolean
+      label: 'Follow redirects'

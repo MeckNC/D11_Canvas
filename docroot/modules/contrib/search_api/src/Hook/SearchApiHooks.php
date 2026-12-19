@@ -387,6 +387,7 @@ class SearchApiHooks {
     return [
       'search_api_admin_fields_table' => [
         'render element' => 'element',
+        'initial preprocess' => SearchApiThemeHooks::class . ':preprocessSearchApiAdminFieldsTable',
       ],
       'search_api_admin_data_type_table' => [
         'variables' => [
@@ -394,6 +395,7 @@ class SearchApiHooks {
           'fallback_mapping' => [],
           'table' => NULL,
         ],
+        'initial preprocess' => SearchApiThemeHooks::class . ':preprocessSearchApiAdminDataTypeTable',
       ],
       'search_api_form_item_list' => [
         'render element' => 'element',
@@ -404,6 +406,7 @@ class SearchApiHooks {
           'server_info_table' => NULL,
           'description' => NULL,
         ],
+        'initial preprocess' => SearchApiThemeHooks::class . ':preprocessSearchApiServer',
       ],
       'search_api_index' => [
         'variables' => [
@@ -414,6 +417,7 @@ class SearchApiHooks {
           'description' => NULL,
           'table' => NULL,
         ],
+        'initial preprocess' => SearchApiThemeHooks::class . ':preprocessSearchApiIndex',
       ],
       'search_api_excerpt' => [
         'variables' => [

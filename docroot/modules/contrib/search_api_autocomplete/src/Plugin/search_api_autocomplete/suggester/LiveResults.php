@@ -22,6 +22,7 @@ use Drupal\search_api_autocomplete\Attribute\SearchApiAutocompleteSuggester;
 use Drupal\search_api_autocomplete\SearchApiAutocompleteException;
 use Drupal\search_api_autocomplete\Suggester\SuggesterPluginBase;
 use Drupal\search_api_autocomplete\Suggestion\SuggestionFactory;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -54,7 +55,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     /** @var static $plugin */
     $plugin = parent::create($container, $configuration, $plugin_id, $plugin_definition);
 
@@ -71,8 +72,8 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
    * @return \Drupal\Core\Entity\EntityTypeManagerInterface
    *   The entity type manager.
    */
-  public function getEntityTypeManager() {
-    return $this->entityTypeManager ?: \Drupal::service('entity_type.manager');
+  public function getEntityTypeManager(): EntityTypeManagerInterface {
+    return $this->entityTypeManager ?: \Drupal::entityTypeManager();
   }
 
   /**
@@ -83,7 +84,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
    *
    * @return $this
    */
-  public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager) {
+  public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager): static {
     $this->entityTypeManager = $entity_type_manager;
     return $this;
   }
@@ -95,7 +96,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
    *   The Search API processor plugin manager.
    */
   public function getProcessorPluginManager(): ProcessorPluginManager {
-    return $this->processorPluginManager ?: \Drupal::service('plugin.manager.search_api.processor');
+    return $this->processorPluginManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.processor');
   }
 
   /**
@@ -117,14 +118,14 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
    * @return \Psr\Log\LoggerInterface
    *   The logger.
    */
-  public function getLogger() {
-    return $this->logger ?: \Drupal::service('logger.channel.search_api_autocomplete');
+  public function getLogger(): LoggerInterface {
+    return $this->logger ?: \Drupal::logger('search_api_autocomplete');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
+  public function defaultConfiguration(): array {
     return [
       'fields' => [],
       'highlight' => [
@@ -139,7 +140,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     $form['#attached']['library'][] = 'search_api/drupal.search_api.admin_css';
 
     // Let the user select the fulltext fields to use for the searches.
@@ -217,7 +218,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
         ->createInstance('highlight')
         ->label();
     }
-    catch (PluginException $e) {
+    catch (PluginException) {
       // Ignore – really not that important.
     }
     $form['highlight'] = [
@@ -267,7 +268,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
     try {
       return $this->getSearch()->getIndex()->isValidProcessor('highlight');
     }
-    catch (SearchApiAutocompleteException $e) {
+    catch (SearchApiAutocompleteException) {
       return FALSE;
     }
   }
@@ -287,7 +288,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
     $values = $form_state->getValues();
     // Change the "fields" option to an array of just the selected fields.
     $values['fields'] = array_keys(array_filter($values['fields']));
@@ -299,7 +300,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function getAutocompleteSuggestions(QueryInterface $query, $incomplete_key, $user_input) {
+  public function getAutocompleteSuggestions(QueryInterface $query, $incomplete_key, $user_input): array {
     $fulltext_fields = $this->configuration['fields'];
     $index = $query->getIndex();
     if ($fulltext_fields) {
@@ -323,7 +324,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
     try {
       $results = $query->execute();
     }
-    catch (SearchApiException $e) {
+    catch (SearchApiException) {
       // If the query fails, there's nothing we can do about that.
       return [];
     }
@@ -370,7 +371,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
       try {
         $datasource = $item->getDatasource();
       }
-      catch (SearchApiException $e) {
+      catch (SearchApiException) {
         // This should almost never happen, but theoretically it could, so we
         // just skip the item if this happens.
         continue;
@@ -455,7 +456,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function calculateDependencies() {
+  public function calculateDependencies(): array {
     $this->dependencies = parent::calculateDependencies();
 
     $index = $this->getSearch()->getIndex();
@@ -494,7 +495,7 @@ class LiveResults extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function onDependencyRemoval(array $dependencies) {
+  public function onDependencyRemoval(array $dependencies): bool {
     // All dependencies of this suggester are entity view modes, so we go
     // through all of the view modes set for specific bundles and remove all
     // those which have been removed (setting them back to "Use only label").

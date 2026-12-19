@@ -86,11 +86,35 @@ function _searchstax_update_test_install_modules(array $modules): void {
     ->fetchField();
   $extensions = unserialize($extensions);
   $extensions['module'] += array_fill_keys($modules, 0);
+  // Uninstall the Core Search modules in case they were part of the Core dump.
+  unset(
+    $extensions['module']['search'],
+    $extensions['module']['search_help'],
+    $extensions['module']['search_node'],
+    $extensions['module']['search_user'],
+  );
   $connection->update('config')
     ->fields([
       'data' => serialize($extensions),
     ])
     ->condition('collection', '')
     ->condition('name', 'core.extension')
+    ->execute();
+
+  // Remove config objects dependent on Core Search modules.
+  $connection->delete('config')
+    ->condition('collection', '')
+    ->condition(
+      $connection->condition('OR')
+        ->condition('name', 'block.block.%search%', 'LIKE')
+        ->condition('name', 'search.%', 'LIKE')
+    )
+    ->execute();
+
+  // Delete all user entity view displays to avoid them triggering deprecation
+  // warnings for the "member_for" field.
+  $connection->delete('config')
+    ->condition('collection', '')
+    ->condition('name', 'core.entity_view_display.user.user.%', 'LIKE')
     ->execute();
 }

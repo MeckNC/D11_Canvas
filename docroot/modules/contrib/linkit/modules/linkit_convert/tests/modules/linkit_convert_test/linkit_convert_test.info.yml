@@ -1,0 +1,10 @@
+name: 'Linkit link converter test'
+type: module
+description: 'Support module for the Linkit link converter tests.'
+package: Testing
+core_version_requirement: '^11.4 || ^12'
+
+# Information added by Drupal.org packaging script on 2026-12-18
+version: '7.1.0'
+project: 'linkit'
+datestamp: 1797631835

@@ -108,8 +108,8 @@ class JsonapiResourceConfigForm extends EntityForm {
     // Disable caching on this form.
     $form_state->setCached(FALSE);
 
-    $entity_type_id = $this->request->get('entity_type_id');
-    $bundle = $this->request->get('bundle');
+    $entity_type_id = $this->request->attributes->get('entity_type_id');
+    $bundle = $this->request->attributes->get('bundle');
 
     /** @var \Drupal\jsonapi_extras\Entity\JsonapiResourceConfig $entity */
     $entity = $this->getEntity();
@@ -151,11 +151,6 @@ class JsonapiResourceConfigForm extends EntityForm {
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {
-    if (!method_exists($this->typedConfigManager, 'createFromNameAndData')) {
-      // Versions of Drupal before 8.4 have poor support for constraints. In
-      // those scenarios we don't validate the form submission.
-      return;
-    }
     $typed_config = $this->typedConfigManager
       ->createFromNameAndData($this->entity->id(), $this->entity->toArray());
     $constraints = $typed_config->validate();
@@ -187,6 +182,7 @@ class JsonapiResourceConfigForm extends EntityForm {
         ]));
     }
     $form_state->setRedirectUrl($resource_config->toUrl('collection'));
+    return $status;
   }
 
   /**
@@ -208,6 +204,11 @@ class JsonapiResourceConfigForm extends EntityForm {
     $entity_type = $this->entityTypeManager->getDefinition($entity_type_id);
     $bundle = $resource_type->getBundle();
     $field_names = $this->getAllFieldNames($entity_type, $bundle);
+    // Only fieldable entity types have field definitions; config entity
+    // resource types do not, and getFieldDefinitions() would throw for them.
+    $field_definitions = is_a($entity_type->getClass(), FieldableEntityInterface::class, TRUE)
+      ? $this->fieldManager->getFieldDefinitions($entity_type->id(), $bundle)
+      : [];
 
     $overrides_form['overrides']['entity'] = [
       '#type' => 'fieldset',
@@ -306,7 +307,8 @@ class JsonapiResourceConfigForm extends EntityForm {
 
     foreach ($field_names as $field_name) {
       try {
-        $overrides = $this->buildOverridesField($field_name, $entity);
+        $field_type = isset($field_definitions[$field_name]) ? $field_definitions[$field_name]->getType() : NULL;
+        $overrides = $this->buildOverridesField($field_name, $entity, $field_type);
       }
       catch (PluginException $exception) {
         // Log exception and continue.
@@ -346,13 +348,16 @@ class JsonapiResourceConfigForm extends EntityForm {
    *   The field name of the field being overridden.
    * @param \Drupal\jsonapi_extras\Entity\JsonapiResourceConfig $entity
    *   The config entity backed by this form.
+   * @param string|null $field_type
+   *   The field type of the field being overridden, used to limit the
+   *   available enhancers. NULL means all enhancers are available.
    *
    * @return array
    *   The partial form.
    *
    * @throws \Drupal\Component\Plugin\Exception\PluginException
    */
-  protected function buildOverridesField($field_name, JsonapiResourceConfig $entity) {
+  protected function buildOverridesField($field_name, JsonapiResourceConfig $entity, $field_type = NULL) {
     $rfs = $entity->get('resourceFields') ?: [];
     $resource_fields = array_filter($rfs, function (array $resource_field) use ($field_name) {
       return $resource_field['fieldName'] == $field_name;
@@ -399,7 +404,7 @@ class JsonapiResourceConfigForm extends EntityForm {
     // Build the select field for the list of enhancers.
     $overrides_form['enhancer'] = [
       '#wrapper_attributes' => ['colspan' => 2],
-      '#type' => 'fieldgroup',
+      '#type' => 'fieldset',
       '#states' => [
         'visible' => [
           ':input[name="resourceFields[' . $field_name . '][disabled]"]' => [
@@ -408,17 +413,23 @@ class JsonapiResourceConfigForm extends EntityForm {
         ],
       ],
     ];
+
+    $id = empty($resource_field['enhancer']['id'])
+      ? ''
+      : $resource_field['enhancer']['id'];
     $options = array_reduce(
       $this->enhancerManager->getDefinitions(),
-      function (array $carry, array $definition) {
-        $carry[$definition['id']] = $definition['label'];
+      function (array $carry, array $definition) use ($field_type, $id) {
+        $allowed_types = $definition['field_types'] ?? [];
+        // Always keep the currently saved enhancer selectable, so it is not
+        // silently dropped when the form is saved.
+        if ($field_type === NULL || empty($allowed_types) || in_array($field_type, $allowed_types, TRUE) || $definition['id'] === $id) {
+          $carry[$definition['id']] = $definition['label'];
+        }
         return $carry;
       },
       ['' => $this->t('- None -')]
     );
-    $id = empty($resource_field['enhancer']['id'])
-      ? ''
-      : $resource_field['enhancer']['id'];
     $overrides_form['enhancer']['id'] = [
       '#type' => 'select',
       '#options' => $options,

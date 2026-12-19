@@ -1,0 +1,33 @@
+{
+    "method": "POST",
+    "uri": "https://app.searchstax.com/api/rest/experience-manager/v1/apps/ranking?account=AccountWithTokenSupport&appId=100&language=en&modelId=4683",
+    "auth_header": "Token fc7febfcf268f7166dcdaf6b3179f9a4c98cab32",
+    "content_type": "application/json",
+    "body": {
+        "fields": [
+            {
+                "name": "boost_document",
+                "value": "",
+                "boost": 1,
+                "type": "function"
+            },
+            {
+                "name": "recip(ms(NOW/DAY,ds_created),3.16e-11,0.100,0.050000)",
+                "value": "",
+                "boost": 3,
+                "type": "function"
+            },
+            {
+                "name": "tm_X3b_en_name",
+                "value": "",
+                "boost": 5,
+                "type": "field"
+            }
+        ],
+        "modelIds": [
+            4683
+        ],
+        "rankingEnabled": true,
+        "semanticRerankerEnabled": false
+    }
+}

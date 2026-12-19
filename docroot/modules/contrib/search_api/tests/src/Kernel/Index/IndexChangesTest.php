@@ -14,6 +14,7 @@ use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Utility\Utility;
 use Drupal\search_api_test\PluginTestTrait;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -22,6 +23,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class IndexChangesTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -124,7 +126,7 @@ class IndexChangesTest extends KernelTestBase {
   /**
    * Tests correct reactions when a new datasource is added.
    */
-  public function testDatasourceAdded() {
+  public function testDatasourceAdded(): void {
     $this->index->set('datasource_settings', [
       'entity:user' => [],
     ]);
@@ -187,7 +189,7 @@ class IndexChangesTest extends KernelTestBase {
   /**
    * Tests correct reactions when a datasource is removed.
    */
-  public function testDatasourceRemoved() {
+  public function testDatasourceRemoved(): void {
     $info = [
       'datasource_id' => 'entity:entity_test_mulrev_changed',
       'property_path' => 'id',
@@ -289,7 +291,7 @@ class IndexChangesTest extends KernelTestBase {
   /**
    * Tests correct reaction when the index's tracker changes.
    */
-  public function testTrackerChange() {
+  public function testTrackerChange(): void {
     $this->index->save();
 
     /** @var \Drupal\search_api\Tracker\TrackerInterface $tracker */
@@ -324,7 +326,7 @@ class IndexChangesTest extends KernelTestBase {
   /**
    * Tests correct reaction when a processor adding a property is removed.
    */
-  public function testPropertyProcessorRemoved() {
+  public function testPropertyProcessorRemoved(): void {
     $processor = $this->container
       ->get('plugin.manager.search_api.processor')
       ->createInstance('add_url', [
@@ -360,7 +362,7 @@ class IndexChangesTest extends KernelTestBase {
   /**
    * Tests correct reaction when a bundle containing a property is removed.
    */
-  public function testPropertyBundleRemoved() {
+  public function testPropertyBundleRemoved(): void {
     DeprecationHelper::backwardsCompatibleCall(
       \Drupal::VERSION,
       '11.2.0',
@@ -447,7 +449,7 @@ class IndexChangesTest extends KernelTestBase {
   /**
    * Tests correct behavior when a field ID is changed.
    */
-  public function testFieldRenamed() {
+  public function testFieldRenamed(): void {
     $datasource_id = 'entity:entity_test_mulrev_changed';
     $info = [
       'datasource_id' => $datasource_id,

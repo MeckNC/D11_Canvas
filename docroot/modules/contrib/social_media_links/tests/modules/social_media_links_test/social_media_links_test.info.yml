@@ -1,0 +1,13 @@
+type: module
+name: 'Social Media Links Test'
+description: 'Testing module for Social Media Links.'
+package: Testing
+hidden: true
+
+dependencies:
+  - social_media_links:social_media_links
+
+# Information added by Drupal.org packaging script on 2026-12-09
+version: '8.x-2.12'
+project: 'social_media_links'
+datestamp: 1796780438

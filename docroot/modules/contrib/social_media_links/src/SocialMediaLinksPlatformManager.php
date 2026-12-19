@@ -5,9 +5,18 @@ namespace Drupal\social_media_links;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
+use Drupal\social_media_links\Annotation\Platform as PlatformAnnotation;
+use Drupal\social_media_links\Attribute\Platform;
 
 /**
  * Manager class for the platform plugins.
+ *
+ * Plugins are declared with the Platform attribute. The annotation of the same
+ * name is still discovered, for plugins of other modules that have not been
+ * converted yet.
+ *
+ * @see \Drupal\social_media_links\Attribute\Platform
+ * @see \Drupal\social_media_links\Annotation\Platform
  */
 class SocialMediaLinksPlatformManager extends DefaultPluginManager {
 
@@ -23,7 +32,7 @@ class SocialMediaLinksPlatformManager extends DefaultPluginManager {
    *   The module handler to invoke the alter hook with.
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct('Plugin/SocialMediaLinks/Platform', $namespaces, $module_handler, 'Drupal\social_media_links\PlatformInterface', 'Drupal\social_media_links\Annotation\Platform');
+    parent::__construct('Plugin/SocialMediaLinks/Platform', $namespaces, $module_handler, PlatformInterface::class, Platform::class, PlatformAnnotation::class);
 
     $this->alterInfo('social_media_links_platforms_info');
     $this->setCacheBackend($cache_backend, 'social_media_links_platforms');
@@ -92,7 +101,7 @@ class SocialMediaLinksPlatformManager extends DefaultPluginManager {
 
         $usedPlatforms[$platform_id] = $platform;
 
-        $usedPlatforms[$platform_id]['weight'] = $platforms[$platform_id]['weight'];
+        $usedPlatforms[$platform_id]['weight'] = $platforms[$platform_id]['weight'] ?? -10;
         $usedPlatforms[$platform_id]['url'] = $platform['instance']->generateUrl($platform['instance']->getUrl());
       }
     }

@@ -36,6 +36,8 @@ use Drupal\views\Plugin\views\field\FieldPluginBase;
 use Drupal\views\ViewEntityInterface;
 use Drupal\views\ViewExecutable;
 
+// cspell:ignore recip reranker
+
 /**
  * Provides helper methods for migrating a server to SearchStax.
  */
@@ -122,8 +124,12 @@ class MigrationHelper implements MigrationHelperInterface {
     $this->messenger = $messenger;
     $this->stringTranslation = $string_translation;
 
-    // Give any batch operations enough time to finish.
-    set_time_limit(600);
+    // Give any batch operations enough time to finish, but never shorten an
+    // existing longer or unlimited limit (CLI runs default to 0 = unlimited).
+    $current_limit = (int) ini_get('max_execution_time');
+    if ($current_limit !== 0 && $current_limit < 600) {
+      set_time_limit(600);
+    }
   }
 
   /**
@@ -877,11 +883,31 @@ class MigrationHelper implements MigrationHelperInterface {
         $context['results']['messages'][] = [$message, MessengerInterface::TYPE_WARNING];
         break;
       }
+
+      // If Solr’s BoostMoreRecent processor is enabled for the search index, we
+      // want to add boost functions accordingly.
+      /* @see \Drupal\search_api_solr\Plugin\search_api\processor\BoostMoreRecent */
+      $processor_id = 'solr_boost_more_recent';
+      if ($index->isValidProcessor($processor_id)) {
+        $boost_more_recent_config = $index->getProcessor($processor_id)->getConfiguration();
+      }
+
       foreach ($solr_field_mappings as $langcode => $solr_field_mapping) {
         $solr_fields = array_intersect_key($solr_field_mapping, array_flip($searched_fields));
+        $field_boosts = [];
+        foreach ($solr_fields as $field_id => $solr_field_name) {
+          $field = $indexed_fields[$field_id] ?? NULL;
+          $field_boosts[$solr_field_name] = $field ? $field->getBoost() : 1;
+        }
+        $date_field_boosts = [];
+        foreach ($boost_more_recent_config['boosts'] ?? [] as $field_id => $boost_config) {
+          if (!empty($solr_field_mapping[$field_id])) {
+            $date_field_boosts[$solr_field_mapping[$field_id]] = $boost_config;
+          }
+        }
         $sandbox['operations'][] = [
           [$this, 'setSearchedFields'],
-          [$account_name, $app_id, $langcode, array_values($solr_fields)],
+          [$account_name, $app_id, $langcode, $field_boosts, $date_field_boosts],
           $this->t('Set the searched fields for language code "@langcode".', [
             '@langcode' => $langcode,
           ]),
@@ -1077,16 +1103,77 @@ class MigrationHelper implements MigrationHelperInterface {
    *   The app ID.
    * @param string $langcode
    *   The language code.
-   * @param string[] $fields
-   *   A list of Solr field names.
+   * @param array<string, float> $field_boosts
+   *   An associative array mapping Solr field names to their boost values.
+   * @param array<string, array> $date_field_boosts
+   *   An array mapping Solr field names to date field boost configs.
    *
    * @throws \Drupal\searchstax\Exception\SearchStaxException
    *   Thrown if there is no active login or if another problem occurred.
    */
-  protected function setSearchedFields(string $account_name, int $app_id, string $langcode, array $fields): void {
+  protected function setSearchedFields(
+    string $account_name,
+    int $app_id,
+    string $langcode,
+    array $field_boosts,
+    array $date_field_boosts
+  ): void {
     $model_id = $this->searchStaxApi->getOrCreateDefaultRelevanceModel($account_name, $app_id, $langcode);
-    $this->searchStaxApi->setSearchedFields($account_name, $app_id, $langcode, $model_id, $fields);
+    $this->searchStaxApi->setSearchedFields($account_name, $app_id, $langcode, $model_id, array_keys($field_boosts));
     $this->searchStaxApi->publishRelevanceModel($account_name, $app_id, $langcode, $model_id);
+
+    // Migrate various types of boosts to the model’s Ranking config.
+    $ranking = [
+      'fields' => [],
+      'modelIds' => [
+        $model_id,
+      ],
+      'rankingEnabled' => TRUE,
+      'semanticRerankerEnabled' => FALSE,
+    ];
+
+    // This will apply the Solr backend’s default per-document boost to searches
+    // when using the /emselect endpoint.
+    $ranking['fields'][] = [
+      'name' => 'boost_document',
+      'value' => '',
+      'boost' => 1,
+      'type' => 'function',
+    ];
+
+    // Add date field boosting, if configured.
+    /** @see \Drupal\search_api_solr\Plugin\search_api\processor\BoostMoreRecent::preprocessSearchQuery() */
+    foreach ($date_field_boosts as $solr_field_name => $boost) {
+      if (!empty($boost['support_future_dates'])) {
+        $formula = 'recip(abs(ms(%s,%s)),%s,%.3F,%3F)';
+      }
+      else {
+        $formula = 'recip(ms(%s,%s),%s,%.3F,%3F)';
+      }
+      $function = sprintf($formula, $boost['resolution'], $solr_field_name, $boost['m'], $boost['a'], $boost['b']);
+      $ranking['fields'][] = [
+        'name' => $function,
+        'value' => '',
+        'boost' => (int) ceil($boost['boost']),
+        'type' => 'function',
+      ];
+    }
+
+    // Add all non-default field boosts.
+    foreach ($field_boosts as $field => $boost) {
+      // SearchStax only supports integer boost values.
+      $boost = (int) ceil($boost);
+      if ($boost != 1) {
+        $ranking['fields'][] = [
+          'name' => $field,
+          'value' => '',
+          'boost' => $boost,
+          'type' => 'field',
+        ];
+      }
+    }
+    $this->searchStaxApi->saveRankings($account_name, $app_id, $langcode, $model_id, $ranking);
+    $this->searchStaxApi->publishRankings($account_name, $app_id, $langcode, $model_id);
   }
 
   /**
@@ -1143,7 +1230,7 @@ class MigrationHelper implements MigrationHelperInterface {
     unset(
       $new_index_values['uuid'],
       $new_index_values['dependencies'],
-      $new_index_values['third_party_settings']['acquia_search'],
+      $new_index_values['third_party_settings']['solr_search'],
       $new_index_values['_core'],
     );
     $new_index_values['id'] = $this->utility->findNewEntityId('searchstax_index', $index_storage);

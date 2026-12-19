@@ -24,7 +24,7 @@ function search_api_db_defaults_requirements($phase) {
     // itself, the class autoloader will not be able to find the
     // \Drupal\search_api\IndexListBuilder class on its own. Load it manually.
     if (!class_exists(IndexListBuilder::class)) {
-      $search_api_path = \Drupal::service('extension.list.module')->getPath('search_api');
+      $search_api_path = \Drupal::getContainer()->get('extension.list.module')->getPath('search_api');
       require_once $search_api_path . '/src/IndexListBuilder.php';
     }
 
@@ -52,6 +52,6 @@ function search_api_db_defaults_requirements($phase) {
 function search_api_db_defaults_install() {
   // Clear the display plugin cache after installation so the plugin for the new
   // view (display) gets found.
-  \Drupal::service('plugin.manager.search_api.display')
+  \Drupal::getContainer()->get('plugin.manager.search_api.display')
     ->clearCachedDefinitions();
 }

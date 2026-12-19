@@ -1,0 +1,15 @@
+name: 'Linkit link converter'
+type: module
+description: 'Converts plain internal links in formatted text fields to Linkit links, in existing content (UI, Drush, dr) and when content is saved. Supports Redirect, Content Moderation and Pathologic.'
+package: User interface
+core_version_requirement: '^11.4 || ^12'
+configure: linkit_convert.settings
+dependencies:
+  - linkit:linkit
+  - drupal:filter
+  - drupal:text
+
+# Information added by Drupal.org packaging script on 2026-12-18
+version: '7.1.0'
+project: 'linkit'
+datestamp: 1797631835

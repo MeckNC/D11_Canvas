@@ -2,10 +2,10 @@
 
 namespace Drupal\search_api\Plugin\views\argument;
 
-use Drupal\views\Attribute\ViewsArgument;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\search_api\ParseMode\ParseModePluginManager;
 use Drupal\search_api\Plugin\views\query\SearchApiQuery;
+use Drupal\views\Attribute\ViewsArgument;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -42,7 +42,7 @@ class SearchApiFulltext extends SearchApiStandard {
    *   The parse mode manager.
    */
   public function getParseModeManager() {
-    return $this->parseModeManager ?: \Drupal::service('plugin.manager.search_api.parse_mode');
+    return $this->parseModeManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.parse_mode');
   }
 
   /**

@@ -7,6 +7,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\Tests\search_api\Kernel\PostRequestIndexingTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class CliTest extends KernelTestBase {
 
   use PostRequestIndexingTrait;
@@ -63,7 +65,7 @@ class CliTest extends KernelTestBase {
   /**
    * Tests tracking of items when saving an index through the CLI.
    */
-  public function testItemTracking() {
+  public function testItemTracking(): void {
     EntityTestMulRevChanged::create([
       'name' => 'foo bar baz föö smile' . json_decode('"\u1F601"'),
       'body' => 'test test case Case casE',

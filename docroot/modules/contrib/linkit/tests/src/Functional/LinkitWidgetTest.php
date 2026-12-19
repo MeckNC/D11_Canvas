@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Functional;
 
+use Drupal\Tests\BrowserTestBase;
 use Drupal\entity_test\Entity\EntityTest;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
 use Drupal\link\LinkItemInterface;
 use Drupal\linkit\Tests\ProfileCreationTrait;
-use Drupal\Tests\BrowserTestBase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the linkit widget form submission and default values.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class LinkitWidgetTest extends BrowserTestBase {
 
   use ProfileCreationTrait;
@@ -84,8 +84,6 @@ class LinkitWidgetTest extends BrowserTestBase {
    * Submits a form value with an already-encoded URL through the linkit widget
    * and asserts the stored URI is decoded exactly once (no double encoding),
    * and that the stored URI resolves back to the original submitted string.
-   *
-   * @dataProvider uriProvider
    */
   #[DataProvider('uriProvider')]
   public function testNoDoubleEncoding(string $input, string $expected_uri): void {

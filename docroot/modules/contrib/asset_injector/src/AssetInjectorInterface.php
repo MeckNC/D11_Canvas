@@ -2,6 +2,7 @@
 
 namespace Drupal\asset_injector;
 
+use Drupal\Core\Condition\ConditionInterface;
 use Drupal\Core\Condition\ConditionPluginCollection;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 
@@ -16,18 +17,18 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return array
    *   Library info array for this asset.
    */
-  public function libraryInfo();
+  public function libraryInfo(): array;
 
   /**
    * Get the library name suffix to append to module name.
    *
-   * @return bool|string
+   * @return string|false
    *   Library name suffix for use in page attachments.
    *
-   * @see asset_injector_page_attachments()
-   * @see asset_injector_library_info_build()
+   * @see \Drupal\asset_injector\Hook\AssetInjectorHooks::pageAttachments()
+   * @see \Drupal\asset_injector\Hook\AssetInjectorHooks::libraryInfoBuild()
    */
-  public function libraryNameSuffix();
+  public function libraryNameSuffix(): string|false;
 
   /**
    * Get internal file uri.
@@ -35,7 +36,7 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return string
    *   Internal file uri like public://asset_injector/...
    */
-  public function internalFileUri();
+  public function internalFileUri(): string;
 
   /**
    * Get file path relative to drupal root to use in library info.
@@ -43,7 +44,7 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return string
    *   File path relative to drupal root, with leading slash.
    */
-  public function filePathRelativeToDrupalRoot();
+  public function filePathRelativeToDrupalRoot(): string;
 
   /**
    * Get file extension.
@@ -51,7 +52,7 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return string
    *   File extension, like 'css' or 'js'.
    */
-  public function extension();
+  public function extension(): string;
 
   /**
    * Get the asset's code.
@@ -59,7 +60,15 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return string
    *   The code of the asset.
    */
-  public function getCode();
+  public function getCode(): string;
+
+  /**
+   * Whether all conditions must pass for the asset to be attached.
+   *
+   * @return bool
+   *   TRUE if all conditions must pass, FALSE if any one of them is enough.
+   */
+  public function requiresAllConditions(): bool;
 
   /**
    * Returns an array of condition configurations.
@@ -67,15 +76,15 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return array
    *   An array of condition configuration keyed by the condition ID.
    */
-  public function getConditions();
+  public function getConditions(): array;
 
   /**
    * Gets conditions for this asset.
    *
-   * @return \Drupal\Core\Condition\ConditionInterface[]|\Drupal\Core\Condition\ConditionPluginCollection
+   * @return \Drupal\Core\Condition\ConditionPluginCollection
    *   An array or collection of configured condition plugins.
    */
-  public function getConditionsCollection();
+  public function getConditionsCollection(): ConditionPluginCollection;
 
   /**
    * Set new conditions on the asset.
@@ -83,7 +92,7 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @param \Drupal\Core\Condition\ConditionPluginCollection $conditions
    *   Conditions to set.
    */
-  public function setConditionsCollection(ConditionPluginCollection $conditions);
+  public function setConditionsCollection(ConditionPluginCollection $conditions): self;
 
   /**
    * Gets a conditions condition plugin instance.
@@ -94,7 +103,7 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    * @return \Drupal\Core\Condition\ConditionInterface
    *   A condition plugin.
    */
-  public function getConditionsInstance($instance_id);
+  public function getConditionsInstance($instance_id): ConditionInterface;
 
   /**
    * Sets the conditions condition configuration.
@@ -106,6 +115,6 @@ interface AssetInjectorInterface extends ConfigEntityInterface {
    *
    * @return $this
    */
-  public function setConditionsConfig($instance_id, array $configuration);
+  public function setConditionsConfig($instance_id, array $configuration): self;
 
 }

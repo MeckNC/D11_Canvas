@@ -3,21 +3,23 @@
 namespace Drupal\Tests\search_api\Unit;
 
 use Drupal\search_api\Plugin\search_api\parse_mode\Complex;
+use Drupal\Tests\search_api\Kernel\ComplexParseModeSearchTest;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests functionality of the "Complex" parse mode.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\parse_mode\Complex
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversClass(Complex::class)]
 class ComplexParseModeTest extends UnitTestCase {
 
   /**
    * The parse mode plugin to test.
-   *
-   * @var \Drupal\search_api\Plugin\search_api\parse_mode\Complex
    */
   protected Complex $plugin;
 
@@ -42,6 +44,7 @@ class ComplexParseModeTest extends UnitTestCase {
    *
    * @dataProvider \Drupal\Tests\search_api\Kernel\ComplexParseModeSearchTest::complexKeywordsSearchesTestDataProvider
    */
+  #[DataProviderExternal(ComplexParseModeSearchTest::class, 'complexKeywordsSearchesTestDataProvider')]
   public function testParseInput(string|array $keys, ?array $expected, ?array $expected_ids = NULL): void {
     $parsed = $this->plugin->parseInput($keys);
     $this->assertEquals($expected, $parsed);

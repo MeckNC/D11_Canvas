@@ -126,7 +126,7 @@ class ReverseEntityReferences extends ProcessorPluginBase {
    *   The entity field manager.
    */
   public function getEntityFieldManager() {
-    return $this->entityFieldManager ?: \Drupal::service('entity_field.manager');
+    return $this->entityFieldManager ?: \Drupal::getContainer()->get('entity_field.manager');
   }
 
   /**
@@ -149,7 +149,7 @@ class ReverseEntityReferences extends ProcessorPluginBase {
    *   The entity type bundle info.
    */
   public function getEntityTypeBundleInfo() {
-    return $this->entityTypeBundleInfo ?: \Drupal::service('entity_type.bundle.info');
+    return $this->entityTypeBundleInfo ?: \Drupal::getContainer()->get('entity_type.bundle.info');
   }
 
   /**
@@ -172,7 +172,7 @@ class ReverseEntityReferences extends ProcessorPluginBase {
    *   The language manager.
    */
   public function getLanguageManager() {
-    return $this->languageManager ?: \Drupal::service('language_manager');
+    return $this->languageManager ?: \Drupal::getContainer()->get('language_manager');
   }
 
   /**
@@ -195,7 +195,7 @@ class ReverseEntityReferences extends ProcessorPluginBase {
    *   The cache.
    */
   public function getCache() {
-    return $this->cache ?: \Drupal::service('cache.default');
+    return $this->cache ?: \Drupal::getContainer()->get('cache.default');
   }
 
   /**

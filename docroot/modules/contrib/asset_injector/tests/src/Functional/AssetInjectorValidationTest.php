@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\asset_injector\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Tests\BrowserTestBase;
 
@@ -9,9 +11,9 @@ use Drupal\Tests\BrowserTestBase;
  * Tests related to form validation.
  *
  * @package Drupal\Tests\asset_injector\Functional
- *
- * @group asset_injector
  */
+#[Group('asset_injector')]
+#[RunTestsInSeparateProcesses]
 class AssetInjectorValidationTest extends BrowserTestBase {
 
   use StringTranslationTrait;
@@ -47,7 +49,6 @@ class AssetInjectorValidationTest extends BrowserTestBase {
 
     $this->user = $this->drupalCreateUser([]);
     $this->drupalLogin($this->rootUser);
-
   }
 
   /**
@@ -70,6 +71,20 @@ class AssetInjectorValidationTest extends BrowserTestBase {
     $page->pressButton('save_continue');
     $session->pageTextContains('There must be no leading or trailing <script> tags.');
     $page->fillField('code', 'Test');
+    $page->pressButton('save_continue');
+    $session->pageTextNotContains('There must be no leading or trailing <script> tags.');
+    // Tags with attributes, in other cases or with whitespace are rejected.
+    foreach ([
+      '<script type="text/javascript">Test',
+      '<SCRIPT>Test',
+      "Test</script >\n",
+    ] as $code) {
+      $page->fillField('code', $code);
+      $page->pressButton('save_continue');
+      $session->pageTextContains('There must be no leading or trailing <script> tags.');
+    }
+    // Tags inside the code are allowed.
+    $page->fillField('code', 'var tag = "<script></script>";');
     $page->pressButton('save_continue');
     $session->pageTextNotContains('There must be no leading or trailing <script> tags.');
     // Test it with another tag name that should be rejected.

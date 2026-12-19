@@ -1,0 +1,15 @@
+linkit_convert.convert_links:
+  path: '/admin/config/content/linkit/convert-links'
+  defaults:
+    _form: '\Drupal\linkit_convert\Form\ConvertLinksForm'
+    _title: 'Convert existing links'
+  requirements:
+    _permission: 'convert links to linkit links'
+
+linkit_convert.settings:
+  path: '/admin/config/content/linkit/convert-links/settings'
+  defaults:
+    _form: '\Drupal\linkit_convert\Form\SettingsForm'
+    _title: 'Linkit link converter settings'
+  requirements:
+    _permission: 'convert links to linkit links'

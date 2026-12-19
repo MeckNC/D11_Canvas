@@ -9,18 +9,21 @@ use Drupal\comment\Tests\CommentTestTrait;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Plugin\search_api\processor\EntityType;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\search_api\Kernel\PostRequestIndexingTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the entity type property.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\EntityType
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(EntityType::class, 'addFieldValues')]
 class EntityTypeTest extends ProcessorTestBase {
 
   use PostRequestIndexingTrait;
@@ -31,14 +34,14 @@ class EntityTypeTest extends ProcessorTestBase {
    *
    * @var \Drupal\node\Entity\Node[]
    */
-  protected $nodes;
+  protected array $nodes;
 
   /**
    * The comments created for testing.
    *
    * @var \Drupal\comment\Entity\Comment[]
    */
-  protected $comments;
+  protected array $comments;
 
   /**
    * {@inheritdoc}
@@ -61,10 +64,8 @@ class EntityTypeTest extends ProcessorTestBase {
 
   /**
    * Tests that field values are added correctly.
-   *
-   * @covers ::addFieldValues
    */
-  public function testAddFieldValues() {
+  public function testAddFieldValues(): void {
     $this->nodes[0] = Node::create([
       'title' => 'Test',
       'type' => 'test_node_bundle',

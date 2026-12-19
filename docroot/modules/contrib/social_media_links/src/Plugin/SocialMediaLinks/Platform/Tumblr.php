@@ -4,17 +4,18 @@ namespace Drupal\social_media_links\Plugin\SocialMediaLinks\Platform;
 
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\social_media_links\Attribute\Platform;
 use Drupal\social_media_links\PlatformBase;
 
 /**
  * Provides 'tumblr' platform.
- *
- * @Platform(
- *   id = "tumblr",
- *   name = @Translation("Tumblr"),
- *   urlPrefix = "",
- * )
  */
+#[Platform(
+  id: 'tumblr',
+  name: new TranslatableMarkup('Tumblr'),
+  urlPrefix: '',
+)]
 class Tumblr extends PlatformBase {
 
   /**

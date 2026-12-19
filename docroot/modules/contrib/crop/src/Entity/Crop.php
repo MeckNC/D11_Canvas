@@ -2,10 +2,13 @@
 
 namespace Drupal\crop\Entity;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Core\Entity\Attribute\ContentEntityType;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crop\CropInterface;
 use Drupal\crop\EntityProviderNotFoundException;
 use Drupal\image\Controller\ImageStyleDownloadController;
@@ -57,6 +60,46 @@ use Drupal\image\ImageStyleInterface;
  *   }
  * )
  */
+#[ContentEntityType(
+  id: 'crop',
+  label: new TranslatableMarkup('Crop'),
+  bundle_label: new TranslatableMarkup('Crop type'),
+  handlers: [
+    'storage' => 'Drupal\crop\CropStorage',
+    'storage_schema' => 'Drupal\crop\CropStorageSchema',
+    'view_builder' => 'Drupal\Core\Entity\EntityViewBuilder',
+    'access' => 'Drupal\Core\Entity\EntityAccessControlHandler',
+    'form' => [
+      'default' => 'Drupal\Core\Entity\ContentEntityForm',
+      'delete' => 'Drupal\Core\Entity\ContentEntityConfirmFormBase',
+      'edit' => 'Drupal\Core\Entity\ContentEntityForm',
+    ],
+    'workspace' => 'Drupal\workspaces\Entity\Handler\IgnoredWorkspaceHandler',
+  ],
+  base_table: 'crop',
+  data_table: 'crop_field_data',
+  revision_table: 'crop_revision',
+  revision_data_table: 'crop_field_revision',
+  render_cache: FALSE,
+  entity_keys: [
+    'id' => 'cid',
+    'bundle' => 'type',
+    'revision' => 'vid',
+    'langcode' => 'langcode',
+    'uuid' => 'uuid',
+  ],
+  revision_metadata_keys: [
+    'revision_timestamp' => 'revision_timestamp',
+    'revision_uid' => 'revision_uid',
+    'revision_log' => 'revision_log',
+  ],
+  bundle_entity_type: 'crop_type',
+  permission_granularity: 'entity_type',
+  admin_permission: 'administer crop',
+  links: [],
+  translatable: TRUE,
+  additional: ['fieldable' => TRUE],
+)]
 class Crop extends ContentEntityBase implements CropInterface {
 
   /**
@@ -254,12 +297,20 @@ class Crop extends ContentEntityBase implements CropInterface {
   public function preSaveRevision(EntityStorageInterface $storage, \stdClass $record) {
     parent::preSaveRevision($storage, $record);
 
-    if (!$this->isNewRevision() && isset($this->original) && (!isset($record->revision_log) || $record->revision_log === '')) {
+    // The "original" property was removed in Drupal 12, and getOriginal() does
+    // not exist before Drupal 11.2.
+    $original = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '11.2.0',
+      fn () => $this->getOriginal(),
+      fn () => $this->original ?? NULL,
+    );
+    if (!$this->isNewRevision() && $original && (!isset($record->revision_log) || $record->revision_log === '')) {
       // If we are updating an existing crop without adding a new revision, we
       // need to make sure $entity->revision_log is reset whenever it is empty.
       // Therefore, this code allows us to avoid clobbering an existing log
       // entry with an empty one.
-      $record->revision_log = $this->original->revision_log->value;
+      $record->revision_log = $original->revision_log->value;
     }
   }
 

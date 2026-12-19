@@ -382,6 +382,15 @@ class HostnameFilterTest extends UnitTestCase {
   }
 
   /**
+   * Tests a very long bracketed text is returned without a regex failure.
+   */
+  public function testMarkdownLongBracketedTextDoesNotExhaustRegexEngine(): void {
+    $this->hostnameFilter->setAllowedDomains(['example.com']);
+    $markdown = '[' . str_repeat('a', 600000) . ']';
+    $this->assertSame($markdown, $this->hostnameFilter->filterText($markdown));
+  }
+
+  /**
    * Tests allowed and non-link bracket syntax is left untouched.
    */
   public function testMarkdownBracketSyntaxWithAllowedUrlsIsKept(): void {

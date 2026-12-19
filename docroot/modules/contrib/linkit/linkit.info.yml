@@ -5,7 +5,7 @@ package: User interface
 core_version_requirement: '^10.2 || ^11 || ^12'
 configure: entity.linkit_profile.collection
 
-# Information added by Drupal.org packaging script on 2026-11-20
-version: '7.0.19'
+# Information added by Drupal.org packaging script on 2026-12-18
+version: '7.1.0'
 project: 'linkit'
-datestamp: 1795209478
+datestamp: 1797631835

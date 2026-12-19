@@ -9,6 +9,8 @@ use Drupal\search_api\ServerInterface;
 use Drupal\search_api_autocomplete\Suggestion\SuggestionFactory;
 use Drupal\search_api_solr\SolrBackendInterface;
 use Drupal\searchstax\Plugin\search_api_autocomplete\suggester\SearchstaxSuggester;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Solarium\Core\Client\Adapter\AdapterInterface;
 use Solarium\Core\Client\Adapter\Curl;
@@ -27,6 +29,8 @@ use Solarium\Core\Client\Response;
  * @legacy
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[AllowMockObjectsWithoutExpectations]
 class SearchStaxUpdate8107Test extends UpdatePathTestBase {
 
   /**

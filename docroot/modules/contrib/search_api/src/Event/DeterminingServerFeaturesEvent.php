@@ -2,39 +2,28 @@
 
 namespace Drupal\search_api\Event;
 
-use Drupal\search_api\ServerInterface;
 use Drupal\Component\EventDispatcher\Event;
+use Drupal\search_api\ServerInterface;
 
 /**
  * Wraps a determining server features event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::DETERMINING_SERVER_FEATURES
  */
 final class DeterminingServerFeaturesEvent extends Event {
-
-  /**
-   * Reference to the features supported by the server's backend.
-   *
-   * @var string[]
-   */
-  protected $features;
-
-  /**
-   * The search server in question.
-   *
-   * @var \Drupal\search_api\ServerInterface
-   */
-  protected $server;
 
   /**
    * Constructs a new class instance.
    *
    * @param string[] $features
    *   Reference to the features supported by the server's backend.
-   * @param \Drupal\search_api\ServerInterface $server
+   * @param ServerInterface $server
    *   The search server in question.
    */
-  public function __construct(array &$features, ServerInterface $server) {
-    $this->features = &$features;
-    $this->server = $server;
+  public function __construct(
+    protected array &$features,
+    protected ServerInterface $server,
+  ) {
   }
 
   /**
@@ -50,7 +39,7 @@ final class DeterminingServerFeaturesEvent extends Event {
   /**
    * Retrieves the search server in question.
    *
-   * @return \Drupal\search_api\ServerInterface
+   * @return ServerInterface
    *   The search server in question.
    */
   public function getServer(): ServerInterface {

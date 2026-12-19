@@ -6,8 +6,8 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\search_api\Attribute\SearchApiProcessor;
 use Drupal\search_api\Datasource\DatasourceInterface;
 use Drupal\search_api\Item\ItemInterface;
-use Drupal\search_api\Processor\ProcessorPluginBase;
 use Drupal\search_api\Plugin\search_api\processor\Property\AddURLProperty;
+use Drupal\search_api\Processor\ProcessorPluginBase;
 
 /**
  * Adds the item's URL to the indexed data.

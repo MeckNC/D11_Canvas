@@ -1,0 +1,10 @@
+# This file contains patterns to be ignored while testing for use of
+# deprecated code. .gitlab-ci.yml points the tests at it, and the GitLab CI
+# templates append the patterns of Drupal core.
+# See https://www.drupal.org/node/3285162 for more details.
+
+# Return types that Drupal core or its dependencies may add in the future. The
+# classes of this module that override those methods are not final, so adding
+# the return types now would break the classes of other projects that extend
+# them. They are added together with the parent methods.
+%Method "[^"]+::[^"]+\(\)" might add "[^"]+" as a native return type declaration in the future. Do the same in (?:implementation|child class) "Drupal\\social_media_links(?:_field)?\\[^"]+" now to avoid errors or add an explicit @return annotation to suppress this message%

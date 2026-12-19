@@ -10,12 +10,16 @@ use Drupal\crop\Entity\Crop;
 use Drupal\crop\Entity\CropType;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Functional tests for crop API.
  *
  * @group crop
  */
+#[Group('crop')]
+#[RunTestsInSeparateProcesses]
 class CropFunctionalTest extends BrowserTestBase {
 
   /**
@@ -110,8 +114,7 @@ class CropFunctionalTest extends BrowserTestBase {
     $assert_session->responseContains("The crop type <em class=\"placeholder\">{$edit['label']}</em> has been added.");
     $this->cropType = CropType::load($crop_type_id);
     $assert_session->addressEquals('admin/config/media/crop');
-    $label = $this->xpath("//td[contains(concat(' ',normalize-space(@class),' '),' menu-label ')]");
-    $this->assertStringContainsString($edit['label'], $label[0]->getText(), 'Crop type label found on listing page.');
+    $assert_session->elementTextContains('xpath', "//td[contains(concat(' ',normalize-space(@class),' '),' menu-label ')]", $edit['label']);
     $assert_session->pageTextContains($edit['description']);
 
     // Check edit form.
@@ -124,8 +127,7 @@ class CropFunctionalTest extends BrowserTestBase {
 
     // See if crop type appears on image effect configuration form.
     $this->drupalGet('admin/config/media/image-styles/manage/' . $this->testStyle->id() . '/add/crop_crop');
-    $option = $this->xpath("//select[@id='edit-data-crop-type']/option");
-    $this->assertStringContainsString($edit['label'], $option[0]->getText(), 'Crop type label found on image effect page.');
+    $assert_session->elementTextContains('xpath', "//select[@id='edit-data-crop-type']/option", $edit['label']);
     $this->drupalGet('admin/config/media/image-styles/manage/' . $this->testStyle->id() . '/add/crop_crop');
     $this->submitForm(['data[crop_type]' => $edit['id']], 'Add effect');
     $assert_session->pageTextContains('The image effect was successfully applied.');

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\jsonapi_extras\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
@@ -21,6 +23,8 @@ use Symfony\Component\Routing\Route;
  *
  * @group jsonapi_extras
  */
+#[Group('jsonapi_extras')]
+#[RunTestsInSeparateProcesses]
 class JsonApiExtrasFunctionalTest extends JsonApiFunctionalTestBase {
 
   /**
@@ -120,14 +124,14 @@ class JsonApiExtrasFunctionalTest extends JsonApiFunctionalTestBase {
     $config = \Drupal::configFactory()->getEditable('jsonapi_extras.settings');
     $config->set('path_prefix', 'api');
     $config->set('include_count', TRUE);
-    $config->save(TRUE);
+    $config->save();
     static::overrideResources();
     $this->resetAll();
     $role = $this->user->get('roles')[0]->entity;
-    $this->grantPermissions(
-        $role,
-        ['administer nodes', 'administer site configuration']
-    );
+    $this->grantPermissions($role, [
+      'administer nodes',
+      'administer json api extra configuration',
+    ]);
   }
 
   /**
@@ -135,7 +139,7 @@ class JsonApiExtrasFunctionalTest extends JsonApiFunctionalTestBase {
    *
    * Appends the 'application/vnd.api+json' if there's no Accept header.
    */
-  protected function drupalGet($path, array $options = [], array $headers = []) {
+  protected function drupalGet($path, array $options = [], array $headers = []): string {
     if (empty($headers['Accept']) && empty($headers['accept'])) {
       $headers['Accept'] = 'application/vnd.api+json';
     }
@@ -349,7 +353,7 @@ class JsonApiExtrasFunctionalTest extends JsonApiFunctionalTestBase {
    * Test POST/PATCH.
    */
   public function testWrite() {
-    $this->config('jsonapi.settings')->set('read_only', FALSE)->save(TRUE);
+    $this->config('jsonapi.settings')->set('read_only', FALSE)->save();
 
     $this->createDefaultContent(0, 3, FALSE, FALSE, static::IS_NOT_MULTILINGUAL);
     // 1. Successful post.

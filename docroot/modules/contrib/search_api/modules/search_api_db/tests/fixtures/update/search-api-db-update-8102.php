@@ -9,8 +9,8 @@
  * @see \Drupal\Tests\search_api_db\Functional\Update\SearchApiDbUpdate8102Test
  */
 
-use Drupal\Core\Database\Database;
 use Drupal\Component\Serialization\Yaml;
+use Drupal\Core\Database\Database;
 
 $connection = Database::getConnection();
 

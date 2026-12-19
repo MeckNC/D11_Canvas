@@ -10,16 +10,18 @@ use Drupal\Tests\searchstax\Functional\TestAssertionsTrait;
 use Drupal\Tests\searchstax\Functional\TestSolrConnectorTrait;
 use Drupal\user\Entity\Role;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore goutte
 
 /**
- * Tests whether cookie consent code is handled correctly.
+ * Tests whether cookie consent is handled correctly.
  *
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class CookieConsentTest extends WebDriverTestBase {
 
   use TestAssertionsTrait;
@@ -252,7 +254,7 @@ class CookieConsentTest extends WebDriverTestBase {
     $this->assertTrackingEnabled();
     // However, if we now click on "No, thanks", no tracking should be present
     // on the next page.
-    $this->click('.eu-cookie-compliance-banner .decline-button');
+    $this->cookieBannerClick('.eu-cookie-compliance-banner .decline-button');
     $this->visitSearchPage(FALSE);
     $this->assertTrackingDisabled();
 
@@ -262,7 +264,7 @@ class CookieConsentTest extends WebDriverTestBase {
       ->save();
     $this->visitSearchPage();
     $this->assertTrackingDisabled();
-    $this->click('.eu-cookie-compliance-banner .agree-button');
+    $this->cookieBannerClick('.eu-cookie-compliance-banner .agree-button');
     $this->visitSearchPage(FALSE);
     $this->assertTrackingEnabled();
 
@@ -273,15 +275,15 @@ class CookieConsentTest extends WebDriverTestBase {
       ->save();
     $this->visitSearchPage();
     $this->assertTrackingDisabled();
-    $this->click('input[name="cookie-categories"][value="tracking"]');
-    $this->click('.eu-cookie-compliance-banner .eu-cookie-compliance-save-preferences-button');
+    $this->cookieBannerClick('input[name="cookie-categories"][value="tracking"]');
+    $this->cookieBannerClick('.eu-cookie-compliance-banner .eu-cookie-compliance-save-preferences-button');
     $this->visitSearchPage(FALSE);
     $this->assertTrackingEnabled();
 
     $this->visitSearchPage();
     $this->assertTrackingDisabled();
-    $this->click('input[name="cookie-categories"][value="preferences"]');
-    $this->click('.eu-cookie-compliance-banner .eu-cookie-compliance-save-preferences-button');
+    $this->cookieBannerClick('input[name="cookie-categories"][value="preferences"]');
+    $this->cookieBannerClick('.eu-cookie-compliance-banner .eu-cookie-compliance-save-preferences-button');
     $this->visitSearchPage(FALSE);
     $this->assertTrackingDisabled();
 
@@ -349,6 +351,25 @@ class CookieConsentTest extends WebDriverTestBase {
     }
     $this->drupalGet('test-search-view', ['query' => ['search_api_fulltext' => 'test']]);
     $this->assertNoWarningsLogged();
+  }
+
+  /**
+   * Clicks on an element in the cookie banner.
+   *
+   * Since the cookie banner slowly scrolls into view, this method first waits
+   * until the element is visible before issuing a click.
+   *
+   * @param string $css_selector
+   *   The CSS selector of the element that should be clicked.
+   */
+  protected function cookieBannerClick(string $css_selector): void {
+    // There is some weird behavior in Drupal 11.5+ that we need to work around
+    // in order to get the tests to pass.
+    if (version_compare(\Drupal::VERSION, '11.5-dev', '>=')) {
+      sleep(1);
+    }
+
+    $this->click($css_selector);
   }
 
   /**
@@ -449,7 +470,7 @@ class CookieConsentTest extends WebDriverTestBase {
 
     // Log only for WebDriverTestBase tests because for BrowserKitDriver we log
     // with ::getResponseLogHandler.
-    if (method_exists($this, '')) {
+    if (method_exists($this, 'isTestUsingGuzzleClient')) {
       $is_guzzle_client = $this->isTestUsingGuzzleClient();
     }
     else {

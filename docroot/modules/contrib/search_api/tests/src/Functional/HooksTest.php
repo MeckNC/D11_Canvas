@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class HooksTest extends SearchApiBrowserTestBase {
 
   use PluginTestTrait;
@@ -78,7 +80,7 @@ class HooksTest extends SearchApiBrowserTestBase {
   /**
    * Tests various operations via the Search API's admin UI.
    */
-  public function testHooks() {
+  public function testHooks(): void {
     // hook_search_api_backend_info_alter() was invoked.
     $this->drupalGet('admin/config/search/search-api/add-server');
     $this->assertSession()->pageTextContains('Slims return');

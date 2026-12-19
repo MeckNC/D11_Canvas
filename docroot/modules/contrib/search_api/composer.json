@@ -24,6 +24,7 @@
     },
     "license": "GPL-2.0-or-later",
     "require-dev": {
+        "consolidation/annotated-command": "^2.12|^4.1",
         "drupal/config_readonly": "1.x-dev",
         "drupal/language_fallback_fix": "1.x-dev",
         "drupal/search_api_autocomplete": "1.x-dev"

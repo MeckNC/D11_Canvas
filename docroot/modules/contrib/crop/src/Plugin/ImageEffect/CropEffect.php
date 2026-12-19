@@ -7,12 +7,14 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Image\ImageFactory;
 use Drupal\Core\Image\ImageInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crop\CropInterface;
 use Drupal\crop\CropStorageInterface;
 use Drupal\crop\Entity\Crop;
 use Drupal\crop\Events\AutomaticCrop;
 use Drupal\crop\Events\AutomaticCropProviders;
 use Drupal\crop\Events\Events;
+use Drupal\image\Attribute\ImageEffect;
 use Drupal\image\ConfigurableImageEffectBase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -20,13 +22,12 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Crops an image resource.
- *
- * @ImageEffect(
- *   id = "crop_crop",
- *   label = @Translation("Manual crop"),
- *   description = @Translation("Applies manually provided crop to the image.")
- * )
  */
+#[ImageEffect(
+  id: 'crop_crop',
+  label: new TranslatableMarkup('Manual crop'),
+  description: new TranslatableMarkup('Applies manually provided crop to the image.'),
+)]
 class CropEffect extends ConfigurableImageEffectBase implements ContainerFactoryPluginInterface {
 
   /**

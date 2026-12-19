@@ -2,33 +2,33 @@
 
 namespace Drupal\Tests\search_api\Unit;
 
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\TypedData\ComplexDataDefinitionInterface;
 use Drupal\Core\TypedData\ComplexDataInterface;
-use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\Core\TypedData\DataDefinitionInterface;
+use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\search_api\Utility\DataTypeHelperInterface;
 use Drupal\search_api\Utility\FieldsHelper;
 use Drupal\search_api\Utility\ThemeSwitcherInterface;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the fields helper utility class.
  *
- * @coversDefaultClass \Drupal\search_api\Utility\FieldsHelper
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversMethod(FieldsHelper::class, 'extractFieldValues')]
 class FieldsHelperTest extends UnitTestCase {
 
   /**
    * The field object being tested.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelper
    */
-  protected $fieldsHelper;
+  protected FieldsHelper $fieldsHelper;
 
   /**
    * {@inheritdoc}
@@ -36,11 +36,11 @@ class FieldsHelperTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $entity_type_manager = $this->createMock(EntityTypeManagerInterface::class);
-    $entity_field_manager = $this->createMock(EntityFieldManagerInterface::class);
-    $entity_type_info = $this->createMock(EntityTypeBundleInfoInterface::class);
-    $data_type_helper = $this->createMock(DataTypeHelperInterface::class);
-    $theme_switcher = $this->createMock(ThemeSwitcherInterface::class);
+    $entity_type_manager = $this->createStub(EntityTypeManagerInterface::class);
+    $entity_field_manager = $this->createStub(EntityFieldManagerInterface::class);
+    $entity_type_info = $this->createStub(EntityTypeBundleInfoInterface::class);
+    $data_type_helper = $this->createStub(DataTypeHelperInterface::class);
+    $theme_switcher = $this->createStub(ThemeSwitcherInterface::class);
     $this->fieldsHelper = new FieldsHelper(
       $entity_type_manager,
       $entity_field_manager,
@@ -52,46 +52,30 @@ class FieldsHelperTest extends UnitTestCase {
 
   /**
    * Tests extracting field values.
-   *
-   * @covers ::extractFieldValues
    */
-  public function testExtractFieldValues() {
-    $field_data = $this->createMock(ComplexDataInterface::class);
+  public function testExtractFieldValues(): void {
+    $field_data = $this->createStub(ComplexDataInterface::class);
 
-    $field_data_definition = $this->createMock(ComplexDataDefinitionInterface::class);
-    $field_data_definition->expects($this->any())
-      ->method('isList')
-      ->willReturn(FALSE);
+    $field_data_definition = $this->createStub(ComplexDataDefinitionInterface::class);
+    $field_data_definition->method('isList')->willReturn(FALSE);
 
-    $field_data_definition->expects($this->any())
-      ->method('getMainPropertyName')
-      ->willReturn('value');
+    $field_data_definition->method('getMainPropertyName')->willReturn('value');
 
-    $field_data->expects($this->any())
-      ->method('getDataDefinition')
-      ->willReturn($field_data_definition);
+    $field_data->method('getDataDefinition')->willReturn($field_data_definition);
 
-    $value_definition = $this->createMock(DataDefinitionInterface::class);
-    $value_definition->expects($this->any())
-      ->method('isList')
-      ->willReturn(FALSE);
+    $value_definition = $this->createStub(DataDefinitionInterface::class);
+    $value_definition->method('isList')->willReturn(FALSE);
 
-    $value = $this->createMock(TypedDataInterface::class);
-    $value->expects($this->any())
-      ->method('getValue')
-      ->willReturn('asd');
+    $value = $this->createStub(TypedDataInterface::class);
+    $value->method('getValue')->willReturn('asd');
 
-    $value->expects($this->any())
-      ->method('getDataDefinition')
-      ->willReturn($value_definition);
+    $value->method('getDataDefinition')->willReturn($value_definition);
 
-    // Mock variants for with and without computed data.
-    $field_data->expects($this->any())
-      ->method('getProperties')
-      ->willReturnMap([
-        [FALSE, []],
-        [TRUE, ['value' => $value]],
-      ]);
+    // Stub variants for with and without computed data.
+    $field_data->method('getProperties')->willReturnMap([
+      [FALSE, []],
+      [TRUE, ['value' => $value]],
+    ]);
 
     $this->assertEquals(['asd'], $this->fieldsHelper->extractFieldValues($field_data));
   }

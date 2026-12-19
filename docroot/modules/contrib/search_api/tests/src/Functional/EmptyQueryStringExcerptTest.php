@@ -3,17 +3,20 @@
 namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\search_api\Entity\Index;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Tests the Highlight processor's ability to create excerpts without keywords.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\Highlight
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class EmptyQueryStringExcerptTest extends SearchApiBrowserTestBase {
 
   use ExampleContentTrait;
@@ -54,7 +57,8 @@ class EmptyQueryStringExcerptTest extends SearchApiBrowserTestBase {
    *
    * @dataProvider excerptAlwaysDataProvider
    */
-  public function testExcerptAlways($enabled) {
+  #[DataProvider('excerptAlwaysDataProvider')]
+  public function testExcerptAlways($enabled): void {
     // Set the "excerpt_always" setting.
     $this->drupalGet('admin/config/search/search-api/index/' . $this->indexId . '/processors');
     $editForm = 'admin/config/search/search-api/index/' . $this->indexId . '/processors';

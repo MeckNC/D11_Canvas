@@ -3,21 +3,20 @@
 namespace Drupal\social_media_links_field\Plugin\Field\FieldWidget;
 
 use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
  * Plugin implementation of the 'social_media_links_field_select' widget.
- *
- * @FieldWidget(
- *   id = "social_media_links_field_select",
- *   label = @Translation("One available platform (selectable)"),
- *   field_types = {
- *     "social_media_links_field"
- *   }
- * )
  */
+#[FieldWidget(
+  id: 'social_media_links_field_select',
+  label: new TranslatableMarkup('One available platform (selectable)'),
+  field_types: ['social_media_links_field'],
+)]
 class SocialMediaLinksFieldSelectWidget extends SocialMediaLinksFieldBaseWidget {
 
   /**

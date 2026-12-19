@@ -2,27 +2,15 @@
 
 namespace Drupal\search_api\Event;
 
-use Drupal\search_api\IndexInterface;
 use Drupal\Component\EventDispatcher\Event;
+use Drupal\search_api\IndexInterface;
 
 /**
  * Wraps an items indexed event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::ITEMS_INDEXED
  */
 final class ItemsIndexedEvent extends Event {
-
-  /**
-   * The index that indexed the items.
-   *
-   * @var \Drupal\search_api\IndexInterface
-   */
-  protected $index;
-
-  /**
-   * The processed IDs.
-   *
-   * @var array
-   */
-  protected $processedIds;
 
   /**
    * Constructs a new class instance.
@@ -32,15 +20,16 @@ final class ItemsIndexedEvent extends Event {
    * @param int[] $processedIds
    *   The processed IDs.
    */
-  public function __construct(IndexInterface $index, array $processedIds) {
-    $this->index = $index;
-    $this->processedIds = $processedIds;
+  public function __construct(
+    protected IndexInterface $index,
+    protected array $processedIds,
+  ) {
   }
 
   /**
    * Retrieves the index that indexed the items.
    *
-   * @return \Drupal\search_api\IndexInterface
+   * @return IndexInterface
    *   The used index.
    */
   public function getIndex(): IndexInterface {

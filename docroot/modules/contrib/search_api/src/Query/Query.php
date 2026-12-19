@@ -260,7 +260,7 @@ class Query implements QueryInterface, RefinableCacheableDependencyInterface {
    *   The event dispatcher.
    */
   public function getEventDispatcher() {
-    return $this->eventDispatcher ?: \Drupal::service('event_dispatcher');
+    return $this->eventDispatcher ?: \Drupal::getContainer()->get('event_dispatcher');
   }
 
   /**
@@ -283,7 +283,7 @@ class Query implements QueryInterface, RefinableCacheableDependencyInterface {
    *   The parse mode manager.
    */
   public function getParseModeManager() {
-    return $this->parseModeManager ?: \Drupal::service('plugin.manager.search_api.parse_mode');
+    return $this->parseModeManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.parse_mode');
   }
 
   /**
@@ -306,7 +306,7 @@ class Query implements QueryInterface, RefinableCacheableDependencyInterface {
    *   The display plugin manager.
    */
   public function getDisplayPluginManager() {
-    return $this->displayPluginManager ?: \Drupal::service('plugin.manager.search_api.display');
+    return $this->displayPluginManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.display');
   }
 
   /**
@@ -329,7 +329,7 @@ class Query implements QueryInterface, RefinableCacheableDependencyInterface {
    *   The query helper.
    */
   public function getQueryHelper() {
-    return $this->queryHelper ?: \Drupal::service('search_api.query_helper');
+    return $this->queryHelper ?: \Drupal::getContainer()->get('search_api.query_helper');
   }
 
   /**

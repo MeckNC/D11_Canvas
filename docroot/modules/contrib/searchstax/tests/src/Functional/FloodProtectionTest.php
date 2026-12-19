@@ -4,8 +4,12 @@ namespace Drupal\Tests\searchstax\Functional;
 
 use Drupal\Core\Session\AccountInterface;
 use Drupal\search_api\Entity\Index;
+use Drupal\searchstax\EventSubscriber\FloodSubscriber;
+use Drupal\searchstax\Form\SettingsForm;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +18,9 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversMethod(SettingsForm::class, 'buildForm')]
+#[CoversMethod(FloodSubscriber::class, 'executeCheck')]
 class FloodProtectionTest extends BrowserTestBase {
 
   use TestAssertionsTrait;
@@ -84,9 +91,6 @@ class FloodProtectionTest extends BrowserTestBase {
 
   /**
    * Tests the Flood Protection functionality.
-   *
-   * @covers \Drupal\searchstax\Form\SettingsForm::buildForm
-   * @covers \Drupal\searchstax\EventSubscriber\FloodSubscriber::executeCheck
    */
   public function testFloodProtection(): void {
     $this->checkSettingsFormBehavior();

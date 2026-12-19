@@ -2,11 +2,11 @@
 
 namespace Drupal\search_api\Plugin\views\cache;
 
-use Drupal\views\Attribute\ViewsCache;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsCache;
 use Drupal\views\Plugin\views\cache\Tag;
 use Drupal\views\ResultRow;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -58,7 +58,7 @@ class SearchApiTagCache extends Tag {
    *   The entity type manager.
    */
   public function getEntityTypeManager() {
-    return $this->entityTypeManager ?: \Drupal::service('entity_type.manager');
+    return $this->entityTypeManager ?: \Drupal::entityTypeManager();
   }
 
   /**

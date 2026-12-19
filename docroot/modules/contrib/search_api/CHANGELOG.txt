@@ -1,3 +1,14 @@
+Search API 1.44 (2026-12-08):
+-----------------------------
+- fix: #2800547 Fixed inconsistent handling in UI of datasources with no
+  visible fields.
+- fix: #3630149 Fixed compatibility with Drupal 12.
+- style: #3632156 Fixed code style of event classes.
+- fix: #3264706 Fixed fatal error when rendering a view on a disabled index
+  with Search API cache plugin.
+- task: #3552883 Adapted our template_preprocess_HOOK() functions to latest
+  Core changes.
+
 Search API 1.43 (2026-10-28):
 -----------------------------
 - fix: Fixed cache contexts set in Views cache plugins.

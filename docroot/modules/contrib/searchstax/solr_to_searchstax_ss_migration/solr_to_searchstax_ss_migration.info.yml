@@ -8,10 +8,9 @@ dependencies:
   - search_api_solr:search_api_solr
   - searchstax:searchstax
 test_dependencies:
-  - acquia_search:acquia_search
   - facets:facets
 
-# Information added by Drupal.org packaging script on 2026-06-27
-version: '1.12.0'
+# Information added by Drupal.org packaging script on 2026-12-09
+version: '1.14.1'
 project: 'searchstax'
-datestamp: 1782551850
+datestamp: 1796829035

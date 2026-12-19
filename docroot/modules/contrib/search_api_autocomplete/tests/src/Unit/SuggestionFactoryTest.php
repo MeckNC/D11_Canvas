@@ -6,6 +6,8 @@ use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Url;
 use Drupal\search_api_autocomplete\Suggestion\SuggestionFactory;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 // cspell:ignore fooo foooo ödön
 
@@ -13,14 +15,13 @@ use Drupal\Tests\UnitTestCase;
  * Tests the functionality of the suggestion factory class.
  *
  * @group search_api_autocomplete
- * @coversDefaultClass \Drupal\search_api_autocomplete\Suggestion\SuggestionFactory
  */
+#[Group('search_api_autocomplete')]
+#[CoversClass(SuggestionFactory::class)]
 class SuggestionFactoryTest extends UnitTestCase {
 
   /**
    * Tests creating a suggestion from the suggested keys.
-   *
-   * @covers ::createFromSuggestedKeys
    */
   public function testCreateFromSuggestedKeys() {
     $factory = new SuggestionFactory('foo');
@@ -66,8 +67,6 @@ class SuggestionFactoryTest extends UnitTestCase {
 
   /**
    * Tests creating a suggestion from the suggested suffix.
-   *
-   * @covers ::createFromSuggestionSuffix
    */
   public function testCreateFromSuggestionSuffix() {
     $factory = new SuggestionFactory('foo');
@@ -89,15 +88,11 @@ class SuggestionFactoryTest extends UnitTestCase {
 
   /**
    * Tests creating a URL suggestion.
-   *
-   * @covers ::createUrlSuggestion
    */
   public function testCreateUrlSuggestion() {
     $factory = new SuggestionFactory('foo');
     /** @var \Drupal\Core\Url $url */
-    $url = $this->getMockBuilder(Url::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $url = $this->createStub(Url::class);
 
     $suggestion = $factory->createUrlSuggestion($url, 'Foobar');
     $this->assertSame($url, $suggestion->getUrl());

@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Unit;
 
-use Drupal\linkit\Plugin\Linkit\Matcher\ExternalMatcher;
 use Drupal\Tests\UnitTestCase;
+use Drupal\linkit\Plugin\Linkit\Matcher\ExternalMatcher;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Ensure that the "External" matcher find only eligible URLs.
- *
- * @group linkit
  */
+#[Group('linkit')]
+#[CoversMethod(ExternalMatcher::class, 'canBeUrl')]
 class ExternalMatcherTest extends UnitTestCase {
 
   /**
-   * @covers \Drupal\linkit\Plugin\Linkit\Matcher\ExternalMatcher::canBeUrl
+   * Test valid external URLs.
    */
   public function testValidExternalUrls() {
     $tests = [

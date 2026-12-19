@@ -2,22 +2,24 @@
 
 namespace Drupal\social_media_links_field\Plugin\Field\FieldType;
 
+use Drupal\Core\Field\Attribute\FieldType;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
  * Plugin implementation of the 'social_media_links_field' field type.
- *
- * @FieldType(
- *   id = "social_media_links_field",
- *   label = @Translation("Social Media Links Field"),
- *   description = @Translation("Handle links to social media profiles."),
- *   default_widget = "social_media_links_field_default",
- *   default_formatter = "social_media_links_field_default"
- * )
  */
+#[FieldType(
+  id: 'social_media_links_field',
+  label: new TranslatableMarkup('Social Media Links Field'),
+  description: new TranslatableMarkup('Handle links to social media profiles.'),
+  default_widget: 'social_media_links_field_default',
+  default_formatter: 'social_media_links_field_default',
+  constraints: ['social_media_relative_url' => []],
+)]
 class SocialMediaLinksFieldItem extends FieldItemBase {
 
   /**

@@ -6,17 +6,17 @@ namespace Drupal\Tests\linkit\FunctionalJavascript;
 
 use Behat\Mink\Element\NodeElement;
 use Drupal\Core\Url;
-use Drupal\entity_test\Entity\EntityTestMul;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
+use Drupal\entity_test\Entity\EntityTestMul;
 use Drupal\linkit\Tests\ProfileCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the linkit form element in a form built with the Form API only.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class LinkitFormElementTest extends WebDriverTestBase {
 
   use ProfileCreationTrait;

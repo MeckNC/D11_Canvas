@@ -1,7 +1,9 @@
 services:
+
   logger.channel.solr_to_searchstax_ss_migration:
     parent: logger.channel_base
     arguments: [ 'solr_to_searchstax_ss_migration' ]
+
   solr_to_searchstax_ss_migration.migration_helper:
     class: Drupal\solr_to_searchstax_ss_migration\MigrationHelper
     arguments:
@@ -16,8 +18,14 @@ services:
       - '@logger.factory'
       - '@messenger'
       - '@string_translation'
+
   solr_to_searchstax_ss_migration.utility:
     class: Drupal\solr_to_searchstax_ss_migration\UtilityService
     arguments:
       - '@searchstax.utility'
       - '@keyvalue'
+
+  Drupal\solr_to_searchstax_ss_migration\Hook\EntityCrudHooks:
+    class: Drupal\solr_to_searchstax_ss_migration\Hook\EntityCrudHooks
+    arguments:
+      - '@solr_to_searchstax_ss_migration.utility'

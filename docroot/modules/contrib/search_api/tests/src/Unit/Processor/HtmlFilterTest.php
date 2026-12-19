@@ -11,14 +11,17 @@ use Drupal\search_api\Plugin\search_api\processor\HtmlFilter;
 use Drupal\search_api\Query\Condition;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "HTML filter" processor.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\HtmlFilter
  */
+#[Group('search_api')]
+#[CoversClass(HtmlFilter::class)]
 class HtmlFilterTest extends UnitTestCase {
 
   use ProcessorTestTrait;
@@ -47,7 +50,8 @@ class HtmlFilterTest extends UnitTestCase {
    *
    * @dataProvider titleConfigurationDataProvider
    */
-  public function testTitleConfiguration($passed_value, $expected_value, $title_config) {
+  #[DataProvider('titleConfigurationDataProvider')]
+  public function testTitleConfiguration($passed_value, $expected_value, $title_config): void {
     $configuration = [
       'tags' => [],
       'title' => $title_config,
@@ -88,7 +92,8 @@ class HtmlFilterTest extends UnitTestCase {
    *
    * @dataProvider altConfigurationDataProvider
    */
-  public function testAltConfiguration($passed_value, $expected_value, $alt_config) {
+  #[DataProvider('altConfigurationDataProvider')]
+  public function testAltConfiguration($passed_value, $expected_value, $alt_config): void {
     $configuration = [
       'tags' => ['img' => '2'],
       'title' => FALSE,
@@ -164,7 +169,8 @@ class HtmlFilterTest extends UnitTestCase {
    *
    * @dataProvider tagConfigurationDataProvider
    */
-  public function testTagConfiguration($passed_value, $expected_value, array $tags_config) {
+  #[DataProvider('tagConfigurationDataProvider')]
+  public function testTagConfiguration($passed_value, $expected_value, array $tags_config): void {
     $configuration = [
       'tags' => $tags_config,
       'title' => TRUE,
@@ -253,7 +259,8 @@ class HtmlFilterTest extends UnitTestCase {
    *
    * @dataProvider stringProcessingDataProvider
    */
-  public function testStringProcessing(array $config) {
+  #[DataProvider('stringProcessingDataProvider')]
+  public function testStringProcessing(array $config): void {
     $this->processor->setConfiguration($config);
 
     $passed_value = '<h2>Foo Bar <em>Baz</em></h2>
@@ -298,8 +305,8 @@ class HtmlFilterTest extends UnitTestCase {
    *
    * @see https://www.drupal.org/project/search_api/issues/3212925
    */
-  public function testIsNullConditions() {
-    $index = $this->createMock(IndexInterface::class);
+  public function testIsNullConditions(): void {
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getFields')->willReturn([
       'field' => (new Field($index, 'field'))->setType('string'),
     ]);
@@ -320,8 +327,8 @@ class HtmlFilterTest extends UnitTestCase {
    *
    * @see https://www.drupal.org/project/search_api/issues/3212925
    */
-  public function testEmptyValueHandling() {
-    $index = $this->createMock(IndexInterface::class);
+  public function testEmptyValueHandling(): void {
+    $index = $this->createStub(IndexInterface::class);
     $field = (new Field($index, 'field'))
       ->setType('text');
     $index->method('getFields')->willReturn([
@@ -386,8 +393,6 @@ class HtmlFilterTest extends UnitTestCase {
 
   /**
    * Tests that invisible HTML elements are correctly removed.
-   *
-   * @covers ::removeInvisibleHtmlElements
    */
   public function testRemoveInvisibleHtmlElements(): void {
     $filler_html = str_repeat("<p><strong>Something.</strong></p>\n", 100000);

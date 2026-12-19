@@ -9,6 +9,7 @@ use Drupal\search_api\IndexInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api\ServerInterface;
 use Drupal\search_api\Task\TaskInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -19,6 +20,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class TaskTest extends KernelTestBase {
 
   /**
@@ -97,7 +99,7 @@ class TaskTest extends KernelTestBase {
   /**
    * Tests successful task execution.
    */
-  public function testTaskSuccess() {
+  public function testTaskSuccess(): void {
     $task = $this->addTask('success');
     $this->assertEquals(1, $this->taskManager->getTasksCount());
     $this->taskManager->executeSingleTask();
@@ -108,7 +110,7 @@ class TaskTest extends KernelTestBase {
   /**
    * Tests failed task execution.
    */
-  public function testTaskFail() {
+  public function testTaskFail(): void {
     $task = $this->addTask('fail', $this->server);
     $this->assertEquals(1, $this->taskManager->getTasksCount());
     try {
@@ -127,7 +129,7 @@ class TaskTest extends KernelTestBase {
   /**
    * Tests ignored task execution.
    */
-  public function testTaskIgnored() {
+  public function testTaskIgnored(): void {
     $task = $this->addTask('ignore', NULL, $this->index, 'foobar');
     $type = $task->getType();
     $this->assertEquals(1, $this->taskManager->getTasksCount());
@@ -149,7 +151,7 @@ class TaskTest extends KernelTestBase {
   /**
    * Tests unknown task execution.
    */
-  public function testTaskUnknown() {
+  public function testTaskUnknown(): void {
     $task = $this->addTask('unknown');
     $this->assertEquals(1, $this->taskManager->getTasksCount());
     try {
@@ -168,7 +170,7 @@ class TaskTest extends KernelTestBase {
   /**
    * Tests that duplicate tasks won't be created.
    */
-  public function testTaskDuplicates() {
+  public function testTaskDuplicates(): void {
     $data = ['foo' => 'bar', 1];
     $task1 = $this->addTask('success');
     $task2 = $this->addTask('success', duplicate: TRUE);
@@ -203,7 +205,7 @@ class TaskTest extends KernelTestBase {
   /**
    * Tests that multiple pending tasks are treated correctly.
    */
-  public function testMultipleTasks() {
+  public function testMultipleTasks(): void {
     // Add some tasks to the system. We use explicit indexes since we want to
     // verify that the tasks are executed in a different order than the one they
     // were added, if appropriate $conditions parameters are given.

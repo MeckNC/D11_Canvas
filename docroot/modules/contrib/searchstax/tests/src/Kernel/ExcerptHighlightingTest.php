@@ -9,6 +9,7 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Plugin\search_api\processor\Highlight;
 use Drupal\search_api_solr\Plugin\search_api\backend\SearchApiSolrBackend;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -17,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class ExcerptHighlightingTest extends KernelTestBase {
 
   use ExampleContentTrait;

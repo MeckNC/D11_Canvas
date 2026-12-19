@@ -6,19 +6,19 @@ namespace Drupal\Tests\linkit\Kernel\Matchers;
 
 use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Language\LanguageInterface;
+use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
 use Drupal\filter\FilterFormatRepositoryInterface;
 use Drupal\taxonomy\VocabularyInterface;
-use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests term matcher.
  *
  * @todo Use TaxonomyTestTrait when the methods allow us to define own values.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class TermMatcherTest extends LinkitKernelTestBase {
 
   /**

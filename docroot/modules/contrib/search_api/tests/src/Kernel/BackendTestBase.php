@@ -79,7 +79,7 @@ abstract class BackendTestBase extends KernelTestBase {
    *
    * Uses a single method to save time.
    */
-  public function testBackend() {
+  public function testBackend(): void {
     $this->insertExampleContent();
     $this->checkDefaultServer();
     $this->checkServerBackend();

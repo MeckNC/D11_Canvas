@@ -4,23 +4,24 @@ namespace Drupal\Tests\search_api\Unit;
 
 use Drupal\search_api\Plugin\search_api\data_type\DateDataType;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests functionality of the "Date" data type plugin.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\data_type\DateDataType
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversClass(DateDataType::class)]
 class DateDataTypeTest extends UnitTestCase {
 
   /**
    * The data type plugin to test.
-   *
-   * @var \Drupal\search_api\Plugin\search_api\data_type\DateDataType
    */
-  protected $plugin;
+  protected DateDataType $plugin;
 
   /**
    * {@inheritdoc}
@@ -44,7 +45,8 @@ class DateDataTypeTest extends UnitTestCase {
    *
    * @dataProvider getValueTestDataProvider
    */
-  public function testGetValue($value, $expected) {
+  #[DataProvider('getValueTestDataProvider')]
+  public function testGetValue(mixed $value, int $expected): void {
     $value = $this->plugin->getValue($value);
     $this->assertSame($expected, $value);
   }
@@ -57,7 +59,7 @@ class DateDataTypeTest extends UnitTestCase {
    *
    * @see \Drupal\Tests\search_api\Unit\DateDataTypeTest::testGetValue()
    */
-  public static function getValueTestDataProvider() {
+  public static function getValueTestDataProvider(): array {
     $t = 1400000000;
     $f = 'Y-m-d H:i:s';
     return [
@@ -73,7 +75,7 @@ class DateDataTypeTest extends UnitTestCase {
    * Tests that an invalid date value is handled correctly.
    */
   public function testInvalidValue(): void {
-    $logger = $this->createMock(LoggerInterface::class);
+    $logger = $this->createStub(LoggerInterface::class);
     $logged = [];
     $callback = function (string $message, array $context = []) use (&$logged) {
       $logged[] = strtr($message, $context);

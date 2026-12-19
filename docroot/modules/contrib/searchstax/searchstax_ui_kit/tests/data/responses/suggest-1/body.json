@@ -1,0 +1,26 @@
+{
+    "suggest": {
+        "studio_suggestor_en": {
+            "foo": {
+                "suggestions": [
+                    {
+                        "term": "foo",
+                        "weight": 100,
+                        "payload": ""
+                    },
+                    {
+                        "term": "foobar",
+                        "weight": 90,
+                        "payload": ""
+                    },
+                    {
+                        "term": "fun",
+                        "weight": 80,
+                        "payload": ""
+                    }
+                ],
+                "numFound": 3
+            }
+        }
+    }
+}

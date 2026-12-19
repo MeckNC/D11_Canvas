@@ -3,6 +3,7 @@
 namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class AddServerFormTest extends BrowserTestBase {
 
   /**
@@ -47,7 +49,7 @@ class AddServerFormTest extends BrowserTestBase {
   /**
    * Tests the behavior when no backend plugins are available.
    */
-  public function testNoBackendPluginsArePresent() {
+  public function testNoBackendPluginsArePresent(): void {
     $this->drupalGet('/admin/config/search/search-api/add-server');
     $this->assertSession()->buttonNotExists('Save');
     $this->assertSession()->pageTextContainsOnce('There are no backend plugins available for the Search API.');

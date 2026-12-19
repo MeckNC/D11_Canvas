@@ -30,14 +30,14 @@ class SearchEditForm extends EntityForm {
   /**
    * The autocomplete suggester manager.
    *
-   * @var \Drupal\Component\Plugin\PluginManagerInterface
+   * @var PluginManagerInterface
    */
   protected $suggesterManager;
 
   /**
    * The autocomplete search plugin manager.
    *
-   * @var \Drupal\search_api_autocomplete\Search\SearchPluginManager
+   * @var SearchPluginManager
    */
   protected $searchPluginManager;
 
@@ -47,13 +47,6 @@ class SearchEditForm extends EntityForm {
    * @var \Psr\Log\LoggerInterface
    */
   protected $logger;
-
-  /**
-   * The messenger.
-   *
-   * @var \Drupal\Core\Messenger\MessengerInterface
-   */
-  protected $messenger;
 
   /**
    * Creates a new SearchEditForm instance.
@@ -67,7 +60,12 @@ class SearchEditForm extends EntityForm {
    * @param \Drupal\Core\Messenger\MessengerInterface $messenger
    *   The messenger.
    */
-  public function __construct(PluginManagerInterface $suggester_manager, SearchPluginManager $search_plugin_manager, LoggerInterface $logger, MessengerInterface $messenger) {
+  public function __construct(
+    PluginManagerInterface $suggester_manager,
+    SearchPluginManager $search_plugin_manager,
+    LoggerInterface $logger,
+    MessengerInterface $messenger,
+  ) {
     $this->suggesterManager = $suggester_manager;
     $this->searchPluginManager = $search_plugin_manager;
     $this->logger = $logger;
@@ -77,7 +75,7 @@ class SearchEditForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     /** @var \Psr\Log\LoggerInterface $logger */
     $logger = $container->get('logger.channel.search_api_autocomplete');
     return new static(
@@ -91,7 +89,7 @@ class SearchEditForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $form = parent::buildForm($form, $form_state);
 
     $search = $this->entity;
@@ -114,7 +112,7 @@ class SearchEditForm extends EntityForm {
       $search_plugin = $search->getSearchPlugin();
       if ($search_plugin instanceof PluginFormInterface) {
         $form['search_settings'] = [];
-        $plugin_form_state = SubFormState::createForSubform($form['search_settings'], $form, $form_state);
+        $plugin_form_state = SubformState::createForSubform($form['search_settings'], $form, $form_state);
         $form['search_settings'] = $search_plugin->buildConfigurationForm($form['search_settings'], $plugin_form_state);
       }
     }
@@ -191,7 +189,7 @@ class SearchEditForm extends EntityForm {
    * @return array
    *   A form for selecting and configuring the search's suggesters.
    */
-  protected function buildSuggestersForm(FormStateInterface $form_state) {
+  protected function buildSuggestersForm(FormStateInterface $form_state): array {
     $search = $this->entity;
 
     $available_suggesters = $this->getAvailableSuggesters();
@@ -226,7 +224,7 @@ class SearchEditForm extends EntityForm {
     // For the "limit" setting we use a sentence. This requires a bit of
     // preparation.
     $sentence = (string) $this->t('At most @num results');
-    list($prefix, $suffix) = explode('@num', $sentence);
+    [$prefix, $suffix] = explode('@num', $sentence);
     $prefix = '<div class="container-inline">' . $prefix;
     $suffix .= '</div>';
 
@@ -308,7 +306,7 @@ class SearchEditForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state) {
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
     $values = &$form_state->getValues();
 
     // Iterate over all suggesters that have a form and are enabled.
@@ -324,7 +322,7 @@ class SearchEditForm extends EntityForm {
 
     $search_plugin = $this->entity->getSearchPlugin();
     if ($search_plugin instanceof PluginFormInterface) {
-      $plugin_form_state = SubFormState::createForSubform($form['search_settings'], $form, $form_state);
+      $plugin_form_state = SubformState::createForSubform($form['search_settings'], $form, $form_state);
       $search_plugin->validateConfigurationForm($form['search_settings'], $plugin_form_state);
     }
   }
@@ -332,7 +330,7 @@ class SearchEditForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     // Remove button and internal Form API values from submitted values.
     $form_state->cleanValues();
     $this->entity = $this->buildEntity($form, $form_state);
@@ -341,7 +339,6 @@ class SearchEditForm extends EntityForm {
 
     // Iterate over all suggesters that are enabled.
     $available_suggesters = $this->getAvailableSuggesters();
-    /** @var \Drupal\search_api_autocomplete\Suggester\SuggesterInterface[] $enabled_suggesters */
     $enabled_suggesters = array_intersect_key($available_suggesters, array_filter($values['suggesters']['enabled']));
     $suggester_weights = [];
     $suggester_limits = [];
@@ -363,7 +360,7 @@ class SearchEditForm extends EntityForm {
     $search_plugin = $this->entity->getSearchPlugin();
     if ($search_plugin instanceof PluginFormInterface) {
       $plugin_form = empty($form['search_settings']) ? [] : $form['search_settings'];
-      $plugin_form_state = SubFormState::createForSubform($form['search_settings'], $form, $form_state);
+      $plugin_form_state = SubformState::createForSubform($form['search_settings'], $form, $form_state);
       $search_plugin->submitConfigurationForm($plugin_form, $plugin_form_state);
       $search->set('search_settings', $search_plugin->getConfiguration());
     }
@@ -376,10 +373,10 @@ class SearchEditForm extends EntityForm {
   /**
    * Returns all suggesters available for this search.
    *
-   * @return \Drupal\search_api_autocomplete\Suggester\SuggesterInterface[]
+   * @return SuggesterInterface[]
    *   The available suggesters, sorted by label.
    */
-  protected function getAvailableSuggesters() {
+  protected function getAvailableSuggesters(): array {
     $suggesters = $this->entity->getSuggesters();
     $settings['#search'] = $this->entity;
 
@@ -391,7 +388,7 @@ class SearchEditForm extends EntityForm {
       if (class_exists($definition['class'])) {
         $method = [$definition['class'], 'supportsSearch'];
         if (call_user_func($method, $this->entity)) {
-          /** @var \Drupal\search_api_autocomplete\Suggester\SuggesterInterface $suggester */
+          /** @var SuggesterInterface $suggester */
           $suggester = $this->suggesterManager
             ->createInstance($plugin_id, $settings);
           $suggesters[$plugin_id] = $suggester;
@@ -405,7 +402,7 @@ class SearchEditForm extends EntityForm {
       }
     }
 
-    $compare = function (SuggesterInterface $a, SuggesterInterface $b) {
+    $compare = function (SuggesterInterface $a, SuggesterInterface $b): int {
       return strnatcasecmp($a->label(), $b->label());
     };
     uasort($suggesters, $compare);

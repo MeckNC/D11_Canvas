@@ -7,6 +7,7 @@ use Drupal\Core\Plugin\PluginFormInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\search_api\Plugin\PluginFormTrait;
 use Drupal\search_api\Plugin\views\query\SearchApiQuery;
+use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_autocomplete\Attribute\SearchApiAutocompleteSearch;
 use Drupal\search_api_autocomplete\SearchApiAutocompleteException;
 use Drupal\search_api_autocomplete\Search\SearchPluginBase;
@@ -39,7 +40,7 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     /** @var static $plugin */
     $plugin = parent::create($container, $configuration, $plugin_id, $plugin_definition);
 
@@ -51,22 +52,22 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * Retrieves the Views executable factory.
    *
-   * @return \Drupal\views\ViewExecutableFactory
+   * @return ViewExecutableFactory
    *   The Views executable factory.
    */
-  public function getViewsExecutableFactory() {
-    return $this->viewsExecutableFactory ?: \Drupal::service('views.executable');
+  public function getViewsExecutableFactory(): ViewExecutableFactory {
+    return $this->viewsExecutableFactory ?: \Drupal::getContainer()->get('views.executable');
   }
 
   /**
    * Sets the Views executable factory.
    *
-   * @param \Drupal\views\ViewExecutableFactory $views_executable_factory
+   * @param ViewExecutableFactory $views_executable_factory
    *   The new Views executable factory.
    *
    * @return $this
    */
-  public function setViewsExecutableFactory(ViewExecutableFactory $views_executable_factory) {
+  public function setViewsExecutableFactory(ViewExecutableFactory $views_executable_factory): static {
     $this->viewsExecutableFactory = $views_executable_factory;
     return $this;
   }
@@ -74,7 +75,7 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
+  public function defaultConfiguration(): array {
     return [
       'displays' => [
         'default' => TRUE,
@@ -86,7 +87,7 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     $view = ViewsViews::getView($this->getDerivativeId());
     if (!$view) {
       return [];
@@ -122,7 +123,7 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
     // Filter out empty checkboxes.
     $parents = ['displays', 'selected'];
     $value = $form_state->getValue($parents, []);
@@ -135,15 +136,14 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function createQuery($keys, array $data = []) {
+  public function createQuery($keys, array $data = []): QueryInterface {
     $views_id = $this->getDerivativeId();
     $view = $this->getEntityTypeManager()->getStorage('view')->load($views_id);
     if ($view instanceof ViewEntityInterface) {
       $view = $this->getViewsExecutableFactory()->get($view);
     }
     if (!$view) {
-      $vars['@view'] = $views_id;
-      throw new SearchApiAutocompleteException($this->t('Could not load view @view.', $vars));
+      throw new SearchApiAutocompleteException("Could not load view \"$views_id\".");
     }
 
     $data += [
@@ -206,7 +206,7 @@ class Views extends SearchPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function calculateDependencies() {
+  public function calculateDependencies(): array {
     $this->dependencies = parent::calculateDependencies();
 
     $view_id = $this->getDerivativeId();

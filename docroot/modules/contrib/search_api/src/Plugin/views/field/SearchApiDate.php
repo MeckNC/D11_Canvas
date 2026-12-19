@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Plugin\views\field;
 
-use Drupal\views\Attribute\ViewsField;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\Date;
 use Drupal\views\Plugin\views\field\MultiItemsFieldHandlerInterface;
 

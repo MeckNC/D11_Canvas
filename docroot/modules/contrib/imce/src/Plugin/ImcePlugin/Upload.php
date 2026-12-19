@@ -59,10 +59,6 @@ class Upload extends ImcePluginBase {
     $dims = $width || $height ? ($width ?: 10000) . 'x' . ($height ?: 10000) : '';
     $maxsize = $fm->getConf('maxsize');
     $quota = $fm->getConf('quota');
-    // Fix exif orientation before resizing.
-    if ($dims && function_exists('exif_orientation_validate_image_rotation')) {
-      $validators['exif_orientation_validate_image_rotation'] = [];
-    }
     if (class_exists('Drupal\file\Plugin\Validation\Constraint\FileExtensionConstraint')) {
       $validators['ImceFileName'] = ['filter' => $fm->getNameFilter()];
       $validators['FileExtension'] = ['extensions' => $exts];
@@ -71,6 +67,14 @@ class Upload extends ImcePluginBase {
         'userLimit' => $quota,
       ];
       if ($dims) {
+        // Fix EXIF orientation before resizing strips the tag.
+        if (Imce::service('validation.constraint')->hasDefinition('ExifOrientation')) {
+          $validators['ExifOrientation'] = [];
+        }
+        elseif (function_exists('exif_orientation_validate_image_rotation') && version_compare(\Drupal::VERSION, '11.0', '<')) {
+          // Drupal 10 still runs function validators of exif_orientation <1.7.
+          $validators['exif_orientation_validate_image_rotation'] = [];
+        }
         $validators['FileImageDimensions'] = ['maxDimensions' => $dims];
       }
     }
@@ -79,6 +83,9 @@ class Upload extends ImcePluginBase {
       $validators['file_validate_extensions'] = [$exts];
       $validators['file_validate_size'] = [$maxsize, $quota];
       if ($dims) {
+        if (function_exists('exif_orientation_validate_image_rotation')) {
+          $validators['exif_orientation_validate_image_rotation'] = [];
+        }
         $validators['file_validate_image_resolution'] = [$dims];
       }
     }

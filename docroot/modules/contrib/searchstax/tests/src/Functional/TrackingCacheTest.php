@@ -7,6 +7,7 @@ namespace Drupal\Tests\searchstax\Functional;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class TrackingCacheTest extends BrowserTestBase {
 
   use ExampleContentTrait;
@@ -29,8 +31,10 @@ class TrackingCacheTest extends BrowserTestBase {
     'search_api_test_views',
     'searchstax',
     'dblog',
+    'dynamic_page_cache',
     'image',
     'link',
+    'page_cache',
     'views',
   ];
 

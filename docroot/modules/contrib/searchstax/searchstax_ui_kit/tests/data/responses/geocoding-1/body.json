@@ -1,0 +1,31 @@
+{
+    "results": [
+        {
+            "address_components": [
+                {
+                    "long_name": "San Jose",
+                    "short_name": ""
+                },
+                {
+                    "long_name": "Santa Clara",
+                    "short_name": "085"
+                },
+                {
+                    "long_name": "California",
+                    "short_name": "CA"
+                },
+                {
+                    "long_name": "",
+                    "short_name": "US"
+                }
+            ],
+            "formatted_address": "San Jose, CA 95139, US",
+            "geometry": {
+                "lat": 37.2252,
+                "lng": -121.7687
+            }
+        }
+    ],
+    "status": "OK",
+    "attribution": "Data source: GeoNames (https://www.geonames.org) - CC BY 4.0"
+}

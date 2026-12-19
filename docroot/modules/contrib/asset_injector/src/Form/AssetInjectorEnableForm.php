@@ -31,9 +31,8 @@ class AssetInjectorEnableForm extends EntityConfirmFormBase {
    * {@inheritdoc}
    */
   public function getDescription() {
-    return $this->t('Enable @type: %label?', [
+    return $this->t('The @type will be added to the pages that match its conditions.', [
       '@type' => $this->entity->getEntityType()->getLabel(),
-      '%label' => $this->entity->label(),
     ]);
   }
 
@@ -54,7 +53,7 @@ class AssetInjectorEnableForm extends EntityConfirmFormBase {
     $entity->enable()->save();
 
     $this->logger('asset_injector')->notice('%type asset %id enabled', [
-      '%type' => $entity->get('entityTypeId'),
+      '%type' => $entity->getEntityTypeId(),
       '%id' => $entity->id(),
     ]);
 

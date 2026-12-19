@@ -69,7 +69,7 @@ trait SearchApiCachePluginTrait {
    *   The cache contexts manager.
    */
   public function getCacheContextsManager() {
-    return $this->cacheContextsManager ?: \Drupal::service('cache_contexts_manager');
+    return $this->cacheContextsManager ?: \Drupal::getContainer()->get('cache_contexts_manager');
   }
 
   /**
@@ -92,7 +92,7 @@ trait SearchApiCachePluginTrait {
    *   The query helper.
    */
   public function getQueryHelper() {
-    return $this->queryHelper ?: \Drupal::service('search_api.query_helper');
+    return $this->queryHelper ?: \Drupal::getContainer()->get('search_api.query_helper');
   }
 
   /**
@@ -151,7 +151,7 @@ trait SearchApiCachePluginTrait {
     // are only known once the search has run, for example the cache contexts
     // of the item access checks, so they are stored as a cache redirect. The
     // contexts of the display are already part of the results key.
-    $display_cache_contexts = $this->displayHandler->getCacheMetadata()->getCacheContexts();
+    $display_cache_contexts = $this->displayHandler?->getCacheMetadata()?->getCacheContexts() ?: [];
     $cacheability = (new CacheableMetadata())
       ->setCacheContexts(array_values(array_diff($query->getCacheContexts(), $display_cache_contexts)))
       ->setCacheTags(Cache::mergeTags($this->getCacheTags(), $query->getCacheTags()))
@@ -162,7 +162,7 @@ trait SearchApiCachePluginTrait {
     // restore them afterwards. (In 99% of cases both values will just be
     // $this->view but better to be extra-careful.)
     $search_api_query = $query->getSearchApiQuery();
-    if (!$search_api_query) {
+    if (!$search_api_query || $query->shouldAbort()) {
       return;
     }
     $view_in_query = $search_api_query->setOption('search_api_view', NULL);
@@ -233,7 +233,10 @@ trait SearchApiCachePluginTrait {
    */
   public function generateResultsKey() {
     if (!isset($this->resultsKey)) {
-      $this->getQuery()->getSearchApiQuery()?->preExecute();
+      $search_api_query = $this->getQuery()->getSearchApiQuery();
+      if ($search_api_query && !$this->getQuery()->shouldAbort()) {
+        $search_api_query->preExecute();
+      }
 
       $view = $this->getView();
       $build_info = $view->build_info;

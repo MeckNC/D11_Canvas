@@ -10,6 +10,8 @@ use Shaper\DataAdaptor\DataAdaptorValidatorTrait;
 use Shaper\Validator\AcceptValidator;
 use Shaper\Validator\JsonSchemaValidator;
 
+// cspell:ignore validateable
+
 /**
  * Common base class for resourceFieldEnhancer plugins.
  *
@@ -73,6 +75,9 @@ abstract class ResourceFieldEnhancerBase extends PluginBase implements ResourceF
 
   /**
    * {@inheritdoc}
+   *
+   * @return \Shaper\Validator\ValidateableInterface
+   *   The validator for the internal data.
    */
   public function getInternalValidator() {
     return new AcceptValidator();
@@ -80,6 +85,9 @@ abstract class ResourceFieldEnhancerBase extends PluginBase implements ResourceF
 
   /**
    * {@inheritdoc}
+   *
+   * @return \Shaper\Validator\ValidateableInterface
+   *   The validator for the input data.
    */
   public function getInputValidator() {
     // @todo Implement a getInputJsonSchema method.
@@ -88,6 +96,9 @@ abstract class ResourceFieldEnhancerBase extends PluginBase implements ResourceF
 
   /**
    * {@inheritdoc}
+   *
+   * @return \Shaper\Validator\ValidateableInterface
+   *   The validator for the output data.
    */
   public function getOutputValidator() {
     return new JsonSchemaValidator($this->getOutputJsonSchema(), new Validator(), Constraint::CHECK_MODE_TYPE_CAST);

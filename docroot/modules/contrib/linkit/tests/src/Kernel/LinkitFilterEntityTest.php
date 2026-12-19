@@ -5,23 +5,24 @@ declare(strict_types=1);
 namespace Drupal\Tests\linkit\Kernel;
 
 use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\Tests\Traits\Core\PathAliasTestTrait;
 use Drupal\entity_test\Entity\EntityTest;
 use Drupal\entity_test\Entity\EntityTestMul;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
 use Drupal\filter\FilterPluginCollection;
 use Drupal\language\Entity\ConfigurableLanguage;
-use Drupal\Tests\Traits\Core\PathAliasTestTrait;
+use Drupal\linkit\Plugin\Filter\LinkitFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Linkit filter.
- *
- * @coversDefaultClass \Drupal\linkit\Plugin\Filter\LinkitFilter
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
+#[CoversClass(LinkitFilter::class)]
 class LinkitFilterEntityTest extends LinkitKernelTestBase {
 
   use AssertLinkitFilterTrait;

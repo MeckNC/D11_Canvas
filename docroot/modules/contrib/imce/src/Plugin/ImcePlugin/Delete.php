@@ -89,6 +89,8 @@ class Delete extends ImcePluginBase {
    * Deletes a file by uri.
    */
   public static function deleteFileUri($uri, $ignore_usage = FALSE) {
+    // Stream wrappers resolve links, so deleting by uri hits the target.
+    $is_link = Imce::isLink($uri);
     // Managed file.
     $file = Imce::getFileEntity($uri);
     if ($file) {
@@ -105,8 +107,14 @@ class Delete extends ImcePluginBase {
           }
         }
       }
+      if ($is_link && !Imce::removeLink($uri)) {
+        return FALSE;
+      }
       $file->delete();
       return TRUE;
+    }
+    if ($is_link) {
+      return Imce::removeLink($uri);
     }
     // Unmanaged file.
     return Imce::service('file_system')->delete($uri);
@@ -116,6 +124,10 @@ class Delete extends ImcePluginBase {
    * Deletes a folder by uri.
    */
   public static function deleteFolderUri($uri, $ignore_usage = FALSE, $check_files = FALSE) {
+    // Remove the link itself without touching the target's content.
+    if (Imce::isLink($uri)) {
+      return static::deleteFolderLink($uri, $ignore_usage);
+    }
     // Get folder content without any filtering.
     $content = Imce::scanDir($uri);
     if (!empty($content['error'])) {
@@ -147,6 +159,40 @@ class Delete extends ImcePluginBase {
     }
     // Remove the folder.
     return rmdir($uri);
+  }
+
+  /**
+   * Removes a folder link and the file records under it.
+   */
+  public static function deleteFolderLink(string $uri, bool $ignore_usage = FALSE): bool {
+    $storage = Imce::entityStorage('file');
+    $ids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('uri', $uri . '/', 'STARTS_WITH')
+      ->execute();
+    $files = $ids ? $storage->loadMultiple($ids) : [];
+    // The files stay in the target, so check their usage here.
+    if (!$ignore_usage) {
+      foreach ($files as $file) {
+        $usage = Imce::service('file.usage')->listUsage($file);
+        unset($usage['imce']);
+        if ($usage) {
+          Imce::messenger()->addMessage(t(
+            '%filename is in use by another application.',
+            ['%filename' => $file->getFilename()]
+          ), 'error');
+          return FALSE;
+        }
+      }
+    }
+    if (!Imce::removeLink($uri)) {
+      return FALSE;
+    }
+    // The records are stale now. Deleting them leaves the target alone.
+    if ($files) {
+      $storage->delete($files);
+    }
+    return TRUE;
   }
 
 }

@@ -13,16 +13,16 @@ use Drupal\filter\Entity\FilterFormat;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\linkit\MatcherInterface;
 use Drupal\linkit\Tests\ProfileCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 
 /**
  * Tests the Linkit extensions to the CKEditor 5 Link plugin.
- *
- * @group linkit
- * @group ckeditor5
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
+#[Group('ckeditor5')]
 class LinkitDialogCKEditor5Test extends WebDriverTestBase {
 
   use ProfileCreationTrait;

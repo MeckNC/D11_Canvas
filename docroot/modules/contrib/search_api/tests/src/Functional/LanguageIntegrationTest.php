@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\search_api\Entity\Index;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class LanguageIntegrationTest extends SearchApiBrowserTestBase {
 
   /**
@@ -45,7 +47,7 @@ class LanguageIntegrationTest extends SearchApiBrowserTestBase {
   /**
    * Tests indexing with different language settings trough the UI.
    */
-  public function testIndexSettings() {
+  public function testIndexSettings(): void {
     // Create 2 articles.
     $article1 = $this->drupalCreateNode(['type' => 'article']);
     $article2 = $this->drupalCreateNode(['type' => 'article']);

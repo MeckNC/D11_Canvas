@@ -13,6 +13,7 @@ use Drupal\search_api\Entity\Server;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -21,6 +22,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class IntegrationTest extends BrowserTestBase {
 
   use CommentTestTrait;
@@ -96,7 +98,7 @@ class IntegrationTest extends BrowserTestBase {
   /**
    * Tests whether the default search was correctly installed.
    */
-  public function testInstallAndDefaultSetupWorking() {
+  public function testInstallAndDefaultSetupWorking(): void {
     $this->drupalLogin($this->adminUser);
 
     // Uninstall the Core search module if it was enabled.
@@ -217,7 +219,7 @@ class IntegrationTest extends BrowserTestBase {
       'view' => 'search_content',
     ];
     /** @var \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager */
-    $entity_type_manager = \Drupal::service('entity_type.manager');
+    $entity_type_manager = \Drupal::entityTypeManager();
     foreach ($entities_to_remove as $entity_type => $entity_id) {
       /** @var \Drupal\Core\Entity\EntityStorageInterface $entity_storage */
       $entity_storage = $entity_type_manager->getStorage($entity_type);

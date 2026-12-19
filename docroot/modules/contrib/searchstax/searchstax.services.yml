@@ -93,6 +93,13 @@ services:
       - '@renderer'
       - '@string_translation'
 
+  Drupal\searchstax\Hook\SearchStaxHooks:
+    class: Drupal\searchstax\Hook\SearchStaxHooks
+    arguments:
+      - '@searchstax.utility'
+      - '@router.admin_context'
+      - '@logger.channel.searchstax'
+
   Drupal\searchstax\Hook\ServerEditForm:
     class: Drupal\searchstax\Hook\ServerEditForm
     arguments:

@@ -1,0 +1,11 @@
+type: module
+name: 'SearchStax UI Kit'
+description: 'Provides support for creating search pages using the SearchStax UI Kit.'
+package: Search
+core_version_requirement: ^8.8 || ^9 || ^10 || ^11
+configure: searchstax_ui_kit.overview
+
+# Information added by Drupal.org packaging script on 2026-12-09
+version: '1.14.1'
+project: 'searchstax'
+datestamp: 1796829035

@@ -5,22 +5,19 @@ namespace Drupal\Tests\search_api\Kernel\Views;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\views\ViewEntityInterface;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that the Search API Views are updated correctly.
  *
- * @covers search_api_post_update_views_query_type
- *
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversFunction('search_api_post_update_views_query_type')]
 class ViewsQueryTypeUpdateTest extends KernelTestBase {
-
-  /**
-   * {@inheritdoc}
-   */
-  protected $strictConfigSchema = FALSE;
 
   /**
    * {@inheritdoc}
@@ -41,6 +38,11 @@ class ViewsQueryTypeUpdateTest extends KernelTestBase {
    * {@inheritdoc}
    */
   protected function setUp(): void {
+    // Unfortunately, we cannot just switch this in the declaration since the
+    // property has incompatible definitions in Drupal 11 and 12.
+    // @todo Move back to property once we depend on Drupal 12+.
+    $this->strictConfigSchema = FALSE;
+
     parent::setUp();
 
     $this->installEntitySchema('node');
@@ -55,9 +57,9 @@ class ViewsQueryTypeUpdateTest extends KernelTestBase {
   /**
    * Tests that an existing view is updated with correct query and cache plugin.
    */
-  public function testViewUpdate() {
+  public function testViewUpdate(): void {
     // Create the view with faulty properties.
-    $module_path = \Drupal::service('extension.list.module')->getPath('search_api');
+    $module_path = \Drupal::getContainer()->get('extension.list.module')->getPath('search_api');
     $view_yml = file_get_contents("$module_path/tests/fixtures/views.view.search_api_query_type_test.yml");
     $values = Yaml::decode($view_yml);
     $view_id = $values['id'];

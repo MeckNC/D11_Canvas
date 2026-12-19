@@ -3,6 +3,7 @@
 namespace Drupal\Tests\search_api_autocomplete\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -10,6 +11,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group search_api_autocomplete
  */
+#[Group('search_api_autocomplete')]
 #[RunTestsInSeparateProcesses]
 class TemplateTest extends KernelTestBase {
 

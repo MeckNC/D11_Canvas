@@ -10,14 +10,16 @@ use Drupal\search_api\Query\ConditionGroup;
 use Drupal\taxonomy\TermInterface;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests whether the SearchApiAllTerms argument plugin works correctly.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\views\argument\SearchApiAllTerms
  */
+#[Group('search_api')]
+#[CoversMethod(SearchApiAllTerms::class, 'query')]
 class AllTermsArgumentTest extends UnitTestCase {
 
   use TaxonomyTestTrait;
@@ -88,7 +90,7 @@ class AllTermsArgumentTest extends UnitTestCase {
     ];
     $terms = [];
     foreach ($term_values as $tid => $values) {
-      $term = $this->createMock(TermInterface::class);
+      $term = $this->createStub(TermInterface::class);
       foreach ($values as $field => $value) {
         $term->method($field)->willReturn($value);
       }
@@ -102,11 +104,9 @@ class AllTermsArgumentTest extends UnitTestCase {
 
   /**
    * Tests whether the contextual filter works correctly.
-   *
-   * @covers ::query
    */
-  public function testConditionalFilter() {
-    $query = $this->createMock(SearchApiQuery::class);
+  public function testConditionalFilter(): void {
+    $query = $this->createStub(SearchApiQuery::class);
     $query->method('createAndAddConditionGroup')
       ->willReturnCallback(function (string $conjunction, array $tags) {
         Assert::assertEmpty($tags);

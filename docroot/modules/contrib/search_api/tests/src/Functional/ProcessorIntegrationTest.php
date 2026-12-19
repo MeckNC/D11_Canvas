@@ -5,13 +5,14 @@ namespace Drupal\Tests\search_api\Functional;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
-use Drupal\search_api\Utility\Utility;
-use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Processor\ProcessorInterface;
+use Drupal\search_api\Utility\Utility;
 use Drupal\search_api_test\PluginTestTrait;
+use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -20,6 +21,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ProcessorIntegrationTest extends SearchApiBrowserTestBase {
 
   use EntityReferenceFieldCreationTrait;
@@ -97,7 +99,7 @@ class ProcessorIntegrationTest extends SearchApiBrowserTestBase {
    * Calls the other test methods in this class, named check*Integration(), to
    * avoid the overhead of having one test per processor.
    */
-  public function testProcessorIntegration() {
+  public function testProcessorIntegration(): void {
     // Some processors are always enabled.
     $enabled = [
       'add_url',
@@ -295,7 +297,7 @@ class ProcessorIntegrationTest extends SearchApiBrowserTestBase {
    *
    * @see https://www.drupal.org/node/2228739
    */
-  public function testLimitProcessors() {
+  public function testLimitProcessors(): void {
     $this->loadProcessorsTab();
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains('Highlight');

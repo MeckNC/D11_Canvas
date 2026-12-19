@@ -7,20 +7,26 @@ namespace Drupal\Tests\searchstax\Functional;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
+use Drupal\search_api_solr\SearchApiSolrException;
+use Drupal\searchstax\Plugin\SolrConnector\SearchStaxConnector;
 use Drupal\searchstax_test_mock_http\MockHttpTestTrait;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Solarium\Exception\HttpException;
 
 /**
  * Tests the Solr connector plugin functionality.
  *
  * @group searchstax
- *
- * @coversDefaultClass \Drupal\searchstax\Plugin\SolrConnector\SearchStaxConnector
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversClass(SearchStaxConnector::class)]
 class TokenAuthConnectorTest extends BrowserTestBase {
 
   use ExampleContentTrait;
@@ -71,11 +77,12 @@ class TokenAuthConnectorTest extends BrowserTestBase {
    *
    * @dataProvider tokenAuthSolrConnectorTestDataProvider
    */
+  #[DataProvider('tokenAuthSolrConnectorTestDataProvider')]
   public function testTokenAuthSolrConnector(bool $use_key_module): void {
     // Enable the Key module, if applicable.
     $key_storage = NULL;
     if ($use_key_module) {
-      \Drupal::service('module_installer')->install(['key']);
+      \Drupal::getContainer()->get('module_installer')->install(['key']);
       $this->rebuildContainer();
       $key_storage = \Drupal::entityTypeManager()->getStorage('key');
     }
@@ -212,6 +219,8 @@ class TokenAuthConnectorTest extends BrowserTestBase {
     $utility = \Drupal::getContainer()->get('searchstax.utility');
     $server = Server::load('searchstax_server');
     $this->assertTrue($utility->isSearchStaxSolrServer($server));
+
+    $this->checkRebuildDictionaries();
   }
 
   /**
@@ -230,11 +239,64 @@ class TokenAuthConnectorTest extends BrowserTestBase {
   }
 
   /**
+   * Tests the "suggest_build_use_autocomplete_endpoint" option.
+   */
+  protected function checkRebuildDictionaries(): void {
+    $option = 'suggest_build_use_autocomplete_endpoint';
+
+    // First, make sure the option is "off".
+    $server = Server::load('searchstax_server');
+    $backend_config = $server->getBackend()->getConfiguration();
+    $this->assertFalse($backend_config['connector_config'][$option]);
+
+    // Imitate the "rebuild all dictionaries" request that Solr sends at
+    // regular intervals.
+    // @see \Drupal\search_api_solr\Hook\SearchApiSolrHooks::cron()
+    /** @var \Drupal\search_api_solr\SolrBackendInterface $backend */
+    $backend = $server->getBackend();
+    $connector = $backend->getSolrConnector();
+    $query = $connector->getSuggesterQuery();
+    $query->addParam('suggest.buildAll', TRUE);
+    try {
+      // Should fail because "/suggest" endpoint was used.
+      $connector->execute($query);
+      $this->fail('Request was expected to fail but did not.');
+    }
+    catch (SearchApiSolrException $e) {
+      $cause = $e->getPrevious();
+      $this->assertInstanceOf(HttpException::class, $cause);
+      $this->assertEquals(403, $cause->getCode());
+      $this->assertNotEmpty($cause->getBody());
+      $this->assertEquals([
+        'message' => 'The request could not be processed.',
+      ], json_decode($cause->getBody(), TRUE));
+    }
+
+    // Enable the "suggest_build_use_autocomplete_endpoint" option.
+    $backend_config['connector_config'][$option] = TRUE;
+    $server->setBackendConfig($backend_config)->save();
+    $server = Server::load('searchstax_server');
+
+    // Try the request again. It should now succeed.
+    $backend = $server->getBackend();
+    $connector = $backend->getSolrConnector();
+    $query = $connector->getSuggesterQuery();
+    $query->addParam('suggest.buildAll', TRUE);
+    $response = $connector->execute($query);
+
+    // Should have failed because "/suggest" endpoint was used.
+    $this->assertEquals(200, $response->getResponse()->getStatusCode());
+    $this->assertEquals([
+      'command' => 'buildAll',
+    ], $response->getData());
+  }
+
+  /**
    * Tests SearchStax connector form validation with invalid Key.
    */
   public function testConnectorValidationWithInvalidKey(): void {
     // Enable the Key module.
-    \Drupal::service('module_installer')->install(['key']);
+    \Drupal::getContainer()->get('module_installer')->install(['key']);
     $this->rebuildContainer();
 
     $this->drupalLogin($this->drupalCreateUser([], NULL, TRUE));

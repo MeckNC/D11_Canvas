@@ -7,14 +7,13 @@ use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheableDependencyInterface;
 use Drupal\Core\Condition\ConditionAccessResolverTrait;
+use Drupal\Core\Condition\ConditionInterface;
 use Drupal\Core\Entity\EntityAccessControlHandler;
 use Drupal\Core\Entity\EntityHandlerInterface;
-use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Plugin\Context\ContextHandlerInterface;
 use Drupal\Core\Plugin\Context\ContextRepositoryInterface;
 use Drupal\Core\Plugin\ContextAwarePluginInterface;
-use Drupal\Core\Session\AccountInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -69,111 +68,97 @@ class AssetInjectorAccessControlHandler extends EntityAccessControlHandler imple
   }
 
   /**
-   * {@inheritdoc}
+   * Determine if the asset should be attached to the current page.
+   *
+   * This evaluates the asset's status and visibility conditions only and is
+   * not an access check. Do not use it to grant access to the asset entity.
+   *
+   * @param \Drupal\asset_injector\AssetInjectorInterface $entity
+   *   The asset entity.
+   *
+   * @return \Drupal\Core\Access\AccessResultInterface
+   *   Allowed if the asset should be attached, forbidden otherwise, with
+   *   cacheability metadata from the asset and its conditions.
    */
-  protected function checkAccess(EntityInterface $entity, $operation, AccountInterface $account) {
-    // "View" operation is used as an indicator that the asset will be added
-    // to the page. This doesn't restrict access to view the asset via the url.
-    if ($operation != 'view') {
-      return parent::checkAccess($entity, $operation, $account);
-    }
-
-    /** @var \Drupal\asset_injector\AssetInjectorInterface $entity */
-    // Don't grant access to disabled assets.
+  public function shouldAttach(AssetInjectorInterface $entity) {
+    // Don't attach disabled assets.
     if (!$entity->status()) {
       return AccessResult::forbidden()->addCacheableDependency($entity);
     }
-    else {
-      $conditions = [];
 
-      foreach ($entity->getConditionsCollection() as $condition_id => $condition) {
-        // We'll resolve current_theme conditions in another method.
-        // @see resolveThemeConditions().
-        if ($condition_id == 'current_theme') {
-          continue;
+    $conditions = [];
+    $theme_condition = NULL;
+    foreach ($entity->getConditionsCollection() as $condition_id => $condition) {
+      if ($condition instanceof ContextAwarePluginInterface) {
+        try {
+          $contexts = $this->contextRepository->getRuntimeContexts(array_values($condition->getContextMapping()));
+          $this->contextHandler->applyContextMapping($condition, $contexts);
         }
-
-        if ($condition instanceof ContextAwarePluginInterface) {
-          try {
-            $contexts = $this->contextRepository->getRuntimeContexts(array_values($condition->getContextMapping()));
-            $this->contextHandler->applyContextMapping($condition, $contexts);
-          }
-          catch (ContextException $e) {
-          }
+        catch (ContextException) {
+          // The condition resolver handles conditions with missing context.
         }
-        $conditions[$condition_id] = $condition;
       }
 
-      $logic = $entity->conditions_require_all || empty($conditions) ? 'and' : 'or';
-
-      $conditions_allowed = $this->resolveConditions($conditions, $logic);
-      $themes_allowed = $this->resolveThemeConditions($entity);
-
-      // Since we split the themes out into their own method, we have to do
-      // logic to check if it satisfies both options.
-      if ($entity->getConditionsCollection()->has('current_theme')) {
-
-        $access = AccessResult::forbidden();
-
-        if (
-          ($logic == 'and' && ($conditions_allowed && $themes_allowed)) ||
-          ($logic == 'or' && ($conditions_allowed || $themes_allowed))
-        ) {
-          $access = AccessResult::allowed();
-        }
-
+      // The current_theme condition is resolved on its own.
+      // @see resolveThemeCondition()
+      if ($condition_id === 'current_theme') {
+        $theme_condition = $condition;
+        continue;
       }
-      else {
-        // No current theme so we can just check normal conditions.
-        $access = $conditions_allowed ? AccessResult::allowed() : AccessResult::forbidden();
-      }
-
-      $this->mergeCacheabilityFromConditions($access, $conditions);
-
-      // Ensure that access is evaluated again when the asset changes.
-      return $access->addCacheableDependency($entity);
+      $conditions[$condition_id] = $condition;
     }
+
+    $logic = $entity->requiresAllConditions() || empty($conditions) ? 'and' : 'or';
+    $allowed = $this->resolveConditions($conditions, $logic);
+
+    if ($theme_condition) {
+      $theme_allowed = $this->resolveThemeCondition($theme_condition);
+      $allowed = $logic === 'and' ? $allowed && $theme_allowed : $allowed || $theme_allowed;
+      $conditions['current_theme'] = $theme_condition;
+    }
+
+    $access = $allowed ? AccessResult::allowed() : AccessResult::forbidden();
+    $this->mergeCacheabilityFromConditions($access, $conditions);
+
+    // Ensure that access is evaluated again when the asset changes.
+    return $access->addCacheableDependency($entity);
   }
 
   /**
-   * Resolve only current_theme condition plugins.
+   * Resolves a current_theme condition.
    *
-   * @param \Drupal\asset_injector\AssetInjectorInterface $entity
-   *   The asset with theme conditions.
+   * Before Drupal 9.5 the condition could list several themes. Those legacy
+   * configurations are evaluated as one condition per theme, on copies so the
+   * asset's own condition collection is left alone.
+   *
+   * @param \Drupal\Core\Condition\ConditionInterface $theme_condition
+   *   The current_theme condition.
    *
    * @return bool
-   *   If the theme condition resolves true or not.
-   *
-   * @throws \Drupal\Component\Plugin\Exception\PluginException
+   *   Whether the condition passes.
    */
-  protected function resolveThemeConditions(AssetInjectorInterface $entity) {
+  protected function resolveThemeCondition(ConditionInterface $theme_condition): bool {
+    $configuration = $theme_condition->getConfiguration();
+    $themes = $configuration['theme'] ?? '';
+    if (!is_array($themes)) {
+      return $this->resolveConditions([$theme_condition], 'and');
+    }
 
-    $conditions = $entity->getConditionsCollection();
-
-    $theme_conditions = [];
-
-    // If no current theme condition, return true.
-    if (!$conditions->has('current_theme')) {
+    $themes = array_filter($themes);
+    if (!$themes) {
+      // No theme selected means the condition doesn't restrict anything.
       return TRUE;
     }
 
-    /** @var \Drupal\system\Plugin\Condition\CurrentThemeCondition $theme_condition */
-    $theme_condition = $conditions->get('current_theme');
-    $config = $theme_condition->getConfig();
-
-    $themes = is_array($config['theme']) ? $config['theme'] : [$config['theme']];
-    // If no themes were selected in the UI, the value of `theme`
-    // is an empty string.
-    // Change it to an array.
+    $theme_conditions = [];
     foreach ($themes as $theme) {
-      $new_theme_conditions = clone $theme_condition;
-      $new_theme_conditions->setConfig('theme', $theme);
-      $conditions->set("current_theme_$theme", $new_theme_conditions);
-      $theme_conditions[] = $new_theme_conditions;
+      $single_theme_condition = clone $theme_condition;
+      $single_theme_condition->setConfiguration(['theme' => $theme] + $configuration);
+      $theme_conditions[] = $single_theme_condition;
     }
-
-    $logic = $config['negate'] ? 'and' : 'or';
-    return $this->resolveConditions($theme_conditions, $logic);
+    // A negated condition must not match any of the themes; otherwise any one
+    // of them is enough.
+    return $this->resolveConditions($theme_conditions, $theme_condition->isNegated() ? 'and' : 'or');
   }
 
   /**

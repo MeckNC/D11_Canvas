@@ -260,11 +260,8 @@ class Suggestion implements SuggestionInterface {
   /**
    * {@inheritdoc}
    */
-  public function toRenderable() {
-    if (!empty($this->render)) {
-      return $this->render;
-    }
-    return [
+  public function toRenderable(): array {
+    return $this->render ?: [
       '#theme' => 'search_api_autocomplete_suggestion',
       '#keys' => $this->getSuggestedKeys(),
       '#url' => $this->getUrl(),

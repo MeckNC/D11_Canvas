@@ -3,12 +3,16 @@
 namespace Drupal\Tests\crop\Kernel;
 
 use Drupal\crop\Entity\Crop;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests automatic flushing of image style derivatives when crop is saved.
  *
  * @group crop
  */
+#[Group('crop')]
+#[RunTestsInSeparateProcesses]
 class CropImageStyleFlushTest extends CropUnitTestBase {
 
   /**

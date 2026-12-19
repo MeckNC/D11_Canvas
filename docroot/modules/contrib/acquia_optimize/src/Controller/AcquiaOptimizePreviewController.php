@@ -29,7 +29,19 @@ class AcquiaOptimizePreviewController extends NodePreviewController {
   }
 
   /**
-   * {@inheritdoc}
+   * Renders the node preview as the anonymous user.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $node_preview
+   *   The node preview.
+   * @param string $view_mode_id
+   *   (optional) The view mode that should be used to display the node.
+   *   Defaults to 'full'.
+   * @param string|null $langcode
+   *   (optional) The language code to render the node in.
+   *
+   * @return array
+   *   A render array as expected by
+   *   \Drupal\Core\Render\RendererInterface::render().
    */
   public function view(EntityInterface $node_preview, $view_mode_id = 'full', $langcode = NULL) {
     // We are switching to anonymous user so that content is rendered without

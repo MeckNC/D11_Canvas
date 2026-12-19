@@ -11,7 +11,7 @@
  */
 
 /**
- * Alter the information provided in \Drupal\crop\Annotation\CropEntityProvider.
+ * Alter the information provided in \Drupal\crop\Attribute\CropEntityProvider.
  *
  * @param array $providers
  *   The array of provider plugins, keyed by the machine-readable name.

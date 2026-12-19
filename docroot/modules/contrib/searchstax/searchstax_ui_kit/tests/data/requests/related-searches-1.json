@@ -1,0 +1,5 @@
+{
+    "method": "GET",
+    "uri": "https://app.searchstax.com/api/v1/123/related-search/?search=foo&model=test1&language=en",
+    "auth_header": "24680foobar"
+}

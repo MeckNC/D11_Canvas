@@ -20,6 +20,7 @@ jsonapi_extras.jsonapi_resource_config.*:
     resourceFields:
       type: sequence
       label: 'Fields'
+      orderby: key
       sequence:
         type: jsonapi_extras.resource_field
 

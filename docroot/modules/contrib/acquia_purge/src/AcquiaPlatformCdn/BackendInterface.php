@@ -50,7 +50,7 @@ interface BackendInterface extends PurgeLoggerAwareInterface, DebuggerAwareInter
    * @return \Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface
    *   Information object interfacing with the Acquia platform.
    */
-  public static function platformInfo(PlatformInfoInterface $set = NULL);
+  public static function platformInfo(?PlatformInfoInterface $set = NULL);
 
   /**
    * Invalidate all 'tag' invalidations.

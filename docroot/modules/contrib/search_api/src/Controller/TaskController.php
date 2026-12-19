@@ -40,7 +40,7 @@ class TaskController extends ControllerBase {
    *   The task manager.
    */
   public function getTaskManager() {
-    return $this->taskManager ?: \Drupal::service('search_api._task_manager');
+    return $this->taskManager ?: \Drupal::getContainer()->get('search_api._task_manager');
   }
 
   /**

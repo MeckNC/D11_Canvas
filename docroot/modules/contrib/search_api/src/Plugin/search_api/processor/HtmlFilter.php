@@ -46,7 +46,7 @@ class HtmlFilter extends FieldsProcessorPluginBase {
    *   The data type helper.
    */
   public function getDataTypeHelper() {
-    return $this->dataTypeHelper ?: \Drupal::service('search_api.data_type_helper');
+    return $this->dataTypeHelper ?: \Drupal::getContainer()->get('search_api.data_type_helper');
   }
 
   /**

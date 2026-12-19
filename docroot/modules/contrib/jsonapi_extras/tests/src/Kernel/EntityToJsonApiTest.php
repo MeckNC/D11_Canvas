@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\jsonapi_extras\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
@@ -15,6 +18,8 @@ use Drupal\taxonomy\Entity\Vocabulary;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Drupal\user\RoleInterface;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * @coversDefaultClass \Drupal\jsonapi_extras\EntityToJsonApi
@@ -24,6 +29,10 @@ use Drupal\user\RoleInterface;
  *
  * @internal
  */
+#[Group('jsonapi')]
+#[Group('jsonapi_serializer')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class EntityToJsonApiTest extends JsonapiKernelTestBase {
 
   use ImageFieldCreationTrait;
@@ -42,6 +51,7 @@ class EntityToJsonApiTest extends JsonapiKernelTestBase {
     'jsonapi',
     'jsonapi_extras',
     'field',
+    'filter',
     'node',
     'serialization',
     'system',
@@ -125,8 +135,6 @@ class EntityToJsonApiTest extends JsonapiKernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('taxonomy_term');
     $this->installEntitySchema('file');
-    // Add the additional table schemas.
-    $this->installSchema('system', ['sequences']);
     $this->installSchema('node', ['node_access']);
     $this->installSchema('user', ['users_data']);
     $this->installSchema('file', ['file_usage']);
@@ -145,14 +153,7 @@ class EntityToJsonApiTest extends JsonapiKernelTestBase {
       FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED
     );
 
-    // @todo Remove this once we drop support for Drupal 9.
-    if (version_compare(\Drupal::VERSION, '10.3.0', '>=')) {
-      $this->createImageField('field_image', 'node', 'article');
-    }
-    else {
-      /* @phpstan-ignore-next-line */
-      $this->createImageField('field_image', 'article');
-    }
+    $this->createImageField('field_image', 'node', 'article');
 
     $this->user = User::create([
       'name' => 'user1',
@@ -262,6 +263,40 @@ class EntityToJsonApiTest extends JsonapiKernelTestBase {
         $this->assertEntity($entity, $include_fields, $expected_includes);
       }
     );
+  }
+
+  /**
+   * Tests that the sub-request response carries the JSON:API content type.
+   *
+   * The sub-request is dispatched through '@http_kernel.basic', which skips
+   * the negotiation middleware that normally registers the 'api_json' format.
+   * Unless ::serialize() registers that format itself, JSON:API's
+   * ResourceResponseSubscriber sets the 'Content-Type' header to NULL, and
+   * core's response validator then fails with a TypeError.
+   *
+   * @covers ::serialize
+   *
+   * @see https://www.drupal.org/project/jsonapi_extras/issues/3512041
+   * @see https://www.drupal.org/project/jsonapi_extras/issues/3621534
+   */
+  public function testResponseContentType() {
+    $responses = 0;
+    // Run after JSON:API's ResourceResponseSubscriber (priority 128), which
+    // sets the header, but before core's response validator (priority 0),
+    // which is what fails on a NULL header. Asserting here rather than after
+    // ::serialize() reports the actual header instead of that TypeError.
+    $this->container->get('event_dispatcher')->addListener(
+      KernelEvents::RESPONSE,
+      function (ResponseEvent $event) use (&$responses) {
+        $responses++;
+        $this->assertSame('application/vnd.api+json', $event->getResponse()->headers->get('Content-Type'));
+      },
+      10
+    );
+
+    $this->sut->serialize($this->node);
+
+    $this->assertSame(1, $responses, 'The response listener did not run.');
   }
 
   /**

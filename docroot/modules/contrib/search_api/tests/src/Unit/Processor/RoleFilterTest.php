@@ -10,14 +10,16 @@ use Drupal\search_api\Plugin\search_api\processor\RoleFilter;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Role filter" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\RoleFilter
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class RoleFilterTest extends UnitTestCase {
 
   use TestItemsTrait;
@@ -47,45 +49,35 @@ class RoleFilterTest extends UnitTestCase {
     $this->processor = new RoleFilter([], 'role_filter', []);
 
     /** @var \Drupal\search_api\IndexInterface $index */
-    $index = $this->createMock(IndexInterface::class);
+    $index = $this->createStub(IndexInterface::class);
 
-    $node_datasource = $this->createMock(DatasourceInterface::class);
-    $node_datasource->expects($this->any())
-      ->method('getEntityTypeId')
+    $node_datasource = $this->createStub(DatasourceInterface::class);
+    $node_datasource->method('getEntityTypeId')
       ->willReturn('node');
     /** @var \Drupal\search_api\Datasource\DatasourceInterface $node_datasource */
-    $user_datasource = $this->createMock(DatasourceInterface::class);
-    $user_datasource->expects($this->any())
-      ->method('getEntityTypeId')
+    $user_datasource = $this->createStub(DatasourceInterface::class);
+    $user_datasource->method('getEntityTypeId')
       ->willReturn('user');
     /** @var \Drupal\search_api\Datasource\DatasourceInterface $user_datasource */
 
     $fields_helper = \Drupal::getContainer()->get('search_api.fields_helper');
     $item = $fields_helper->createItem($index, Utility::createCombinedId('entity:node', '1:en'), $node_datasource);
-    $node = $this->getMockBuilder(NodeInterface::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $node = $this->createStub(NodeInterface::class);
     /** @var \Drupal\node\NodeInterface $node */
     $item->setOriginalObject(EntityAdapter::createFromEntity($node));
     $this->items[$item->getId()] = $item;
 
     $item = $fields_helper->createItem($index, Utility::createCombinedId('entity:user', '1:en'), $user_datasource);
-    $account1 = $this->getMockBuilder(UserInterface::class)
-      ->disableOriginalConstructor()
-      ->getMock();
-    $account1->expects($this->any())
-      ->method('getRoles')
+    $account1 = $this->createStub(UserInterface::class);
+    $account1->method('getRoles')
       ->willReturn(['authenticated' => 'authenticated', 'editor' => 'editor']);
     /** @var \Drupal\user\UserInterface $account1 */
     $item->setOriginalObject(EntityAdapter::createFromEntity($account1));
     $this->items[$item->getId()] = $item;
 
     $item = $fields_helper->createItem($index, Utility::createCombinedId('entity:user', '2:en'), $user_datasource);
-    $account2 = $this->getMockBuilder(UserInterface::class)
-      ->disableOriginalConstructor()
-      ->getMock();
-    $account2->expects($this->any())
-      ->method('getRoles')
+    $account2 = $this->createStub(UserInterface::class);
+    $account2->method('getRoles')
       ->willReturn(['authenticated' => 'authenticated']);
     /** @var \Drupal\user\UserInterface $account2 */
     $item->setOriginalObject(EntityAdapter::createFromEntity($account2));
@@ -95,7 +87,7 @@ class RoleFilterTest extends UnitTestCase {
   /**
    * Tests preprocessing search items with an inclusive filter.
    */
-  public function testFilterInclusive() {
+  public function testFilterInclusive(): void {
     $configuration['roles'] = ['authenticated'];
     $configuration['default'] = 0;
     $this->processor->setConfiguration($configuration);
@@ -110,7 +102,7 @@ class RoleFilterTest extends UnitTestCase {
   /**
    * Tests preprocessing search items with an exclusive filter.
    */
-  public function testFilterExclusive() {
+  public function testFilterExclusive(): void {
     $configuration['roles'] = ['editor'];
     $configuration['default'] = 1;
     $this->processor->setConfiguration($configuration);

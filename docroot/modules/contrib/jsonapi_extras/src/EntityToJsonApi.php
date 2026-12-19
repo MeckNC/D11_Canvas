@@ -111,6 +111,10 @@ class EntityToJsonApi {
     if ($this->session) {
       $request->setSession($this->session);
     }
+    // Ensure format is set, so that the response has a correct 'Content-Type'
+    // header.
+    $request->setFormat('api_json', 'application/vnd.api+json');
+
     $response = $this->httpKernel->handle($request, HttpKernelInterface::SUB_REQUEST);
     // Get contents and terminate response before returning results.
     $content = $response->getContent();

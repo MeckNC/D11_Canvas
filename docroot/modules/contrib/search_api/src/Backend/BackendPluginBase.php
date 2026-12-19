@@ -4,12 +4,12 @@ namespace Drupal\search_api\Backend;
 
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\search_api\Entity\Server;
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\ItemInterface;
 use Drupal\search_api\LoggerTrait;
+use Drupal\search_api\Plugin\ConfigurablePluginBase;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\SearchApiException;
-use Drupal\search_api\IndexInterface;
-use Drupal\search_api\Plugin\ConfigurablePluginBase;
 use Drupal\search_api\ServerInterface;
 use Drupal\search_api\Utility\FieldsHelper;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -102,7 +102,7 @@ abstract class BackendPluginBase extends ConfigurablePluginBase implements Backe
    *   The fields helper.
    */
   public function getFieldsHelper() {
-    return $this->fieldsHelper ?: \Drupal::service('search_api.fields_helper');
+    return $this->fieldsHelper ?: \Drupal::getContainer()->get('search_api.fields_helper');
   }
 
   /**
@@ -125,7 +125,7 @@ abstract class BackendPluginBase extends ConfigurablePluginBase implements Backe
    *   The messenger.
    */
   public function getMessenger() {
-    return $this->messenger ?: \Drupal::service('messenger');
+    return $this->messenger ?: \Drupal::getContainer()->get('messenger');
   }
 
   /**

@@ -89,7 +89,7 @@ class Highlight extends ProcessorPluginBase implements PluginFormInterface {
    *   The data type helper.
    */
   public function getDataTypeHelper() {
-    return $this->dataTypeHelper ?: \Drupal::service('search_api.data_type_helper');
+    return $this->dataTypeHelper ?: \Drupal::getContainer()->get('search_api.data_type_helper');
   }
 
   /**

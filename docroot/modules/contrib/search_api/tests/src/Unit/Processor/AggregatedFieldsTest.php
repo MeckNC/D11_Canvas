@@ -20,45 +20,41 @@ use Drupal\search_api\Processor\ProcessorProperty;
 use Drupal\search_api\Utility\PluginHelperInterface;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Aggregated fields" processor.
  *
  * @group search_api
- *
- * @see \Drupal\search_api\Plugin\search_api\processor\AggregatedFields
  */
+#[Group('search_api')]
+#[CoversClass(AggregatedFields::class)]
+#[CoversClass(AggregatedFieldProperty::class)]
 class AggregatedFieldsTest extends UnitTestCase {
 
   use TestItemsTrait;
 
   /**
    * The processor to be tested.
-   *
-   * @var \Drupal\search_api\Plugin\search_api\processor\AggregatedFields
    */
-  protected $processor;
+  protected AggregatedFields $processor;
 
   /**
-   * A search index mock for the tests.
-   *
-   * @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject
+   * A search index object for the tests.
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * The field ID used in this test.
-   *
-   * @var string
    */
-  protected $fieldId = 'aggregated_field';
+  protected string $fieldId = 'aggregated_field';
 
   /**
    * The callback with which text values should be preprocessed.
-   *
-   * @var callable
    */
-  protected $valueCallback;
+  protected \Closure $valueCallback;
 
   /**
    * Creates a new processor object for use in the tests.
@@ -66,10 +62,8 @@ class AggregatedFieldsTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    $datasource = $this->createMock(DatasourceInterface::class);
-    $datasource->expects($this->any())
-      ->method('getPropertyDefinitions')
-      ->willReturn([]);
+    $datasource = $this->createStub(DatasourceInterface::class);
+    $datasource->method('getPropertyDefinitions')->willReturn([]);
     $this->index = new Index([
       'datasourceInstances' => [
         'entity:test1' => $datasource,
@@ -108,15 +102,14 @@ class AggregatedFieldsTest extends UnitTestCase {
     $this->index->addProcessor($this->processor);
     $this->setUpMockContainer();
 
-    $plugin_helper = $this->createMock(PluginHelperInterface::class);
+    $plugin_helper = $this->createStub(PluginHelperInterface::class);
     $this->container->set('search_api.plugin_helper', $plugin_helper);
 
     // We want to check correct data type handling, so we need a somewhat more
     // complex mock-up for the datatype plugin handler.
-    /** @var \PHPUnit\Framework\MockObject\MockObject|\Drupal\search_api\DataType\DataTypePluginManager $data_type_manager */
+    /** @var \PHPUnit\Framework\MockObject\Stub|\Drupal\search_api\DataType\DataTypePluginManager $data_type_manager */
     $data_type_manager = $this->container->get('plugin.manager.search_api.data_type');
-    $data_type_manager->method('hasDefinition')
-      ->willReturn(TRUE);
+    $data_type_manager->method('hasDefinition')->willReturn(TRUE);
     $this->valueCallback = function ($value) {
       if (is_numeric($value)) {
         return $value + 1;
@@ -125,13 +118,11 @@ class AggregatedFieldsTest extends UnitTestCase {
         return '*' . $value;
       }
     };
-    $data_type = $this->createMock(DataTypeInterface::class);
-    $data_type->method('getValue')
-      ->willReturnCallback($this->valueCallback);
-    $data_type_manager->method('createInstance')
-      ->willReturnMap([
-        ['text', [], $data_type],
-      ]);
+    $data_type = $this->createStub(DataTypeInterface::class);
+    $data_type->method('getValue')->willReturnCallback($this->valueCallback);
+    $data_type_manager->method('createInstance')->willReturnMap([
+      ['text', [], $data_type],
+    ]);
   }
 
   /**
@@ -149,6 +140,7 @@ class AggregatedFieldsTest extends UnitTestCase {
    *
    * @dataProvider aggregationTestsDataProvider
    */
+  #[DataProvider('aggregationTestsDataProvider')]
   public function testAggregation(string $type, array $expected, bool $integer = FALSE, array $additional_config = []): void {
     // Add the field configuration.
     $configuration = [
@@ -216,7 +208,7 @@ class AggregatedFieldsTest extends UnitTestCase {
    *
    * @see static::testAggregation()
    */
-  public static function aggregationTestsDataProvider() {
+  public static function aggregationTestsDataProvider(): array {
     return [
       '"Union" aggregation' => [
         'union',
@@ -313,7 +305,7 @@ class AggregatedFieldsTest extends UnitTestCase {
    *
    * @see \Drupal\search_api\Plugin\search_api\processor\AggregatedFields::getPropertyDefinitions()
    */
-  public function testGetPropertyDefinitions() {
+  public function testGetPropertyDefinitions(): void {
     /** @var \Drupal\Core\StringTranslation\TranslationInterface $translation */
     $translation = $this->getStringTranslationStub();
     $this->processor->setStringTranslation($translation);
@@ -333,7 +325,7 @@ class AggregatedFieldsTest extends UnitTestCase {
 
     // Verify that the property configuration form works correctly.
     $property->setStringTranslation($translation);
-    $field = $this->createMock(FieldInterface::class);
+    $field = $this->createStub(FieldInterface::class);
     $field->method('getIndex')->willReturn($this->processor->getIndex());
     $field->method('getConfiguration')->willReturn([
       'type' => 'concat',
@@ -344,7 +336,7 @@ class AggregatedFieldsTest extends UnitTestCase {
     $this->assertEquals("\\n\\t \\\\XX", $form['separator']['#default_value']);
 
     // Verify that there are no properties if a datasource is given.
-    $datasource = $this->createMock(DatasourceInterface::class);
+    $datasource = $this->createStub(DatasourceInterface::class);
     $properties = $this->processor->getPropertyDefinitions($datasource);
     $this->assertEmpty($properties, 'Datasource-specific properties did not get changed.');
   }
@@ -360,13 +352,13 @@ class AggregatedFieldsTest extends UnitTestCase {
    * @param bool $expect_list
    *   The expected return value of isList().
    *
-   * @covers \Drupal\search_api\Plugin\search_api\processor\Property\AggregatedFieldProperty::isList
    * @dataProvider propertyIsListTestDataProvider
    */
+  #[DataProvider('propertyIsListTestDataProvider')]
   public function testPropertyIsList(string $type, bool $expect_list): void {
     $this->processor->setStringTranslation($this->getStringTranslationStub());
 
-    $index = $this->createMock(IndexInterface::class);
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getPropertyDefinitions')->willReturnMap([
       [NULL, $this->processor->getPropertyDefinitions(NULL)],
     ]);
@@ -400,15 +392,15 @@ class AggregatedFieldsTest extends UnitTestCase {
   /**
    * Tests that field extraction in the processor works correctly.
    */
-  public function testFieldExtraction() {
-    /** @var \Drupal\Core\TypedData\ComplexDataInterface|\PHPUnit\Framework\MockObject\MockObject $object */
-    $object = $this->createMock(ComplexDataInterface::class);
-    $bar_foo_property = $this->createMock(TypedDataInterface::class);
+  public function testFieldExtraction(): void {
+    /** @var \Drupal\Core\TypedData\ComplexDataInterface|\PHPUnit\Framework\MockObject\Stub $object */
+    $object = $this->createStub(ComplexDataInterface::class);
+    $bar_foo_property = $this->createStub(TypedDataInterface::class);
     $bar_foo_property->method('getValue')
       ->willReturn('value3');
     $bar_foo_property->method('getDataDefinition')
       ->willReturn(new DataDefinition());
-    $bar_property = $this->createMock(ComplexDataInterface::class);
+    $bar_property = $this->createStub(ComplexDataInterface::class);
     $bar_property->method('get')
       ->willReturnMap([
         ['foo', $bar_foo_property],
@@ -417,7 +409,7 @@ class AggregatedFieldsTest extends UnitTestCase {
       ->willReturn([
         'foo' => TRUE,
       ]);
-    $foobar_property = $this->createMock(TypedDataInterface::class);
+    $foobar_property = $this->createStub(TypedDataInterface::class);
     $foobar_property->method('getValue')
       ->willReturn('wrong_value2');
     $foobar_property->method('getDataDefinition')
@@ -433,8 +425,8 @@ class AggregatedFieldsTest extends UnitTestCase {
         'foobar' => TRUE,
       ]);
 
-    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject $index */
-    $index = $this->createMock(IndexInterface::class);
+    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\Stub $index */
+    $index = $this->createStub(IndexInterface::class);
 
     $fields_helper = \Drupal::getContainer()->get('search_api.fields_helper');
     $field = $fields_helper->createField($index, 'aggregated_field', [
@@ -471,7 +463,7 @@ class AggregatedFieldsTest extends UnitTestCase {
           ],
         ],
       ]);
-    $processor_mock = $this->createMock(ProcessorInterface::class);
+    $processor_mock = $this->createStub(ProcessorInterface::class);
     $processor_mock->method('addFieldValues')
       ->willReturnCallback(function (ItemInterface $item) {
         foreach ($item->getFields(FALSE) as $field) {
@@ -493,8 +485,8 @@ class AggregatedFieldsTest extends UnitTestCase {
       ]);
     $this->processor->setIndex($index);
 
-    /** @var \Drupal\search_api\Datasource\DatasourceInterface|\PHPUnit\Framework\MockObject\MockObject $datasource */
-    $datasource = $this->createMock(DatasourceInterface::class);
+    /** @var \Drupal\search_api\Datasource\DatasourceInterface|\PHPUnit\Framework\MockObject\Stub $datasource */
+    $datasource = $this->createStub(DatasourceInterface::class);
     $datasource->method('getPluginId')
       ->willReturn('entity:test1');
 

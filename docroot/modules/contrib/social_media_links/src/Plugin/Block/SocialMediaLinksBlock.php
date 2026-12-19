@@ -3,11 +3,13 @@
 namespace Drupal\social_media_links\Plugin\Block;
 
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\RendererInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Template\Attribute;
 use Drupal\Core\Url;
 use Drupal\social_media_links\IconsetBase;
@@ -19,12 +21,11 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides the Social Media Links Block.
- *
- * @Block(
- *   id="social_media_links_block",
- *   admin_label = @Translation("Social Media Links"),
- * )
  */
+#[Block(
+  id: 'social_media_links_block',
+  admin_label: new TranslatableMarkup('Social Media Links'),
+)]
 class SocialMediaLinksBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
@@ -79,6 +80,27 @@ class SocialMediaLinksBlock extends BlockBase implements ContainerFactoryPluginI
       $container->get('renderer'),
       $container->get('logger.channel.social_media_links')
     );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function defaultConfiguration() {
+    return [
+      'platforms' => [],
+      'appearance' => [
+        'orientation' => 'h',
+        'show_name' => FALSE,
+        'suggestion' => '',
+      ],
+      'iconset' => [
+        'style' => 'fontawesome:2x',
+      ],
+      'link_attributes' => [
+        'target' => '<none>',
+        'rel' => '<none>',
+      ],
+    ] + parent::defaultConfiguration();
   }
 
   /**
@@ -180,7 +202,7 @@ class SocialMediaLinksBlock extends BlockBase implements ContainerFactoryPluginI
       '#type' => 'checkbox',
       '#title' => $this->t('Show name'),
       '#description' => $this->t('Show the platform name next to the icon.'),
-      '#default_value' => $config['appearance']['show_name'] ?? 0,
+      '#default_value' => $config['appearance']['show_name'] ?? FALSE,
     ];
     $form['appearance']['suggestion'] = [
       '#type' => 'machine_name',
@@ -345,8 +367,9 @@ class SocialMediaLinksBlock extends BlockBase implements ContainerFactoryPluginI
     $this->setConfigurationValue('appearance', $form_state->getValue('appearance'));
     $this->setConfigurationValue('link_attributes', $form_state->getValue('link_attributes'));
 
+    // The table of installed iconsets is informational only; do not store it.
     $iconset = $form_state->getValue('iconset');
-    unset($iconset['iconset']['installed_iconsets']);
+    unset($iconset['installed_iconsets']);
     $this->setConfigurationValue('iconset', $iconset);
   }
 
@@ -355,7 +378,7 @@ class SocialMediaLinksBlock extends BlockBase implements ContainerFactoryPluginI
    */
   public function build() {
     $config = $this->getConfiguration();
-    $platforms = $this->platformManager->getPlatformsWithValue($config['platforms']);
+    $platforms = $this->platformManager->getPlatformsWithValue($config['platforms'] ?? []);
 
     if (count($platforms) < 1) {
       return [];

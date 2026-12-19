@@ -259,7 +259,9 @@ class LinkitWidget extends LinkWidget {
         $attributes += ['fragment' => $parsed_url['fragment']];
       }
 
-      $value += ['options' => $attributes];
+      // Merge instead of a lossy union so pre-populated options keep the
+      // attributes, query and fragment.
+      $value['options'] = $attributes + ($value['options'] ?? []);
     }
 
     return $values;

@@ -2,6 +2,9 @@
 
 namespace Drupal\Tests\asset_injector\Functional;
 
+use Drupal\asset_injector\AssetInjectorManager;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Tests\BrowserTestBase;
 
@@ -9,9 +12,9 @@ use Drupal\Tests\BrowserTestBase;
  * Tests CSS Asset Injector.
  *
  * @package Drupal\Tests\asset_injector\Functional
- *
- * @group asset_injector
  */
+#[Group('asset_injector')]
+#[RunTestsInSeparateProcesses]
 class AssetInjectorCssTest extends BrowserTestBase {
 
   use StringTranslationTrait;
@@ -77,11 +80,18 @@ class AssetInjectorCssTest extends BrowserTestBase {
       'label' => 'Blocks',
       'id' => 'blocks',
       'code' => '.block {border:1px solid black;}',
+      'ckeditor' => TRUE,
     ], 'Save');
 
     $this->getSession()->getPage()->hasContent('asset_injector/css/blocks');
+    $asset = \Drupal::entityTypeManager()
+      ->getStorage('asset_injector_css')
+      ->loadUnchanged('blocks');
+    $this->assertTrue($asset->includeInEditor());
+    $this->assertTrue($asset->requiresAllConditions());
     /** @var \Drupal\asset_injector\Entity\AssetInjectorCss $asset */
-    foreach (asset_injector_get_assets(NULL, ['asset_injector_css']) as $asset) {
+    foreach (\Drupal::service(AssetInjectorManager::class)
+      ->getAssets(NULL, ['asset_injector_css']) as $asset) {
       $path = parse_url(\Drupal::service('file_url_generator')
         ->generateAbsoluteString($asset->internalFileUri()), PHP_URL_PATH);
       $path = str_replace(base_path(), '/', $path);
@@ -113,7 +123,8 @@ class AssetInjectorCssTest extends BrowserTestBase {
     $this->drupalGet('<front>');
     $this->getSession()->getPage()->hasContent('asset_injector/css/blocks');
     /** @var \Drupal\asset_injector\Entity\AssetInjectorCss $asset */
-    foreach (asset_injector_get_assets(NULL, ['asset_injector_css']) as $asset) {
+    foreach (\Drupal::service(AssetInjectorManager::class)
+      ->getAssets(NULL, ['asset_injector_css']) as $asset) {
       $path = parse_url(\Drupal::service('file_url_generator')
         ->generateAbsoluteString($asset->internalFileUri()), PHP_URL_PATH);
       $path = str_replace(base_path(), '/', $path);

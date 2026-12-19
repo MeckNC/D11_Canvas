@@ -40,7 +40,7 @@ class CropTypeFlushForm extends EntityConfirmFormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $count = $this->entityTypeManager->getStorage('crop')->getQuery()
       ->condition('type', $this->entity->id())
-      ->accessCheck()
+      ->accessCheck(TRUE)
       ->range(0, 1)
       ->count()
       ->execute();

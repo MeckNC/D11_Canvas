@@ -419,6 +419,9 @@ class AiProviderFormHelper {
       $form[$prefix][$set_key]['#title'] = $definition['label'] ?? $key;
       $form[$prefix][$set_key]['#description'] = $definition['description'] ?? '';
       $form[$prefix][$set_key]['#default_value'] = $definition['default'] ?? NULL;
+      if (($definition['type'] ?? '') === 'float') {
+        $form[$prefix][$set_key]['#step'] = 'any';
+      }
       if (isset($definition['constraints'])) {
         foreach ($definition['constraints'] as $form_key => $value) {
           if ($form_key == 'options') {
@@ -454,8 +457,9 @@ class AiProviderFormHelper {
         return 'checkbox';
 
       case 'int':
+      case 'integer':
       case 'float':
-        return 'textfield';
+        return 'number';
 
       case 'string_long':
         return 'textarea';

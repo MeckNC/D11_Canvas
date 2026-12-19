@@ -6,6 +6,7 @@ use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\search_api_autocomplete\SearchInterface;
 use Drupal\search_api_autocomplete\Tests\TestsHelper;
 use Drupal\search_api_page\Entity\SearchApiPage;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @requires module search_api_page
  * @group search_api_autocomplete
  */
+#[Group('search_api_autocomplete')]
 #[RunTestsInSeparateProcesses]
 class PagesIntegrationTest extends IntegrationTestBase {
 

@@ -22,18 +22,20 @@ use Drupal\search_api_db\Plugin\search_api\backend\Database;
 use Drupal\Tests\search_api\Kernel\BackendTestBase;
 use Drupal\Tests\search_api\Kernel\TestLogger;
 use Drupal\Tests\search_api_db\DatabaseTestsTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore foob fooblob
-
 /**
  * Tests index and search capabilities using the Database search backend.
- *
- * @see \Drupal\search_api_db\Plugin\search_api\backend\Database
  *
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(Database::class)]
 class BackendTest extends BackendTestBase {
 
   use DatabaseTestsTrait;
@@ -60,10 +62,8 @@ class BackendTest extends BackendTestBase {
    * The test logger installed in the container.
    *
    * Will throw exceptions whenever a warning or error is logged.
-   *
-   * @var \Drupal\Tests\search_api\Kernel\TestLogger
    */
-  protected $logger;
+  protected TestLogger $logger;
 
   /**
    * {@inheritdoc}
@@ -135,7 +135,7 @@ class BackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function checkBackendSpecificFeatures() {
+  protected function checkBackendSpecificFeatures(): void {
     $this->checkMultiValuedInfo();
     $this->searchWithRandom();
     $this->setServerMatchMode();
@@ -153,7 +153,7 @@ class BackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function backendSpecificRegressionTests() {
+  protected function backendSpecificRegressionTests(): void {
     $this->regressionTest2557291();
     $this->regressionTest2511860();
     $this->regressionTest2846932();
@@ -174,7 +174,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests that all tables and all columns have been created.
    */
-  protected function checkServerBackend() {
+  protected function checkServerBackend(): void {
     $db_info = $this->getIndexDbInfo();
     $normalized_storage_table = $db_info['index_table'];
     $field_infos = $db_info['field_tables'];
@@ -218,8 +218,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Checks whether changes to the index's fields are picked up by the server.
    */
-  protected function updateIndex() {
-    /** @var \Drupal\search_api\IndexInterface $index */
+  protected function updateIndex(): void {
     $index = $this->getIndex();
 
     // Remove a field from the index and check if the change is matched in the
@@ -250,7 +249,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Verifies that the generated table names are correct.
    */
-  protected function checkTableNames() {
+  protected function checkTableNames(): void {
     $this->assertEquals('search_api_db_database_search_index_1', $this->getIndexDbInfo()['index_table']);
     $this->assertEquals('search_api_db_database_search_index_text', $this->getIndexDbInfo()['field_tables']['body']['table']);
   }
@@ -258,7 +257,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Verifies that the stored information about multi-valued fields is correct.
    */
-  protected function checkMultiValuedInfo() {
+  protected function checkMultiValuedInfo(): void {
     $db_info = $this->getIndexDbInfo();
     $field_info = $db_info['field_tables'];
 
@@ -296,7 +295,7 @@ class BackendTest extends BackendTestBase {
    *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  protected function setServerMatchMode($match_mode = 'partial') {
+  protected function setServerMatchMode(string $match_mode = 'partial'): void {
     $server = $this->getServer();
     $backend_config = $server->getBackendConfig();
     $backend_config['matching'] = $match_mode;
@@ -308,7 +307,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests whether random searches work.
    */
-  protected function searchWithRandom() {
+  protected function searchWithRandom(): void {
     // Run the query 5 times, using random sorting as the first sort and verify
     // that the results are not always the same.
     $first_result = NULL;
@@ -359,7 +358,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests whether partial searches work.
    */
-  protected function searchSuccessPartial() {
+  protected function searchSuccessPartial(): void {
     $results = $this->buildSearch('foobaz')->range(0, 1)->execute();
     $this->assertResults([1], $results, 'Partial search for »foobaz«');
 
@@ -409,7 +408,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests whether prefix matching works.
    */
-  protected function searchSuccessStartsWith() {
+  protected function searchSuccessStartsWith(): void {
     $results = $this->buildSearch('foobaz')->range(0, 1)->execute();
     $this->assertResults([1], $results, 'Prefix search for »foobaz«');
 
@@ -522,7 +521,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Edits the server to change the "Minimum word length" setting.
    */
-  protected function editServerMinChars() {
+  protected function editServerMinChars(): void {
     $server = $this->getServer();
     $backend_config = $server->getBackendConfig();
     $backend_config['min_chars'] = 4;
@@ -540,7 +539,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests the results of some test searches with minimum word length of 4.
    */
-  protected function searchSuccessMinChars() {
+  protected function searchSuccessMinChars(): void {
     $results = $this->getIndex()->query()->keys('test')->range(1, 2)->execute();
     $this->assertEquals(4, $results->getResultCount(), 'Search for »test« returned correct number of results.');
     $this->assertEquals($this->getItemIds([4, 1]), array_keys($results->getResultItems()), 'Search for »test« returned correct result.');
@@ -622,7 +621,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Checks that an unknown operator throws an exception.
    */
-  protected function checkUnknownOperator() {
+  protected function checkUnknownOperator(): void {
     try {
       $this->buildSearch()
         ->addCondition('id', 1, '!=')
@@ -637,7 +636,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Checks whether the module's specific alter hook and event work correctly.
    */
-  protected function checkDbQueryAlter() {
+  protected function checkDbQueryAlter(): void {
     $query = $this->buildSearch();
     $query->setOption('search_api_test_db_search_api_db_query_alter', TRUE);
     $results = $query->execute();
@@ -657,7 +656,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Checks that field ID changes are treated correctly (without re-indexing).
    */
-  protected function checkFieldIdChanges() {
+  protected function checkFieldIdChanges(): void {
     $this->getIndex()
       ->renameField('type', 'foobar')
       ->save();
@@ -670,7 +669,7 @@ class BackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function checkSecondServer() {
+  protected function checkSecondServer(): void {
     /** @var \Drupal\search_api\ServerInterface $second_server */
     $second_server = Server::create([
       'id' => 'test2',
@@ -696,7 +695,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2557291
    */
-  protected function regressionTest2557291() {
+  protected function regressionTest2557291(): void {
     $results = $this->buildSearch('case')->execute();
     $this->assertResults([1], $results, 'Search for lowercase "case"');
 
@@ -721,7 +720,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2511860
    */
-  protected function regressionTest2511860() {
+  protected function regressionTest2511860(): void {
     $query = $this->buildSearch();
     $query->addCondition('body', 'ab');
     $query->addCondition('body', 'xy');
@@ -740,7 +739,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2846932
    */
-  protected function regressionTest2846932() {
+  protected function regressionTest2846932(): void {
     $index = $this->getIndex();
     $index->getField('body')->setBoost(0.8);
     $index->save();
@@ -751,7 +750,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2926733
    */
-  protected function regressionTest2926733() {
+  protected function regressionTest2926733(): void {
     $index = $this->getIndex();
     $item_id = $this->getItemIds([1])[0];
     $fields_helper = \Drupal::getContainer()
@@ -783,7 +782,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2938646
    */
-  protected function regressionTest2938646() {
+  protected function regressionTest2938646(): void {
     $db_info = $this->getIndexDbInfo();
     $text_table = $db_info['field_tables']['body']['table'];
     $item_id = $this->getItemIds([1])[0];
@@ -822,7 +821,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2925464
    */
-  protected function regressionTest2925464() {
+  protected function regressionTest2925464(): void {
     $index = $this->getIndex();
 
     // Changing the field type and, thus, column type, will cause a database
@@ -847,7 +846,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2994022
    */
-  protected function regressionTest2994022() {
+  protected function regressionTest2994022(): void {
     $query = $this->buildSearch('nonexistent_search_term');
     $facets['category'] = [
       'field' => 'category',
@@ -894,7 +893,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/2916534
    */
-  protected function regressionTest2916534() {
+  protected function regressionTest2916534(): void {
     $old = $this->getServer()->getBackendConfig()['matching'];
     $this->setServerMatchMode();
 
@@ -918,7 +917,7 @@ class BackendTest extends BackendTestBase {
    * @see https://www.drupal.org/node/2873023
    * @see https://www.drupal.org/node/3505734
    */
-  protected function regressionTest2873023() {
+  protected function regressionTest2873023(): void {
     $keyword1 = 'regression@test@2873023';
     $keyword2 = 'FOO-03505734';
 
@@ -965,7 +964,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/3199355
    */
-  protected function regressionTest3199355() {
+  protected function regressionTest3199355(): void {
     // Index all items before adding a new one, so we can better predict the
     // expected count.
     $this->indexItems($this->indexId);
@@ -992,7 +991,7 @@ class BackendTest extends BackendTestBase {
    *
    * @see https://www.drupal.org/node/3225675
    */
-  protected function regressionTest3225675() {
+  protected function regressionTest3225675(): void {
     // Set match mode to "partial" and the same field boost for both "body" and
     // "name".
     $this->setServerMatchMode();
@@ -1177,7 +1176,7 @@ class BackendTest extends BackendTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function checkModuleUninstall() {
+  protected function checkModuleUninstall(): void {
     $db_info = $this->getIndexDbInfo();
     $normalized_storage_table = $db_info['index_table'];
     $field_tables = $db_info['field_tables'];
@@ -1235,7 +1234,7 @@ class BackendTest extends BackendTestBase {
     }
 
     // Uninstall the module.
-    \Drupal::service('module_installer')->uninstall(['search_api_db'], FALSE);
+    \Drupal::getContainer()->get('module_installer')->uninstall(['search_api_db'], FALSE);
     $this->assertFalse(\Drupal::moduleHandler()->moduleExists('search_api_db'), 'The Database Search module was successfully uninstalled.');
 
     $tables = $schema->findTables('search_api_db_%');
@@ -1252,10 +1251,11 @@ class BackendTest extends BackendTestBase {
    *   (optional) The ID of the index whose database information should be
    *   retrieved.
    *
-   * @return array
-   *   The database information stored by the backend for the test index.
+   * @return array|null
+   *   The database information stored by the backend for the test index, if
+   *   any.
    */
-  protected function getIndexDbInfo($index_id = NULL) {
+  protected function getIndexDbInfo(?string $index_id = NULL): ?array {
     $index_id = $index_id ?: $this->indexId;
     return \Drupal::keyValue(Database::INDEXES_KEY_VALUE_STORE_ID)
       ->get($index_id);
@@ -1275,7 +1275,7 @@ class BackendTest extends BackendTestBase {
    * @throws \Drupal\search_api\SearchApiException
    *   Thrown if indexing failed.
    */
-  protected function indexItemDirectly(IndexInterface $index, ItemInterface $item) {
+  protected function indexItemDirectly(IndexInterface $index, ItemInterface $item): array {
     $items = [$item->getId() => $item];
 
     // Minimalistic version of code copied from
@@ -1302,7 +1302,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests whether a server on a non-default database is handled correctly.
    */
-  public function testNonDefaultDatabase() {
+  public function testNonDefaultDatabase(): void {
     // Clone the primary credentials to a replica connection.
     // Note this will result in two independent connection objects that happen
     // to point to the same place.
@@ -1356,7 +1356,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests whether indexing of dates works correctly.
    */
-  public function testDateIndexing() {
+  public function testDateIndexing(): void {
     // Load all existing entities.
     $storage = \Drupal::entityTypeManager()
       ->getStorage('entity_test_mulrev_changed');
@@ -1424,6 +1424,7 @@ class BackendTest extends BackendTestBase {
    *
    * @dataProvider matchModesDataProvider
    */
+  #[DataProvider('matchModesDataProvider')]
   public function testRegression2949962(string $match_mode): void {
     $this->insertExampleContent();
     $this->setServerMatchMode($match_mode);
@@ -1512,7 +1513,7 @@ class BackendTest extends BackendTestBase {
   /**
    * Tests whether cleanNumericString() works correctly.
    */
-  public function testCleanNumericString() {
+  public function testCleanNumericString(): void {
     $class = new \ReflectionClass(Database::class);
     /** @see \Drupal\search_api_db\Plugin\search_api\backend\Database::cleanNumericString() */
     $method = $class->getMethod('cleanNumericString');
@@ -1534,6 +1535,7 @@ class BackendTest extends BackendTestBase {
    *
    * @dataProvider matchModesDataProvider
    */
+  #[DataProvider('matchModesDataProvider')]
   public function testRegression3537045(string $match_mode): void {
     $this->addTestEntity(1, [
       'name' => 'foo baz',

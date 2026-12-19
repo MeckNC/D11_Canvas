@@ -4,14 +4,17 @@ namespace Drupal\Tests\search_api\Unit;
 
 use Drupal\search_api\Plugin\search_api\parse_mode\Terms;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests functionality of the "Multiple words" parse mode.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\parse_mode\Terms
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversClass(Terms::class)]
 class TermsParseModeTest extends UnitTestCase {
 
   /**
@@ -40,7 +43,8 @@ class TermsParseModeTest extends UnitTestCase {
    *
    * @dataProvider parseInputTestDataProvider
    */
-  public function testParseInput($keys, array $expected) {
+  #[DataProvider('parseInputTestDataProvider')]
+  public function testParseInput($keys, array $expected): void {
     $parsed = $this->plugin->parseInput($keys);
     $this->assertEquals($expected, $parsed);
   }

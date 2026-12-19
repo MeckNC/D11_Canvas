@@ -4,6 +4,7 @@ namespace Drupal\acquia_purge\AcquiaCloud;
 
 use Drupal\Core\Site\Settings;
 use Drupal\Core\State\StateInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Provides an information object interfacing with the Acquia platform.
@@ -96,7 +97,12 @@ class PlatformInfo implements PlatformInfoInterface {
    * @param \Drupal\Core\State\StateInterface $state
    *   The state key value store.
    */
-  public function __construct(string $site_path, Settings $settings, StateInterface $state) {
+  public function __construct(
+    #[Autowire(param: 'site.path')]
+    string $site_path,
+    Settings $settings,
+    StateInterface $state,
+  ) {
 
     // Generate the Drupal sitepath from service.
     $this->sitePath = $site_path;

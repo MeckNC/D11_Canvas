@@ -8,12 +8,10 @@ use Behat\Mink\Exception\ResponseTextException;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Database\Statement\FetchAs;
 use Drupal\Core\Logger\RfcLogLevel;
-use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Provides common assertions for our tests.
  */
-#[RunTestsInSeparateProcesses]
 trait TestAssertionsTrait {
 
   /**

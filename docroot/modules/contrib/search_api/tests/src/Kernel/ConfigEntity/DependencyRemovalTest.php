@@ -4,13 +4,15 @@ namespace Drupal\Tests\search_api\Kernel\ConfigEntity;
 
 use Drupal\Core\KeyValueStore\KeyValueExpirableFactoryInterface;
 use Drupal\Core\KeyValueStore\KeyValueStoreExpirableInterface;
-use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
-use Drupal\KernelTests\KernelTestBase;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api_test\PluginTestTrait;
+use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -19,6 +21,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class DependencyRemovalTest extends KernelTestBase {
 
   use EntityReferenceFieldCreationTrait;
@@ -85,7 +88,7 @@ class DependencyRemovalTest extends KernelTestBase {
   /**
    * Tests index with a field dependency that gets removed.
    */
-  public function testFieldDependency() {
+  public function testFieldDependency(): void {
     // Add new field storage and field definitions. Use an indirect reference
     // for the field to test whether this can also be handled correctly.
     $this->createEntityReferenceField('user', 'user', 'parent', 'Parent', 'user');
@@ -156,7 +159,8 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider dependencyTestDataProvider
    */
-  public function testBackendDependency($remove_dependency) {
+  #[DataProvider('dependencyTestDataProvider')]
+  public function testBackendDependency($remove_dependency): void {
     $dependency_key = $this->dependency->getConfigDependencyKey();
     $dependency_name = $this->dependency->getConfigDependencyName();
 
@@ -236,7 +240,8 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider dependencyTestDataProvider
    */
-  public function testDatasourceDependency($remove_dependency) {
+  #[DataProvider('dependencyTestDataProvider')]
+  public function testDatasourceDependency($remove_dependency): void {
     // Add the datasource to the index and save it. The datasource configuration
     // contains the dependencies it will return – in our case, we use the test
     // server.
@@ -290,7 +295,7 @@ class DependencyRemovalTest extends KernelTestBase {
   /**
    * Tests removing the (hard) dependency of the index's single datasource.
    */
-  public function testSingleDatasourceDependency() {
+  public function testSingleDatasourceDependency(): void {
     // Add the datasource to the index and save it. The datasource configuration
     // contains the dependencies it will return – in our case, we use the test
     // server.
@@ -309,8 +314,8 @@ class DependencyRemovalTest extends KernelTestBase {
     // store (the index will purge any unsaved configuration of it upon
     // deletion, which uses a "user-shared temp store", which in turn uses a
     // key/value store).
-    $mock = $this->createMock(KeyValueStoreExpirableInterface::class);
-    $mock_factory = $this->createMock(KeyValueExpirableFactoryInterface::class);
+    $mock = $this->createStub(KeyValueStoreExpirableInterface::class);
+    $mock_factory = $this->createStub(KeyValueExpirableFactoryInterface::class);
     $mock_factory->method('get')->willReturn($mock);
     $this->container->set('keyvalue.expirable', $mock_factory);
 
@@ -331,7 +336,8 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider dependencyTestDataProvider
    */
-  public function testProcessorDependency($remove_dependency) {
+  #[DataProvider('dependencyTestDataProvider')]
+  public function testProcessorDependency($remove_dependency): void {
     // Add the processor to the index and save it. The processor configuration
     // contains the dependencies it will return – in our case, we use the test
     // server.
@@ -388,7 +394,8 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider dependencyTestDataProvider
    */
-  public function testTrackerDependency($remove_dependency) {
+  #[DataProvider('dependencyTestDataProvider')]
+  public function testTrackerDependency($remove_dependency): void {
     // Set the tracker for the index and save it. The tracker configuration
     // contains the dependencies it will return – in our case, we use the test
     // server.
@@ -469,7 +476,7 @@ class DependencyRemovalTest extends KernelTestBase {
   /**
    * Tests whether module dependencies are handled correctly.
    */
-  public function testModuleDependency() {
+  public function testModuleDependency(): void {
     // Test with all types of plugins at once.
     /** @var \Drupal\search_api\Datasource\DatasourceInterface $datasource */
     $datasource = \Drupal::getContainer()
@@ -533,7 +540,8 @@ class DependencyRemovalTest extends KernelTestBase {
    *
    * @dataProvider dataTypeDependencyTestDataProvider
    */
-  public function testDataTypeDependency($dependency_type) {
+  #[DataProvider('dataTypeDependencyTestDataProvider')]
+  public function testDataTypeDependency($dependency_type): void {
     switch ($dependency_type) {
       case 'module':
         $type = 'search_api_test';

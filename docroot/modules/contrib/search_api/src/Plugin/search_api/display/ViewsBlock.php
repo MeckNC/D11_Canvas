@@ -63,7 +63,7 @@ class ViewsBlock extends ViewsDisplayBase {
    *   The theme manager.
    */
   public function getThemeManager(): ThemeManagerInterface {
-    return $this->themeManager ?: \Drupal::service('theme.manager');
+    return $this->themeManager ?: \Drupal::getContainer()->get('theme.manager');
   }
 
   /**
@@ -109,7 +109,7 @@ class ViewsBlock extends ViewsDisplayBase {
    *   The event dispatcher.
    */
   public function getEventDispatcher(): EventDispatcherInterface {
-    return $this->eventDispatcher ?: \Drupal::service('event_dispatcher');
+    return $this->eventDispatcher ?: \Drupal::getContainer()->get('event_dispatcher');
   }
 
   /**

@@ -207,6 +207,8 @@ trait TestSolrConnectorTrait {
     array $actual_params
   ): void {
     $actual_q = $actual_params['q'];
+    // Ignore local parameters for the sake of these checks.
+    $actual_q = preg_replace('#^(\{[^}]+}\s*)+#', '', $actual_q);
     if ($q_exact) {
       $this->assertEquals($expected_q, $actual_q);
     }

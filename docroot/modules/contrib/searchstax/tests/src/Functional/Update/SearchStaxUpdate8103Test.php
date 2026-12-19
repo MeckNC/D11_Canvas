@@ -4,6 +4,7 @@ namespace Drupal\Tests\searchstax\Functional\Update;
 
 use Drupal\FunctionalTests\Update\UpdatePathTestBase;
 use Drupal\search_api\Entity\Server;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @legacy
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class SearchStaxUpdate8103Test extends UpdatePathTestBase {
 
   /**

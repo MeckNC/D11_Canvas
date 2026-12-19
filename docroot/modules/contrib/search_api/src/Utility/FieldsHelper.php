@@ -50,7 +50,7 @@ class FieldsHelper implements FieldsHelperInterface {
     if (!$themeSwitcher) {
       @trigger_error('Constructing \Drupal\search_api\Utility\FieldsHelper without the $themeSwitcher parameter is deprecated in search_api:8.x-1.31 and it will be required in search_api:2.0.0. See https://www.drupal.org/node/3320841',
         E_USER_DEPRECATED);
-      $themeSwitcher = \Drupal::service('search_api.theme_switcher');
+      $themeSwitcher = \Drupal::getContainer()->get('search_api.theme_switcher');
     }
     $this->themeSwitcher = $themeSwitcher;
   }

@@ -23,7 +23,7 @@ class SettingsForm extends ConfigFormBase {
    *   The API client service.
    */
   public function __construct(
-    private readonly ApiClientFactory $apiClientFactory,
+    protected ApiClientFactory $apiClientFactory,
   ) {}
 
   /**
@@ -36,7 +36,13 @@ class SettingsForm extends ConfigFormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * Instantiates a new instance of this class.
+   *
+   * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
+   *   The service container.
+   *
+   * @return static
+   *   A new instance of this class.
    */
   public static function create(ContainerInterface $container) {
     return new static(

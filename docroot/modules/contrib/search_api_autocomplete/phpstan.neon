@@ -46,6 +46,12 @@ parameters:
       path: src/Hook/SearchApiAutocompleteHooks.php
       reportUnmatched: false
 
+    - # The old REQUIREMENT_* constants were removed in Drupal 12.
+      # @todo Remove once we depend on Drupal 11.2+.
+      message: "#^Constant REQUIREMENT_WARNING not found\\.#"
+      path: src/Hook/SearchApiAutocompleteHooks.php
+      reportUnmatched: false
+
     - # We want to keep supporting the old interface, too, for now.
       message: "#^Instanceof references deprecated interface Drupal\\\\search_api_autocomplete\\\\AutocompleteBackendInterface:#"
       path: src/Plugin/search_api_autocomplete/suggester/Server.php

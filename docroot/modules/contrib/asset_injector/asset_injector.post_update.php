@@ -25,8 +25,7 @@ function asset_injector_post_update_update_node_type_conditions() {
         $conditions[$condition_id] = $condition;
       }
       $asset_injector_config
-        ->set('conditions', $conditions)
-        ->save(TRUE);
+        ->set('conditions', $conditions)->save();
       $updated_configs[] = $asset_injector_config_name;
     }
   }

@@ -53,7 +53,7 @@ class IndexController extends ControllerBase {
    *   The request stack.
    */
   public function getRequestStack() {
-    return $this->requestStack ?: \Drupal::service('request_stack');
+    return $this->requestStack ?: \Drupal::getContainer()->get('request_stack');
   }
 
   /**
@@ -86,7 +86,7 @@ class IndexController extends ControllerBase {
    *   The messenger.
    */
   public function getMessenger() {
-    return $this->messenger ?: \Drupal::service('messenger');
+    return $this->messenger ?: \Drupal::getContainer()->get('messenger');
   }
 
   /**

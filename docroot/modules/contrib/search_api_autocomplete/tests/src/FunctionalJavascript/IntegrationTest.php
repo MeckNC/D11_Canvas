@@ -9,7 +9,9 @@ use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\search_api_autocomplete\Tests\TestsHelper;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\user\Entity\Role;
+use Drupal\user\UserInterface;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -17,6 +19,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group search_api_autocomplete
  */
+#[Group('search_api_autocomplete')]
 #[RunTestsInSeparateProcesses]
 class IntegrationTest extends IntegrationTestBase {
 
@@ -32,10 +35,8 @@ class IntegrationTest extends IntegrationTestBase {
 
   /**
    * The ID of the search index used in this test.
-   *
-   * @var string
    */
-  protected $indexId = 'autocomplete_search_index';
+  protected string $indexId = 'autocomplete_search_index';
 
   /**
    * The ID of the search entity created for this test.
@@ -46,17 +47,13 @@ class IntegrationTest extends IntegrationTestBase {
 
   /**
    * An admin user used for the tests.
-   *
-   * @var \Drupal\user\UserInterface
    */
-  protected $adminUser;
+  protected UserInterface $adminUser;
 
   /**
    * A normal (non-admin) user used for the tests.
-   *
-   * @var \Drupal\user\UserInterface
    */
-  protected $normalUser;
+  protected UserInterface $normalUser;
 
   /**
    * {@inheritdoc}
@@ -106,7 +103,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Goes to the index's "Autocomplete" tab and creates/enables the test search.
    */
-  protected function enableSearch() {
+  protected function enableSearch(): void {
     $assert_session = $this->assertSession();
 
     $this->drupalGet($this->getAdminPath());
@@ -133,7 +130,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Configures the test search via the UI.
    */
-  protected function configureSearch() {
+  protected function configureSearch(): void {
     $assert_session = $this->assertSession();
 
     $this->click('.dropbutton-action a[href$="/edit"]');
@@ -193,7 +190,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Verifies that the search entity's dependencies were calculated correctly.
    */
-  protected function checkEntityDependencies() {
+  protected function checkEntityDependencies(): void {
     /** @var \Drupal\search_api_autocomplete\SearchInterface $search */
     $search = Search::load($this->searchId);
     $expected = [
@@ -220,7 +217,7 @@ class IntegrationTest extends IntegrationTestBase {
    *   (optional) TRUE to click the URL-based suggestion, FALSE to click one of
    *   the "normal" search keys suggestions.
    */
-  protected function checkSearchAutocomplete($click_url_suggestion = FALSE) {
+  protected function checkSearchAutocomplete(bool $click_url_suggestion = FALSE): void {
     $assert_session = $this->assertSession();
 
     $this->drupalGet('search-api-autocomplete-test');
@@ -301,7 +298,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Tests autocomplete with the "Live results" suggester.
    */
-  protected function checkLiveResultsAutocomplete() {
+  protected function checkLiveResultsAutocomplete(): void {
     $assert_session = $this->assertSession();
 
     // First, enable "Live results" as the only suggester.
@@ -361,7 +358,7 @@ class IntegrationTest extends IntegrationTestBase {
    *
    * @see \Drupal\search_api_autocomplete\Plugin\search_api_autocomplete\suggester\CustomScript
    */
-  protected function checkCustomAutocompleteScript() {
+  protected function checkCustomAutocompleteScript(): void {
     $assert_session = $this->assertSession();
 
     \Drupal::configFactory()
@@ -416,7 +413,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Checks that the module's hooks work as expected.
    */
-  protected function checkHooks() {
+  protected function checkHooks(): void {
     $assert_session = $this->assertSession();
 
     \Drupal::getContainer()->get('module_installer')->install([
@@ -449,7 +446,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Verifies that creating or deleting a view clears the search plugin cache.
    */
-  protected function checkPluginCacheClear() {
+  protected function checkPluginCacheClear(): void {
     $assert_session = $this->assertSession();
     $new_view_label = 'Search plugin cache test';
 
@@ -476,7 +473,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Verifies that autocomplete is only applied after access checks.
    */
-  protected function checkAutocompleteAccess() {
+  protected function checkAutocompleteAccess(): void {
     $assert_session = $this->assertSession();
 
     // Make sure autocomplete functionality is only available for users with the
@@ -521,7 +518,7 @@ class IntegrationTest extends IntegrationTestBase {
   /**
    * Verifies that admin pages are properly protected.
    */
-  protected function checkAdminAccess() {
+  protected function checkAdminAccess(): void {
     $assert_session = $this->assertSession();
 
     // Make sure anonymous and non-admin users cannot access admin pages.
@@ -534,12 +531,12 @@ class IntegrationTest extends IntegrationTestBase {
       'search edit form' => $this->getAdminPath('edit'),
       'search delete form' => $this->getAdminPath('delete'),
     ];
-    foreach ($users as $user_type => $account) {
+    foreach ($users as $account) {
       $this->drupalLogout();
       if ($account) {
         $this->drupalLogin($account);
       }
-      foreach ($paths as $label => $path) {
+      foreach ($paths as $path) {
         $this->drupalGet($path);
         $assert_session->pageTextContains('Access denied');
         $assert_session->pageTextContains('You are not authorized to access this page.');
@@ -561,7 +558,7 @@ class IntegrationTest extends IntegrationTestBase {
    * @return string
    *   The internal path to the specified page.
    */
-  protected function getAdminPath($page = NULL, $search_id = NULL) {
+  protected function getAdminPath($page = NULL, $search_id = NULL): string {
     $path = 'admin/config/search/search-api/index/autocomplete_search_index/autocomplete';
     if ($page !== NULL) {
       if ($search_id === NULL) {
@@ -591,7 +588,7 @@ class IntegrationTest extends IntegrationTestBase {
    * @see \Drupal\Tests\BrowserTestBase::drupalGet()
    * @see \Drupal\Tests\BrowserTestBase::setUp()
    */
-  protected function logPageChange($url = NULL, $method = 'GET') {
+  protected function logPageChange($url = NULL, $method = 'GET'): void {
     $session = $this->getSession();
     $driver = $session->getDriver();
     if (!$this->htmlOutputEnabled || $driver instanceof BrowserKitDriver) {
@@ -600,7 +597,7 @@ class IntegrationTest extends IntegrationTestBase {
     $current_url = $session->getCurrentUrl();
     $url = $url ?: $current_url;
     $html_output = "$method request to: $url<hr />Ending URL: $current_url";
-    $html_output .= '<hr />' . $session->getPage()->getContent();;
+    $html_output .= '<hr />' . $session->getPage()->getContent();
     $html_output .= $this->getHtmlOutputHeaders();
     $this->htmlOutput($html_output);
   }

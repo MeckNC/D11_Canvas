@@ -4,4 +4,4 @@ jsonapi_extras.settings:
     _form: '\Drupal\jsonapi_extras\Form\JsonapiExtrasSettingsForm'
     _title: 'JSON:API Extras'
   requirements:
-    _permission: 'administer site configuration'
+    _permission: 'administer json api extra configuration'

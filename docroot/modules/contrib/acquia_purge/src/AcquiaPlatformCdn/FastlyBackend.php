@@ -9,7 +9,7 @@ use Drupal\acquia_purge\Plugin\Purge\TagsHeader\TagsHeaderValue;
 use Drupal\purge\Logger\LoggerChannelPartInterface;
 use Drupal\purge\Plugin\Purge\Invalidation\InvalidationInterface;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Psr7\Request;
 use Psr\Http\Message\ResponseInterface;
 
@@ -87,7 +87,7 @@ class FastlyBackend extends BackendBase implements BackendInterface {
         $success = TRUE;
       }
       else {
-        throw new RequestException(
+        throw new BadResponseException(
           'Unexpected API response.',
           $request,
           $response
@@ -133,7 +133,7 @@ class FastlyBackend extends BackendBase implements BackendInterface {
           $success = TRUE;
         }
         else {
-          throw new RequestException(
+          throw new BadResponseException(
             'Unexpected API response.',
             $request,
             $response
@@ -178,7 +178,7 @@ class FastlyBackend extends BackendBase implements BackendInterface {
         $success = TRUE;
       }
       else {
-        throw new RequestException(
+        throw new BadResponseException(
           'Unexpected API response.',
           $request,
           $response

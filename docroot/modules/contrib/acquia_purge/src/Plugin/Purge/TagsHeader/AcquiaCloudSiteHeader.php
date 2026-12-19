@@ -3,19 +3,19 @@
 namespace Drupal\acquia_purge\Plugin\Purge\TagsHeader;
 
 use Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface;
+use Drupal\purge\Attribute\PurgeTagsHeader;
 use Drupal\purge\Plugin\Purge\TagsHeader\TagsHeaderBase;
 use Drupal\purge\Plugin\Purge\TagsHeader\TagsHeaderInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Exports the X-Acquia-Site header.
- *
- * @PurgeTagsHeader(
- *   id = "acquiapurgecloudsiteheader",
- *   header_name = "X-Acquia-Site",
- *   dependent_purger_plugins = {"acquia_purge"},
- * )
  */
+#[PurgeTagsHeader(
+  id: 'acquiapurgecloudsiteheader',
+  header_name: 'X-Acquia-Site',
+  dependent_purger_plugins: ['acquia_purge'],
+)]
 class AcquiaCloudSiteHeader extends TagsHeaderBase implements TagsHeaderInterface {
 
   /**
@@ -44,6 +44,9 @@ class AcquiaCloudSiteHeader extends TagsHeaderBase implements TagsHeaderInterfac
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -56,6 +59,9 @@ class AcquiaCloudSiteHeader extends TagsHeaderBase implements TagsHeaderInterfac
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The header value.
    */
   public function getValue(array $tags) {
     return $this->identifier;

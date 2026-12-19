@@ -15,7 +15,7 @@ use Shaper\Util\Context;
   id: 'date_time_from_string',
   label: new TranslatableMarkup('Date Time (Date Time field)'),
   description: new TranslatableMarkup('Formats a date based the configured date format for date fields.'),
-  dependencies: ['datetime'],
+  requiredModules: ['datetime'],
 )]
 class DateTimeFromStringEnhancer extends DateTimeEnhancerBase {
 

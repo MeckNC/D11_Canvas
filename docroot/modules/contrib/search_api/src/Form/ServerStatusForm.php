@@ -39,7 +39,7 @@ class ServerStatusForm extends FormBase {
    *   The server task manager.
    */
   public function getServerTaskManager() {
-    return $this->serverTaskManager ?: \Drupal::service('search_api.server_task_manager');
+    return $this->serverTaskManager ?: \Drupal::getContainer()->get('search_api.server_task_manager');
   }
 
   /**

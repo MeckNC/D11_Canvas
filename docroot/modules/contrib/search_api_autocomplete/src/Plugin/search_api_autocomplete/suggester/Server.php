@@ -7,13 +7,12 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Plugin\PluginFormInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
-use Drupal\search_api\Contrib\AutocompleteBackendInterface as NewAutocompleteBackendInterface;
+use Drupal\search_api\Contrib\AutocompleteBackendInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Plugin\PluginFormTrait;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api_autocomplete\Attribute\SearchApiAutocompleteSuggester;
-use Drupal\search_api_autocomplete\AutocompleteBackendInterface as OldAutocompleteBackendInterface;
 use Drupal\search_api_autocomplete\SearchInterface;
 use Drupal\search_api_autocomplete\Suggester\SuggesterPluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -50,14 +49,14 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public static function supportsSearch(SearchInterface $search) {
+  public static function supportsSearch(SearchInterface $search): bool {
     return (bool) static::getBackend($search->getIndex());
   }
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     /** @var static $plugin */
     $plugin = parent::create($container, $configuration, $plugin_id, $plugin_definition);
 
@@ -70,22 +69,22 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * Retrieves the language manager.
    *
-   * @return \Drupal\Core\Language\LanguageManagerInterface
+   * @return LanguageManagerInterface
    *   The language manager.
    */
-  public function getLanguageManager() {
-    return $this->languageManager ?: \Drupal::service('language_manager');
+  public function getLanguageManager(): LanguageManagerInterface {
+    return $this->languageManager ?: \Drupal::languageManager();
   }
 
   /**
    * Sets the language manager.
    *
-   * @param \Drupal\Core\Language\LanguageManagerInterface $language_manager
+   * @param LanguageManagerInterface $language_manager
    *   The new language manager.
    *
    * @return $this
    */
-  public function setLanguageManager(LanguageManagerInterface $language_manager) {
+  public function setLanguageManager(LanguageManagerInterface $language_manager): static {
     $this->languageManager = $language_manager;
     return $this;
   }
@@ -93,22 +92,22 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * Retrieves the transliteration.
    *
-   * @return \Drupal\Component\Transliteration\TransliterationInterface
+   * @return TransliterationInterface
    *   The transliteration.
    */
-  public function getTransliterator() {
-    return $this->transliterator ?: \Drupal::service('transliteration');
+  public function getTransliterator(): TransliterationInterface {
+    return $this->transliterator ?: \Drupal::transliteration();
   }
 
   /**
    * Sets the transliteration.
    *
-   * @param \Drupal\Component\Transliteration\TransliterationInterface $transliterator
+   * @param TransliterationInterface $transliterator
    *   The new transliteration.
    *
    * @return $this
    */
-  public function setTransliterator(TransliterationInterface $transliterator) {
+  public function setTransliterator(TransliterationInterface $transliterator): static {
     $this->transliterator = $transliterator;
     return $this;
   }
@@ -116,7 +115,7 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
+  public function defaultConfiguration(): array {
     return [
       'fields' => [],
     ];
@@ -125,7 +124,7 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     // Let the user select the fulltext fields to use for autocomplete.
     $search = $this->getSearch();
     $fields = $search->getIndex()->getFields();
@@ -150,7 +149,7 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
     $values = $form_state->getValues();
     $values['fields'] = array_keys(array_filter($values['fields']));
     $this->setConfiguration($values);
@@ -159,7 +158,7 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function getAutocompleteSuggestions(QueryInterface $query, $incomplete_key, $user_input) {
+  public function getAutocompleteSuggestions(QueryInterface $query, $incomplete_key, $user_input): array {
     $index = $query->getIndex();
     if (!($backend = static::getBackend($index))) {
       return [];
@@ -183,10 +182,10 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * Retrieves the backend for the given index, if it supports autocomplete.
    *
-   * @param \Drupal\search_api\IndexInterface $index
+   * @param IndexInterface $index
    *   The search index.
    *
-   * @return \Drupal\search_api\Contrib\AutocompleteBackendInterface|null
+   * @return AutocompleteBackendInterface|null
    *   The backend plugin of the index's server, if it exists and supports
    *   autocomplete; NULL otherwise.
    */
@@ -198,12 +197,13 @@ class Server extends SuggesterPluginBase implements PluginFormInterface {
       $server = $index->getServerInstance();
       $backend = $server->getBackend();
     }
-    catch (SearchApiException $e) {
+    catch (SearchApiException) {
       return NULL;
     }
-    if ($server->supportsFeature('search_api_autocomplete')
-        || $backend instanceof NewAutocompleteBackendInterface
-        || $backend instanceof OldAutocompleteBackendInterface) {
+    if (
+      $server->supportsFeature('search_api_autocomplete')
+      || $backend instanceof AutocompleteBackendInterface
+    ) {
       return $backend;
     }
     return NULL;

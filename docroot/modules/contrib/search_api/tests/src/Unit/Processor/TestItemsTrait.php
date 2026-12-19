@@ -7,10 +7,10 @@ use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
 use Drupal\search_api\Item\FieldInterface;
-use Drupal\search_api\Utility\DataTypeHelper;
-use Drupal\search_api\Utility\FieldsHelper;
 use Drupal\search_api\Item\Item;
 use Drupal\search_api\Query\Query;
+use Drupal\search_api\Utility\DataTypeHelper;
+use Drupal\search_api\Utility\FieldsHelper;
 use Drupal\search_api\Utility\QueryHelperInterface;
 use Drupal\search_api\Utility\ThemeSwitcherInterface;
 use Drupal\search_api\Utility\Utility;
@@ -119,29 +119,18 @@ trait TestItemsTrait {
    */
   protected function setUpMockContainer() {
     /** @var \Drupal\Tests\UnitTestCase|\Drupal\Tests\search_api\Unit\Processor\TestItemsTrait $this */
-    $dataTypeManager = $this->getMockBuilder('Drupal\search_api\DataType\DataTypePluginManager')
-      ->disableOriginalConstructor()
-      ->getMock();
+    $dataTypeManager = $this->createStub('Drupal\search_api\DataType\DataTypePluginManager');
     $dataTypeManager->method('getInstances')
       ->willReturn([]);
 
-    $moduleHandler = $this->getMockBuilder('Drupal\Core\Extension\ModuleHandlerInterface')
-      ->disableOriginalConstructor()
-      ->getMock();
-    $eventDispatcher = $this->getMockBuilder(EventDispatcherInterface::class)
-      ->getMock();
+    $moduleHandler = $this->createStub('Drupal\Core\Extension\ModuleHandlerInterface');
+    $eventDispatcher = $this->createStub(EventDispatcherInterface::class);
     $dataTypeHelper = new DataTypeHelper($moduleHandler, $eventDispatcher, $dataTypeManager);
 
-    $entityTypeManager = $this->getMockBuilder('Drupal\Core\Entity\EntityTypeManagerInterface')
-      ->disableOriginalConstructor()
-      ->getMock();
-    $entityFieldManager = $this->getMockBuilder('Drupal\Core\Entity\EntityFieldManagerInterface')
-      ->disableOriginalConstructor()
-      ->getMock();
-    $entityBundleInfo = $this->getMockBuilder('Drupal\Core\Entity\EntityTypeBundleInfoInterface')
-      ->disableOriginalConstructor()
-      ->getMock();
-    $themeSwitcher = $this->createMock(ThemeSwitcherInterface::class);
+    $entityTypeManager = $this->createStub('Drupal\Core\Entity\EntityTypeManagerInterface');
+    $entityFieldManager = $this->createStub('Drupal\Core\Entity\EntityFieldManagerInterface');
+    $entityBundleInfo = $this->createStub('Drupal\Core\Entity\EntityTypeBundleInfoInterface');
+    $themeSwitcher = $this->createStub(ThemeSwitcherInterface::class);
     $fieldsHelper = new FieldsHelper(
       $entityTypeManager,
       $entityFieldManager,
@@ -150,7 +139,7 @@ trait TestItemsTrait {
       $themeSwitcher
     );
 
-    $queryHelper = $this->createMock(QueryHelperInterface::class);
+    $queryHelper = $this->createStub(QueryHelperInterface::class);
     $queryHelper->method('createQuery')
       ->willReturnCallback(function (IndexInterface $index, array $options = []) {
         return Query::create($index, $options);
@@ -159,7 +148,7 @@ trait TestItemsTrait {
       ->willReturn([]);
 
     // Add logger service for classes using LoggerTrait.
-    $logger = $this->createMock(LoggerInterface::class);
+    $logger = $this->createStub(LoggerInterface::class);
 
     $this->container = new ContainerBuilder();
     $this->container->set('plugin.manager.search_api.data_type', $dataTypeManager);

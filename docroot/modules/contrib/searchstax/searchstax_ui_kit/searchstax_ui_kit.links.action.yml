@@ -1,0 +1,5 @@
+entity.searchstax_ui_kit_app.add_form:
+  route_name: entity.searchstax_ui_kit_app.add_form
+  title: 'Add app'
+  appears_on:
+    - searchstax_ui_kit.overview

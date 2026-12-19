@@ -21,11 +21,15 @@ use Drupal\search_api_attachments\Cache\Files;
 use Drupal\search_api_test\Plugin\search_api\backend\TestBackend;
 use Drupal\search_api_test\PluginTestTrait;
 use Drupal\searchstax\Hook\UnindexedAttachmentsInfo;
+use Drupal\searchstax\Plugin\search_api_attachments\SearchStaxExtractor;
 use Drupal\Tests\file\Functional\FileFieldCreationTrait;
 use Drupal\Tests\search_api\Kernel\TestLogger;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -33,9 +37,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * Tests that rate limiting for file extraction works correctly.
  *
  * @group searchstax
- * @coversDefaultClass \Drupal\searchstax\Plugin\search_api_attachments\SearchStaxExtractor
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversClass(SearchStaxExtractor::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FileExtractorRateLimitTest extends KernelTestBase {
 
   use FileFieldCreationTrait;
@@ -415,7 +421,7 @@ class FileExtractorRateLimitTest extends KernelTestBase {
    */
   protected function assertExpectedHttpRequest(array $args): void {
     $contents = &$args[2]['multipart'][0]['contents'];
-    $file_handle = $contents ?? NULL;
+    $file_handle = $contents;
     $this->assertIsResource($file_handle);
     $contents = $this->readFile($file_handle);
     $this->assertEquals(

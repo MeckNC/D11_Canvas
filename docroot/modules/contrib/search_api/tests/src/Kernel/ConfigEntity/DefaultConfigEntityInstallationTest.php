@@ -7,6 +7,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class DefaultConfigEntityInstallationTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -45,7 +47,7 @@ class DefaultConfigEntityInstallationTest extends KernelTestBase {
   /**
    * Tests that installing config entities from an extension works correctly.
    */
-  public function testExtensionInstallation() {
+  public function testExtensionInstallation(): void {
     $this->installConfig('search_api_test_inconsistent_config');
 
     $index = Index::load('inconsistent_search_index');
@@ -63,7 +65,7 @@ class DefaultConfigEntityInstallationTest extends KernelTestBase {
   /**
    * Tests that creating new config entities directly works correctly.
    */
-  public function testNormalEntityCreation() {
+  public function testNormalEntityCreation(): void {
     $dir = __DIR__ . '/../../../modules/search_api_test_inconsistent_config/config/install/';
     $yaml_file = $dir . 'search_api.server.inconsistent_search_server.yml';
     $values = Yaml::decode(file_get_contents($yaml_file));

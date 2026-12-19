@@ -54,12 +54,32 @@ variables:
   OPT_IN_TEST_NEXT_MAJOR: '1'
   CORE_PREVIOUS_PHP_MIN: "8.1"
 
+  # Always test the oldest and newest major version, also for merge requests.
+  _AUTORUN_PREVIOUS_MAJOR: 'push-and-mr'
+  _AUTORUN_NEXT_MAJOR: 'push-and-mr'
+
   # Ignore logo.psd file from cspell check.
   _CSPELL_IGNORE_PATHS: "\"logo.psd\""
 
 composer (next major):
   variables:
     _LENIENT_ALLOW_LIST: "schemata"
+
+# As of Drupal 11.5, run-tests.sh fails on deprecations. On earlier versions the
+# template disables them, so keep doing that here.
+phpunit:
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+
+# These jobs inherit from phpunit, but run-tests.sh does not know the option
+# before Drupal 11.5.
+phpunit (previous minor):
+  variables:
+    _RUNTESTS_EXTRA: ''
+
+phpunit (previous major):
+  variables:
+    _RUNTESTS_EXTRA: ''
 
 ###################################################################################
 #

@@ -214,6 +214,20 @@ class MockApiService implements ApiInterface {
   /**
    * {@inheritdoc}
    */
+  public function saveRankings(string $account, int $app_id, string $langcode, int $model_id, array $rankings): array {
+    throw new \RuntimeException(__FUNCTION__ . '() not implemented');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function publishRankings(string $account, int $app_id, string $langcode, int $model_id): array {
+    throw new \RuntimeException(__FUNCTION__ . '() not implemented');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function checkDrupalVersionCompatibility(string $account, int $app_id, int $major_version): array {
     throw new \RuntimeException(__FUNCTION__ . '() not implemented');
   }

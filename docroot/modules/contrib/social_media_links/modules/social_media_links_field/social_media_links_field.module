@@ -3,28 +3,28 @@
 /**
  * @file
  * Contains social_media_links_field.module.
+ *
+ * The hooks are implemented in the classes of the
+ * \Drupal\social_media_links_field\Hook namespace. The functions in this file
+ * are only called by Drupal 11.0 and earlier, which do not discover those
+ * classes.
  */
+
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\social_media_links_field\Hook\SocialMediaLinksFieldThemeHooks;
 
 /**
  * Implements hook_theme_registry_alter().
  */
+#[LegacyHook]
 function social_media_links_field_theme_registry_alter(&$theme_registry) {
-  $theme_registry['social_media_links_platforms']['variables']['entity_type'] = NULL;
-  $theme_registry['social_media_links_platforms']['variables']['entity_bundle'] = NULL;
-  $theme_registry['social_media_links_platforms']['variables']['field_name'] = NULL;
+  \Drupal::service(SocialMediaLinksFieldThemeHooks::class)->themeRegistryAlter($theme_registry);
 }
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter().
  */
+#[LegacyHook]
 function social_media_links_field_theme_suggestions_social_media_links_platforms_alter(array &$suggestions, array $variables) {
-  $suggestions = [];
-  if (isset($variables['field_name'])) {
-    $suggestions[] = 'social_media_links_platforms__' . $variables['field_name'];
-    $suggestions[] = 'social_media_links_platforms__' . $variables['entity_type'] . '__' . $variables['entity_bundle'];
-    $suggestions[] = 'social_media_links_platforms__' . $variables['entity_type'] . '__' . $variables['field_name'];
-    $suggestions[] = 'social_media_links_platforms__' . $variables['entity_type'] . '__' . $variables['field_name'] . '__' . $variables['entity_bundle'];
-  }
-
-  return $suggestions;
+  \Drupal::service(SocialMediaLinksFieldThemeHooks::class)->themeSuggestionsSocialMediaLinksPlatformsAlter($suggestions, $variables);
 }

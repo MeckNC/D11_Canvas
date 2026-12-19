@@ -21,6 +21,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
   id: 'url_link',
   label: new TranslatableMarkup('URL for link (link field only)'),
   description: new TranslatableMarkup('Use Url for link fields.'),
+  field_types: ['link'],
 )]
 class UrlLinkEnhancer extends ResourceFieldEnhancerBase implements ContainerFactoryPluginInterface {
 
@@ -34,7 +35,7 @@ class UrlLinkEnhancer extends ResourceFieldEnhancerBase implements ContainerFact
   /**
    * The logger service.
    *
-   * @var \Drupal\Core\Logger\LoggerChannelInterface
+   * @var \Psr\Log\LoggerInterface
    */
   protected $logger;
 

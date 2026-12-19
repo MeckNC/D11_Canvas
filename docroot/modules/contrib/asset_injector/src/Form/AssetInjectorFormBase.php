@@ -2,6 +2,7 @@
 
 namespace Drupal\asset_injector\Form;
 
+use Drupal\Core\Condition\ConditionInterface;
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Executable\ExecutableManagerInterface;
 use Drupal\Core\Extension\ThemeHandlerInterface;
@@ -14,11 +15,10 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Provides a form for duplicating JavaScript asset injector configurations.
+ * Base form for adding and editing asset injector entities.
  *
- * This form is used to create a duplicate of an existing JavaScript asset
- * injector configuration. The duplicated configuration will have the same
- * settings as the original but with a new label.
+ * Builds the label, machine name, status and code fields, and the condition
+ * plugin settings shared by all asset types.
  *
  * @package Drupal\asset_injector\Form
  */
@@ -187,7 +187,7 @@ class AssetInjectorFormBase extends EntityForm {
       '#type' => 'checkbox',
       '#title' => $this->t('Require all conditions'),
       '#description' => $this->t('Check to require all conditions. Leave uncheck to require any condition.'),
-      '#default_value' => $entity->conditions_require_all,
+      '#default_value' => $entity->requiresAllConditions(),
     ];
 
     $form['#attached']['library'][] = 'asset_injector/ace-editor';
@@ -220,7 +220,10 @@ class AssetInjectorFormBase extends EntityForm {
     // @todo Allow list of conditions to be configured in
     //   https://www.drupal.org/node/2284687.
     $conditions = $this->entity->getConditions();
-    foreach ($this->manager->getDefinitionsForContexts($form_state->getTemporaryValue('gathered_contexts')) as $condition_id => $definition) {
+    $contexts = $form_state->getTemporaryValue('gathered_contexts');
+    $condition_definitions = $this->manager
+      ->getFilteredDefinitions('asset_injector', $contexts);
+    foreach ($condition_definitions as $condition_id => $definition) {
       // Don't display the language condition until we have multiple languages.
       if ($condition_id == 'language' && !$this->language->isMultilingual()) {
         continue;
@@ -294,57 +297,49 @@ class AssetInjectorFormBase extends EntityForm {
   public function validateForm(array &$form, FormStateInterface $form_state) {
     parent::validateForm($form, $form_state);
 
-    $conditions = $form_state->getValue('conditions');
     // Validate conditions condition settings.
-    foreach ($conditions as $condition_id => &$values) {
+    foreach ($form_state->getValue('conditions') ?? [] as $condition_id => $values) {
+      $condition = $form_state->get(['conditions', $condition_id]);
+      if (!$condition instanceof ConditionInterface || !isset($form['conditions'][$condition_id])) {
+        continue;
+      }
 
       // Since core theme condition doesn't support multiple theme choices, if
       // no themes are selected, we change it to an empty string so that the
       // plugin validation and submit will function as expected.
-      if ($condition_id == 'current_theme' && empty($values['theme'])) {
+      if ($condition_id === 'current_theme' && empty($values['theme'])) {
         $values['theme'] = '';
-        $form_state->setValue('conditions', $conditions);
       }
 
       // All condition plugins use 'negate' as a Boolean in their schema.
       // However, certain form elements may return it as 0/1. Cast here to
       // ensure the data is in the expected type.
       if (array_key_exists('negate', $values)) {
-        $form_state->setValue([
-          'conditions',
-          $condition_id,
-          'negate',
-        ], (bool) $values['negate']);
+        $values['negate'] = (bool) $values['negate'];
       }
-
-      // Allow the condition to validate the form.
-      $condition = $form_state->get(['conditions', $condition_id]);
 
       // Fix some issues with webform & context with their entity_bundle
       // conditions. Even with the array empty, the condition still saves
       // with values. This produces logic issues when resolving the conditions.
       // @see https://www.drupal.org/node/2857279
-      $values = $form_state->getValue(['conditions', $condition_id]);
-      foreach ($values as &$value) {
+      foreach ($values as $key => $value) {
         if (is_array($value)) {
-          $value = array_filter($value);
+          $values[$key] = array_filter($value);
         }
       }
       $form_state->setValue(['conditions', $condition_id], $values);
 
+      // Allow the condition to validate the form.
       $condition->validateConfigurationForm($form['conditions'][$condition_id], SubformState::createForSubform($form['conditions'][$condition_id], $form, $form_state));
     }
 
-    // Check for unexpected leading and/or trailing tags in the code field.
-    $rejectedTags = ['script', 'style'];
-    $codeValue = trim($form_state->getValue('code'));
-
-    // In this case we cannot simply call contains() for the check,
-    // as some JS code may have these tags inside of strings, which
-    // should not be removed.
-    foreach ($rejectedTags as $rejectedTag) {
-      if (str_starts_with($codeValue, '<' . $rejectedTag . '>') || str_ends_with($codeValue, '</' . $rejectedTag . '>')) {
-        $form_state->setErrorByName('code', $this->t('There must be no leading or trailing @tag_name tags.', ['@tag_name' => '<' . $rejectedTag . '>']));
+    // Reject leading and/or trailing wrapping tags in the code field, with or
+    // without attributes and in any case. A plain contains() check is not
+    // used, as JS code may have these tags inside of strings.
+    $code = trim((string) $form_state->getValue('code'));
+    foreach (['script', 'style'] as $rejected_tag) {
+      if (preg_match('~^<' . $rejected_tag . '\b[^>]*>~i', $code) || preg_match('~</' . $rejected_tag . '\s*>$~i', $code)) {
+        $form_state->setErrorByName('code', $this->t('There must be no leading or trailing @tag_name tags.', ['@tag_name' => '<' . $rejected_tag . '>']));
       }
     }
   }
@@ -361,9 +356,12 @@ class AssetInjectorFormBase extends EntityForm {
 
     parent::submitForm($form, $form_state);
 
-    foreach ($form_state->getValue('conditions') as $condition_id => $values) {
+    foreach (array_keys($form_state->getValue('conditions') ?? []) as $condition_id) {
       // Allow the condition to submit the form.
       $condition = $form_state->get(['conditions', $condition_id]);
+      if (!$condition instanceof ConditionInterface || !isset($form['conditions'][$condition_id])) {
+        continue;
+      }
       $condition->submitConfigurationForm($form['conditions'][$condition_id], SubformState::createForSubform($form['conditions'][$condition_id], $form, $form_state));
       $condition_configuration = $condition->getConfiguration();
       // Update the conditions on the asset.

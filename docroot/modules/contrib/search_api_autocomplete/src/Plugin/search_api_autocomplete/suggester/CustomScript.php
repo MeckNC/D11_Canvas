@@ -30,7 +30,7 @@ class CustomScript extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public static function supportsSearch(SearchInterface $search) {
+  public static function supportsSearch(SearchInterface $search): bool {
     return (bool) \Drupal::config('search_api_autocomplete.settings')
       ->get('enable_custom_scripts');
   }
@@ -38,7 +38,7 @@ class CustomScript extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function defaultConfiguration() {
+  public function defaultConfiguration(): array {
     return [
       'path' => '',
     ];
@@ -47,7 +47,7 @@ class CustomScript extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function buildConfigurationForm(array $form, FormStateInterface $form_state) {
+  public function buildConfigurationForm(array $form, FormStateInterface $form_state): array {
     $form['path'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Custom script path'),
@@ -61,7 +61,7 @@ class CustomScript extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function validateConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function validateConfigurationForm(array &$form, FormStateInterface $form_state): void {
     if ($form_state->getValue('path', '') === '') {
       $args = ['%field' => $form['path']['#title']];
       $message = $this->t('The %field field is required.', $args);
@@ -72,7 +72,7 @@ class CustomScript extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function alterAutocompleteElement(array &$element) {
+  public function alterAutocompleteElement(array &$element): void {
     $options['query'] = $element['#autocomplete_route_parameters'];
     unset($element['#autocomplete_route_name'], $element['#autocomplete_route_parameters']);
 
@@ -103,7 +103,7 @@ class CustomScript extends SuggesterPluginBase implements PluginFormInterface {
   /**
    * {@inheritdoc}
    */
-  public function getAutocompleteSuggestions(QueryInterface $query, $incomplete_key, $user_input) {
+  public function getAutocompleteSuggestions(QueryInterface $query, $incomplete_key, $user_input): array {
     // Autocomplete suggestions are created elsewhere if this plugin is used.
     return [];
   }

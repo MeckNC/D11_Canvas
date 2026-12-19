@@ -17,6 +17,8 @@ use Drupal\user\Entity\User;
 use Drupal\views\Plugin\views\display\DisplayPluginBase;
 use Drupal\views\Render\ViewsRenderPipelineMarkup;
 use Drupal\views\ViewExecutable;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -25,6 +27,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ViewsPropertyExtractionTest extends KernelTestBase {
 
   /**
@@ -56,12 +59,13 @@ class ViewsPropertyExtractionTest extends KernelTestBase {
    *
    * @dataProvider propertyExtractionDataProvider
    */
-  public function testPropertyExtraction(string $property_path, string|array $expected, bool $pre_set = FALSE, bool $return_fields = TRUE, bool $set_highlighting = FALSE, string|array|null $processor_property_value = NULL) {
+  #[DataProvider('propertyExtractionDataProvider')]
+  public function testPropertyExtraction(string $property_path, string|array $expected, bool $pre_set = FALSE, bool $return_fields = TRUE, bool $set_highlighting = FALSE, string|array|null $processor_property_value = NULL): void {
     $datasource_id = 'entity:user';
 
-    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject $index */
-    $index = $this->createMock(IndexInterface::class);
-    $property2 = $this->createMock(ConfigurablePropertyInterface::class);
+    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\Stub $index */
+    $index = $this->createStub(IndexInterface::class);
+    $property2 = $this->createStub(ConfigurablePropertyInterface::class);
     $property2->method('getProcessorId')->willReturn('processor2');
     $property2->method('getDataType')->willReturn('string');
     $property2->method('defaultConfiguration')->willReturn([]);
@@ -94,8 +98,8 @@ class ViewsPropertyExtractionTest extends KernelTestBase {
         }
       };
     };
-    $processor1 = $this->createMock(ProcessorInterface::class);
-    $processor2 = $this->createMock(ProcessorInterface::class);
+    $processor1 = $this->createStub(ProcessorInterface::class);
+    $processor2 = $this->createStub(ProcessorInterface::class);
     // When we pre-set the row values we don't expect the processor to be called
     // for field value extraction.
     if ($pre_set) {
@@ -138,21 +142,15 @@ class ViewsPropertyExtractionTest extends KernelTestBase {
     }
     $index->method('getFields')->willReturn($fields);
 
-    $query = $this->getMockBuilder(SearchApiQuery::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $query = $this->createStub(SearchApiQuery::class);
     $query->method('getIndex')->willReturn($index);
 
     /** @var \Drupal\views\ViewExecutable $view */
-    $view = $this->getMockBuilder(ViewExecutable::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $view = $this->createStub(ViewExecutable::class);
     $view->query = $query;
 
     /** @var \Drupal\views\Plugin\views\display\DisplayPluginBase $display */
-    $display = $this->getMockBuilder(DisplayPluginBase::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $display = $this->createStub(DisplayPluginBase::class);
 
     $configuration = [
       'real field' => $property_path,
@@ -342,12 +340,13 @@ class ViewsPropertyExtractionTest extends KernelTestBase {
    *
    * @dataProvider deltaOptionsDataProvider
    */
+  #[DataProvider('deltaOptionsDataProvider')]
   public function testDeltaOptions(array $field_values, array $options, array $expected): void {
     $datasource_id = 'entity:user';
     $property_path = 'property1';
 
-    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject $index */
-    $index = $this->createMock(IndexInterface::class);
+    /** @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\Stub $index */
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getPropertyDefinitions')->willReturnMap([
       [
         NULL,
@@ -359,7 +358,7 @@ class ViewsPropertyExtractionTest extends KernelTestBase {
       ],
     ]);
 
-    $processor1 = $this->createMock(ProcessorInterface::class);
+    $processor1 = $this->createStub(ProcessorInterface::class);
     $processor1->method('addFieldValues')
       ->willReturnCallback(function (ItemInterface $item) use ($field_values) {
         foreach ($item->getFields() as $field) {
@@ -379,21 +378,15 @@ class ViewsPropertyExtractionTest extends KernelTestBase {
     ];
     $index->method('getFields')->willReturn($fields);
 
-    $query = $this->getMockBuilder(SearchApiQuery::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $query = $this->createStub(SearchApiQuery::class);
     $query->method('getIndex')->willReturn($index);
 
     /** @var \Drupal\views\ViewExecutable $view */
-    $view = $this->getMockBuilder(ViewExecutable::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $view = $this->createStub(ViewExecutable::class);
     $view->query = $query;
 
     /** @var \Drupal\views\Plugin\views\display\DisplayPluginBase $display */
-    $display = $this->getMockBuilder(DisplayPluginBase::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $display = $this->createStub(DisplayPluginBase::class);
 
     $configuration = [
       'real field' => $property_path,

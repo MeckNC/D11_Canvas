@@ -1122,9 +1122,11 @@
     var events = imce.events;
     var handlers = events[type];
     if (!handlers) {
-      handlers = events[type] = {};
+      handlers = events[type] = [];
     }
-    handlers['' + handler] = handler;
+    if (handlers.indexOf(handler) === -1) {
+      handlers.push(handler);
+    }
   };
 
   /**
@@ -1135,7 +1137,10 @@
     var handlers = events[type];
     if (handlers) {
       if (1 in arguments) {
-        delete handlers['' + handler];
+        var index = handlers.indexOf(handler);
+        if (index !== -1) {
+          handlers.splice(index, 1);
+        }
       }
       else {
         delete events[type];
@@ -1152,11 +1157,12 @@
     var handlers = imce.events[type];
     var ret = [];
     if (handlers) {
-      for (i in handlers) {
-        if (handler = handlers[i]) {
-          if (handler.apply) {
-            ret.push(handler.apply(imce, Array.prototype.slice.call(arguments, 1)));
-          }
+      // Copy so that handlers can bind or unbind while running.
+      handlers = handlers.slice();
+      for (i = 0; i < handlers.length; i++) {
+        handler = handlers[i];
+        if (typeof handler === 'function') {
+          ret.push(handler.apply(imce, Array.prototype.slice.call(arguments, 1)));
         }
       }
     }
@@ -1650,7 +1656,14 @@
    * Sorting helpers.
    */
   imce.sortText = function (a, b) {
-    return a.toLowerCase() < b.toLowerCase() ? -1 : 1;
+    // Reuse one collator as creating it per comparison is slow.
+    if (!imce.collator) {
+      imce.collator = new Intl.Collator(document.documentElement.lang || undefined, {
+        numeric: true,
+        sensitivity: 'base'
+      });
+    }
+    return imce.collator.compare(a, b);
   };
   imce.sortNum = function (a, b) {
     return (a || 0) - (b || 0);

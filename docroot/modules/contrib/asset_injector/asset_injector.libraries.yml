@@ -1,17 +1,52 @@
 ace-editor:
-  remote: https://cdnjs.cloudflare.com/ajax/libs/ace/1.2.3/ace.js
-  version: 1.4.8
+  remote: https://ace.c9.io
+  version: 1.45.2
   license:
-    name: Ace Editor
-    url: https://ace.c9.io
+    name: BSD
+    url: https://raw.githubusercontent.com/ajaxorg/ace/v1.45.2/LICENSE
+    gpl-compatible: true
+  # A local copy in a libraries directory replaces the CDN files.
+  # @see \Drupal\asset_injector\Hook\AceEditorHooks::libraryInfoAlter()
+  #
+  # From the CDN, the mode files are loaded here, rather than by Ace at
+  # runtime, so that every remote file is covered by Sub-resource Integrity.
+  # Update the hashes with the version: https://cdnjs.com/libraries/ace
   js:
-    //cdnjs.cloudflare.com/ajax/libs/ace/1.8.1/ace.min.js:
-      { type: external, minified: true }
+    https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/ace.min.js:
+      type: external
+      minified: true
+      attributes:
+        integrity: sha512-qozyc5PRifon+HJpu/anC/91Tv1gdo1GMskqv4W9BovOUC8DFUNIfJYWyVzlW9S2SLm8WpxCj9aQvrrhft1Oxw==
+        crossorigin: anonymous
+        referrerpolicy: no-referrer
+    https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/mode-css.min.js:
+      type: external
+      minified: true
+      attributes:
+        integrity: sha512-7j45WKnoT44edccNpXtnB5wzTAMTQIbbVRka2yf8zijaQIUxMWIaXEdWffW6Oik6CahrFDUeCjSslDpix3Gtsg==
+        crossorigin: anonymous
+        referrerpolicy: no-referrer
+    https://cdnjs.cloudflare.com/ajax/libs/ace/1.45.2/mode-javascript.min.js:
+      type: external
+      minified: true
+      attributes:
+        integrity: sha512-EedT5YTutajnt8O67B5KgtAKAxPK5z1IMEpT8K/GObPZATXyyF7PT5I0PTQtEFmFg7jZpkNa1yKwKShdld2LgA==
+        crossorigin: anonymous
+        referrerpolicy: no-referrer
     js/asset_injector.ace_editor.js: {}
   css:
     base:
       css/asset_injector.css: {}
+  drupalSettings:
+    assetInjector:
+      ace:
+        # Ace's syntax checking worker can't be loaded from the CDN with an
+        # integrity check, so it is only used with a local copy.
+        useWorker: false
   dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/jquery
     - core/once
 
 asset_injector:

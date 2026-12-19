@@ -15,7 +15,7 @@ class PageDeriver extends SearchPluginDeriverBase {
   /**
    * {@inheritdoc}
    */
-  public function getDerivativeDefinitions($base_plugin_definition) {
+  public function getDerivativeDefinitions($base_plugin_definition): array {
     if (!isset($this->derivatives)) {
       $this->derivatives = [];
 
@@ -25,7 +25,7 @@ class PageDeriver extends SearchPluginDeriverBase {
         $index_storage = $this->getEntityTypeManager()
           ->getStorage('search_api_index');
       }
-      catch (PluginException $e) {
+      catch (PluginException) {
         return $this->derivatives;
       }
 

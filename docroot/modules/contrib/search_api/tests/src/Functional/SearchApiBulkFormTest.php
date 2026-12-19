@@ -8,19 +8,25 @@ use Drupal\entity_test\Entity\EntityTestMul;
 use Drupal\entity_test\Entity\EntityTestStringId;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Plugin\views\field\SearchApiBulkForm;
 use Drupal\search_api_test_bulk_form\TypedData\FooDataDefinition;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\content_translation\Traits\ContentTranslationTestTrait;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the Search API bulk form Views field plugin.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\views\field\SearchApiBulkForm
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(SearchApiBulkForm::class)]
 class SearchApiBulkFormTest extends BrowserTestBase {
 
   use ContentTranslationTestTrait;
@@ -41,10 +47,8 @@ class SearchApiBulkFormTest extends BrowserTestBase {
 
   /**
    * The test index.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * {@inheritdoc}
@@ -65,6 +69,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
    *
    * @dataProvider viewsCacheMetadataTestDataProvider
    */
+  #[DataProvider('viewsCacheMetadataTestDataProvider')]
   public function testViewsCacheMetadata(string $cache_plugin_id): void {
     // Disable direct indexing.
     $this->index
@@ -140,7 +145,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
   /**
    * Tests the Views bulk form.
    */
-  public function testBulkForm() {
+  public function testBulkForm(): void {
     $this->drupalGet('/search-api-test-bulk-form');
     $assert = $this->assertSession();
     $page = $this->getSession()->getPage();
@@ -218,7 +223,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
    * @throws \Drupal\Core\TypedData\Exception\MissingDataException
    *   If the complex data structure is unset and no property can be created.
    */
-  protected function createIndexedContent() {
+  protected function createIndexedContent(): void {
     $foo_data_definition = FooDataDefinition::create()
       ->setMainPropertyName('foo')
       ->setLabel('Foo');
@@ -241,7 +246,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
 
       // Non-entity data.
       /** @var \Drupal\Core\TypedData\Plugin\DataType\Map $foo */
-      $foo = \Drupal::getContainer()->get('typed_data_manager')
+      $foo = \Drupal::typedDataManager()
         ->createInstance('map', [
           'data_definition' => $foo_data_definition,
           'name' => NULL,
@@ -287,7 +292,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
    *
    * @see \Drupal\search_api_test_bulk_form\Plugin\Action\TestActionTrait::execute()
    */
-  protected function assertActionsApplied(array $expected_actions) {
+  protected function assertActionsApplied(array $expected_actions): void {
     $key_value = \Drupal::keyValue('search_api_test');
     $actual_actions = $key_value->get('search_api_test_bulk_form', []);
     $this->assertSame($expected_actions, $actual_actions);
@@ -301,7 +306,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
    * @param string $text
    *   Text contained in the row to be selected.
    */
-  protected function checkCheckboxInRow(string $text) {
+  protected function checkCheckboxInRow(string $text): void {
     $row = $this->getRowContainingText($text);
     $checkbox = $row->find('css', 'input[type="checkbox"]');
     $this->assertNotNull($checkbox);
@@ -314,7 +319,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
    * @param string $text
    *   Text contained in the row.
    */
-  protected function assertCheckboxExistsInRow(string $text) {
+  protected function assertCheckboxExistsInRow(string $text): void {
     $row = $this->getRowContainingText($text);
     $this->assertNotNull($row->find('css', 'input[type="checkbox"]'));
   }
@@ -327,7 +332,7 @@ class SearchApiBulkFormTest extends BrowserTestBase {
    * @param string $text
    *   Text contained in the row.
    */
-  protected function assertCheckboxNotExistsInRow(string $text) {
+  protected function assertCheckboxNotExistsInRow(string $text): void {
     $row = $this->getRowContainingText($text);
     $this->assertNull($row->find('css', 'input[type="checkbox"]'));
   }

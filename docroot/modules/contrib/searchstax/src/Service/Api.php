@@ -467,6 +467,51 @@ class Api implements ApiInterface {
   /**
    * {@inheritdoc}
    */
+  public function saveRankings(
+    string $account,
+    int $app_id,
+    string $langcode,
+    int $model_id,
+    array $rankings
+  ): array {
+    $rankings += ['modelIds' => [$model_id]];
+    return $this->sendApiRequest(
+      'POST',
+      '/apps/ranking',
+      [
+        'account' => $account,
+        'appId' => $app_id,
+        'language' => $langcode,
+        'modelId' => $model_id,
+      ],
+      $rankings,
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function publishRankings(
+    string $account,
+    int $app_id,
+    string $langcode,
+    int $model_id
+  ): array {
+    return $this->sendApiRequest(
+      'POST',
+      '/apps/ranking/publish',
+      [
+        'account' => $account,
+        'appId' => $app_id,
+        'language' => $langcode,
+        'modelId' => $model_id,
+      ],
+    );
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function checkDrupalVersionCompatibility(string $account, int $app_id, int $major_version): array {
     return $this->sendApiRequest(
       'GET',

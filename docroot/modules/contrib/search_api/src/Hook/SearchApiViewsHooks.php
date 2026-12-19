@@ -1243,7 +1243,7 @@ class SearchApiViewsHooks {
    * @see self::adjustHandlers()
    */
   public static function getBundleNames(string $entity_type_id): array {
-    $bundles = \Drupal::service('entity_type.bundle.info')
+    $bundles = \Drupal::getContainer()->get('entity_type.bundle.info')
       ->getBundleInfo($entity_type_id);
     return array_map(function ($bundle_info) {
       return $bundle_info['label'];

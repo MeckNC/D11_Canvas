@@ -6,20 +6,20 @@ namespace Drupal\Tests\linkit\FunctionalJavascript;
 
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Url;
+use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\entity_test\Entity\EntityTestMul;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
-use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\linkit\Tests\ProfileCreationTrait;
 use Drupal\node\Entity\NodeType;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the widget and formatter for Link fields.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class LinkFieldTest extends WebDriverTestBase {
 
   use ProfileCreationTrait;
@@ -376,16 +376,31 @@ class LinkFieldTest extends WebDriverTestBase {
     $assert_session->linkExists('Front page');
 
     // Test invalid input.
-    foreach (['foo:0123456', ':', '123:bar'] as $key => $invalid_string) {
+    $core_version = \Drupal::VERSION;
+    if (version_compare($core_version, '11.5', '>=')) {
+      $invalids = [
+        'foo:0123456' => 'has an invalid protocol',
+        '/:' => 'is invalid',
+        '123:bar' => 'has an invalid protocol',
+      ];
+    }
+    else {
+      $invalids = [
+        'foo:0123456' => 'is invalid',
+        '/:' => 'is invalid',
+        '123:bar' => 'is invalid',
+      ];
+    }
+
+    foreach ($invalids as $invalid_string => $error_message) {
       $this->drupalGet('node/add/page');
-      $page->fillField('title[0][value]', 'Invalid string node ' . $key);
+      $page->fillField('title[0][value]', 'Invalid string node ' . $invalid_string);
       $widget_wrapper = $assert_session->elementExists('css', '#edit-field-test-link-wrapper');
       $uri_input = $assert_session->elementExists('css', 'input[name="field_test_link[0][uri]"]', $widget_wrapper);
       $uri_input->setValue($invalid_string);
-      $assert_session->assertWaitOnAjaxRequest();
-
+      $this->assertTrue($this->getSession()->wait(5000, "document.querySelectorAll('.linkit-result-line.ui-menu-item').length > 0"));
       $page->pressButton('Save');
-      $assert_session->pageTextContains("$invalid_string' is invalid.");
+      $assert_session->pageTextContains("'$invalid_string' $error_message");
     }
 
     // Test valid ones.
@@ -395,8 +410,7 @@ class LinkFieldTest extends WebDriverTestBase {
       $widget_wrapper = $assert_session->elementExists('css', '#edit-field-test-link-wrapper');
       $uri_input = $assert_session->elementExists('css', 'input[name="field_test_link[0][uri]"]', $widget_wrapper);
       $uri_input->setValue($invalid_string);
-      $assert_session->assertWaitOnAjaxRequest();
-
+      $this->assertTrue($this->getSession()->wait(5000, "document.querySelectorAll('.linkit-result-line.ui-menu-item').length > 0"));
       $page->pressButton('Save');
       $assert_session->pageTextContains("page Valid string node $key has been created");
     }

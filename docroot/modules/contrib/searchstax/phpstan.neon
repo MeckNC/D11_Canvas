@@ -13,69 +13,27 @@ parameters:
     - .
 
   ignoreErrors:
-    # new static() is a best practice in Drupal, so we cannot fix that.
-    - "#^Unsafe usage of new static\\(\\)\\.#"
+    # Frequently reported false positives throughout the module.
 
-    - # Tests in Drupal 10 still use PHPUnit 9 which does not support
-      # attributes.
-      # @todo Remove once we depend on Drupal 11.0+.
-      message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\RunTestsInSeparateProcesses does not exist\\.$#"
-      reportUnmatched: false
-
-    - # OOP hooks were only introduced in Drupal 11.1, so those attributes will
-      # be reported as missing for all earlier versions. (This is no problem,
-      # though, since PHP just ignores missing attributes.)
-      # @todo Remove once we depend on Drupal 11.1+.
-      message: "#^Attribute class Drupal\\\\Core\\\\Hook\\\\Attribute\\\\\\w+ does not exist\\.$#"
-      reportUnmatched: false
-
-    - # The RequirementSeverity enum was introduced in Drupal 11.2.
-      # @todo Remove once we depend on Drupal 11.2+.
-      message: "#^Access to constant \\w+ on an unknown class Drupal\\\\Core\\\\Extension\\\\Requirement\\\\RequirementSeverity\\.$#"
-      path: src/Hook/Requirements.php
-      reportUnmatched: false
+    - # new static() is a best practice in Drupal, so we cannot fix that.
+      "#^Unsafe usage of new static\\(\\)\\.#"
 
     - # This error is reported frequently for the flavor of dependency injection
       # we're using, since we often have something like this in getters:
       # return $this->logger ?? \Drupal::logger('searchstax');
       # Also, in one case, the code in question is in a static method, which
       # also precludes the use of dependency injection.
-      message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead#"
-      paths:
-        - src/EventSubscriber/SearchSubscriber.php
-        - src/Form/AdvancedSettingsForm.php
-        - src/Form/SettingsForm.php
-        - src/Plugin/search_api_autocomplete/suggester/SearchstaxSuggester.php
+      "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead#"
 
     - # Since we still support Drupal 8 and 9, we cannot uniformly use
       # Error::logException() for logging exceptions.
       # @todo Remove once we depend on Drupal 10.1+.
       message: "#^Function watchdog_exception not found\\.#"
-      paths:
-        - solr_to_searchstax_ss_migration/src/Form/SearchViewSwitchIndexForm.php
-        - solr_to_searchstax_ss_migration/src/MigrationHelper.php
-        - src/Form/AdvancedSettingsForm.php
-        - src/Form/SettingsForm.php
-        - src/Plugin/search_api_autocomplete/suggester/SearchstaxSuggester.php
       # Will only be reported for Drupal 11+, so don't report if this error
       # doesn't occur.
       reportUnmatched: false
 
-    - # Since we still support Drupal 8 and 9, we cannot uniformly use
-      # Error::logException() for logging exceptions. We also cannot use the
-      # DeprecationHelper class since that was not introduced until
-      # Drupal 10.1.3.
-      # @todo Remove once we depend on Drupal 10.1+.
-      message: "#^Call to deprecated function watchdog_exception\\(\\)#"
-      paths:
-        - solr_to_searchstax_ss_migration/src/Form/SearchViewSwitchIndexForm.php
-        - solr_to_searchstax_ss_migration/src/MigrationHelper.php
-        - src/Form/AdvancedSettingsForm.php
-        - src/Form/SettingsForm.php
-        - src/Plugin/search_api_autocomplete/suggester/SearchstaxSuggester.php
-      # Will only be reported for Drupal 11+, so don't report if this error
-      # doesn't occur.
-      reportUnmatched: false
+    # False positives in specific files.
 
     - # Needed for backwards compatibility with Drupal versions before 10.3.
       # @todo Remove once we depend on Drupal 10.3+.
@@ -83,11 +41,25 @@ parameters:
       path: src/Hook/Requirements.php
       reportUnmatched: false
 
-    - # Needed since we do not depend on the search_api_autocomplete module
-      # version that introduced the attribute.
-      # @todo Remove once we depend on search_api_autocomplete 1.11+.
-      message: "#^Attribute class Drupal\\\\Core\\\\Hook\\\\Attribute\\\\\\w+ does not exist\\.$#"
-      path: src/Plugin/search_api_autocomplete/suggester/SearchstaxSuggester.php
+    - # The enum was newly introduced in Drupal 11.2. The legacy constants were
+      # then removed in Drupal 12.0.
+      # @todo Remove once we depend on Drupal 11.2+.
+      message: "#^Constant REQUIREMENT_\\w+ not found\\.$#"
+      path: src/Hook/Requirements.php
+      reportUnmatched: false
+
+    - # The Search API Attachments Utility class was newly introduced in module
+      # version 10.0.18.
+      # @todo Remove once we only test against Search API Attachments 10.0.18+.
+      message: "#^Access to constant SAA_PREFIX on an unknown class Drupal\\\\search_api_attachments\\\\Utility\\.$#"
+      path: src/Hook/UnindexedAttachmentsInfo.php
+      reportUnmatched: false
+
+    - # The "AllowMockObjectsWithoutExpectations" attribute is only available in
+      # newer versions of PHPUnit.
+      # @todo Fix and remove once we depend on Drupal 10.0+.
+      message: "#^Attribute class PHPUnit\\\\Framework\\\\Attributes\\\\AllowMockObjectsWithoutExpectations does not exist\\.#"
+      path: tests
       reportUnmatched: false
 
     - # Apparently, PHPStan does not understand class aliases, but since we need
@@ -102,12 +74,23 @@ parameters:
       message: "#^Class Drupal\\\\searchstax_test_mock_http\\\\Mock\\\\MockHttpClient extends @final class GuzzleHttp\\\\Client\\.#"
       path: tests/modules/searchstax_test_mock_http/src/Mock/MockHttpClient.php
 
+    - # Unfortunately needed since AcquiaGuzzle extends that class.
+      message: "#^Instantiated class Http\\\\Factory\\\\Guzzle\\\\(Request|Stream)Factory not found\\.#"
+      path: tests/modules/searchstax_test_mock_http/src/Plugin/SolrConnector
+
     - # The call is deprecated in PHP 8.5 but needed in PHP versions before 8.1.
       # @todo Fix and remove once we depend on PHP 8.1.
       message: "#^Call to deprecated method setAccessible\\(\\) of class Reflection\\w+\\.#"
       paths:
         - src/Plugin/search_api_attachments/SearchStaxExtractor.php
         - tests/src
+      reportUnmatched: false
+
+    - # Cannot define the properties in the trait since
+      # \Drupal\Tests\search_api\Functional\ExampleContentTrait already defines
+      # them and their exact definitions changed between versions.
+      message: "#^Access to an undefined property Drupal\\\\Tests\\\\[\\\\\\w]+::\\$(entities|ids)\\.$#"
+      path: tests/src/Functional/TestAssertionsTrait.php
       reportUnmatched: false
 
     - # The GoutteDriver class isn't present in later versions of Drupal, but
