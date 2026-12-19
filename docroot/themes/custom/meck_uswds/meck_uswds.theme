@@ -719,7 +719,50 @@ function _meck_uswds_layout_has_title(NodeInterface $node, CacheableMetadata $ca
 /**
  * Implements hook_preprocess_menu().
  */
+/**
+ * Site text in the visitor's language (1.0.175).
+ *
+ * Text that is not part of a page and changes per site or comes from the
+ * County site at runtime (menu link titles, the department name) is shown
+ * through t() with the context "meck site text" in any language but the
+ * site's own. Drupal then lists it on Configuration > Regional and language >
+ * User interface translation, and meck_canvas translates it with AI
+ * (drush meck-canvas:translate-site, and cron for new text). In the site's
+ * own language, or with one language only, the text is shown as it is.
+ */
+function _meck_uswds_site_text(mixed $text): mixed {
+  if (!is_string($text) || trim($text) === '' || !\Drupal::moduleHandler()->moduleExists('locale')) {
+    return $text;
+  }
+  $manager = \Drupal::languageManager();
+  if (!$manager->isMultilingual() || $manager->getCurrentLanguage()->getId() === $manager->getDefaultLanguage()->getId()) {
+    return $text;
+  }
+  return (string) t($text, [], ['context' => 'meck site text']);
+}
+
+/**
+ * Menu items' titles (and their children's) as site text.
+ */
+function _meck_uswds_site_text_items(array &$items): void {
+  foreach ($items as &$item) {
+    if (!is_array($item)) {
+      continue;
+    }
+    if (isset($item['title']) && is_string($item['title'])) {
+      $item['title'] = _meck_uswds_site_text($item['title']);
+    }
+    if (!empty($item['below']) && is_array($item['below'])) {
+      _meck_uswds_site_text_items($item['below']);
+    }
+  }
+}
+
 function meck_uswds_preprocess_menu(array &$variables) {
+  // 1.0.175: menu link titles in the visitor's language.
+  if (!empty($variables['items']) && is_array($variables['items'])) {
+    _meck_uswds_site_text_items($variables['items']);
+  }
   if ($variables['menu_name'] == 'main' || $variables['menu_name'] == 'site-navigation') {
     if (isset($variables['items']) ) {
       foreach ($variables['items'] as $idx => $item) {
@@ -759,7 +802,7 @@ function meck_uswds_preprocess_menu(array &$variables) {
       // "Department" label (1.0.79).
       $variables['is_department'] = (bool) $department;
       if ($department) {
-        $variables['site_name'] = $department['name'];
+        $variables['site_name'] = _meck_uswds_site_text($department['name']);
       }
     }
     // 1.0.111 (Mike, Dec. 8, 2026): the first link in the department menu

@@ -508,6 +508,33 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
+   * Translates the site's own text: menus, the department name, the theme's
+   * and components' fixed text, footer blocks and site settings.
+   *
+   * Pages are translated by translate-now; this is everything around them.
+   * Text shown only at runtime (menus from the County site) is listed once a
+   * page has been shown in that language; cron translates new text later.
+   */
+  #[CLI\Command(name: 'meck-canvas:translate-site')]
+  #[CLI\Option(name: 'languages', description: 'Comma separated (for example es,vi). Default: the languages pages are translated into.')]
+  #[CLI\Option(name: 'refresh', description: 'Translate again text that already has a translation.')]
+  public function translateSite(array $options = ['languages' => '', 'refresh' => FALSE]): int {
+    /** @var \Drupal\meck_canvas\SiteTranslate $site */
+    $site = \Drupal::service('meck_canvas.site_translate');
+    $codes = array_values(array_filter(array_map('trim', explode(',', (string) $options['languages']))));
+    $codes = $codes ?: $site->languagesInUse();
+    $off = array_diff($codes, \Drupal::service('meck_canvas.languages')->targets());
+    if (!$codes || $off) {
+      $this->logger()->error($off ? 'Not active languages: ' . implode(', ', $off) : 'No languages to translate into.');
+      return self::EXIT_FAILURE;
+    }
+    $this->output()->writeln('Translating site text into ' . implode(', ', $codes) . '...');
+    $done = $site->translate($codes, (bool) $options['refresh'], fn(string $line) => $this->output()->writeln($line));
+    $this->output()->writeln(sprintf('Done: %d texts and %d settings translated, %d could not be.', $done['strings'], $done['settings'], $done['failed']));
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
    * Gives the roles their Canvas permissions (see \Drupal\meck_canvas\Roles).
    */
   #[CLI\Command(name: 'meck-canvas:roles')]

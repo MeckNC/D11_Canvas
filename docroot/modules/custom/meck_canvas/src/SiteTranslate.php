@@ -1,0 +1,315 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_canvas;
+
+use Drupal\Core\Cache\Cache;
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Language\LanguageManagerInterface;
+use Drupal\Core\TypedData\TraversableTypedDataInterface;
+
+/**
+ * Translates the site's own text with AI: everything around the page.
+ *
+ * Page text is translated by AutoTranslate. This covers the rest:
+ * - Interface text: the theme's and the County components' fixed text
+ *   ("An official website of Mecklenburg County.", "Was this page
+ *   helpful?", "Yes"), found in their templates and scripts.
+ * - Site text: text that changes per site or comes from the County site at
+ *   runtime (menu link titles, the department name). The theme shows it
+ *   through t() with the context SiteTranslate::CONTEXT, so Drupal lists it
+ *   once it has been shown in another language.
+ * - Settings: blocks of the meck_uswds theme (footer contact, office
+ *   location...), the site name and the County front-end settings, by their
+ *   settings schema (only text people read).
+ *
+ * Interface and site text go to Drupal's interface translation (marked as
+ * customized, so a translation import never replaces them); settings go to
+ * settings translation. Existing translations are kept unless refreshed.
+ */
+final class SiteTranslate {
+
+  /**
+   * The t() context of site text (see meck_uswds _meck_uswds_site_text()).
+   */
+  public const CONTEXT = 'meck site text';
+
+  /**
+   * Settings translated, by name prefix.
+   */
+  public const CONFIG_PREFIXES = [
+    'system.site',
+    'meck_page_feedback.',
+    'meck_regions.',
+    'meck_not_found_feedback.',
+    'meck_footer_blocks.',
+  ];
+
+  public function __construct(
+    private readonly ConfigFactoryInterface $configFactory,
+    private readonly LanguageManagerInterface $languageManager,
+    private readonly Languages $languages,
+  ) {}
+
+  /**
+   * Translates everything into the given languages.
+   *
+   * @param string[] $codes
+   *   Language codes (active, not the site language).
+   * @param bool $refresh
+   *   Translate again text that already has a translation.
+   * @param callable|null $log
+   *   Called with one line per thing done.
+   *
+   * @return array{strings: int, settings: int, failed: int}
+   */
+  public function translate(array $codes, bool $refresh = FALSE, ?callable $log = NULL): array {
+    $log ??= static fn(string $line) => NULL;
+    $done = ['strings' => 0, 'settings' => 0, 'failed' => 0];
+    $languages = array_filter(array_map(fn(string $c) => $this->languageManager->getLanguage($c), $codes));
+    if (!$languages || !\Drupal::moduleHandler()->moduleExists('locale')) {
+      return $done;
+    }
+    $translator = \Drupal::service('ai_translate.text_translator');
+    $source_language = $this->languageManager->getDefaultLanguage();
+
+    // Interface and site text.
+    $storage = \Drupal::service('locale.storage');
+    $strings = [];
+    foreach ($this->templateStrings() as $text) {
+      $strings[] = [$text, ''];
+    }
+    foreach ($storage->getStrings(['context' => self::CONTEXT]) as $string) {
+      $strings[] = [$string->getString(), self::CONTEXT];
+    }
+    $lids = [];
+    foreach ($strings as [$text, $context]) {
+      $source = $storage->findString(['source' => $text, 'context' => $context]);
+      if ($source === NULL) {
+        $source = $storage->createString(['source' => $text, 'context' => $context]);
+        $source->save();
+      }
+      foreach ($languages as $language) {
+        $code = $language->getId();
+        $existing = $storage->findTranslation(['lid' => $source->getId(), 'language' => $code]);
+        if ($existing && $existing->isTranslation() && !$refresh) {
+          continue;
+        }
+        $translated = $this->ask($translator, $text, $language, $source_language);
+        if ($translated === NULL) {
+          $done['failed']++;
+          $log("could not translate into $code: $text");
+          continue;
+        }
+        if ($existing && $existing->isTranslation()) {
+          $existing->setString($translated)->setCustomized(TRUE)->save();
+        }
+        else {
+          $storage->createTranslation([
+            'lid' => $source->getId(),
+            'language' => $code,
+            'translation' => $translated,
+          ])->setCustomized(TRUE)->save();
+        }
+        $lids[$code][] = $source->getId();
+        $done['strings']++;
+      }
+    }
+    if ($lids) {
+      foreach ($lids as $code => $ids) {
+        _locale_refresh_translations([$code], $ids);
+      }
+    }
+
+    // Settings.
+    $typed = \Drupal::service('config.typed');
+    foreach ($this->configNames() as $name) {
+      $data = $this->configFactory->getEditable($name)->getRawData();
+      if (!$data || !$typed->hasConfigSchema($name)) {
+        continue;
+      }
+      try {
+        $texts = $this->configTexts($typed->createFromNameAndData($name, $data));
+      }
+      catch (\Throwable) {
+        continue;
+      }
+      foreach ($languages as $language) {
+        $code = $language->getId();
+        $override = $this->languageManager->getLanguageConfigOverride($code, $name);
+        $changed = FALSE;
+        foreach ($texts as $path => $text) {
+          if (!$refresh && is_string($override->get($path)) && $override->get($path) !== '') {
+            continue;
+          }
+          $translated = $this->ask($translator, $text, $language, $source_language);
+          if ($translated === NULL) {
+            $done['failed']++;
+            $log("could not translate $name:$path into $code");
+            continue;
+          }
+          $override->set($path, $translated);
+          $changed = TRUE;
+          $done['settings']++;
+        }
+        if ($changed) {
+          $override->save();
+          $log("$name: $code");
+        }
+      }
+    }
+
+    Cache::invalidateTags(['rendered', 'locale']);
+    return $done;
+  }
+
+  /**
+   * Translates one text, keeping its placeholders and HTML tags.
+   */
+  private function ask($translator, string $text, LanguageInterface $to, LanguageInterface $from): ?string {
+    try {
+      $translated = trim((string) $translator->translateContent($text, $to, $from));
+    }
+    catch (\Throwable) {
+      return NULL;
+    }
+    if ($translated === '') {
+      return NULL;
+    }
+    // Placeholders (@name, %name, :name) and tags must come back unchanged.
+    $marks = static function (string $s): array {
+      preg_match_all('/[@%:!][a-z_][a-z0-9_]*|<\/?[a-z][a-z0-9]*/i', $s, $m);
+      $m = $m[0];
+      sort($m);
+      return $m;
+    };
+    if ($marks($text) !== $marks($translated)) {
+      return NULL;
+    }
+    return $translated;
+  }
+
+  /**
+   * Fixed text in the front-end templates and scripts of the County theme
+   * and components: 'text'|t in Twig, Drupal.t('text') in JavaScript.
+   *
+   * @return string[]
+   */
+  public function templateStrings(): array {
+    $roots = [];
+    foreach (['meck_uswds'] as $theme) {
+      if (\Drupal::service('extension.list.theme')->exists($theme)) {
+        $roots[] = DRUPAL_ROOT . '/' . \Drupal::service('extension.list.theme')->getPath($theme);
+      }
+    }
+    foreach (glob(DRUPAL_ROOT . '/modules/custom/{,pid_ws/}*/{components,templates,js}', GLOB_BRACE | GLOB_ONLYDIR) ?: [] as $dir) {
+      $roots[] = $dir;
+    }
+    $found = [];
+    foreach ($roots as $root) {
+      $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+      foreach ($files as $file) {
+        $path = $file->getPathname();
+        if (str_contains($path, '/node_modules/') || str_contains($path, '/vendor/') || str_contains($path, '/tests/')) {
+          continue;
+        }
+        $body = NULL;
+        if (str_ends_with($path, '.twig')) {
+          $body = (string) file_get_contents($path);
+          // 'Text'|t or "Text"|t, with or without arguments; no context.
+          preg_match_all('/(["\'])((?:(?!\1)[^\\\\]|\\\\.)+?)\1\s*\|\s*t\b(?!\s*\(\s*\{[^}]*context)/', $body, $m);
+          foreach ($m[2] as $text) {
+            $found[] = stripcslashes($text);
+          }
+        }
+        elseif (str_ends_with($path, '.js') && !str_ends_with($path, '.min.js')) {
+          $body = (string) file_get_contents($path);
+          preg_match_all('/Drupal\.t\(\s*([\'"])((?:(?!\1)[^\\\\]|\\\\.)+?)\1\s*[,)]/', $body, $m);
+          foreach ($m[2] as $text) {
+            $found[] = stripcslashes($text);
+          }
+        }
+      }
+    }
+    $found = array_filter(array_map('trim', $found), static fn(string $t): bool => $t !== '' && preg_match('/[a-z]{2}/i', $t) === 1 && mb_strlen($t) < 1000);
+    return array_values(array_unique($found));
+  }
+
+  /**
+   * Settings whose text is shown to visitors.
+   *
+   * @return string[]
+   */
+  public function configNames(): array {
+    $names = [];
+    foreach ($this->configFactory->listAll('block.block.') as $name) {
+      if (($this->configFactory->get($name)->get('theme')) === 'meck_uswds') {
+        $names[] = $name;
+      }
+    }
+    foreach (self::CONFIG_PREFIXES as $prefix) {
+      foreach ($this->configFactory->listAll($prefix) as $name) {
+        $names[] = $name;
+      }
+    }
+    return array_values(array_unique($names));
+  }
+
+  /**
+   * Readable text in settings: path (dotted) => text.
+   *
+   * @return array<string, string>
+   */
+  private function configTexts($data): array {
+    $texts = [];
+    $walk = function ($element, array $parents) use (&$walk, &$texts): void {
+      if ($element instanceof TraversableTypedDataInterface) {
+        foreach ($element as $key => $child) {
+          $walk($child, array_merge($parents, [(string) $key]));
+        }
+        return;
+      }
+      $definition = $element->getDataDefinition();
+      $type = $definition->getDataType();
+      $value = $element->getValue();
+      if (!$parents || !is_string($value) || trim(strip_tags($value)) === '') {
+        return;
+      }
+      // Readable text only: not date formats, paths or machine names.
+      if (in_array($type, ['date_format', 'path', 'uri', 'email'], TRUE)) {
+        return;
+      }
+      if (!empty($definition['translatable']) || in_array($type, ['label', 'text'], TRUE)) {
+        $texts[implode('.', $parents)] = $value;
+      }
+    };
+    $walk($data, []);
+    // Block titles show only when "Display title" is on.
+    if (isset($texts['settings.label']) && $data instanceof TraversableTypedDataInterface) {
+      $raw = $data->getValue();
+      if (empty($raw['settings']['label_display'])) {
+        unset($texts['settings.label']);
+      }
+    }
+    return $texts;
+  }
+
+  /**
+   * Languages that pages are translated into on this site.
+   *
+   * @return string[]
+   */
+  public function languagesInUse(): array {
+    $default = $this->languageManager->getDefaultLanguage()->getId();
+    $codes = \Drupal::database()->select('node_field_data', 'n')
+      ->fields('n', ['langcode'])
+      ->condition('langcode', $default, '<>')
+      ->distinct()
+      ->execute()
+      ->fetchCol();
+    return array_values(array_intersect($this->languages->targets(), $codes));
+  }
+
+}
