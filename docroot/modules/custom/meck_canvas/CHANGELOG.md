@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.2 – Dec. 19, 2026
+
+- Suggest alt text uses the shared A06 endpoint in Meck AI Editor
+  (/meck-ai/alt-text/{media}).
+
 ## 0.24.1 – Dec. 19, 2026
 
 - The AI Suggest buttons now show: the panel asks /meck-canvas/ai/status

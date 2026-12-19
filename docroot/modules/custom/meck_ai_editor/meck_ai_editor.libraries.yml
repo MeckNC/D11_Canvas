@@ -9,3 +9,14 @@ suggestions:
     - core/drupal
     - core/once
     - core/drupal.announce
+
+alt_suggest:
+  # "Suggest alt text (AI)" under every image picker's custom alt text (0.5.0).
+  version: 0.5.0
+  css:
+    theme:
+      css/alt-suggest.css: {}
+  js:
+    js/alt-suggest.js: {}
+  dependencies:
+    - core/drupal
