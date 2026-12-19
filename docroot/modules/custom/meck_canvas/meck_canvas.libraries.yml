@@ -59,3 +59,9 @@ inline_actions:
   version: 0.21.1
   js:
     js/inline-actions.js: {}
+
+panel_save:
+  # Save draft at the bottom of each right-panel tab (0.22.0).
+  version: 0.22.0
+  js:
+    js/panel-save.js: {}
