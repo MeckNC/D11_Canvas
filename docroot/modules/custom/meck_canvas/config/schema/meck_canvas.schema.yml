@@ -1,0 +1,16 @@
+meck_canvas.languages:
+  type: config_object
+  label: 'County languages'
+  mapping:
+    quick:
+      type: sequence
+      label: 'Quick access (up to four, the site language first)'
+      sequence:
+        type: string
+        label: 'Language code'
+    more:
+      type: sequence
+      label: 'More languages'
+      sequence:
+        type: string
+        label: 'Language code'

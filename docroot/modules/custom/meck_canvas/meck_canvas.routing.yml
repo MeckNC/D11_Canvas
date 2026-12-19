@@ -1,0 +1,7 @@
+meck_canvas.languages:
+  path: '/admin/config/regional/county-languages'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\LanguagesForm'
+    _title: 'County languages'
+  requirements:
+    _permission: 'administer languages'

@@ -1,0 +1,6 @@
+meck_canvas.languages:
+  title: 'County languages'
+  description: 'Which languages visitors can choose and pages are translated into: Quick access, More languages and Inactive.'
+  route_name: meck_canvas.languages
+  parent: system.admin_config_regional
+  weight: -10

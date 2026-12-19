@@ -84,7 +84,8 @@ const MECK_USWDS_LANGUAGE_ENGLISH = [
 ];
 
 /**
- * Languages shown as "Quick access" tiles, in this order.
+ * Languages shown as "Quick access" tiles, in this order, when meck_canvas
+ * is off (otherwise they are set on its County languages page).
  */
 const MECK_USWDS_LANGUAGE_QUICK = ['en', 'es', 'te', 'vi'];
 
@@ -2817,9 +2818,13 @@ function _meck_uswds_language_data(): array {
   $flags = base_path() . \Drupal::service('extension.list.theme')->getPath('meck_uswds') . '/images/flags/';
   $items = [];
   $selected = NULL;
+  // County languages (meck_canvas): only active languages are offered, with
+  // the names, flags and Quick access set on that page.
+  $county = \Drupal::hasService('meck_canvas.languages') ? \Drupal::service('meck_canvas.languages') : NULL;
+  $quick_codes = $county ? $county->quick() : MECK_USWDS_LANGUAGE_QUICK;
   foreach ($manager->getLanguages() as $language) {
     $code = $language->getId();
-    if (!$entity->hasTranslation($code)) {
+    if (!$entity->hasTranslation($code) || ($county && !$county->isActive($code))) {
       continue;
     }
     $translation = $entity->getTranslation($code);
@@ -2838,8 +2843,8 @@ function _meck_uswds_language_data(): array {
       'dir' => $language->getDirection(),
       'href' => $href,
       'current' => $code === $current->getId(),
-      'flag' => $flags . (MECK_USWDS_LANGUAGE_FLAGS[$code] ?? 'language') . '.svg',
-      'english' => MECK_USWDS_LANGUAGE_ENGLISH[$code] ?? '',
+      'flag' => $county ? $county->flagUrl($code) : $flags . (MECK_USWDS_LANGUAGE_FLAGS[$code] ?? 'language') . '.svg',
+      'english' => $county ? ($county->get($code)['english'] ?? '') : (MECK_USWDS_LANGUAGE_ENGLISH[$code] ?? ''),
     ];
     // No English name under a name that already is English ("Filipino").
     if ($item['english'] === $item['name']) {
@@ -2857,8 +2862,8 @@ function _meck_uswds_language_data(): array {
   // A to Z by its English name, as in the Dec. 18 design.
   $quick = $more = [];
   foreach ($items as $item) {
-    if (in_array($item['code'], MECK_USWDS_LANGUAGE_QUICK, TRUE)) {
-      $quick[array_search($item['code'], MECK_USWDS_LANGUAGE_QUICK, TRUE)] = $item;
+    if (in_array($item['code'], $quick_codes, TRUE)) {
+      $quick[array_search($item['code'], $quick_codes, TRUE)] = $item;
     }
     else {
       $more[] = $item;
@@ -2872,7 +2877,7 @@ function _meck_uswds_language_data(): array {
     'quick' => array_values($quick),
     'more' => $more,
     'current' => $selected ?? $items[0],
-    'cache_tags' => $entity->getCacheTags(),
+    'cache_tags' => array_merge($entity->getCacheTags(), ['config:meck_canvas.languages']),
   ];
 }
 

@@ -42,11 +42,14 @@ services:
     arguments: ['@entity_type.manager', '@entity_field.manager', '@module_handler']
   meck_canvas.auto_translate:
     class: Drupal\meck_canvas\AutoTranslate
-    arguments: ['@entity_type.manager', '@language_manager', '@queue']
+    arguments: ['@entity_type.manager', '@language_manager', '@queue', '@meck_canvas.languages']
     tags:
       - { name: needs_destruction }
+  meck_canvas.languages:
+    class: Drupal\meck_canvas\Languages
+    arguments: ['@config.factory', '@language_manager']
   meck_canvas.untranslated_redirect:
     class: Drupal\meck_canvas\EventSubscriber\UntranslatedRedirect
-    arguments: ['@current_route_match', '@language_manager']
+    arguments: ['@current_route_match', '@language_manager', '@meck_canvas.languages', '@path_alias.manager']
     tags:
       - { name: event_subscriber }

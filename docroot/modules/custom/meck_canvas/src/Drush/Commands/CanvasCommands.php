@@ -371,35 +371,23 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
-   * Adds the approved languages and turns translation on for Canvas types.
+   * Adds the active County languages the site does not have yet.
+   *
+   * The languages are managed on Configuration > Regional and language >
+   * County languages; this adds and orders them (as saving that page does).
    */
   #[CLI\Command(name: 'meck-canvas:languages')]
   #[CLI\Option(name: 'save', description: 'Add the languages. Without it, only reports.')]
   public function languages(array $options = ['save' => FALSE]): int {
-    $save = (bool) $options['save'];
+    $languages = \Drupal::service('meck_canvas.languages');
     $manager = \Drupal::languageManager();
-    foreach (AutoTranslate::LANGUAGES as $weight => $code) {
-      if ($manager->getLanguage($code)) {
-        // Keep the approved order (the language select's), after English.
-        if ($save && ($existing = \Drupal\language\Entity\ConfigurableLanguage::load($code)) && $existing->getWeight() !== $weight + 1) {
-          $existing->setWeight($weight + 1)->save();
-        }
-        $this->output()->writeln("$code: already on");
-        continue;
-      }
-      $this->output()->writeln($code . ($save ? ': added' : ': to add'));
-      if ($save) {
-        $language = \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode($code);
-        // Named in their own language, so visitors recognize theirs in the
-        // language menu.
-        $language->setName(AutoTranslate::NATIVE_NAMES[$code] ?? $language->getName())->setWeight($weight + 1);
-        if (in_array($code, AutoTranslate::RTL, TRUE)) {
-          $language->set('direction', \Drupal\Core\Language\LanguageInterface::DIRECTION_RTL);
-        }
-        $language->save();
-      }
+    foreach ($languages->active() as $code) {
+      $this->output()->writeln($code . ($manager->getLanguage($code) ? ': already on' : ($options['save'] ? ': added' : ': to add')));
     }
-    if (!$save) {
+    if ($options['save']) {
+      $languages->sync();
+    }
+    else {
       $this->output()->writeln('Nothing changed. Add --save to add the languages.');
     }
     return self::EXIT_SUCCESS;
