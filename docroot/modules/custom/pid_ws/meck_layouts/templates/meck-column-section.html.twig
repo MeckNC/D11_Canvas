@@ -22,8 +22,13 @@
     <div class="meck-section__columns">
       {% for region, content in rendered %}
         {% set region_attribute = region_attributes[region] ?? create_attribute() %}
+        {#- 2.0.55: Canvas's preview finds a section's content by these
+            markers; without them only the section could be clicked. -#}
+        {%- set canvas_marks = canvas.is_preview|default(false) and canvas.uuid|default(null) is not null and region in canvas.slot_ids|default([]) -%}
         <div{{ region_attribute.addClass('meck-section__region', 'meck-section__region--' ~ region|clean_class) }}>
+          {% if canvas_marks %}{{ ('<!-- canvas-slot-start-' ~ canvas.uuid ~ '/' ~ region ~ ' -->')|raw }}{% endif %}
           {{ content }}
+          {% if canvas_marks %}{{ ('<!-- canvas-slot-end-' ~ canvas.uuid ~ '/' ~ region ~ ' -->')|raw }}{% endif %}
         </div>
       {% endfor %}
     </div>

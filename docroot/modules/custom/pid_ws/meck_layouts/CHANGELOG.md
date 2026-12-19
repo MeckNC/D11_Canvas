@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.55 – Dec. 19, 2026
+
+- Canvas: content inside One, Two, Three and Four column sections can be
+  clicked and selected in the preview again (the shared section template now
+  marks each column for Canvas). Before, only the section itself could be.
+
 ## 2.0.54 – Dec. 19, 2026
 
 - Turns off the old toolbars that core Navigation replaced: Gin Layout
