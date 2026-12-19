@@ -395,21 +395,115 @@ final class CanvasCommands extends DrushCommands {
 
   /**
    * Translates queued pages now (also run after each publish and on cron).
+   *
+   * --all queues every published page whose type is set up for translation;
+   * --languages limits this run to some active languages, for example
+   * --all --languages=es,vi.
    */
   #[CLI\Command(name: 'meck-canvas:translate-now')]
   #[CLI\Argument(name: 'nids', description: 'Page IDs to queue first, comma separated. Omit to run the queue.')]
-  public function translateNow(string $nids = ''): int {
+  #[CLI\Option(name: 'all', description: 'Queue every published page that can be translated.')]
+  #[CLI\Option(name: 'languages', description: 'Only these active languages this run, comma separated (for example es,vi).')]
+  public function translateNow(string $nids = '', array $options = ['all' => FALSE, 'languages' => '']): int {
     /** @var \Drupal\meck_canvas\AutoTranslate $auto */
     $auto = \Drupal::service('meck_canvas.auto_translate');
-    foreach (array_filter(array_map('intval', explode(',', $nids))) as $nid) {
-      \Drupal::queue(AutoTranslate::QUEUE)->createItem(['nid' => $nid]);
+    $only = array_values(array_filter(array_map('trim', explode(',', (string) $options['languages']))));
+    if ($only) {
+      $targets = \Drupal::service('meck_canvas.languages')->targets();
+      $off = array_diff($only, $targets);
+      if ($off) {
+        $this->logger()->error('Not active languages on this site: ' . implode(', ', $off) . '. Make them active on County languages first.');
+        return self::EXIT_FAILURE;
+      }
+      $auto->only($only);
     }
-    $done = $auto->runQueue(1800);
+    $pages = array_filter(array_map('intval', explode(',', $nids)));
+    if ($options['all']) {
+      $pages = array_merge($pages, $auto->translatablePages());
+    }
+    $queue = \Drupal::queue(AutoTranslate::QUEUE);
+    foreach (array_unique($pages) as $nid) {
+      $queue->createItem(['nid' => $nid] + ($only ? ['languages' => $only] : []));
+    }
+    if ($pages) {
+      $this->output()->writeln(count(array_unique($pages)) . ' pages queued' . ($only ? ' for ' . implode(', ', $only) : '') . '.');
+    }
+    // Long enough for a whole site; run it again to finish what is left.
+    $done = $auto->runQueue($options['all'] ? 3600 : 1800);
     foreach ($done as $nid => $languages) {
       $this->output()->writeln("node $nid: " . ($languages ? implode('; ', array_map(fn($l, $r) => "$l $r", array_keys($languages), $languages)) : 'nothing to translate'));
     }
-    $left = \Drupal::queue(AutoTranslate::QUEUE)->numberOfItems();
+    $left = $queue->numberOfItems();
     $this->output()->writeln($left ? "$left still queued (see the log)." : 'Queue empty.');
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Connects AI Translate to ChatGPT (OpenAI) with the key from the
+   * environment's secrets file.
+   *
+   * Makes a key named "openai" whose value is empty in configuration; the real
+   * value is set in /mnt/files/<group>.<env>/secrets.settings.php:
+   *
+   *   $config['key.key.openai']['key_provider_settings']['key_value'] = 'sk-...';
+   *
+   * so it is never saved in the database export or the repository. Then sets
+   * OpenAI as the provider for chat and translation.
+   */
+  #[CLI\Command(name: 'meck-canvas:ai-setup')]
+  #[CLI\Option(name: 'model', description: 'OpenAI model for chat and translation (default: the first "mini" model OpenAI offers).')]
+  public function aiSetup(array $options = ['model' => '']): int {
+    foreach (['key', 'ai', 'ai_provider_openai', 'ai_translate'] as $module) {
+      if (!\Drupal::moduleHandler()->moduleExists($module)) {
+        $this->logger()->error("The $module module is not on.");
+        return self::EXIT_FAILURE;
+      }
+    }
+    $storage = \Drupal::entityTypeManager()->getStorage('key');
+    if (!$storage->load('openai')) {
+      $storage->create([
+        'id' => 'openai',
+        'label' => 'OpenAI (ChatGPT)',
+        'description' => 'Value set in the environment secrets file, never in the database.',
+        'key_type' => 'authentication',
+        'key_provider' => 'config',
+        'key_provider_settings' => ['key_value' => ''],
+        'key_input' => 'text_field',
+      ])->save();
+      $this->output()->writeln('Key "openai" made (its value comes from the secrets file).');
+    }
+    \Drupal::service('key.repository')->getKey('openai');
+    $storage->resetCache(['openai']);
+    $value = (string) \Drupal::service('key.repository')->getKey('openai')?->getKeyValue();
+    if ($value === '') {
+      $this->logger()->error("The OpenAI key is empty. Add this line to the secrets file, then run this again:\n\$config['key.key.openai']['key_provider_settings']['key_value'] = 'sk-...';");
+      return self::EXIT_FAILURE;
+    }
+    \Drupal::configFactory()->getEditable('ai_provider_openai.settings')->set('api_key', 'openai')->save();
+    $provider = \Drupal::service('ai.provider')->createInstance('openai');
+    try {
+      $models = array_keys($provider->getConfiguredModels('chat'));
+    }
+    catch (\Throwable $e) {
+      $this->logger()->error('OpenAI did not answer with this key: ' . $e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    $model = (string) $options['model'];
+    if ($model === '') {
+      $minis = array_values(array_filter($models, static fn(string $m): bool => (bool) preg_match('/^gpt-[\d.]+-?mini$|^gpt-[\d.]+o?-mini$/', $m)));
+      rsort($minis, SORT_NATURAL);
+      $model = $minis[0] ?? ($models[0] ?? '');
+    }
+    if ($model === '' || !in_array($model, $models, TRUE)) {
+      $this->logger()->error('Model not offered: ' . ($model ?: '(none)') . '. Offered: ' . implode(', ', array_slice($models, 0, 40)));
+      return self::EXIT_FAILURE;
+    }
+    $ai = \Drupal::configFactory()->getEditable('ai.settings');
+    $defaults = (array) $ai->get('default_providers');
+    $defaults['chat'] = ['provider_id' => 'openai', 'model_id' => $model];
+    $defaults['translate_text'] = ['provider_id' => 'chat_translation', 'model_id' => $model];
+    $ai->set('default_providers', $defaults)->save();
+    $this->output()->writeln("ChatGPT connected: OpenAI $model for chat and translation.");
     return self::EXIT_SUCCESS;
   }
 
