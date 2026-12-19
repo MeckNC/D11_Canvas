@@ -88,6 +88,7 @@
     .meck-draft-btn[hidden] { display: none; }
     .meck-draft-btn:hover:not(:disabled) { background: #f0f4fa; }
     .meck-draft-btn:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
+    .meck-draft-btn[data-overflow] { display: none !important; }
     .meck-draft-btn:disabled { border-color: #c6cace; color: #71767a; background: #f7f7f7; cursor: default; }
     .meck-draft-btn--undo { border-color: #b50909; color: #b50909; }
     .meck-draft-btn--close { text-decoration: none; }
@@ -217,10 +218,18 @@
     if (widths <= room) {
       rowTop = Math.round(r.top + (r.height - 32) / 2);
       rowRight = left - 12;
+      delete save.dataset.overflow;
+      delete undo.dataset.overflow;
     }
     else {
+      // 0.23.1: no room in the top bar. The buttons at the bottom of the
+      // right panel's tabs (panel-save.js) take over, so these hide instead
+      // of covering the panel tabs. They stay in the page for those buttons
+      // to press.
       rowTop = Math.round(r.bottom + 10);
       rowRight = r.right;
+      save.dataset.overflow = '1';
+      undo.dataset.overflow = '1';
     }
     save.style.top = `${rowTop}px`;
     save.style.left = `${Math.round(rowRight - save.offsetWidth)}px`;

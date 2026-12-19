@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.1 – Dec. 19, 2026
+
+- When the top bar has no room, its Save draft and Undo hide instead of
+  covering the right panel's tabs; the panel's bottom bar has Save draft and
+  now Undo changes too.
+
 ## 0.23.0 – Dec. 19, 2026
 
 - Photos: component photo fields accept Acquia DAM images and the site's
