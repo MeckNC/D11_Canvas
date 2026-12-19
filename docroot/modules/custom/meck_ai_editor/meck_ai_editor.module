@@ -53,7 +53,7 @@ function meck_ai_editor_form_node_form_alter(array &$form, FormStateInterface $f
     '#attributes' => ['class' => ['meck-ai-editor']],
     '#attached' => ['library' => ['meck_ai_editor/suggestions']],
     'intro' => [
-      '#markup' => '<p>' . t('Suggestions only. Nothing changes until you choose "Use" or "Apply", and nothing is published until you save and publish as usual. Check every suggestion: AI can be wrong.') . '</p>',
+      '#markup' => '<p>' . t('Suggestions only. Click a suggestion to put it in its field; click it again to undo. Nothing is saved or published until you save as usual. Check every suggestion: AI can be wrong.') . '</p>',
     ],
   ];
   $ajax = [
@@ -128,22 +128,28 @@ function _meck_ai_editor_ajax(array &$form, FormStateInterface $form_state): arr
  */
 function _meck_ai_editor_metadata_html(array $r, array $form): string {
   $e = static fn($v) => Html::escape((string) $v);
-  $row = static function (array $p, string $target, string $label) use ($e): string {
+  $row = static function (array $p, string $target, string $label, string $group) use ($e): string {
     if ($p['text'] === '') {
       return '';
     }
-    $flags = $p['flags'] ? '<span class="meck-ai-editor__flag">' . $e(implode('; ', $p['flags'])) . '</span>' : '';
-    $use = $target !== '' && !$p['flags']
-      ? '<button type="button" class="button button--small" data-meck-ai-use="' . $e($target) . '" data-value="' . $e($p['text']) . '">' . $e(t('Use')) . '</button>'
-      : '';
-    return '<li><span class="meck-ai-editor__label">' . $e($label) . '</span> <q>' . $e($p['text']) . '</q> <small>' . $e(t('@n of @max characters', ['@n' => $p['length'], '@max' => $p['max']])) . '</small> ' . $flags . ' ' . $use . '</li>';
+    $flags = $p['flags'] ? '<span class="meck-ai-card__flag">' . $e(t('Check: @f', ['@f' => implode('; ', $p['flags'])])) . '</span>' : '';
+    $count = '<span class="meck-ai-card__meta">' . $e(t('@n of @max characters', ['@n' => $p['length'], '@max' => $p['max']])) . '</span>';
+    if ($target === '') {
+      // No field on this form for it: shown, not clickable.
+      return '<li><div class="meck-ai-card is-static"><span class="meck-ai-card__label">' . $e($label) . '</span><span class="meck-ai-card__text">' . $e($p['text']) . '</span>' . $count . $flags . '<span class="meck-ai-card__action">' . $e(t('No field for this on this form; copy it if you need it.')) . '</span></div></li>';
+    }
+    return '<li><button type="button" class="meck-ai-card' . ($p['flags'] ? ' has-flag' : '') . '" aria-pressed="false" data-meck-ai-use="' . $e($target) . '" data-group="' . $e($group) . '" data-value="' . $e($p['text']) . '">'
+      . '<span class="meck-ai-card__label">' . $e($label) . '</span>'
+      . '<span class="meck-ai-card__text">' . $e($p['text']) . '</span>' . $count . $flags
+      . '<span class="meck-ai-card__action" data-idle="' . $e(t('Click to use')) . '" data-done="' . $e(t('Used. Click again to undo')) . '">' . $e(t('Click to use')) . '</span>'
+      . '</button></li>';
   };
-  $html = '<ul class="meck-ai-editor__list">';
+  $html = '<ul class="meck-ai-editor__list meck-ai-cards">';
   foreach ($r['titles'] as $i => $t) {
-    $html .= $row($t, 'title[0][value]', (string) t('Title @n', ['@n' => $i + 1]));
+    $html .= $row($t, 'title[0][value]', (string) t('Title option @n', ['@n' => $i + 1]), 'title');
   }
-  $html .= $row($r['summary'], isset($form['field_summary']) ? 'field_summary[0][value]' : '', (string) t('Summary'));
-  $html .= $row($r['description'], isset($form['field_metatag']) ? 'field_metatag[0][basic][description]' : '', (string) t('Description'));
+  $html .= $row($r['summary'], isset($form['field_summary']) ? 'field_summary[0][value]' : '', (string) t('Summary'), 'summary');
+  $html .= $row($r['description'], isset($form['field_metatag']) ? 'field_metatag[0][basic][description]' : '', (string) t('Search description'), 'description');
   $html .= '</ul>';
   if ($r['notes']) {
     $html .= '<p><strong>' . $e(t('To check:')) . '</strong></p><ul>' . implode('', array_map(static fn($n) => '<li>' . $e($n) . '</li>', $r['notes'])) . '</ul>';
@@ -160,11 +166,14 @@ function _meck_ai_editor_plain_html(array $r, string $field): string {
     $html = '<p>' . $e(t('No changes suggested.')) . '</p>';
   }
   else {
-    $html = '<ol class="meck-ai-editor__list meck-ai-editor__plain">';
+    $html = '<ol class="meck-ai-editor__list meck-ai-cards meck-ai-editor__plain">';
     foreach ($r['suggestions'] as $s) {
-      $html .= '<li><del>' . $e($s['original']) . '</del><ins>' . $e($s['proposed']) . '</ins>'
-        . ($s['reason'] !== '' ? '<small>' . $e($s['reason']) . '</small>' : '')
-        . '<button type="button" class="button button--small" data-meck-ai-apply="' . $e($field . '[0][value]') . '" data-from="' . $e($s['original']) . '" data-to="' . $e($s['proposed']) . '">' . $e(t('Apply')) . '</button></li>';
+      $html .= '<li><button type="button" class="meck-ai-card meck-ai-card--change" aria-pressed="false" data-meck-ai-apply="' . $e($field . '[0][value]') . '" data-from="' . $e($s['original']) . '" data-to="' . $e($s['proposed']) . '">'
+        . '<span class="meck-ai-card__label">' . $e(t('Suggested change')) . '</span>'
+        . '<del>' . $e($s['original']) . '</del><ins>' . $e($s['proposed']) . '</ins>'
+        . ($s['reason'] !== '' ? '<span class="meck-ai-card__meta">' . $e($s['reason']) . '</span>' : '')
+        . '<span class="meck-ai-card__action" data-idle="' . $e(t('Click to apply')) . '" data-done="' . $e(t('Applied. Click again to undo')) . '">' . $e(t('Click to apply')) . '</span>'
+        . '</button></li>';
     }
     $html .= '</ol>';
   }

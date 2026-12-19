@@ -1,10 +1,42 @@
-.meck-ai-editor__list { margin: 0.5rem 0; padding-left: 1.2rem; }
-.meck-ai-editor__list li { margin-bottom: 0.75rem; }
-.meck-ai-editor__label { display: block; font-weight: 600; }
-.meck-ai-editor__list q { display: block; margin: 0.15rem 0; }
-.meck-ai-editor__flag { display: block; color: #a4262c; font-size: 0.85em; }
-.meck-ai-editor__plain del { display: block; color: #6b6b6b; }
-.meck-ai-editor__plain ins { display: block; text-decoration: none; background: #e7f4e4; padding: 0.15rem 0.25rem; margin: 0.15rem 0; }
-.meck-ai-editor__plain small { display: block; color: #555; }
-.meck-ai-editor__plain li.is-applied ins { outline: 2px solid #2e7d32; }
+.meck-ai-editor__list { margin: 0.5rem 0; padding-left: 0; list-style: none; }
+.meck-ai-editor__list li { margin-bottom: 0.5rem; }
 .meck-ai-editor__error { color: #a4262c; }
+
+/* Suggestion cards: the whole card is the button (0.3.0). */
+.meck-ai-card {
+  display: block;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #c6c6c6;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1b1b1b;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.meck-ai-card:hover { border-color: #00468b; background: #f3f8fd; }
+.meck-ai-card:focus-visible { outline: 3px solid #00468b; outline-offset: 2px; }
+.meck-ai-card[aria-pressed="true"] { border: 2px solid #2e7d32; background: #eef7ee; }
+.meck-ai-card.is-static { cursor: default; background: #f7f7f7; }
+.meck-ai-card.has-flag { border-color: #a4262c; }
+.meck-ai-card.is-missing { border-style: dashed; }
+.meck-ai-card__label { display: block; font-size: 0.8125rem; font-weight: 600; color: #4a4a4a; }
+.meck-ai-card__text { display: block; margin: 0.2rem 0; font-size: 1rem; }
+.meck-ai-card__meta { display: block; font-size: 0.8125rem; color: #555; }
+.meck-ai-card__flag { display: block; font-size: 0.8125rem; color: #a4262c; }
+.meck-ai-card__action { display: block; margin-top: 0.35rem; font-size: 0.8125rem; font-weight: 600; color: #00468b; }
+.meck-ai-card[aria-pressed="true"] .meck-ai-card__action { color: #2e7d32; }
+.meck-ai-card del { display: block; color: #6b6b6b; }
+.meck-ai-card ins { display: block; text-decoration: none; background: #e7f4e4; padding: 0.15rem 0.25rem; margin: 0.15rem 0; }
+
+/* The field that was just filled. */
+.meck-ai-filled { animation: meck-ai-filled 2.5s ease-out; border-radius: 0.25rem; }
+@keyframes meck-ai-filled {
+  0%, 40% { box-shadow: 0 0 0 4px #9fd29f; }
+  100% { box-shadow: 0 0 0 4px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meck-ai-filled { animation: none; box-shadow: 0 0 0 4px #9fd29f; }
+}
