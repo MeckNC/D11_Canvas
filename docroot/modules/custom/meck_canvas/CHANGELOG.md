@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.3 – Dec. 18, 2026
+
+- translate-site also translates views with a public page (such as Search
+  results): page titles, exposed filter labels and placeholders, header and
+  empty text.
+
 ## 0.15.2 – Dec. 18, 2026
 
 - translate-site paces its requests and, when OpenAI refuses one (its
