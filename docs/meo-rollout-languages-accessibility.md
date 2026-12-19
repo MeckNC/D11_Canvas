@@ -33,6 +33,8 @@ settings) is recorded with `bash scripts/ide-config-snapshot.sh`, which pushes
 MEO deploys never run `drush cim`; modules reach MEO sites through
 `scripts/meck-modules.yml`.
 
+| (this PR) | County AI agents: gate, audit, AI Center; A10 links with draft fixes and Monday.com; A05 checks; A01/A07 suggestions; A06 prompt (docs/ai-agents.md) | meck_ai_core, meck_ai_quality, meck_ai_editor |
+
 ## Per-site steps (after the code is deployed to MEO)
 
 Each MEO site has its own database, so these run once per site

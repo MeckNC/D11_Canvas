@@ -1,0 +1,12 @@
+services:
+  meck_ai_core.gate:
+    class: Drupal\meck_ai_core\Gate
+    arguments: ['@config.factory', '@database', '@current_user', '@datetime.time', '@logger.factory']
+  meck_ai_core.model:
+    class: Drupal\meck_ai_core\Model
+    arguments: ['@meck_ai_core.gate']
+  meck_ai_core.ai_call_subscriber:
+    class: Drupal\meck_ai_core\EventSubscriber\AiCallSubscriber
+    arguments: ['@meck_ai_core.gate']
+    tags:
+      - { name: event_subscriber }

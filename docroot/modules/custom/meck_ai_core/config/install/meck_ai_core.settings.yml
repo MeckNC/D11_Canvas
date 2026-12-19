@@ -1,0 +1,18 @@
+# Agents that may run (the rest are off). Turn on with drush meck-ai:enable.
+enabled: {  }
+# Stop all AI at once (every model call is refused; deterministic scans too).
+stop_all: false
+# AI calls the gate cannot tie to an agent: 'log' (allowed, logged as
+# unassigned) or 'deny' (v3.1 default for production).
+unassigned: log
+# Monthly budgets in US cents, by agent ID. 0 = no AI spend allowed.
+budgets:
+  A01: 500
+  A02: 2000
+  A03: 0
+  A05: 300
+  A06: 300
+  A07: 300
+  A10: 200
+# Rough price for the budget ledger: cents per 1,000 tokens (input+output).
+cents_per_1k_tokens: 0.1

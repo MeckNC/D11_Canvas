@@ -133,3 +133,6 @@ groups:
   #     - ai_provider_azure
   #     - ai_image_alt_text
   #     - meck_accessibility
+  #     - meck_ai_core
+  #     - meck_ai_quality
+  #     - meck_ai_editor

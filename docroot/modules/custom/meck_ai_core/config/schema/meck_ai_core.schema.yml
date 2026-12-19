@@ -1,0 +1,23 @@
+meck_ai_core.settings:
+  type: config_object
+  label: 'County AI Center settings'
+  mapping:
+    enabled:
+      type: sequence
+      label: 'Agents turned on'
+      sequence:
+        type: boolean
+    stop_all:
+      type: boolean
+      label: 'Stop all AI'
+    unassigned:
+      type: string
+      label: 'AI calls with no agent'
+    budgets:
+      type: sequence
+      label: 'Monthly budgets (cents)'
+      sequence:
+        type: integer
+    cents_per_1k_tokens:
+      type: float
+      label: 'Cents per 1,000 tokens'

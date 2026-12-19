@@ -1,0 +1,7 @@
+meck_ai_core.center:
+  path: '/admin/config/meck-ai'
+  defaults:
+    _form: '\Drupal\meck_ai_core\Form\AiCenterForm'
+    _title: 'County AI Center'
+  requirements:
+    _permission: 'view meck ai center'

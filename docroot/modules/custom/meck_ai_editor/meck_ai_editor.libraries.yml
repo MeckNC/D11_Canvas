@@ -1,0 +1,10 @@
+suggestions:
+  version: 0.1.0
+  css:
+    theme:
+      css/suggestions.css: {}
+  js:
+    js/suggestions.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
