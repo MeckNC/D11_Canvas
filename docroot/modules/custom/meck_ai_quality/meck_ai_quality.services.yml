@@ -1,0 +1,21 @@
+services:
+  meck_ai_quality.pages:
+    class: Drupal\meck_ai_quality\PageFetcher
+    arguments: ['@http_kernel', '@entity_type.manager', '@renderer']
+  meck_ai_quality.links:
+    class: Drupal\meck_ai_quality\LinkChecker
+    arguments: ['@http_client', '@path.validator', '@request_stack']
+  meck_ai_quality.fixer:
+    class: Drupal\meck_ai_quality\LinkFixer
+    arguments: ['@entity_type.manager', '@meck_ai_core.gate']
+  meck_ai_quality.monday:
+    class: Drupal\meck_ai_quality\Monday
+    arguments: ['@http_client', '@meck_ai_core.gate', '@logger.factory']
+  meck_ai_quality.a11y:
+    class: Drupal\meck_ai_quality\A11yChecker
+  meck_ai_quality.findings:
+    class: Drupal\meck_ai_quality\Findings
+    arguments: ['@database', '@datetime.time']
+  meck_ai_quality.scanner:
+    class: Drupal\meck_ai_quality\Scanner
+    arguments: ['@meck_ai_quality.pages', '@meck_ai_quality.links', '@meck_ai_quality.fixer', '@meck_ai_quality.monday', '@meck_ai_quality.a11y', '@meck_ai_quality.findings', '@meck_ai_core.gate', '@entity_type.manager']

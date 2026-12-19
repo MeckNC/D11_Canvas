@@ -1,0 +1,7 @@
+administer meck ai:
+  title: 'Administer the County AI Center'
+  description: 'Turn agents on and off, set budgets, stop all AI and read the audit log.'
+  restrict access: true
+view meck ai center:
+  title: 'View the County AI Center'
+  description: 'See agents, findings, tickets and the audit log, without changing settings.'

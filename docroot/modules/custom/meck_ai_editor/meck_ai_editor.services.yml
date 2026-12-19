@@ -1,0 +1,4 @@
+services:
+  meck_ai_editor.assistant:
+    class: Drupal\meck_ai_editor\Assistant
+    arguments: ['@meck_ai_core.model']

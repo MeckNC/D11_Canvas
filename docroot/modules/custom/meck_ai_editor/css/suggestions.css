@@ -1,0 +1,10 @@
+.meck-ai-editor__list { margin: 0.5rem 0; padding-left: 1.2rem; }
+.meck-ai-editor__list li { margin-bottom: 0.75rem; }
+.meck-ai-editor__label { display: block; font-weight: 600; }
+.meck-ai-editor__list q { display: block; margin: 0.15rem 0; }
+.meck-ai-editor__flag { display: block; color: #a4262c; font-size: 0.85em; }
+.meck-ai-editor__plain del { display: block; color: #6b6b6b; }
+.meck-ai-editor__plain ins { display: block; text-decoration: none; background: #e7f4e4; padding: 0.15rem 0.25rem; margin: 0.15rem 0; }
+.meck-ai-editor__plain small { display: block; color: #555; }
+.meck-ai-editor__plain li.is-applied ins { outline: 2px solid #2e7d32; }
+.meck-ai-editor__error { color: #a4262c; }

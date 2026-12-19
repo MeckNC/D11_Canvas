@@ -1,0 +1,178 @@
+<?php
+
+/**
+ * @file
+ * AI suggestions on the content form (A01, A07).
+ */
+
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_editor\Assistant;
+
+/**
+ * The main text field of a node form, or ''.
+ */
+function _meck_ai_editor_text_field(array $form): string {
+  foreach (['field_details', 'body'] as $name) {
+    if (isset($form[$name]['widget'][0]['value'])) {
+      return $name;
+    }
+  }
+  return '';
+}
+
+/**
+ * Whether an agent is turned on (without writing a refusal to the log).
+ */
+function _meck_ai_editor_on(string $agent): bool {
+  $config = \Drupal::config('meck_ai_core.settings');
+  return !$config->get('stop_all') && !empty(($config->get('enabled') ?? [])[$agent]);
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function meck_ai_editor_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  if (!\Drupal::currentUser()->hasPermission('use meck ai editor')) {
+    return;
+  }
+  $a01 = _meck_ai_editor_on('A01') && _meck_ai_editor_text_field($form) !== '';
+  $a07 = _meck_ai_editor_on('A07');
+  if (!$a01 && !$a07) {
+    return;
+  }
+  $form['meck_ai'] = [
+    '#type' => 'details',
+    '#title' => t('AI suggestions'),
+    '#group' => 'advanced',
+    '#weight' => -20,
+    '#open' => TRUE,
+    '#attributes' => ['class' => ['meck-ai-editor']],
+    '#attached' => ['library' => ['meck_ai_editor/suggestions']],
+    'intro' => [
+      '#markup' => '<p>' . t('Suggestions only. Nothing changes until you choose "Use" or "Apply", and nothing is published until you save and publish as usual. Check every suggestion: AI can be wrong.') . '</p>',
+    ],
+  ];
+  $ajax = [
+    'wrapper' => 'meck-ai-results',
+    'progress' => ['type' => 'throbber', 'message' => t('Asking AI…')],
+  ];
+  if ($a07) {
+    $form['meck_ai']['a07'] = [
+      '#type' => 'button',
+      '#value' => t('Suggest title, summary and description'),
+      '#name' => 'meck_ai_a07',
+      '#limit_validation_errors' => [],
+      '#ajax' => ['callback' => '_meck_ai_editor_ajax'] + $ajax,
+    ];
+  }
+  if ($a01) {
+    $form['meck_ai']['a01'] = [
+      '#type' => 'button',
+      '#value' => t('Plain-language review'),
+      '#name' => 'meck_ai_a01',
+      '#limit_validation_errors' => [],
+      '#ajax' => ['callback' => '_meck_ai_editor_ajax'] + $ajax,
+    ];
+  }
+  $form['meck_ai']['results'] = [
+    '#type' => 'container',
+    '#attributes' => ['id' => 'meck-ai-results', 'aria-live' => 'polite'],
+  ];
+}
+
+/**
+ * AJAX: runs the task the button asked for and shows the proposals.
+ */
+function _meck_ai_editor_ajax(array &$form, FormStateInterface $form_state): array {
+  $trigger = (string) ($form_state->getTriggeringElement()['#name'] ?? '');
+  $input = $form_state->getUserInput();
+  $field = _meck_ai_editor_text_field($form);
+  $body = $field !== '' ? (string) ($input[$field][0]['value'] ?? '') : '';
+  $entity = $form_state->getFormObject()->getEntity();
+  $context = ['entity_type' => 'node', 'entity_id' => (string) ($entity->id() ?? 'new'), 'revision_id' => (string) ($entity->getRevisionId() ?? '')];
+  $assistant = \Drupal::service('meck_ai_editor.assistant');
+  $out = ['#type' => 'container', '#attributes' => ['id' => 'meck-ai-results', 'aria-live' => 'polite']];
+  try {
+    if ($trigger === 'meck_ai_a07') {
+      $summary = Assistant::plain((string) ($input['field_summary'][0]['value'] ?? ''));
+      $r = $assistant->metadata((string) ($input['title'][0]['value'] ?? ''), $summary, $body, $context);
+      $out['list'] = ['#markup' => _meck_ai_editor_metadata_html($r, $form)];
+      \Drupal::service('meck_ai_core.gate')->record('A07', 'draft.propose', 'proposed', $context + ['detail' => ['prompt' => Assistant::PROMPT_VERSION]]);
+    }
+    elseif ($trigger === 'meck_ai_a01') {
+      if (trim(Assistant::plain($body)) === '') {
+        $out['list'] = ['#markup' => '<p>' . t('There is no text to review yet.') . '</p>'];
+        return $out;
+      }
+      $r = $assistant->plainLanguage($body, $context);
+      $out['list'] = ['#markup' => _meck_ai_editor_plain_html($r, $field)];
+      \Drupal::service('meck_ai_core.gate')->record('A01', 'draft.propose', 'proposed', $context + ['detail' => ['prompt' => Assistant::PROMPT_VERSION, 'suggestions' => count($r['suggestions']), 'dropped' => $r['dropped']]]);
+    }
+  }
+  catch (GateDeniedException $e) {
+    $out['list'] = ['#markup' => '<p class="meck-ai-editor__error">' . Html::escape(t('AI is not available: @r.', ['@r' => $e->getMessage()])) . '</p>'];
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_editor')->warning('AI suggestion failed: @m', ['@m' => $e->getMessage()]);
+    $out['list'] = ['#markup' => '<p class="meck-ai-editor__error">' . t('AI could not make suggestions just now. Try again, or carry on without them.') . '</p>'];
+  }
+  return $out;
+}
+
+/**
+ * A07 proposals.
+ */
+function _meck_ai_editor_metadata_html(array $r, array $form): string {
+  $e = static fn($v) => Html::escape((string) $v);
+  $row = static function (array $p, string $target, string $label) use ($e): string {
+    if ($p['text'] === '') {
+      return '';
+    }
+    $flags = $p['flags'] ? '<span class="meck-ai-editor__flag">' . $e(implode('; ', $p['flags'])) . '</span>' : '';
+    $use = $target !== '' && !$p['flags']
+      ? '<button type="button" class="button button--small" data-meck-ai-use="' . $e($target) . '" data-value="' . $e($p['text']) . '">' . $e(t('Use')) . '</button>'
+      : '';
+    return '<li><span class="meck-ai-editor__label">' . $e($label) . '</span> <q>' . $e($p['text']) . '</q> <small>' . $e(t('@n of @max characters', ['@n' => $p['length'], '@max' => $p['max']])) . '</small> ' . $flags . ' ' . $use . '</li>';
+  };
+  $html = '<ul class="meck-ai-editor__list">';
+  foreach ($r['titles'] as $i => $t) {
+    $html .= $row($t, 'title[0][value]', (string) t('Title @n', ['@n' => $i + 1]));
+  }
+  $html .= $row($r['summary'], isset($form['field_summary']) ? 'field_summary[0][value]' : '', (string) t('Summary'));
+  $html .= $row($r['description'], isset($form['field_metatag']) ? 'field_metatag[0][basic][description]' : '', (string) t('Description'));
+  $html .= '</ul>';
+  if ($r['notes']) {
+    $html .= '<p><strong>' . $e(t('To check:')) . '</strong></p><ul>' . implode('', array_map(static fn($n) => '<li>' . $e($n) . '</li>', $r['notes'])) . '</ul>';
+  }
+  return $html;
+}
+
+/**
+ * A01 proposals, side by side.
+ */
+function _meck_ai_editor_plain_html(array $r, string $field): string {
+  $e = static fn($v) => Html::escape((string) $v);
+  if (!$r['suggestions']) {
+    $html = '<p>' . $e(t('No changes suggested.')) . '</p>';
+  }
+  else {
+    $html = '<ol class="meck-ai-editor__list meck-ai-editor__plain">';
+    foreach ($r['suggestions'] as $s) {
+      $html .= '<li><del>' . $e($s['original']) . '</del><ins>' . $e($s['proposed']) . '</ins>'
+        . ($s['reason'] !== '' ? '<small>' . $e($s['reason']) . '</small>' : '')
+        . '<button type="button" class="button button--small" data-meck-ai-apply="' . $e($field . '[0][value]') . '" data-from="' . $e($s['original']) . '" data-to="' . $e($s['proposed']) . '">' . $e(t('Apply')) . '</button></li>';
+    }
+    $html .= '</ol>';
+  }
+  if ($r['dropped']) {
+    $html .= '<p><small>' . $e(t('@n suggestion(s) were left out because they changed a number, date, phone, email or link, or did not match the text.', ['@n' => $r['dropped']])) . '</small></p>';
+  }
+  if ($r['notes']) {
+    $html .= '<p><strong>' . $e(t('To check:')) . '</strong></p><ul>' . implode('', array_map(static fn($n) => '<li>' . $e($n) . '</li>', $r['notes'])) . '</ul>';
+  }
+  return $html;
+}

@@ -1,0 +1,58 @@
+<?php
+
+/**
+ * @file
+ * The audit log, findings and ticket tables.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function meck_ai_core_schema(): array {
+  $schema['meck_ai_audit'] = [
+    'description' => 'Every gate decision and AI call (v3.1 audit record).',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'agent' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => ''],
+      'tool' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'outcome' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE, 'default' => ''],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'entity_type' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE, 'default' => ''],
+      'entity_id' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'revision_id' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'provider' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'model' => ['type' => 'varchar', 'length' => 128, 'not null' => TRUE, 'default' => ''],
+      'tokens' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'cost' => ['type' => 'float', 'not null' => TRUE, 'default' => 0, 'description' => 'US cents (estimate).'],
+      'detail' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['agent_created' => ['agent', 'created'], 'created' => ['created']],
+  ];
+  $schema['meck_ai_finding'] = [
+    'description' => 'Findings from scans (A05 accessibility, A10 links), one row per issue key.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'issue_key' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'description' => 'sha1 of the dedup key.'],
+      'agent' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => ''],
+      'rule' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => ''],
+      'severity' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => ''],
+      'status' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE, 'default' => 'open'],
+      'page_url' => ['type' => 'varchar', 'length' => 2048, 'not null' => TRUE, 'default' => ''],
+      'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      'target' => ['type' => 'varchar', 'length' => 2048, 'not null' => TRUE, 'default' => ''],
+      'evidence' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE],
+      'fix' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE, 'description' => 'JSON: what was changed, where.'],
+      'ticket' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => '', 'description' => 'Monday.com item ID, or a local note.'],
+      'first_seen' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'last_seen' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => ['issue_key' => ['issue_key']],
+    'indexes' => ['agent_status' => ['agent', 'status'], 'nid' => ['nid']],
+  ];
+  return $schema;
+}

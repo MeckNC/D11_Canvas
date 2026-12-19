@@ -1,0 +1,9 @@
+name: 'Meck AI Quality'
+type: module
+description: "A10 website QA (broken links, evidence-backed fixes saved as draft revisions, Monday.com tickets) and A05 accessibility checks, through the County AI gate."
+package: 'Mecklenburg AI'
+core_version_requirement: ^10.3 || ^11
+version: '0.1.0'
+dependencies:
+  - meck_ai_core:meck_ai_core
+  - drupal:node

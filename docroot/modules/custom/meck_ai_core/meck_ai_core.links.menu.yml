@@ -1,0 +1,5 @@
+meck_ai_core.center:
+  title: 'County AI Center'
+  description: 'AI agents, their permissions, budgets, findings, tickets and audit log.'
+  parent: system.admin_config_system
+  route_name: meck_ai_core.center
