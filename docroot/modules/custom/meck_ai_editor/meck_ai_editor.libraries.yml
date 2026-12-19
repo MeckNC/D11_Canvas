@@ -1,5 +1,5 @@
 suggestions:
-  version: 0.1.0
+  version: 0.3.0
   css:
     theme:
       css/suggestions.css: {}
@@ -8,3 +8,4 @@ suggestions:
   dependencies:
     - core/drupal
     - core/once
+    - core/drupal.announce
