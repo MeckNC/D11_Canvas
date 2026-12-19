@@ -112,6 +112,10 @@ final class Languages {
     $list = [];
     $standard = LanguageManager::getStandardLanguageList() + self::EXTRA;
     foreach ($standard as $code => $names) {
+      // Drupal's test language.
+      if ($code === 'xx-lolspeak') {
+        continue;
+      }
       $list[$code] = $this->describe((string) $code, $names);
     }
     // Languages added on this site by hand are offered too.

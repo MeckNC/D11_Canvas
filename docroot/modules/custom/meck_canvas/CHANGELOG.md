@@ -12,6 +12,9 @@
   from that page (until it is saved, the County's 22 of Dec. 18). An
   inactive language is no longer offered or translated; its translations
   are kept, and its addresses go to the page in English.
+- A page's address in a language it is not translated into (for example
+  /de/social-media-policy) now goes to the page in English instead of "Page
+  not found": the address only exists in the languages a page has.
 - New service meck_canvas.languages (src/Languages.php) with the names,
   flags and groups; config meck_canvas.languages.
 
