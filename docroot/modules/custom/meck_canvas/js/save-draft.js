@@ -30,6 +30,7 @@
   let busy = 0;
   let unsaved = false;
   let checked = false;
+  let published = false;
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init = {}) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -48,7 +49,11 @@
         window.meckDraftCheck = setTimeout(() => { refresh(); }, 700);
       }
       if (publish && response.ok) {
-        // Published: nothing is waiting.
+        // Published: nothing is waiting, nothing to undo.
+        unsaved = false;
+        savedTime = 0;
+        published = true;
+        place();
         setTimeout(refresh, 1500);
       }
       return response;
@@ -85,6 +90,7 @@
     .meck-draft-btn:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
     .meck-draft-btn:disabled { border-color: #c6cace; color: #71767a; background: #f7f7f7; cursor: default; }
     .meck-draft-btn--undo { border-color: #b50909; color: #b50909; }
+    .meck-draft-btn--close { text-decoration: none; }
     .meck-draft-note { position: fixed; z-index: 1000; max-width: 24rem; padding: .7rem .85rem; border-radius: 6px; background: #1b1b1b; color: #fff; font: 14px/1.4 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
     .meck-draft-note[hidden] { display: none; }
     .meck-draft-note button { margin: .5rem .5rem 0 0; padding: .3rem .7rem; border: 0; border-radius: 4px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
@@ -103,13 +109,19 @@
   undo.title = 'Undo the changes since the last saved draft';
   undo.setAttribute('aria-label', 'Undo the changes since the last saved draft');
   undo.hidden = true;
+  // "Close": back to the page as visitors see it (0.18.2).
+  const close = document.createElement('a');
+  close.className = 'meck-draft-btn meck-draft-btn--close';
+  close.textContent = 'Close';
+  close.title = 'Close the editor and view the page';
+  close.hidden = true;
   const note = document.createElement('div');
   note.className = 'meck-draft-note';
   note.setAttribute('role', 'status');
   note.hidden = true;
   const attach = () => {
     if (!save.isConnected && document.body) {
-      document.body.append(undo, save, note);
+      document.body.append(close, undo, save, note);
     }
   };
 
@@ -157,11 +169,21 @@
     }
     const r = target.getBoundingClientRect();
     const left = Math.min(group.getBoundingClientRect().left, r.left);
+    // Close sits after Canvas's Redo button, on the left.
+    const redo = document.querySelector('button[aria-label="Redo"]');
+    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
+    if (redo && m) {
+      const rr = redo.getBoundingClientRect();
+      close.href = m[1] === 'node' ? `/node/${m[2]}` : `/${m[1].replace(/_/g, '-')}/${m[2]}`;
+      close.hidden = false;
+      close.style.top = `${Math.round(rr.top + (rr.height - 32) / 2)}px`;
+      close.style.left = `${Math.round(rr.right + 12)}px`;
+    }
     const top = `${Math.round(r.top + (r.height - 32) / 2)}px`;
     save.hidden = false;
     save.style.top = top;
     save.style.left = `${Math.round(left - save.offsetWidth - 12)}px`;
-    undo.hidden = !unsaved;
+    undo.hidden = !unsaved || published;
     undo.style.top = top;
     undo.style.left = `${Math.round(left - save.offsetWidth - undo.offsetWidth - 20)}px`;
     note.style.top = `${Math.round(r.bottom + 8)}px`;
@@ -185,6 +207,7 @@
       const status = await api();
       if (status) {
         unsaved = status.unsaved;
+        published = !status.draft;
         savedTime = status.savedTime || 0;
       }
     }
