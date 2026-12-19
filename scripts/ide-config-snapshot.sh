@@ -64,7 +64,9 @@ to carry over to MEO. Nothing reads or imports this folder.
 EOF
 
 echo "4/5 Checking for secrets..."
-if grep -rInE "sk-[A-Za-z0-9_-]{16,}|(key_value|api_key|apikey|password|secret|token):[[:space:]]*['\"]?[A-Za-z0-9_\-]{12,}" "$work/config/ide-snapshot" > "$export_dir/hits.txt"; then
+# An OpenAI-style key anywhere (not inside a word such as "task--"), or a
+# secret-looking setting with a long value.
+if grep -rInE "(^|[^A-Za-z0-9_-])sk-(proj-)?[A-Za-z0-9_]{20,}|^[[:space:]]*(key_value|api_key|apikey|password|client_secret|secret|access_token|token):[[:space:]]*['\"]?[A-Za-z0-9_\-]{12,}" "$work/config/ide-snapshot" > "$export_dir/hits.txt"; then
   echo "Possible secrets found; nothing was pushed. Files and lines (values hidden):" >&2
   cut -d: -f1,2 "$export_dir/hits.txt" >&2
   exit 1
