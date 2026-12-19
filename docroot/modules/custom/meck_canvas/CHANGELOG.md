@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.0 – Dec. 19, 2026
+
+- Photos: component photo fields accept Acquia DAM images and the site's
+  Image media again, so photos already on pages stay valid (adding a photo
+  to a card made with the earlier version failed). "Add media" offers only
+  the DAM: no media library browsing and no uploads.
+
 ## 0.22.0 – Dec. 19, 2026
 
 - A "Save draft" button at the bottom of the Page data, Content and Settings
