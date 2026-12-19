@@ -2412,6 +2412,7 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
   // "Select a language" card. Only when the page is published in more than
   // one language.
   $variables['meck_language'] = NULL;
+  $variables['meck_banner_row'] = NULL;
   $language = _meck_uswds_language_data();
   if ($language) {
     // Font Awesome "language" icon (1.0.173; was "globe"), on the banner tab
@@ -2424,7 +2425,10 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
       'up' => _meck_uswds_icon('chevron-up'),
     ];
     $variables['meck_language'] = $language;
-    $variables['meck_banner_links'] = [
+    // 1.0.174: only the banner row gets the language tab beside the links.
+    // meck_banner_links itself stays as it was: the phone menu prints it on
+    // its own (Employment, Accessibility Support at the bottom of the menu).
+    $variables['meck_banner_row'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['meck-official__links']],
       'links' => $variables['meck_banner_links'],

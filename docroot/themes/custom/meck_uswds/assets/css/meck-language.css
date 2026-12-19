@@ -6,16 +6,20 @@
  * modal on desktop, a sheet under the navy bar on phones).
  */
 
-/* Banner row: the banner links, then the language tab. */
-.meck-official__links {
-  display: flex;
-  align-items: stretch;
-  align-self: stretch;
-  gap: 1.75rem;
-}
-.meck-official__links .meck-banner-links {
-  display: flex;
-  align-items: center;
+/* Banner row (desktop): the banner links, then the language tab. On phones
+   the links stay hidden in the banner (meck-banner.css) and show in the
+   phone menu instead; the tab gives way to the button in the navy bar. */
+@media (width >= 1024px) {
+  .meck-official__links {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 1.75rem;
+  }
+  .meck-official__links .meck-banner-links {
+    display: flex;
+    align-items: center;
+  }
 }
 
 /* Desktop tab. */

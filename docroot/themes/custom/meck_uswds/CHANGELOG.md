@@ -4,6 +4,13 @@
 
 
 
+## 1.0.174 – Dec. 18, 2026
+
+- Fix (from 1.0.168): Employment and Accessibility Support are back at the
+  bottom of the phone menu and hidden from the phone banner, as on Stage.
+  The language tab now wraps the banner links only in the desktop banner
+  row (meck_banner_row); meck_banner_links is unchanged for the menu.
+
 ## 1.0.173 – Dec. 18, 2026
 
 - Language select buttons (banner tab and phone button) use the Font
