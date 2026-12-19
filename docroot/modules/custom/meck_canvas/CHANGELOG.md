@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.3 – Dec. 19, 2026
+
+- Hides the language button (EN) in Canvas's top bar. Translations open at
+  /es/canvas/editor/… and /vi/canvas/editor/… when needed.
+
 ## 0.23.2 – Dec. 19, 2026
 
 - The top bar's Save draft and Undo no longer blink on and off when the
