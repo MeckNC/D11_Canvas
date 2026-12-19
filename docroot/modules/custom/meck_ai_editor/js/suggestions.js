@@ -38,7 +38,21 @@
       action.textContent = pressed ? action.dataset.done : action.dataset.idle;
     }
   };
+  // Open the collapsed sections (and tabs) a field is in, so the editor
+  // sees what changed; the search description is in Metatag > Basic tags.
+  const reveal = (el) => {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (node.tagName === 'DETAILS' && !node.open) {
+        node.open = true;
+        node.querySelector(':scope > summary')?.setAttribute('aria-expanded', 'true');
+      }
+      if (node.id && node.offsetParent === null) {
+        document.querySelector(`a[href="#${CSS.escape(node.id)}"]`)?.click();
+      }
+    }
+  };
   const flash = (el) => {
+    reveal(el);
     const box = el.closest('.form-item, .js-form-item, .form-wrapper') || el;
     box.classList.remove('meck-ai-filled');
     // Restart the highlight.

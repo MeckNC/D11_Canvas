@@ -152,7 +152,7 @@ function _meck_ai_editor_metadata_html(array $r, array $form): string {
     $html .= $row($t, 'title[0][value]', (string) t('Title option @n', ['@n' => $i + 1]), 'title');
   }
   $html .= $row($r['summary'], isset($form['field_summary']) ? 'field_summary[0][value]' : '', (string) t('Summary'), 'summary');
-  $html .= $row($r['description'], isset($form['field_metatag']) ? 'field_metatag[0][basic][description]' : '', (string) t('Search description'), 'description');
+  $html .= $row($r['description'], isset($form['field_metatag']) ? 'field_metatag[0][basic][description]' : '', (string) t('Search description (goes in Metatag > Basic tags > Description)'), 'description');
   $html .= '</ul>';
   if ($r['notes']) {
     $html .= '<p><strong>' . $e(t('To check:')) . '</strong></p><ul>' . implode('', array_map(static fn($n) => '<li>' . $e($n) . '</li>', $r['notes'])) . '</ul>';
