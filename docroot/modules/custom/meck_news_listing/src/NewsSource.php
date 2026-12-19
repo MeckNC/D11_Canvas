@@ -148,8 +148,11 @@ class NewsSource {
       $view->execute();
     }
     catch (\Throwable $e) {
-      \Drupal::logger('meck_news_listing')->warning('News listing view failed: @m', ['@m' => $e->getMessage()]);
-      return ['items' => [], 'total' => 0, 'pager' => FALSE];
+      \Drupal::logger('meck_news_listing')->warning('News listing view failed: @m. Showing this site\'s own news instead.', ['@m' => $e->getMessage()]);
+      // 1.6.0: the search server is down or unreachable (the IDE has no
+      // SearchStax token): this site's own published news from the
+      // database, so the list is not empty.
+      return $this->localPage($display, $args, $images, $keys, $sort, $per_page);
     }
     $out = [];
     foreach ($view->result as $row) {
@@ -163,6 +166,95 @@ class NewsSource {
       'pager' => self::DISPLAYS[$display][1],
       'range' => ListingSearch::range($view, count($out)),
     ];
+  }
+
+  /**
+   * This site's own news from the database, when the search server fails.
+   *
+   * Same items as the view as far as the database allows: News and Meck
+   * News, published, in the current language when translated, newest
+   * Published Date first, the ticked News Categories and facilities, title
+   * keywords. County News shared from other sites comes only through search,
+   * so it is left out; departments (a search filter) are not applied.
+   *
+   * @return array{items: array<int, array>, total: int, pager: bool}
+   */
+  public function localPage(string $display, array $args, bool $images = FALSE, string $keys = '', string $sort = '', int $per_page = 0): array {
+    $empty = ['items' => [], 'total' => 0, 'pager' => FALSE];
+    try {
+      $storage = $this->entityTypeManager->getStorage('node');
+      $bundles = array_intersect(['news', 'meck_news'], array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('node')));
+      if (!$bundles) {
+        return $empty;
+      }
+      $query = $storage->getQuery()
+        ->accessCheck(TRUE)
+        ->condition('type', $bundles, 'IN')
+        ->condition('status', 1);
+      $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
+      $args = array_values($args);
+      foreach ([0 => 'field_news_category', 1 => 'field_facility'] as $i => $field) {
+        $value = (string) ($args[$i] ?? 'all');
+        if ($value !== 'all' && $value !== '' && isset($fields[$field])) {
+          $target = $fields[$field]->getSetting('target_type') ?: 'taxonomy_term';
+          $ids = $this->entityTypeManager->getStorage($target)->getQuery()
+            ->accessCheck(FALSE)
+            ->condition('uuid', explode('+', $value), 'IN')
+            ->execute();
+          if (!$ids) {
+            return $empty;
+          }
+          $query->condition($field, array_values($ids), 'IN');
+        }
+      }
+      if ($keys !== '') {
+        $query->condition('title', $keys, 'CONTAINS');
+      }
+      $direction = $sort === 'oldest' ? 'ASC' : 'DESC';
+      if (isset($fields['field_published_date'])) {
+        $query->sort('field_published_date', $direction);
+      }
+      $query->sort('created', $direction);
+      $total = (int) (clone $query)->count()->execute();
+      $size = $per_page > 0 ? $per_page : (self::DISPLAYS[$display][0] ?? 4);
+      $pager = $per_page > 0 || !empty(self::DISPLAYS[$display][1]);
+      if ($pager) {
+        $query->pager($size);
+      }
+      else {
+        $query->range(0, $size);
+      }
+      $items = [];
+      foreach ($storage->loadMultiple($query->execute()) as $node) {
+        $node = $this->entityRepository->getTranslationFromContext($node);
+        $categories = [];
+        if ($node->hasField('field_news_category')) {
+          foreach ($node->get('field_news_category')->referencedEntities() as $term) {
+            $categories[] = (string) $this->entityRepository->getTranslationFromContext($term)->label();
+          }
+        }
+        $date = $node->hasField('field_published_date') && !$node->get('field_published_date')->isEmpty()
+          ? (string) $node->get('field_published_date')->value
+          : (int) $node->getCreatedTime();
+        $card = $this->card([
+          'title' => $node->label(),
+          'url' => $node->toUrl()->toString(),
+          'date' => $date,
+          'categories' => $categories,
+          'summary' => $node->hasField('field_summary') ? (string) $node->get('field_summary')->value : NULL,
+          'image' => $images ? $this->cardImage->forNode($node) : NULL,
+        ]);
+        if ($card) {
+          $card['cache_tags'][] = 'node:' . $node->id();
+          $items[] = $card;
+        }
+      }
+      return ['items' => $items, 'total' => $total, 'pager' => $pager];
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_news_listing')->warning('Local news fallback failed: @m', ['@m' => $e->getMessage()]);
+      return $empty;
+    }
   }
 
   /**
