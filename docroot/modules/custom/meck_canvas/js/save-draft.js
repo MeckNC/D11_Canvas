@@ -211,6 +211,11 @@
         limit = Math.max(limit, b.right);
       }
     });
+    // 0.23.2: measure with the buttons shown. Measuring them while hidden
+    // (width 0) made them fit, show, then not fit again: they blinked every
+    // 0.4 seconds. This all happens before the browser paints.
+    delete save.dataset.overflow;
+    delete undo.dataset.overflow;
     const widths = (save.hidden ? 0 : save.offsetWidth) + (undo.hidden ? 0 : undo.offsetWidth + 8);
     const room = left - 12 - (limit + 12);
     let rowTop;
@@ -218,8 +223,6 @@
     if (widths <= room) {
       rowTop = Math.round(r.top + (r.height - 32) / 2);
       rowRight = left - 12;
-      delete save.dataset.overflow;
-      delete undo.dataset.overflow;
     }
     else {
       // 0.23.1: no room in the top bar. The buttons at the bottom of the
