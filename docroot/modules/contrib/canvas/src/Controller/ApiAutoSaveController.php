@@ -682,21 +682,20 @@ final class ApiAutoSaveController extends ApiControllerBase {
     // @see \Drupal\canvas\EventSubscriber\ApiExceptionSubscriber::violationToJsonApiStyleErrorObject()
     $clone_violations = $validation_entity->validate();
     if ($validation_entity !== $entity) {
-      // Meck patch: the clone's sibling translations were synchronized ahead
-      // of ::save(), so core's ContentTranslationSynchronizedFieldsConstraint
-      // sees them as changed. On moderated bundles (where content_moderation
-      // forces "default translation affected only") that rejected every
-      // publish of a layout edit with "Non-translatable field elements can
-      // only be changed when updating the original language." Take that
-      // constraint's verdict from the entity as it will be saved instead.
+      // Meck patch: Canvas publishes an entity's pending translations
+      // together, in one default revision, with the shared layout
+      // synchronized across them (see includeSiblingTranslationAutoSaves()).
+      // Core's ContentTranslationSynchronizedFieldsConstraint forbids changing
+      // shared values and other translations in the same save whenever
+      // content_moderation forces "default translation affected only", so on
+      // moderated bundles every layout edit of a translated page was rejected
+      // with "Non-translatable field elements can only be changed when
+      // updating the original language." That rule guards pending revisions,
+      // which Canvas publishes never create; ComponentTreeSymmetricalTranslation
+      // still validates that translations share one layout.
       $kept = new ConstraintViolationList();
       foreach ($clone_violations as $violation) {
         if (!$violation->getConstraint() instanceof ContentTranslationSynchronizedFieldsConstraint) {
-          $kept->add($violation);
-        }
-      }
-      foreach ($entity->validate() as $violation) {
-        if ($violation->getConstraint() instanceof ContentTranslationSynchronizedFieldsConstraint) {
           $kept->add($violation);
         }
       }

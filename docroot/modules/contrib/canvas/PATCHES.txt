@@ -10,6 +10,6 @@ Source: patches/canvas-layer-names.patch
 
 
 
-Validate publish of a translated, moderated page against the entity as saved
+Publish translated pages on moderated content types
 Source: patches/canvas-publish-translated-moderated.patch
 
