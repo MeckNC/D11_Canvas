@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.1 – Dec. 19, 2026
+
+- Clears the "Non-translatable field elements" errors Canvas had saved from
+  earlier Page data checks; they kept blocking publishing after 0.25.0.
+
 ## 0.26.0 – Dec. 19, 2026
 
 - Appearance > MeckNC Translation Glossary
