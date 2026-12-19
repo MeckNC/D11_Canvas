@@ -218,6 +218,54 @@ final class CanvasHooks {
     }
   }
 
+  /**
+   * "Save draft" in Canvas's top bar (0.17.0, Dec. 19, 2026).
+   */
+  #[Hook('library_info_alter')]
+  public function saveDraft(array &$libraries, string $extension): void {
+    if ($extension === 'canvas' && isset($libraries['canvas-ui'])) {
+      $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/save_draft';
+    }
+  }
+
+  /**
+   * No "Canvas" crumb in the editor's preview (0.17.0, Dec. 19, 2026).
+   *
+   * Canvas renders its preview on a /canvas/... address, so the path-based
+   * breadcrumb added a "Canvas" link that the published page does not have.
+   */
+  #[Hook('system_breadcrumb_alter')]
+  public function previewBreadcrumb(\Drupal\Core\Breadcrumb\Breadcrumb &$breadcrumb, RouteMatchInterface $route_match, array $context): void {
+    $path = \Drupal::request()->getPathInfo();
+    if (!str_starts_with($path, '/canvas')) {
+      return;
+    }
+    $links = [];
+    $dropped = FALSE;
+    foreach ($breadcrumb->getLinks() as $link) {
+      $url = $link->getUrl();
+      $internal = $url->isRouted() ? (string) $url->getRouteName() : '';
+      $target = '';
+      try {
+        $target = $url->toString();
+      }
+      catch (\Throwable) {
+      }
+      if (str_starts_with($internal, 'canvas.') || preg_match('~^(/[^/]+)?/canvas(/|$)~', parse_url($target, PHP_URL_PATH) ?: '')) {
+        $dropped = TRUE;
+        continue;
+      }
+      $links[] = $link;
+    }
+    if ($dropped) {
+      $new = new \Drupal\Core\Breadcrumb\Breadcrumb();
+      $new->setLinks($links);
+      $new->addCacheableDependency($breadcrumb);
+      $new->addCacheContexts(['url.path']);
+      $breadcrumb = $new;
+    }
+  }
+
   #[Hook('block_alter')]
   public function blockLabels(array &$definitions): void {
     foreach (Library::BLOCK_LABELS as $id => $label) {

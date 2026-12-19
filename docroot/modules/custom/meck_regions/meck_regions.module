@@ -193,13 +193,17 @@ function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormS
     '#weight' => 31,
     '#attributes' => ['class' => ['meck-breadcrumb-settings']],
   ];
-  $form['meck_breadcrumb_title']['#group'] = 'meck_breadcrumb';
+  // 1.0.21 (Dec. 19, 2026): the field goes inside the section rather than
+  // in it by #group, which Canvas's Page data form does not follow (the
+  // Breadcrumb section opened empty there).
+  $form['meck_breadcrumb']['meck_breadcrumb_title'] = $form['meck_breadcrumb_title'];
+  unset($form['meck_breadcrumb_title']);
   // 1.0.18 (Mike, Dec. 11, 2026): show what the breadcrumb uses when the
   // field is empty (the page title), so an empty box is never a mystery.
   $node = $form_state->getFormObject()->getEntity();
   $title = $node instanceof \Drupal\node\NodeInterface ? trim((string) $node->label()) : '';
-  if (isset($form['meck_breadcrumb_title']['widget'][0]['value'])) {
-    $element = &$form['meck_breadcrumb_title']['widget'][0]['value'];
+  if (isset($form['meck_breadcrumb']['meck_breadcrumb_title']['widget'][0]['value'])) {
+    $element = &$form['meck_breadcrumb']['meck_breadcrumb_title']['widget'][0]['value'];
     if ($title !== '') {
       $element['#placeholder'] = $title;
     }

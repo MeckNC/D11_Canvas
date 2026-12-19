@@ -32,3 +32,9 @@ languages_admin:
   dependencies:
     - core/drupal
     - core/once
+
+save_draft:
+  # "Save draft" beside Canvas's Review button (0.17.0).
+  version: 0.17.0
+  js:
+    js/save-draft.js: {}
