@@ -152,7 +152,7 @@
       savedAt = time();
       button.textContent = 'Draft saved ✓';
       button.classList.add('is-saved');
-      say(`Draft saved at ${savedAt}. Only editors can see it; visitors still see the published page. Publish it with "Review changes" when it is ready, or discard it there.`);
+      say(`Draft saved at ${savedAt.replace(/\.$/, '')}. Only editors can see it; visitors still see the published page. Publish it with "Review changes" when it is ready, or discard it there.`);
       setTimeout(() => { button.classList.remove('is-saved'); place(); }, 6000);
     }
     else {
