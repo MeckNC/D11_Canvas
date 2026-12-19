@@ -1,0 +1,245 @@
+<?php
+
+/**
+ * @file
+ * Page check on save, justified text removed, monthly Acquia Optimize
+ * tickets (Dec. 19, 2026).
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Ajax\AnnounceCommand;
+use Drupal\Core\Ajax\ReplaceCommand;
+use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_ai_quality\Justify;
+use Drupal\meck_ai_quality\SaveCheck;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_entity_presave().
+ *
+ * Justified text is not allowed: it becomes left-aligned on save.
+ */
+function meck_ai_quality_entity_presave(EntityInterface $entity): void {
+  if (!$entity instanceof ContentEntityInterface) {
+    return;
+  }
+  try {
+    $n = Justify::entity($entity);
+  }
+  catch (\Throwable) {
+    return;
+  }
+  if ($n && PHP_SAPI !== 'cli') {
+    \Drupal::messenger()->addWarning(new TranslatableMarkup('Justified text was changed to left-aligned (@n place(s)). Justified text is hard to read and is not used on County sites.', ['@n' => $n]));
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_insert() for node.
+ */
+function meck_ai_quality_node_insert(NodeInterface $node): void {
+  _meck_ai_quality_on_save($node);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for node.
+ */
+function meck_ai_quality_node_update(NodeInterface $node): void {
+  _meck_ai_quality_on_save($node);
+}
+
+/**
+ * Runs the page check after a save and tells the editor.
+ */
+function _meck_ai_quality_on_save(NodeInterface $node): void {
+  // Not during imports, migrations, drush or the agents' own drafts.
+  if (PHP_SAPI === 'cli' || !empty($node->meckAiSkipCheck) || \Drupal::state()->get('meck_ai_quality.save_check_off', FALSE)) {
+    return;
+  }
+  try {
+    $result = \Drupal::service('meck_ai_quality.save_check')->onSave($node);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_quality')->warning('Page check on save failed: @m', ['@m' => $e->getMessage()]);
+    return;
+  }
+  if (!$result || $result['a11y'] === NULL) {
+    return;
+  }
+  $c = SaveCheck::counts($result);
+  if ($c['errors'] || $c['warnings']) {
+    \Drupal::messenger()->addWarning(new TranslatableMarkup('Accessibility check for "@title": @errors error(s) and @warnings warning(s). Open Edit and see "Page check" for each one. Links are being checked now.', [
+      '@title' => $node->label(),
+      '@errors' => $c['errors'],
+      '@warnings' => $c['warnings'],
+    ]));
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ *
+ * "Page check" in the sidebar: the last result, and "Check now" for the
+ * text in the form (before saving).
+ */
+function meck_ai_quality_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $gate = \Drupal::service('meck_ai_core.gate');
+  /** @var \Drupal\node\NodeInterface $node */
+  $node = $form_state->getFormObject()->getEntity();
+  $form['meck_page_check'] = [
+    '#type' => 'details',
+    '#title' => new TranslatableMarkup('Page check'),
+    '#group' => 'advanced',
+    '#weight' => -9,
+    '#open' => TRUE,
+    '#attributes' => ['id' => 'meck-page-check'],
+    'result' => _meck_ai_quality_result_build($node->isNew() ? NULL : \Drupal::service('meck_ai_quality.save_check')->last((int) $node->id()), $node),
+    'check' => [
+      '#type' => 'button',
+      '#value' => new TranslatableMarkup('Check now'),
+      '#name' => 'meck_page_check_now',
+      '#limit_validation_errors' => [],
+      '#ajax' => [
+        'callback' => '_meck_ai_quality_check_now',
+        'wrapper' => 'meck-page-check',
+        'progress' => ['type' => 'throbber', 'message' => new TranslatableMarkup('Checking links and accessibility…')],
+      ],
+      '#attributes' => ['class' => ['button--small']],
+    ],
+    'help' => [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => new TranslatableMarkup('Checks the text in this form for accessibility problems and broken links. Pages are also checked each time they are saved.'),
+      '#attributes' => ['class' => ['description']],
+    ],
+  ];
+}
+
+/**
+ * AJAX: checks the form's current content without saving.
+ */
+function _meck_ai_quality_check_now(array &$form, FormStateInterface $form_state): AjaxResponse {
+  $check = \Drupal::service('meck_ai_quality.save_check');
+  $formObject = $form_state->getFormObject();
+  $note = '';
+  try {
+    // Values were not validated (limit_validation_errors); build the node
+    // from what was typed.
+    $copy = clone $form_state;
+    $copy->setValues($form_state->getUserInput());
+    /** @var \Drupal\node\NodeInterface $node */
+    $node = $formObject->buildEntity($form, $copy);
+  }
+  catch (\Throwable) {
+    $node = $formObject->getEntity();
+    $note = (string) new TranslatableMarkup('The unsaved changes could not be read, so the last saved version was checked.');
+  }
+  $result = $check->run($node, TRUE);
+  if ($note) {
+    $result['notes'][] = $note;
+  }
+  $result['unsaved'] = TRUE;
+  $form['meck_page_check']['result'] = _meck_ai_quality_result_build($result, $node);
+  $c = SaveCheck::counts($result);
+  $response = new AjaxResponse();
+  $response->addCommand(new ReplaceCommand('#meck-page-check', $form['meck_page_check']));
+  $response->addCommand(new AnnounceCommand((string) new TranslatableMarkup('Page check done: @e errors, @w warnings, @b broken links.', ['@e' => $c['errors'], '@w' => $c['warnings'], '@b' => $c['broken']])));
+  return $response;
+}
+
+/**
+ * Render array for a page check result.
+ */
+function _meck_ai_quality_result_build(?array $result, NodeInterface $node): array {
+  if (!$result) {
+    return [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => new TranslatableMarkup('Not checked yet. Use "Check now", or save the page.'),
+    ];
+  }
+  $build = ['#type' => 'container'];
+  $c = SaveCheck::counts($result);
+  $when = \Drupal\meck_component_base\ApDate::date((int) $result['time'], FALSE, FALSE) . ', ' . \Drupal\meck_component_base\ApDate::time((int) $result['time']);
+  $stale = empty($result['unsaved']) && !$node->isNew() && (int) $result['vid'] !== (int) $node->getRevisionId();
+  $build['summary'] = [
+    '#type' => 'html_tag',
+    '#tag' => 'p',
+    '#value' => !empty($result['unsaved'])
+      ? new TranslatableMarkup('<strong>This form, not saved yet</strong> (@when).', ['@when' => $when])
+      : new TranslatableMarkup('<strong>Last save</strong> (@when)@stale.', ['@when' => $when, '@stale' => $stale ? ' — an older version' : '']),
+  ];
+  $items = [];
+  if ($result['a11y'] === NULL) {
+    $items[] = new TranslatableMarkup('Accessibility: not checked (A05 is turned off).');
+  }
+  else {
+    $items[] = new TranslatableMarkup('Accessibility: @e error(s), @w warning(s).', ['@e' => $c['errors'], '@w' => $c['warnings']]);
+  }
+  if (!empty($result['links_pending'])) {
+    $items[] = new TranslatableMarkup('Links: being checked. Reload this form in a minute.');
+  }
+  elseif ($result['links'] === NULL) {
+    $items[] = new TranslatableMarkup('Links: not checked (A10 is turned off).');
+  }
+  else {
+    $items[] = new TranslatableMarkup('Links: @b broken, @r outdated (redirect).', ['@b' => $c['broken'], '@r' => $c['redirect']]);
+  }
+  $build['counts'] = ['#theme' => 'item_list', '#items' => $items];
+
+  $problems = [];
+  foreach ($result['a11y'] ?? [] as $f) {
+    $error = in_array($f['severity'], ['critical', 'serious'], TRUE);
+    $problems[] = [
+      '#markup' => '<strong>' . ($error ? t('Error') : t('Warning')) . '</strong> ' . htmlspecialchars($f['evidence']) . ' <small>(WCAG ' . htmlspecialchars($f['wcag']) . ')</small>',
+    ];
+  }
+  foreach ($result['links'] ?? [] as $l) {
+    $label = match ($l['status']) {
+      'broken' => t('Broken link'),
+      'redirect' => t('Outdated link'),
+      default => t('Link not reached'),
+    };
+    $text = '<strong>' . $label . '</strong> "' . htmlspecialchars($l['text']) . '" → ' . htmlspecialchars($l['url']);
+    if ($l['replacement'] !== '') {
+      $text .= '. ' . t('Use instead: @url', ['@url' => $l['replacement']]);
+    }
+    elseif ($l['status'] === 'error') {
+      $text .= ' (' . htmlspecialchars($l['error'] ?: 'no answer') . '; ' . t('may be temporary') . ')';
+    }
+    $problems[] = ['#markup' => $text];
+  }
+  if ($problems) {
+    $build['problems'] = ['#theme' => 'item_list', '#items' => $problems, '#attributes' => ['class' => ['meck-page-check__problems']]];
+  }
+  foreach ($result['notes'] ?? [] as $note) {
+    $build[] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => htmlspecialchars($note)];
+  }
+  $build['#cache'] = ['max-age' => 0];
+  return $build;
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * The first Sunday of each month: Acquia Optimize broken links and
+ * accessibility errors to Monday.com (OptimizeSync, once a month).
+ */
+function meck_ai_quality_cron(): void {
+  $sync = \Drupal::service('meck_ai_quality.optimize_sync');
+  if (!$sync->due()) {
+    return;
+  }
+  try {
+    $report = $sync->run(TRUE);
+    \Drupal::logger('meck_ai_quality')->info('Acquia Optimize monthly tickets: @s', ['@s' => $report['summary']]);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_quality')->error('Acquia Optimize monthly tickets failed: @m', ['@m' => $e->getMessage()]);
+  }
+}

@@ -9,6 +9,32 @@ for the Public Information IDE. Nothing here publishes; people publish.
 | `meck_ai_quality` 0.1.0 | A10 link checks, evidence-backed fixes saved as draft revisions, Monday.com tickets; A05 deterministic accessibility checks |
 | `meck_ai_editor` 0.2.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; A01 "Draft the summary from the full text" in the Plain Language Summary component (plain_language 1.3.0); the County A06 alt-text prompt |
 
+## Page check on save, justified text, Acquia Optimize (meck_ai_quality 0.2.0)
+
+- **On save:** A05 checks the page during the save and the editor sees a
+  warning with the counts; A10 checks its links after the response (saving
+  stays fast). Results are in "Page check" on the edit form, with
+  "Check now" for unsaved changes. Nothing is changed or ticketed.
+  `drush meck-ai:check-page <nid>` runs the same check.
+- **A05 checks:** lang, alt text missing or poor (file names, "image of",
+  generic words, over 150 characters), link names (empty, vague, a web
+  address, same text to different places, files without a type, new tabs
+  without warning), buttons, h1, heading order, empty, bold text used as a
+  heading, long headings, lists (typed bullets, invalid children, empty
+  items), justified text (error), centered body text (warning), all caps,
+  underlines that are not links, empty paragraphs for spacing, tables,
+  frames, form labels, duplicate ids. Critical and serious are errors;
+  moderate and minor are warnings.
+- **Justified text is not allowed:** the Justify button is removed from
+  every CKEditor 5 format (post update), and justified text becomes
+  left-aligned when content is saved.
+- **Acquia Optimize, first Sunday of each month (cron):** broken links and
+  accessibility errors to Monday.com, one item per page and kind; unchanged
+  pages get nothing, changed pages an update on the same item, pages no
+  longer reported a closing note. Links with their own A10 ticket are left
+  out. `drush meck-ai:optimize` reports; `--ticket` writes. Needs
+  `$settings['meck_ai_optimize']` (token, domain_id) in the secrets file.
+
 ## Writing style
 
 Every agent prompt starts from `meck_ai_core` `Style::AP`: AP style as County

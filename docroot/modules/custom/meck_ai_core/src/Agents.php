@@ -78,7 +78,7 @@ final class Agents {
       'priority' => 'P1',
       'owner' => 'Accessibility lead, Web Services',
       'mode' => 'Scheduled scan with findings',
-      'tools' => ['site.read' => 'A0', 'findings.write' => 'A1', 'model.chat' => 'A1'],
+      'tools' => ['site.read' => 'A0', 'findings.write' => 'A1', 'model.chat' => 'A1', 'optimize.read' => 'A0', 'ticket.write' => 'A1'],
       'tags' => [],
       'built' => TRUE,
     ],
@@ -126,6 +126,7 @@ final class Agents {
       'tools' => [
         'site.read' => 'A0',
         'links.check' => 'A0',
+        'optimize.read' => 'A0',
         'findings.write' => 'A1',
         // Dec. 19, 2026 (Mike): evidence-backed link replacements saved as
         // draft revisions; a person publishes.

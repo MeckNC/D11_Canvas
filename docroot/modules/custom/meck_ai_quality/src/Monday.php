@@ -24,7 +24,7 @@ use GuzzleHttp\ClientInterface;
  * ];
  * @endcode
  */
-final class Monday {
+class Monday {
 
   private const API = 'https://api.monday.com/v2';
 
@@ -50,11 +50,11 @@ final class Monday {
    *
    * @return array{ok: bool, item: string, note: string}
    */
-  public function upsert(string $existing, string $name, string $body, array $context = []): array {
+  public function upsert(string $existing, string $name, string $body, array $context = [], string $agent = 'A10'): array {
     if (!$this->configured()) {
       return ['ok' => FALSE, 'item' => '', 'note' => 'not sent: no Monday.com token and board in the secrets file'];
     }
-    [$ok, $reason] = $this->gate->check('A10', 'ticket.write', $context);
+    [$ok, $reason] = $this->gate->check($agent, 'ticket.write', $context);
     if (!$ok) {
       return ['ok' => FALSE, 'item' => '', 'note' => "not sent: $reason"];
     }
@@ -76,12 +76,12 @@ final class Monday {
         'item' => $item,
         'body' => $body,
       ]);
-      $this->gate->record('A10', 'ticket.write', $existing === '' ? 'ticket created' : 'ticket updated', $context + ['detail' => "Monday item $item"]);
+      $this->gate->record($agent, 'ticket.write', $existing === '' ? 'ticket created' : 'ticket updated', $context + ['detail' => "Monday item $item"]);
       return ['ok' => TRUE, 'item' => $item, 'note' => ''];
     }
     catch (\Throwable $e) {
       $this->loggerFactory->get('meck_ai_quality')->warning('Monday.com: @m', ['@m' => $e->getMessage()]);
-      $this->gate->record('A10', 'ticket.write', 'failed', $context + ['detail' => $e->getMessage()]);
+      $this->gate->record($agent, 'ticket.write', 'failed', $context + ['detail' => $e->getMessage()]);
       return ['ok' => FALSE, 'item' => $existing, 'note' => 'not sent: ' . mb_strimwidth($e->getMessage(), 0, 150, '…')];
     }
   }
