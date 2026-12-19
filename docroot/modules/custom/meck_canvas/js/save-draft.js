@@ -198,7 +198,10 @@
     }
     else {
       save.disabled = true;
-      save.textContent = changes ? `Draft saved${savedTime ? ` ${clock(savedTime)}` : ''}` : 'No changes';
+      save.textContent = `Draft saved${savedTime ? ` ${clock(savedTime)}` : ''}`;
+      // Nothing waiting (published or never changed): Canvas's own "No
+      // changes" says it; no second grey button.
+      save.hidden = !changes;
     }
   };
 
