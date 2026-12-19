@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 – Dec. 19, 2026
+
+- A "Save draft" button at the bottom of the Page data, Content and Settings
+  tabs. It saves the whole page, the same as Save draft in the top bar.
+
 ## 0.21.1 – Dec. 19, 2026
 
 - The Duplicate / Move / Delete bar stays inside the visible preview when a
