@@ -88,3 +88,18 @@ function meck_canvas_post_update_translatable_summary(): string {
   }
   return $changed ? 'Summary translatable on: ' . implode(', ', $changed) . '.' : 'Summaries were already translatable.';
 }
+
+/**
+ * Saves the starting translation glossary (0.26.0).
+ *
+ * The County terms, plus the County names from the style checker, become the
+ * list on Appearance > MeckNC Translation Glossary.
+ */
+function meck_canvas_post_update_glossary_config(): string {
+  $config = \Drupal::configFactory()->getEditable(\Drupal\meck_canvas\Glossary::CONFIG);
+  if ($config->isNew()) {
+    $defaults = \Drupal\meck_canvas\Glossary::defaults();
+    $config->set('keep', $defaults['keep'])->set('terms', $defaults['terms'])->save();
+  }
+  return \Drupal\meck_canvas\Glossary::apply();
+}

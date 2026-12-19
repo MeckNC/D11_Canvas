@@ -14,3 +14,30 @@ meck_canvas.languages:
       sequence:
         type: string
         label: 'Language code'
+
+meck_canvas.glossary:
+  type: config_object
+  label: 'MeckNC Translation Glossary'
+  mapping:
+    keep:
+      type: sequence
+      label: 'Names kept exactly as written'
+      sequence:
+        type: string
+        label: 'Name'
+    terms:
+      type: sequence
+      label: 'Terms'
+      sequence:
+        type: mapping
+        label: 'Term'
+        mapping:
+          english:
+            type: string
+            label: 'English'
+          translations:
+            type: sequence
+            label: 'Translations by language code'
+            sequence:
+              type: string
+              label: 'Translation'

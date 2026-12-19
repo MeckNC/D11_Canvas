@@ -4,3 +4,11 @@ meck_canvas.languages:
   route_name: meck_canvas.languages
   parent: system.admin_config_regional
   weight: -10
+
+# 0.26.0: with the other MeckNC settings under Appearance.
+meck_canvas.glossary:
+  title: 'MeckNC Translation Glossary'
+  description: 'County names kept as written and the preferred Spanish, Vietnamese and other translations of County terms, for AI Translate.'
+  route_name: meck_canvas.glossary
+  parent: system.themes_page
+  weight: 23

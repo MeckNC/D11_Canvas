@@ -89,3 +89,12 @@ meck_canvas.ai_status:
     _user_is_logged_in: 'TRUE'
   options:
     no_cache: TRUE
+
+# 0.26.0: Appearance > MeckNC Translation Glossary.
+meck_canvas.glossary:
+  path: '/admin/config/mecknc/translation-glossary'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\GlossaryForm'
+    _title: 'MeckNC Translation Glossary'
+  requirements:
+    _permission: 'administer languages'
