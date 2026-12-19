@@ -89,11 +89,24 @@
       note.hidden = true;
       return;
     }
+    // Sit left of the whole group of buttons around Review (language,
+    // preview, Review), not on top of them.
+    let group = target;
+    for (let n = target.parentElement; n && n !== document.body; n = n.parentElement) {
+      const box = n.getBoundingClientRect();
+      if (box.width > window.innerWidth * 0.45) {
+        break;
+      }
+      if (n.querySelectorAll('button').length >= 2) {
+        group = n;
+      }
+    }
     const r = target.getBoundingClientRect();
+    const left = Math.min(group.getBoundingClientRect().left, r.left);
     button.hidden = false;
     const width = button.offsetWidth;
     button.style.top = `${Math.round(r.top + (r.height - 32) / 2)}px`;
-    button.style.left = `${Math.round(r.left - width - 8)}px`;
+    button.style.left = `${Math.round(left - width - 12)}px`;
     note.style.top = `${Math.round(r.bottom + 8)}px`;
     note.style.right = `${Math.round(window.innerWidth - r.right)}px`;
     const changes = !/^No changes$/.test(target.textContent.trim());
