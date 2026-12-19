@@ -6017,7 +6017,8 @@
                 },
                 "patches_applied": {
                     "Keep every block setting when a block is edited in Canvas": "patches/canvas-block-settings.patch",
-                    "Show each item's own name in the Layers panel": "patches/canvas-layer-names.patch"
+                    "Show each item's own name in the Layers panel": "patches/canvas-layer-names.patch",
+                    "Validate publish of a translated, moderated page against the entity as saved": "patches/canvas-publish-translated-moderated.patch"
                 }
             },
             "installation-source": "dist",
