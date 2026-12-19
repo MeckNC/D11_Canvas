@@ -51,21 +51,21 @@ The single most important thing to internalize: **there are two translation
 domains — content and config — that share one UI, one controller, and one draft
 store, but differ in what a "translation" *is* and where publishing lands.**
 
-| | Content (`canvas_page`) | Config (`content_template`, `page_variant`, `page_region`) |
+| | Content (`canvas_page`, or any entity with a `component_tree` field) | Config (`content_template`, `page_variant`, `page_region`) |
 |---|---|---|
 | What a "translation" *is* | a real entity translation | a `language.config.<lang>.*` override |
 | Draft store | per-langcode values map in `TranslationDraftStore` | per-config-name values map in `TranslationDraftStore` |
 | Publish target | new entity revision | live config override |
 | Staleness signal | core `content_translation_outdated` (revisionable field) | published source strings in a `canvas_translate_baseline` config entity |
 | Preview pane | yes (full themed render) | no (no standalone render) |
-| Routed at | `/page/:id/:lang` | `/config/:type/:id/:lang` |
+| Routed at | `/page/:id/:lang` (pages), `/content/:entityType/:id/:lang` | `/config/:type/:id/:lang` |
 
 Both reuse the same `PageEditor` component and the same module-owned draft store
 (`TranslationDraftStore`) — they just key and publish into it differently:
 
 ```
   CONTENT  edit ──►  canvas_translate.drafts  ──publish──►  new entity revision
-   canvas_page       key: canvas_page:{id}:{lang}           (content_translation_outdated = FALSE)
+   canvas_page, …    key: {entity_type}:{id}:{lang}         (content_translation_outdated = FALSE)
                      = dotted-key → text values map
 
   CONFIG   edit ──►  canvas_translate.drafts  ──publish──►  live language config override
@@ -135,13 +135,21 @@ field-level diffing client side; every save sends every value.
 
 ### 2.2 Backend, content path (`ApiTranslateController::saveDraft`)
 
-`PATCH /canvas-translate/api/items/canvas_page/{id}/{langcode}` →
+`PATCH /canvas-translate/api/items/{entity_type}/{id}/{langcode}` →
 
-1. `loadUnchanged()` the page; resolve (or seed from source) the target
+Content is any entity with a `component_tree` field: `canvas_page`, or e.g. a
+node using Canvas Override, or one tree field per exposed slot (tree fields are
+found by type — `TranslatableFieldGlue::treeFieldNames()`). Row keys are
+namespaced by tree field and keyed by component UUID, `{field}.{uuid}.…`
+(`TranslatableFieldGlue::rowKey()`) — `components.*` for a page;
+only pages also carry `title`/`description` (a node's other fields belong to
+core content translation).
+
+1. `loadUnchanged()` the entity; resolve (or seed from source) the target
    translation **only to access-check it** — it is never persisted here.
 2. Keep just the editor's translatable string keys (`title`, `description`,
-   `components.*`) and store that flat values map under
-   `canvas_page:{id}:{langcode}` in `TranslationDraftStore`.
+   `{tree field}.*`) and store that flat values map under
+   `{entity_type}:{id}:{langcode}` in `TranslationDraftStore`.
 
 That is the whole write: no entity is saved, nothing touches `canvas.auto_save`.
 Structure and source-fallback are applied later, at read (`getTranslation`
@@ -153,7 +161,7 @@ the SPA uses `status`.
 A thin wrapper over Drupal core's `keyvalue` factory (collection
 `canvas_translate.drafts`). It holds the translator's **text only** — a flat
 `dottedKey → targetString` map — keyed `{subject}:{langcode}` (subject =
-`canvas_page:{id}` for content, the config dependency name for config).
+`{entity_type}:{id}` for content, the config dependency name for config).
 
 - **Why a bespoke store and not Canvas's auto-save?** Canvas's publish workflow
   (`ApiAutoSaveController::post()`) publishes *every* pending auto-save of an
@@ -234,15 +242,15 @@ All require the `translate canvas content` permission; all mutations require an
 
 | Method + path | Controller | Purpose |
 |---|---|---|
-| `GET  /api/items` | `items` | dashboard list (content + config), status + percent |
-| `GET  /api/items/canvas_page/{id}/{lang}` | `getTranslation` | side-by-side fields for the editor |
+| `GET  /api/items` | `items` | dashboard list (content + config), status + percent; content filtered in the entity query, paged by `limit`/`offset`, with a per-language `summary` |
+| `GET  /api/items/{entity_type}/{id}/{lang}` | `getTranslation` | side-by-side fields for the editor |
 | `PATCH …/{id}/{lang}` | `saveDraft` | **autosave** a content draft |
 | `DELETE …/{id}/{lang}` | `discardDraft` | drop a content draft |
 | `POST …/{id}/{lang}/publish` | `publish` | publish one language → new revision |
 | `POST /api/publish-batch` | `publishBatch` | all-or-nothing multi-page/lang publish |
 | `GET/PATCH/DELETE /api/config/{type}/{id}/{lang}` | `…ConfigTranslation` | config get / **autosave** / discard |
 | `POST …/config/.../{lang}/publish` | `publishConfigTranslation` | write live override from draft |
-| `GET /preview/canvas_page/{id}/{lang}` | `PreviewController` | full themed draft render (iframe) |
+| `GET /preview/{entity_type}/{id}/{lang}` | `PreviewController` | full themed draft render (iframe) |
 | `GET /api/editor-assets?formats=…` | `EditorAssetsController` | core's CKEditor 5 settings + JS/CSS for text formats (honours `ajax_page_state[libraries]`) |
 | `…/ai-translate` (POST) | `canvas_translate_ai` submodule | optional MT, writes into the draft |
 
@@ -329,7 +337,7 @@ and the module **only ever writes non-empty target values**. Consequences:
   `LanguageConfigOverride` directly (or deletes it when empty), clears the draft,
   and records the source hash.
 
-The batch path is the load-bearing one (the Review queue is just a UI over it):
+The Review queue publishes through the batch path:
 
 ```
    POST /api/publish-batch          items: [ {id, lang}, ... ]
@@ -359,8 +367,7 @@ The Review queue (`/review`, content only) is just a UI over `publishBatch`.
 
 ## 7. Known debts / sharp edges
 
-These are documented inline as `UPSTREAM(canvas):` and `ponytail:` notes; the
-load-bearing ones:
+These are documented inline as `UPSTREAM(canvas):` notes. The main ones:
 
 - **`TranslatableFieldGlue` is a ~146-line verbatim fork** of Canvas's
   `ComponentTreeFieldProcessor`, existing only because the original `extends` a

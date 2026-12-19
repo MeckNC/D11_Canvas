@@ -97,8 +97,7 @@ export function FieldRow({
             </Text>
             {isRich ? (
               // Rich text is HTML; word-diffing raw markup would corrupt tags, so
-              // show the previous source verbatim. ponytail: upgrade to an
-              // HTML-aware diff only if translators ask for it.
+              // show the previous source verbatim.
               <Box
                 dir={sourceDir}
                 style={{ color: 'var(--gray-12)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}

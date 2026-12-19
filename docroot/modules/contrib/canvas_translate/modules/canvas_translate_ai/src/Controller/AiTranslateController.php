@@ -7,6 +7,8 @@ namespace Drupal\canvas_translate_ai\Controller;
 use Drupal\canvas\Entity\ContentTemplate;
 use Drupal\canvas\Entity\PageRegion;
 use Drupal\canvas\Entity\PageVariant;
+use Drupal\canvas_translate\Controller\ApiTranslateController;
+use Drupal\canvas_translate\Service\TranslatableFieldGlue;
 use Drupal\canvas_translate_ai\AiTranslator;
 use Drupal\canvas_translate_ai\AiTranslatorUnavailableException;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -55,6 +57,7 @@ final class AiTranslateController implements ContainerInjectionInterface {
     private readonly LanguageManagerInterface $languageManager,
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly LoggerInterface $logger,
+    private readonly TranslatableFieldGlue $glue,
   ) {}
 
   /**
@@ -66,20 +69,26 @@ final class AiTranslateController implements ContainerInjectionInterface {
       $container->get('language_manager'),
       $container->get('entity_type.manager'),
       $container->get('logger.factory')->get('canvas_translate_ai'),
+      $container->get(TranslatableFieldGlue::class),
     );
   }
 
   /**
-   * Translates posted strings for one page + target language.
+   * Translates posted strings for one content entity + target language.
    */
-  public function translate(ContentEntityInterface $canvas_page, string $langcode, Request $request): JsonResponse {
-    if (($error = $this->validateTarget($langcode, $canvas_page->getUntranslated()->language()->getId())) !== NULL) {
+  public function translate(EntityInterface $entity, string $langcode, Request $request): JsonResponse {
+    // Same check as ApiTranslateController::unsupportedError(): only entities
+    // with a component tree field are translatable here.
+    if (!$entity instanceof ContentEntityInterface || $this->glue->treeFieldNames($entity) === []) {
+      return new JsonResponse(['error' => 'Not found.'], Response::HTTP_NOT_FOUND);
+    }
+    if (($error = $this->validateTarget($langcode, $entity->getUntranslated()->language()->getId())) !== NULL) {
       return $error;
     }
-    if (!$canvas_page->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+    if (!ApiTranslateController::canUpdateTarget($entity, $langcode)) {
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
     }
-    return $this->run($request, $canvas_page->getUntranslated()->language()->getId(), $langcode);
+    return $this->run($request, $entity->getUntranslated()->language()->getId(), $langcode);
   }
 
   /**
@@ -127,7 +136,7 @@ final class AiTranslateController implements ContainerInjectionInterface {
       // A provider runtime failure (rate limit, quota, timeout, bad response)
       // should not surface as a 500 with a stack trace.
       $this->logger->error('AI translation failed: @message', ['@message' => $e->getMessage()]);
-      return new JsonResponse(['error' => 'AI translation failed. Please try again in a moment.'], Response::HTTP_BAD_GATEWAY);
+      return new JsonResponse(['error' => 'AI translation failed. Try again in a moment.'], Response::HTTP_BAD_GATEWAY);
     }
     return new JsonResponse(['values' => $values]);
   }

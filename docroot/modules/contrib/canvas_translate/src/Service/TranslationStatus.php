@@ -10,10 +10,13 @@ use Drupal\Core\Language\LanguageManagerInterface;
 /**
  * Computes per-language translation status for Canvas content entities.
  *
- * Status is derived from three cheap sources, joined in memory:
+ * Status is derived from cheap sources, joined in memory:
  * - the entity's existing translations,
- * - core's content_translation_outdated flag (auto-set on source change by
- *   \Drupal\canvas_translate\Hook\OutdatedFlagHooks),
+ * - for pages, core's content_translation_outdated flag (auto-set on source
+ *   change by \Drupal\canvas_translate\Hook\OutdatedFlagHooks),
+ * - for other entities, this module's Canvas sync records (see
+ *   CanvasSyncStore): a translation without one is not translated yet, even
+ *   if core created it,
  * - this module's draft store (langcode-aware draft keys).
  */
 final class TranslationStatus {
@@ -28,6 +31,7 @@ final class TranslationStatus {
     private readonly LanguageManagerInterface $languageManager,
     private readonly TranslationDraftStore $draftStore,
     private readonly ApprovalStore $approvalStore,
+    private readonly CanvasSyncStore $syncStore,
   ) {}
 
   /**
@@ -51,6 +55,16 @@ final class TranslationStatus {
   }
 
   /**
+   * Returns every Canvas sync record's outdated flag in one scan.
+   *
+   * @return array<string, bool>
+   *   Whether outdated, keyed identically to ::loadDraftKeys().
+   */
+  public function loadSyncRecords(): array {
+    return $this->syncStore->all();
+  }
+
+  /**
    * Computes per-language status for a single entity.
    *
    * @param \Drupal\Core\Entity\ContentEntityInterface $entity
@@ -60,12 +74,15 @@ final class TranslationStatus {
    * @param array<string, true> $approvalKeys
    *   The result of ::loadApprovalKeys(), passed in to avoid re-scanning per
    *   page.
+   * @param array<string, bool>|null $syncRecords
+   *   The result of ::loadSyncRecords(), or NULL to read this entity's.
    *
    * @return array<string, array{status: string, hasDraft: bool, approved: bool, changed: ?int}>
    *   Keyed by langcode.
    */
-  public function forEntity(ContentEntityInterface $entity, array $draftKeys, array $approvalKeys = []): array {
+  public function forEntity(ContentEntityInterface $entity, array $draftKeys, array $approvalKeys = [], ?array $syncRecords = NULL): array {
     $source_langcode = $entity->getUntranslated()->language()->getId();
+    $tracked = CanvasSyncStore::applies($entity->getEntityTypeId());
     $result = [];
     foreach (\array_keys($this->languageManager->getLanguages()) as $langcode) {
       $key = $entity->getEntityTypeId() . ':' . $entity->id() . ':' . $langcode;
@@ -81,10 +98,21 @@ final class TranslationStatus {
       else {
         $translation = $entity->getTranslation($langcode);
         $changed = $this->changedTime($translation);
+        $outdated = NULL;
+        if ($tracked) {
+          $outdated = $syncRecords !== NULL
+            ? ($syncRecords[$key] ?? NULL)
+            : ($this->syncStore->get($key)['outdated'] ?? NULL);
+        }
         if ($has_draft) {
           $status = self::DRAFT;
         }
-        elseif (self::isOutdated($translation)) {
+        elseif ($tracked && $outdated === NULL) {
+          // Core created the translation, copying the source's Canvas strings:
+          // none of them were translated here yet.
+          $status = self::NOT_TRANSLATED;
+        }
+        elseif ($tracked ? $outdated : self::isOutdated($translation)) {
           $status = self::OUTDATED;
         }
         else {

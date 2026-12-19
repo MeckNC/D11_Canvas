@@ -13,7 +13,7 @@ import {
 import type { ConfigType, DashboardResponse } from '../types.ts';
 import { PercentBar } from './StatusBadge.tsx';
 import { Banner } from './Banner.tsx';
-import { type DraftRow, draftRowKey, flattenDrafts, reviewPath } from '../drafts.ts';
+import { type DraftRow, PAGE_TYPE, draftRowKey, flattenDrafts, reviewPath } from '../drafts.ts';
 
 /**
  * Canvas-style "Review & publish": lists every pending translation draft across
@@ -38,7 +38,7 @@ export default function ReviewPanel() {
 
   const load = useCallback(() => {
     setLoading(true);
-    return fetchItems()
+    return fetchItems({ status: 'draft' })
       .then((res) => {
         setData(res);
         setError(null);
@@ -57,7 +57,7 @@ export default function ReviewPanel() {
   // selected" defaults to "publish what's been reviewed". Nothing approved yet →
   // nothing checked, nudging review-first; "Publish all" remains the override.
   useEffect(() => {
-    setSelected(new Set(rows.filter((r) => r.approved).map(rowKey)));
+    setSelected(new Set(rows.filter((r) => r.approved && r.editable).map(rowKey)));
   }, [rows]);
 
   const toggle = useCallback((key: string) => {
@@ -79,7 +79,7 @@ export default function ReviewPanel() {
         const content = which.filter((r) => r.kind === 'content');
         const config = which.filter((r) => r.kind === 'config');
         if (content.length > 0) {
-          await publishBatch(content.map((r) => ({ id: Number(r.id), langcode: r.langcode })));
+          await publishBatch(content.map((r) => ({ type: r.type ?? PAGE_TYPE, id: Number(r.id), langcode: r.langcode })));
         }
         await Promise.all(
           config.map((r) => publishConfigTranslation(r.type as ConfigType, String(r.id), r.langcode, {})),
@@ -111,7 +111,7 @@ export default function ReviewPanel() {
         if (r.kind === 'config') {
           await discardConfigTranslation(r.type as ConfigType, String(r.id), r.langcode);
         } else {
-          await discardDraft(Number(r.id), r.langcode);
+          await discardDraft(r.type ?? PAGE_TYPE, Number(r.id), r.langcode);
         }
         await load();
       } catch (err: unknown) {
@@ -122,6 +122,8 @@ export default function ReviewPanel() {
   );
 
   const selectedRows = rows.filter((r) => selected.has(rowKey(r)));
+  // Drafts on items the user can view but not translate are listed, not acted on.
+  const editableRows = rows.filter((r) => r.editable);
   const approvedCount = rows.filter((r) => r.approved).length;
 
   return (
@@ -140,7 +142,7 @@ export default function ReviewPanel() {
             </Text>
           </Box>
           <Flex gap="3" ml="auto">
-            <Button variant="soft" color="gray" onClick={() => doPublish(rows)} disabled={publishing || rows.length === 0}>
+            <Button variant="soft" color="gray" onClick={() => doPublish(editableRows)} disabled={publishing || editableRows.length === 0}>
               Publish all
             </Button>
             <Button
@@ -185,14 +187,14 @@ export default function ReviewPanel() {
                 return (
                   <Table.Row key={key} align="center">
                     <Table.Cell>
-                      <Checkbox checked={selected.has(key)} onCheckedChange={() => toggle(key)} />
+                      <Checkbox checked={selected.has(key)} onCheckedChange={() => toggle(key)} disabled={!r.editable} />
                     </Table.Cell>
                     <Table.RowHeaderCell>
                       <Text
                         weight="medium"
-                        onClick={() => navigate(reviewPath(r))}
-                        style={{ cursor: 'pointer' }}
-                        title="Review this translation"
+                        onClick={r.editable ? () => navigate(reviewPath(r)) : undefined}
+                        style={r.editable ? { cursor: 'pointer' } : undefined}
+                        title={r.editable ? 'Review this translation' : undefined}
                       >
                         {r.label}
                       </Text>
@@ -207,7 +209,9 @@ export default function ReviewPanel() {
                       )}
                     </Table.Cell>
                     <Table.Cell>
-                      {confirmDiscard === key ? (
+                      {!r.editable ? (
+                        <Flex justify="end"><Text size="1" color="gray">No permission to translate</Text></Flex>
+                      ) : confirmDiscard === key ? (
                         <Flex gap="2" justify="end" align="center">
                           <Text size="1" color="gray">Discard?</Text>
                           <Button variant="solid" color="red" size="1" onClick={() => { setConfirmDiscard(null); onDiscard(r); }}>Discard</Button>

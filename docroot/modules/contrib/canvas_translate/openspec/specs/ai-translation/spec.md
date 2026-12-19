@@ -1,6 +1,13 @@
-# ai-translation
+# ai-translation Specification
 
-## ADDED Requirements
+## Purpose
+
+Let editors ask Drupal AI for suggested translations in the side-by-side editor.
+The suggestions fill the target fields as a draft that the editor reviews and
+publishes. The AI dependency lives in the optional `canvas_translate_ai`
+submodule, so the module works without Drupal AI.
+
+## Requirements
 
 ### Requirement: Optional AI submodule
 
@@ -24,9 +31,10 @@ container, the Drupal AI module.
 
 The submodule MUST expose endpoints that accept a list of translatable strings
 (each carrying a key, an optional text format, and the source text) for a content
-page or a config entity and a target language, and return a suggested target value
-per key. The endpoints MUST require the `translate canvas content` permission and
-update access to the target entity. The endpoints MUST NOT modify any stored
+entity with a component tree field, or for a content template, page region, or
+page variant, and a target language, and return a suggested target value per key.
+The endpoints MUST require the `translate canvas content` permission and update
+access to the target translation (for a config entity, to the entity). The endpoints MUST NOT modify any stored
 content; they only return suggestions.
 
 #### Scenario: Translating a set of strings
@@ -42,27 +50,37 @@ content; they only return suggestions.
 
 #### Scenario: Unauthorized request is denied
 
-- **WHEN** a user without the `translate canvas content` permission or without update access to the entity requests AI translation
+- **WHEN** a user without the `translate canvas content` permission or without update access to the target translation requests AI translation
 - **THEN** the system MUST deny access
 
 ### Requirement: Translation engine
 
 The submodule MUST perform translation through the Drupal AI `translate_text`
 operation using the site's configured default provider and model for that
-operation. Rich-text strings (those carrying a text format) MUST be sent verbatim
-so embedded markup is preserved by the provider.
+operation. When no default `translate_text` provider is configured, it MUST fall
+back to the Drupal AI `chat` operation with the default chat provider and model,
+using a system prompt that asks for a translation into the target language that
+preserves markup. Rich-text strings (those carrying a text format) MUST be sent
+verbatim on either path so embedded markup is preserved by the provider.
 
-#### Scenario: No translate-text provider configured
+#### Scenario: Only a chat provider is configured
 
-- **WHEN** no default provider is configured for the `translate_text` operation
-- **THEN** the system MUST fail the request with an error explaining that a Translate Text provider must be configured in Drupal AI settings
+- **WHEN** no default provider is configured for `translate_text` but one is configured for `chat`
+- **THEN** the system MUST translate the strings through the chat operation
+
+#### Scenario: No translation provider configured
+
+- **WHEN** no default provider is configured for either the `translate_text` or the `chat` operation
+- **THEN** the system MUST fail the request with `422 Unprocessable Entity` and an error explaining that a default Translate Text or Chat provider must be configured in Drupal AI settings
 - **AND** the editor MUST surface that explanation to the user
 
 ### Requirement: AI availability is advertised to the editor
 
-The side-by-side editor responses MUST indicate whether AI assistance is available
-(i.e. the `canvas_translate_ai` submodule is enabled), so the editor shows AI
-controls only when they will work.
+The side-by-side editor responses for content and config items MUST include an
+`aiAvailable` flag that is true exactly when the `canvas_translate_ai` submodule
+is enabled, so the editor shows AI controls only then. The flag does not reflect
+whether a Drupal AI provider is configured; a missing provider is reported when
+an AI request is made.
 
 #### Scenario: AI controls hidden when unavailable
 
@@ -92,3 +110,4 @@ review, edit, and publish — never published automatically.
 
 - **WHEN** the editor triggers the AI action on a single row
 - **THEN** the system MUST request a translation for only that row and populate its target field as a draft
+

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Box, Button, Flex, Heading, Table, Text } from '@radix-ui/themes';
 import { ArrowLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons';
 import { ApiError, fetchItems } from '../api.ts';
+import { contentPath } from '../drafts.ts';
 import type { DashboardResponse } from '../types.ts';
 import { statusMeta } from '../theme.ts';
 import { PercentBar, StatusBadge } from './StatusBadge.tsx';
@@ -14,14 +15,15 @@ import { Banner } from './Banner.tsx';
  * @see \Drupal\canvas_translate\Controller\TranslateRedirectController
  */
 export default function PageOverview() {
-  const { id } = useParams<{ id: string }>();
+  // /page/:id for canvas_page, /content/:entityType/:id for anything else.
+  const { id, entityType } = useParams<{ id: string; entityType?: string }>();
   const navigate = useNavigate();
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetchItems({ id: Number(id) })
+    fetchItems({ id: Number(id), type: entityType })
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -31,9 +33,10 @@ export default function PageOverview() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, entityType]);
 
-  const item = data?.items[0];
+  // Only a translatable item has an overview; a view-only one gets the notice.
+  const item = data?.items[0]?.editable ? data.items[0] : undefined;
   const languages = (data?.languages ?? []).filter((l) => l.id !== item?.sourceLangcode);
   const sourceName = data?.languages.find((l) => l.id === item?.sourceLangcode)?.name;
 
@@ -66,7 +69,7 @@ export default function PageOverview() {
       <Box flexGrow="1" overflow="auto" p="4">
         {error && <Banner tone="error">{error}</Banner>}
         {data && !item && (
-          <Banner tone="error">This page doesn’t exist, or you can’t translate it.</Banner>
+          <Banner tone="error">This item doesn’t exist, or you can’t translate it.</Banner>
         )}
         {item && (
           <Table.Root variant="surface" size="2" className="ct-fade-in">
@@ -74,7 +77,7 @@ export default function PageOverview() {
               {languages.map((l) => {
                 const state = item.translations[l.id];
                 const st = state?.status ?? 'not_translated';
-                const open = () => navigate(`/page/${item.id}/${l.id}`);
+                const open = () => navigate(`${contentPath(item.type, item.id)}/${l.id}`);
                 return (
                   <Table.Row
                     key={l.id}

@@ -45,13 +45,13 @@ test('A typed rich-text translation persists with its format and shared enum', a
 
   // Backend truth (via the API): the translated rich text persisted as the
   // target AND kept its text format (only the value leaf moved).
-  const textRow = await getRow(page, pageId, LANGCODE, 'components.0.text.value');
+  const textRow = await getRow(page, pageId, LANGCODE, /^components\.[^.]+\.text\.value$/);
   expect(textRow.target).toContain('Texte traduit');
   expect(textRow.format).toBe('canvas_html_block');
 
   // The non-translatable `variant` enum is never offered for translation.
   const rows = await getTranslationRows(page, pageId, LANGCODE);
-  expect(rows.some((r) => r.key === 'components.0.variant')).toBe(false);
+  expect(rows.some((r) => /^components\.[^.]+\.variant$/.test(r.key))).toBe(false);
 });
 
 /**
@@ -88,7 +88,7 @@ test('Rich text keeps the markup its format allows', async ({ page }) => {
   await expect(frame.getByText('Saved')).toBeVisible({ timeout: 15_000 });
   await publishAll(frame);
 
-  const textRow = await getRow(page, pageId, LANGCODE, 'components.0.text.value');
+  const textRow = await getRow(page, pageId, LANGCODE, /^components\.[^.]+\.text\.value$/);
   expect(textRow.target).toBe(FORMAT_RICH_SOURCE_HTML.replace('Heading', 'Titre'));
 });
 

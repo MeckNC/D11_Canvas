@@ -51,7 +51,7 @@
 ## 6. Verify & archive
 
 - [x] 6.1 `npx -y @fission-ai/openspec@latest validate isolate-translation-drafts-from-canvas-publish --strict` passes.
-- [ ] 6.2 Manual smoke on ddev: open a content + a config translation, publish the
+- [x] 6.2 Manual smoke on ddev: open a content + a config translation, publish the
       source page and base layout from the Canvas editor, confirm both drafts are
-      untouched.
-- [ ] 6.3 After it lands, archive the change so `openspec/specs/` reflects it.
+      untouched. Run on 2026-12-10, after archiving.
+- [x] 6.3 After it lands, archive the change so `openspec/specs/` reflects it.

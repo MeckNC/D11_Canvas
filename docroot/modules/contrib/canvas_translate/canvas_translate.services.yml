@@ -24,6 +24,11 @@ services:
     arguments:
       $store: '@canvas_translate.approval_store'
 
+  Drupal\canvas_translate\Service\CanvasSyncStore:
+    public: true
+    arguments:
+      $key_value: '@keyvalue'
+
   Drupal\canvas_translate\Controller\ApiLayoutControllerDecorator:
     decorates: Drupal\canvas\Controller\ApiLayoutController
     arguments:

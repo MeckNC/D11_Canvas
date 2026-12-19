@@ -52,6 +52,7 @@ describe('flattenDrafts', () => {
           id: 42,
           label: 'Home',
           sourceLangcode: 'en',
+          editable: true,
           translations: {
             fi: BASE_TRANSLATION_DRAFT,
             sv: BASE_TRANSLATION_UP_TO_DATE,
@@ -73,6 +74,7 @@ describe('flattenDrafts', () => {
           id: 99,
           label: 'About',
           sourceLangcode: 'en',
+          editable: true,
           translations: { fi: BASE_TRANSLATION_DRAFT },
         },
       ],
@@ -84,6 +86,25 @@ describe('flattenDrafts', () => {
     expect(row.kind).toBe('content');
   });
 
+  it('non-page content item keeps its entity type', () => {
+    const data = makeDashboard({
+      items: [
+        {
+          kind: 'content',
+          type: 'node',
+          id: 9,
+          label: 'Overridden article',
+          sourceLangcode: 'en',
+          editable: true,
+          translations: { fi: BASE_TRANSLATION_DRAFT },
+        },
+      ],
+    });
+    const [row] = flattenDrafts(data);
+    expect(row.type).toBe('node');
+    expect(editorPath(row)).toBe('/content/node/9/fi');
+  });
+
   it('config item: id is a string, type is set', () => {
     const data = makeDashboard({
       items: [
@@ -93,6 +114,7 @@ describe('flattenDrafts', () => {
           id: 'node.article.full',
           label: 'Article full',
           sourceLangcode: 'en',
+          editable: true,
           translations: { fi: BASE_TRANSLATION_DRAFT },
         },
       ],
@@ -113,6 +135,7 @@ describe('flattenDrafts', () => {
           id: 1,
           label: 'X',
           sourceLangcode: 'en',
+          editable: true,
           translations: { fi: { ...BASE_TRANSLATION_DRAFT } },
         },
       ],
@@ -131,12 +154,31 @@ describe('flattenDrafts', () => {
           id: 2,
           label: 'Y',
           sourceLangcode: 'en',
+          editable: true,
           translations: { fi: { ...BASE_TRANSLATION_DRAFT, approved: true } },
         },
       ],
     });
     const [row] = flattenDrafts(data);
     expect(row.approved).toBe(true);
+  });
+
+  it('carries whether the user can act on the draft', () => {
+    const data = makeDashboard({
+      items: [
+        {
+          kind: 'content',
+          type: 'node',
+          id: 2,
+          label: 'Y',
+          sourceLangcode: 'en',
+          editable: false,
+          translations: { fi: BASE_TRANSLATION_DRAFT },
+        },
+      ],
+    });
+    const [row] = flattenDrafts(data);
+    expect(row.editable).toBe(false);
   });
 
   it('langName falls back to the langcode when language is not in languages list', () => {
@@ -148,6 +190,7 @@ describe('flattenDrafts', () => {
           id: 3,
           label: 'Z',
           sourceLangcode: 'en',
+          editable: true,
           // 'de' is NOT in the languages list of the fixture
           translations: { de: BASE_TRANSLATION_DRAFT },
         },
@@ -166,6 +209,7 @@ describe('flattenDrafts', () => {
           id: 4,
           label: 'W',
           sourceLangcode: 'en',
+          editable: true,
           translations: { fi: BASE_TRANSLATION_DRAFT },
         },
       ],
@@ -183,6 +227,7 @@ describe('flattenDrafts', () => {
           id: 5,
           label: 'V',
           sourceLangcode: 'en',
+          editable: true,
           translations: { fi: { ...BASE_TRANSLATION_DRAFT, percent: 50 } },
         },
       ],
@@ -218,6 +263,11 @@ describe('draftRowKey', () => {
     expect(a).not.toBe(b);
   });
 
+  it('includes the entity type for content that is not a canvas_page', () => {
+    expect(draftRowKey({ kind: 'content', type: 'node', id: 42, langcode: 'fi' })).toBe('content:node:42:fi');
+    expect(draftRowKey({ kind: 'content', type: 'canvas_page', id: 42, langcode: 'fi' })).toBe('content:42:fi');
+  });
+
   it('works for string config ids', () => {
     const key = draftRowKey({ kind: 'config', id: 'node.article.full', langcode: 'fi' });
     expect(key).toBe('config:node.article.full:fi');
@@ -230,6 +280,11 @@ describe('reviewPath', () => {
   it('content item → /review/page/:id/:langcode', () => {
     const path = reviewPath({ kind: 'content', type: undefined, id: 42, langcode: 'fi' });
     expect(path).toBe('/review/page/42/fi');
+  });
+
+  it('non-page content item → /review/content/:entityType/:id/:langcode', () => {
+    const path = reviewPath({ kind: 'content', type: 'node', id: 42, langcode: 'fi' });
+    expect(path).toBe('/review/content/node/42/fi');
   });
 
   it('config item → /review/config/:type/:encodedId/:langcode', () => {
@@ -258,6 +313,11 @@ describe('editorPath', () => {
   it('content item → /page/:id/:langcode', () => {
     const path = editorPath({ kind: 'content', type: undefined, id: 7, langcode: 'sv' });
     expect(path).toBe('/page/7/sv');
+  });
+
+  it('non-page content item → /content/:entityType/:id/:langcode', () => {
+    const path = editorPath({ kind: 'content', type: 'node', id: 7, langcode: 'sv' });
+    expect(path).toBe('/content/node/7/sv');
   });
 
   it('config item → /config/:type/:encodedId/:langcode', () => {

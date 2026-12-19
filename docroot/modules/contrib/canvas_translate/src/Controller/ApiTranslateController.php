@@ -11,21 +11,27 @@ use Drupal\canvas\Entity\PageRegion;
 use Drupal\canvas\Entity\PageVariant;
 use Drupal\canvas\Plugin\Field\FieldType\ComponentTreeItem;
 use Drupal\canvas_translate\Service\ApprovalStore;
+use Drupal\canvas_translate\Service\CanvasSyncStore;
 use Drupal\canvas_translate\Service\ConfigTranslatableGlue;
 use Drupal\canvas_translate\Service\RichTextGuard;
 use Drupal\canvas_translate\Service\TranslatableFieldGlue;
 use Drupal\canvas_translate\Service\TranslationDraftStore;
 use Drupal\canvas_translate\Service\TranslationStatus;
 use Drupal\Component\Utility\NestedArray;
+use Drupal\content_translation\ContentTranslationManagerInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\Entity\ConfigEntityStorageInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityChangedInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityPublishedInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\Query\QueryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
@@ -66,19 +72,6 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   private const array SIMPLE_FIELDS = ['title', 'description'];
 
   /**
-   * Every canvas_page field this module writes when publishing a translation.
-   *
-   * Writing to a non-translatable field lands on the values shared with the
-   * source language and silently overwrites the original page. Canvas ships
-   * canvas_page base fields as non-translatable (see tests/manual-setup.php),
-   * and a config import can revert them, so translation degrades per field:
-   * a non-translatable field is excluded everywhere (editor rows, drafts,
-   * publish, completeness — see ::translatabilitySetup()), and when nothing
-   * can be translated at all the endpoints refuse outright.
-   */
-  public const array WRITTEN_FIELDS = [...self::SIMPLE_FIELDS, 'components'];
-
-  /**
    * Config entity types whose component trees are translatable.
    *
    * Also the `{type}` route parameter.
@@ -89,6 +82,15 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     ContentTemplate::ENTITY_TYPE_ID,
     PageRegion::ENTITY_TYPE_ID,
     PageVariant::ENTITY_TYPE_ID,
+  ];
+
+  /**
+   * The statuses counted in the dashboard summary, keyed by summary key.
+   */
+  private const array SUMMARY_STATUSES = [
+    'upToDate' => TranslationStatus::UP_TO_DATE,
+    'outdated' => TranslationStatus::OUTDATED,
+    'draft' => TranslationStatus::DRAFT,
   ];
 
   public function __construct(
@@ -106,6 +108,8 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     private readonly EntityTypeBundleInfoInterface $entityTypeBundleInfo,
     private readonly RichTextGuard $richText,
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly ContentTranslationManagerInterface $contentTranslationManager,
+    private readonly CanvasSyncStore $syncStore,
   ) {}
 
   /**
@@ -127,79 +131,132 @@ final class ApiTranslateController implements ContainerInjectionInterface {
       $container->get('entity_type.bundle.info'),
       $container->get(RichTextGuard::class),
       $container->get('config.factory'),
+      $container->get('content_translation.manager'),
+      $container->get(CanvasSyncStore::class),
     );
   }
 
   /**
-   * Page-translation setup state, derived from field and bundle config.
+   * Translation setup state of a bundle, derived from field and bundle config.
+   *
+   * Writing to a non-translatable field lands on the values shared with the
+   * source language and silently overwrites the original. Canvas ships
+   * canvas_page base fields as non-translatable (see tests/manual-setup.php),
+   * and a config import can revert them, so translation degrades per field.
    *
    * 'fields' are the written fields that are NOT translatable — a normal site
    * configuration choice, silently excluded from translation everywhere
-   * (editor rows, drafts, publish, completeness) so the rest of the page
+   * (editor rows, drafts, publish, completeness) so the rest of the entity
    * stays translatable without ever overwriting source values. 'blocked'
    * means translation cannot work at all — content translation is not enabled
-   * for the canvas_page bundle, or no written field is translatable — and the
-   * endpoints refuse outright.
+   * for the bundle, or no written field is translatable — and the endpoints
+   * refuse outright.
    *
    * Shared with the status report check (RequirementsHooks).
    *
    * @param array<string, \Drupal\Core\Field\FieldDefinitionInterface> $field_definitions
-   *   Field definitions for the canvas_page bundle.
+   *   Field definitions for the bundle.
    * @param array<string, array{translatable?: bool}> $bundle_info
-   *   Bundle info for the canvas_page entity type (content_translation sets
+   *   Bundle info for the bundle's entity type (content_translation sets
    *   'translatable' per bundle).
+   * @param string $entity_type_id
+   *   The bundle's entity type. Pages write ::SIMPLE_FIELDS and their tree;
+   *   any other entity only its component tree fields.
+   * @param string $bundle
+   *   The bundle to check; canvas_page for pages.
    *
    * @return array{blocked: bool, fields: list<string>}
-   *   Whether page translation is blocked, and the written fields that are not
+   *   Whether translation is blocked, and the written fields that are not
    *   translatable.
    */
-  public static function translatabilitySetup(array $field_definitions, array $bundle_info): array {
+  public static function translatabilitySetup(array $field_definitions, array $bundle_info, string $entity_type_id, string $bundle): array {
+    $written = [
+      ...($entity_type_id === Page::ENTITY_TYPE_ID ? self::SIMPLE_FIELDS : []),
+      ...TranslatableFieldGlue::treeFields($field_definitions),
+    ];
     $fields = \array_values(\array_filter(
-      self::WRITTEN_FIELDS,
+      $written,
       static fn (string $name): bool => isset($field_definitions[$name]) && !$field_definitions[$name]->isTranslatable(),
     ));
-    $present = \array_values(\array_intersect(self::WRITTEN_FIELDS, \array_keys($field_definitions)));
-    $blocked = empty($bundle_info[Page::ENTITY_TYPE_ID]['translatable']) || $fields === $present;
+    $present = \array_values(\array_intersect($written, \array_keys($field_definitions)));
+    $blocked = empty($bundle_info[$bundle]['translatable']) || $fields === $present;
     return ['blocked' => $blocked, 'fields' => $fields];
   }
 
   /**
-   * Runs ::translatabilitySetup() for the current site configuration.
+   * Runs ::translatabilitySetup() for an entity's bundle.
    *
    * @return array{blocked: bool, fields: list<string>}
    *   See ::translatabilitySetup().
    */
-  private function currentTranslatabilitySetup(): array {
+  private function setupFor(ContentEntityInterface $entity): array {
+    return $this->setupForBundle($entity->getEntityTypeId(), $entity->bundle());
+  }
+
+  /**
+   * Runs ::translatabilitySetup() for an entity type + bundle.
+   *
+   * @return array{blocked: bool, fields: list<string>}
+   *   See ::translatabilitySetup().
+   */
+  private function setupForBundle(string $entity_type_id, string $bundle): array {
     return self::translatabilitySetup(
-      $this->entityFieldManager->getFieldDefinitions(Page::ENTITY_TYPE_ID, Page::ENTITY_TYPE_ID),
-      $this->entityTypeBundleInfo->getBundleInfo(Page::ENTITY_TYPE_ID),
+      $this->entityFieldManager->getFieldDefinitions($entity_type_id, $bundle),
+      $this->entityTypeBundleInfo->getBundleInfo($entity_type_id),
+      $entity_type_id,
+      $bundle,
     );
   }
 
   /**
-   * A structured 409 when page translation cannot work at all.
+   * A structured 409 when translation cannot work at all for the entity.
    *
    * NULL unless setup is 'blocked' (individual non-translatable fields degrade
    * gracefully instead — see ::translatabilitySetup()). The `code` key lets
    * the SPA render setup instructions instead of a raw error string.
    */
-  private function translatabilitySetupError(): ?JsonResponse {
-    $setup = $this->currentTranslatabilitySetup();
-    if (!$setup['blocked']) {
+  private function translatabilitySetupError(ContentEntityInterface $entity): ?JsonResponse {
+    if (!$this->setupFor($entity)['blocked']) {
       return NULL;
     }
+    $what = $entity->getEntityTypeId() === Page::ENTITY_TYPE_ID ? 'Canvas pages' : 'this content type';
     return new JsonResponse([
-      'error' => 'Translation is not enabled for Canvas pages, so translating would overwrite the original language. Enable it under Content language settings.',
+      'error' => "Translation is not enabled for $what, so translating would overwrite the original language. Enable it under Content language settings.",
       'code' => 'translation_not_enabled',
     ], Response::HTTP_CONFLICT);
   }
 
   /**
-   * The draft-store key for a page translation ("canvas_page:{id}:{langcode}").
+   * The plain string fields translated alongside the tree: pages only.
+   *
+   * Every other entity's title and fields belong to core content translation.
+   *
+   * @return list<string>
+   *   Field names.
    */
-  private static function draftKey(int|string $page_id, string $langcode): string {
+  private static function simpleFields(EntityInterface $entity): array {
+    return $entity->getEntityTypeId() === Page::ENTITY_TYPE_ID ? self::SIMPLE_FIELDS : [];
+  }
+
+  /**
+   * Rejects entities the workspace cannot translate (no component tree field).
+   *
+   * The content routes take any entity type, so this keeps them from being
+   * pointed at arbitrary entities.
+   */
+  private function unsupportedError(EntityInterface $entity): ?JsonResponse {
+    if ($entity instanceof ContentEntityInterface && $this->glue->treeFieldNames($entity) !== []) {
+      return NULL;
+    }
+    return new JsonResponse(['error' => 'Not found.'], Response::HTTP_NOT_FOUND);
+  }
+
+  /**
+   * The draft-store key for a content translation ("{type}:{id}:{langcode}").
+   */
+  private static function draftKey(string $entity_type_id, int|string $id, string $langcode): string {
     return TranslationDraftStore::key(
-      TranslationDraftStore::contentSubject(Page::ENTITY_TYPE_ID, $page_id),
+      TranslationDraftStore::contentSubject($entity_type_id, $id),
       $langcode,
     );
   }
@@ -207,70 +264,459 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Lists translatable content with per-language status (dashboard).
    *
-   * With `?id=`, lists only that page (the per-page overview) and no config
+   * Covers every content entity with a component tree field: pages, and e.g.
+   * nodes using Canvas Override. With `?id=` (and `?type=`, default
+   * canvas_page), lists only that entity (the per-page overview) and no config
    * items.
+   *
+   * Content is filtered in the entity query — bundle, a non-empty tree, label
+   * search, and status — so only the requested page is loaded: `?limit=` and
+   * `?offset=` page through content first, then config items. Without `limit`
+   * every match is listed. `total` and the per-language `summary` cover every
+   * match, not just the page; the summary is left out for `?id=`.
+   *
+   * Content is listed by view access, like core's content overview; rows the
+   * user cannot update (translate) come back with `editable: FALSE`. Filtering
+   * them out would mean loading every match to check access. Unpublished
+   * content is left out in the query; see ::addPublishedCondition().
+   *
+   * `?limit=0` is the workspace setup check: it returns only `languages` and
+   * `translationBlocked`, without counting anything.
    */
   public function items(Request $request): JsonResponse {
-    $search = \mb_strtolower(\trim((string) $request->query->get('search', '')));
+    $search = \trim((string) $request->query->get('search', ''));
     $filter_langcode = (string) $request->query->get('langcode', '');
     $filter_status = (string) $request->query->get('status', '');
     $filter_id = $request->query->getInt('id');
-
-    $storage = $this->entityTypeManager->getStorage(Page::ENTITY_TYPE_ID);
-    // ponytail: loads every accessible page + filters in PHP. Fine for the page
-    // counts Canvas sites have today; add a query-level status index if a site
-    // ever has tens of thousands of pages.
-    $query = $storage->getQuery()->accessCheck(TRUE)->sort('changed', 'DESC');
-    if ($filter_id > 0) {
-      $query->condition('id', $filter_id);
+    $filter_type = (string) $request->query->get('type', Page::ENTITY_TYPE_ID);
+    $limit = $request->query->has('limit') ? \max(0, $request->query->getInt('limit')) : NULL;
+    // Paging: entities to skip, and slots left on the page.
+    $skip = \max(0, $request->query->getInt('offset'));
+    $room = $limit;
+    if ($limit === 0) {
+      return new JsonResponse([
+        'languages' => $this->languages(),
+        'translationBlocked' => $this->translationBlocked(),
+      ]);
     }
-    $ids = $query->execute();
-    /** @var \Drupal\canvas\Entity\Page[] $pages */
-    $pages = $ids ? $storage->loadMultiple($ids) : [];
+    $langcodes = \array_keys($this->languageManager->getLanguages());
+
     $draft_keys = $this->translationStatus->loadDraftKeys();
     $approval_keys = $this->translationStatus->loadApprovalKeys();
+    $sync_records = $this->translationStatus->loadSyncRecords();
 
     $items = [];
-    foreach ($pages as $page) {
-      if (!$page->access('update')) {
+    $total = 0;
+    $summary = \array_fill_keys($langcodes, ['total' => 0, 'upToDate' => 0, 'outdated' => 0, 'draft' => 0]);
+    foreach ($this->glue->treeBundles() as $entity_type_id => $bundles) {
+      if ($filter_id > 0 && $entity_type_id !== $filter_type) {
         continue;
       }
-      $label = (string) $page->label();
-      if ($search !== '' && !\str_contains(\mb_strtolower($label), $search)) {
+      $drafts = self::draftIdsByLangcode($draft_keys, $entity_type_id);
+      $synced = self::syncIdsByLangcode($sync_records, $entity_type_id);
+      $query = $this->contentQuery($entity_type_id, $bundles, $search, $filter_id, $filter_langcode, $filter_status, $drafts, $synced);
+      $count = $query ? (int) (clone $query)->count()->execute() : 0;
+      if ($count === 0) {
         continue;
       }
-      $translations = $this->translationStatus->forEntity($page, $draft_keys, $approval_keys);
-      $this->addPercentages($page, $translations);
-      $this->addChangedCounts($page, $translations);
-      if (!$this->matchesStatusFilter($translations, $page->getUntranslated()->language()->getId(), $filter_langcode, $filter_status)) {
+      $total += $count;
+      if ($filter_id === 0) {
+        $this->addContentSummary($summary, $query, $entity_type_id, $drafts, $synced);
+      }
+
+      // This entity type's share of the requested page.
+      $take = $room === NULL ? $count : \min($room, $count - $skip);
+      if ($take <= 0) {
+        $skip = \max(0, $skip - $count);
         continue;
       }
-      $items[] = [
-        'kind' => 'content',
-        'type' => Page::ENTITY_TYPE_ID,
-        'id' => (int) $page->id(),
-        'label' => $label,
-        'sourceLangcode' => $page->getUntranslated()->language()->getId(),
-        'translations' => $translations,
-      ];
+      $storage = $this->entityTypeManager->getStorage($entity_type_id);
+      $entity_type = $storage->getEntityType();
+      if ($entity_type->entityClassImplements(EntityChangedInterface::class)) {
+        $query->sort('changed', 'DESC');
+      }
+      // A stable order, so pages never overlap.
+      $query->sort((string) $entity_type->getKey('id'), 'DESC');
+      if ($room !== NULL) {
+        $query->range($skip, $take);
+        $room -= $take;
+      }
+      $skip = 0;
+      $bundle_info = $this->entityTypeBundleInfo->getBundleInfo($entity_type_id);
+      foreach ($storage->loadMultiple($query->execute()) as $entity) {
+        if (!$entity instanceof ContentEntityInterface) {
+          continue;
+        }
+        $editable = $entity->access('update');
+        $translations = $this->translationStatus->forEntity($entity, $draft_keys, $approval_keys, $sync_records);
+        $this->addPercentages($entity, $translations);
+        $this->addChangedCounts($entity, $translations);
+        $items[] = [
+          'kind' => 'content',
+          'type' => $entity_type_id,
+          // The bundle label (e.g. "Article"), for the dashboard's Type column.
+          'typeLabel' => (string) ($bundle_info[$entity->bundle()]['label'] ?? $entity_type->getLabel()),
+          'id' => (int) $entity->id(),
+          'label' => (string) $entity->label(),
+          'sourceLangcode' => $entity->getUntranslated()->language()->getId(),
+          'translations' => $translations,
+          'editable' => $editable,
+        ];
+      }
     }
 
     // Append config items (Content Templates + Page Regions), so the dashboard
-    // is a single unified list.
+    // is a single unified list. There are few of them, so they are filtered in
+    // PHP.
     if ($filter_id === 0) {
-      foreach ($this->configItems($search, $filter_langcode, $filter_status) as $config_item) {
-        $items[] = $config_item;
+      $config_items = $this->configItems(\mb_strtolower($search), $filter_langcode, $filter_status);
+      $total += \count($config_items);
+      foreach ($config_items as $config_item) {
+        foreach ($config_item['translations'] as $langcode => $state) {
+          if (isset($summary[$langcode]) && $state['status'] !== TranslationStatus::SOURCE) {
+            $summary[$langcode]['total']++;
+            $key = \array_search($state['status'], self::SUMMARY_STATUSES, TRUE);
+            if ($key !== FALSE) {
+              $summary[$langcode][$key]++;
+            }
+          }
+        }
       }
+      if ($room !== NULL) {
+        $config_items = \array_slice($config_items, $skip, $room);
+      }
+      \array_push($items, ...$config_items);
     }
 
     return new JsonResponse([
       'languages' => $this->languages(),
-      'total' => \count($items),
+      'total' => $total,
       'items' => $items,
-      // TRUE when page translation cannot work at all — the SPA hides the
-      // whole workspace behind setup instructions.
-      'translationBlocked' => $this->currentTranslatabilitySetup()['blocked'],
-    ]);
+      // TRUE when translation cannot work for any bundle with a component tree
+      // — the SPA hides the whole workspace behind setup instructions.
+      'translationBlocked' => $this->translationBlocked(),
+    ] + ($filter_id === 0 ? [
+      // Per-language counts over every match (not just this page), for the
+      // dashboard's language rail and its draft / outdated counts. `total`
+      // excludes items sourced in that language.
+      'summary' => $summary,
+    ] : []));
+  }
+
+  /**
+   * The ids with a draft per language, from the draft store's keys.
+   *
+   * @param array<string, true> $draft_keys
+   *   See TranslationStatus::loadDraftKeys().
+   * @param string $entity_type_id
+   *   The entity type to pick.
+   *
+   * @return array<string, list<string>>
+   *   Entity ids keyed by langcode.
+   */
+  private static function draftIdsByLangcode(array $draft_keys, string $entity_type_id): array {
+    $ids = [];
+    foreach (\array_keys($draft_keys) as $key) {
+      $parts = \explode(':', (string) $key);
+      if (\count($parts) === 3 && $parts[0] === $entity_type_id) {
+        $ids[$parts[2]][] = $parts[1];
+      }
+    }
+    return $ids;
+  }
+
+  /**
+   * The ids with a Canvas sync record per language, split by outdated.
+   *
+   * @param array<string, bool> $records
+   *   See TranslationStatus::loadSyncRecords().
+   * @param string $entity_type_id
+   *   The entity type to pick.
+   *
+   * @return array<string, array{current: list<string>, outdated: list<string>}>
+   *   Entity ids keyed by langcode. Empty for pages, which keep core's
+   *   outdated flag (see CanvasSyncStore::applies()).
+   */
+  private static function syncIdsByLangcode(array $records, string $entity_type_id): array {
+    if (!CanvasSyncStore::applies($entity_type_id)) {
+      return [];
+    }
+    $ids = [];
+    foreach ($records as $key => $outdated) {
+      $parts = \explode(':', (string) $key);
+      if (\count($parts) === 3 && $parts[0] === $entity_type_id) {
+        $ids[$parts[2]] ??= ['current' => [], 'outdated' => []];
+        $ids[$parts[2]][$outdated ? 'outdated' : 'current'][] = $parts[1];
+      }
+    }
+    return $ids;
+  }
+
+  /**
+   * The dashboard's entity query for one entity type, NULL if nothing matches.
+   *
+   * Conditions only, no sort or range: the caller counts, summarizes and pages
+   * it. Bundles where translation cannot work are left out, and so is any
+   * entity other than a page whose component trees are all empty (a page's
+   * title is translatable on its own).
+   *
+   * @param string $entity_type_id
+   *   The entity type.
+   * @param list<string> $bundles
+   *   Its bundles with a component tree field.
+   * @param string $search
+   *   Label search, or ''.
+   * @param int $filter_id
+   *   A single entity id, or 0.
+   * @param string $filter_langcode
+   *   The status filter's language, or '' for any language.
+   * @param string $filter_status
+   *   The status filter, or ''.
+   * @param array<string, list<string>> $drafts
+   *   See ::draftIdsByLangcode().
+   * @param array<string, array{current: list<string>, outdated: list<string>}> $synced
+   *   See ::syncIdsByLangcode().
+   */
+  private function contentQuery(string $entity_type_id, array $bundles, string $search, int $filter_id, string $filter_langcode, string $filter_status, array $drafts, array $synced): ?QueryInterface {
+    $bundles = \array_values(\array_filter(
+      $bundles,
+      fn (string $bundle): bool => !$this->setupForBundle($entity_type_id, $bundle)['blocked'],
+    ));
+    if ($bundles === []) {
+      return NULL;
+    }
+    $storage = $this->entityTypeManager->getStorage($entity_type_id);
+    $entity_type = $storage->getEntityType();
+    $query = $storage->getQuery()->accessCheck(TRUE);
+    $this->addPublishedCondition($query, $entity_type);
+    if ($bundle_key = $entity_type->getKey('bundle')) {
+      $query->condition($bundle_key, $bundles, 'IN');
+    }
+    if ($entity_type_id !== Page::ENTITY_TYPE_ID) {
+      $trees = [];
+      foreach ($bundles as $bundle) {
+        \array_push($trees, ...TranslatableFieldGlue::treeFields($this->entityFieldManager->getFieldDefinitions($entity_type_id, $bundle)));
+      }
+      $has_tree = $query->orConditionGroup();
+      foreach (\array_unique($trees) as $tree) {
+        $has_tree->exists($tree . '.component_id');
+      }
+      $query->condition($has_tree);
+    }
+    if ($filter_id > 0) {
+      $query->condition((string) $entity_type->getKey('id'), $filter_id);
+    }
+    if ($search !== '') {
+      if (!$label_key = $entity_type->getKey('label')) {
+        return NULL;
+      }
+      // Any translation's label matches, like core's content overview.
+      $query->condition($label_key, $search, 'CONTAINS');
+    }
+    if ($filter_status === '') {
+      return $query;
+    }
+    // Any language: an entity matches when one of its languages has the
+    // status. Collect the ids per language, then narrow to them.
+    $ids = [];
+    foreach ($filter_langcode !== '' ? [$filter_langcode] : \array_keys($this->languageManager->getLanguages()) as $langcode) {
+      $status_query = $this->withStatus(clone $query, $entity_type_id, $langcode, $filter_status, $drafts[$langcode] ?? [], $synced[$langcode] ?? NULL);
+      \array_push($ids, ...\array_values($status_query?->execute() ?? []));
+    }
+    if ($ids === []) {
+      return NULL;
+    }
+    return $query->condition((string) $entity_type->getKey('id'), \array_unique($ids), 'IN');
+  }
+
+  /**
+   * Leaves unpublished content out unless the user can view it.
+   *
+   * Query access does not cover this: pages have no query access, and nodes
+   * only get it from a node grants module. The permissions mirror the view
+   * access of pages and nodes.
+   */
+  private function addPublishedCondition(QueryInterface $query, EntityTypeInterface $entity_type): void {
+    $published_key = $entity_type->getKey('published');
+    if (!$published_key || !$entity_type->entityClassImplements(EntityPublishedInterface::class)) {
+      return;
+    }
+    $is_node = $entity_type->id() === 'node';
+    if ($is_node && $this->moduleHandler->hasImplementations('node_grants')) {
+      return;
+    }
+    $permissions = match ($entity_type->id()) {
+      Page::ENTITY_TYPE_ID => [Page::CREATE_PERMISSION, Page::EDIT_PERMISSION, Page::DELETE_PERMISSION],
+      'node' => ['bypass node access', 'view any unpublished content'],
+      default => [],
+    };
+    if ($admin_permission = $entity_type->getAdminPermission()) {
+      $permissions[] = $admin_permission;
+    }
+    foreach ($permissions as $permission) {
+      if ($this->currentUser->hasPermission($permission)) {
+        return;
+      }
+    }
+    // The row shows the default translation, so that is the one that must be
+    // visible. Without a langcode, these conditions would match any
+    // translation, listing an unpublished source by its label as soon as one
+    // translation is published. Each language gets its own join, so the
+    // label search keeps matching any translation.
+    $default_key = (string) $entity_type->getKey('default_langcode');
+    $own = $is_node && $this->currentUser->isAuthenticated() && $this->currentUser->hasPermission('view own unpublished content');
+    $visible = $query->orConditionGroup();
+    foreach (\array_keys($this->languageManager->getLanguages(LanguageInterface::STATE_ALL)) as $langcode) {
+      $visible->condition($query->andConditionGroup()
+        ->condition($default_key, 1, '=', $langcode)
+        ->condition($published_key, 1, '=', $langcode));
+      if ($own) {
+        $visible->condition($query->andConditionGroup()
+          ->condition($default_key, 1, '=', $langcode)
+          ->condition((string) $entity_type->getKey('owner'), $this->currentUser->id(), '=', $langcode));
+      }
+    }
+    $query->condition($visible);
+  }
+
+  /**
+   * Narrows a query to entities with a status in one language.
+   *
+   * The same states as TranslationStatus::forEntity(), as query conditions
+   * pinned to that language's translation: a draft wins over outdated and up
+   * to date. For entities other than pages, a translation without a Canvas
+   * sync record is not translated, and outdated comes from that record.
+   *
+   * @param \Drupal\Core\Entity\Query\QueryInterface $query
+   *   The query to narrow.
+   * @param string $entity_type_id
+   *   Its entity type.
+   * @param string $langcode
+   *   The language.
+   * @param string $status
+   *   A TranslationStatus constant other than SOURCE.
+   * @param list<string> $draft_ids
+   *   The ids with a draft in that language.
+   * @param array{current: list<string>, outdated: list<string>}|null $synced
+   *   The ids with a Canvas sync record in that language, see
+   *   ::syncIdsByLangcode().
+   *
+   * @return \Drupal\Core\Entity\Query\QueryInterface|null
+   *   The query, or NULL when nothing can match.
+   */
+  private function withStatus(QueryInterface $query, string $entity_type_id, string $langcode, string $status, array $draft_ids, ?array $synced): ?QueryInterface {
+    $entity_type = $this->entityTypeManager->getDefinition($entity_type_id);
+    $id_key = (string) $entity_type->getKey('id');
+    if ($status === TranslationStatus::DRAFT) {
+      return $draft_ids === [] ? NULL : $query->condition($id_key, $draft_ids, 'IN');
+    }
+    if ($draft_ids !== []) {
+      $query->condition($id_key, $draft_ids, 'NOT IN');
+    }
+    if (CanvasSyncStore::applies($entity_type_id)) {
+      return self::withSyncStatus($query, $entity_type, $langcode, $status, $synced);
+    }
+    if ($status === TranslationStatus::NOT_TRANSLATED) {
+      return $query->notExists((string) $entity_type->getKey('langcode'), $langcode);
+    }
+    if ($status !== TranslationStatus::UP_TO_DATE && $status !== TranslationStatus::OUTDATED) {
+      return NULL;
+    }
+    $query->condition((string) $entity_type->getKey('default_langcode'), 0, '=', $langcode);
+    // Without content_translation's outdated flag nothing is ever outdated.
+    $outdated = $status === TranslationStatus::OUTDATED;
+    if (!isset($this->entityFieldManager->getBaseFieldDefinitions($entity_type_id)['content_translation_outdated'])) {
+      return $outdated ? NULL : $query;
+    }
+    return $query->condition('content_translation_outdated', (int) $outdated, '=', $langcode);
+  }
+
+  /**
+   * Narrows a query to a status, for an entity type in CanvasSyncStore.
+   *
+   * See ::withStatus(), which has already left out the drafts.
+   *
+   * @param \Drupal\Core\Entity\Query\QueryInterface $query
+   *   The query to narrow.
+   * @param \Drupal\Core\Entity\EntityTypeInterface $entity_type
+   *   Its entity type.
+   * @param string $langcode
+   *   The language.
+   * @param string $status
+   *   A TranslationStatus constant other than SOURCE and DRAFT.
+   * @param array{current: list<string>, outdated: list<string>}|null $synced
+   *   The ids with a Canvas sync record in that language.
+   *
+   * @return \Drupal\Core\Entity\Query\QueryInterface|null
+   *   The query, or NULL when nothing can match.
+   */
+  private static function withSyncStatus(QueryInterface $query, EntityTypeInterface $entity_type, string $langcode, string $status, ?array $synced): ?QueryInterface {
+    $id_key = (string) $entity_type->getKey('id');
+    $langcode_key = (string) $entity_type->getKey('langcode');
+    $default_key = (string) $entity_type->getKey('default_langcode');
+    $synced ??= ['current' => [], 'outdated' => []];
+    if ($status === TranslationStatus::NOT_TRANSLATED) {
+      // No translation, or a translation without a sync record.
+      $unsynced = $query->andConditionGroup()->condition($default_key, 0, '=', $langcode);
+      $all_synced = [...$synced['current'], ...$synced['outdated']];
+      if ($all_synced !== []) {
+        $unsynced->condition($id_key, $all_synced, 'NOT IN');
+      }
+      return $query->condition($query->orConditionGroup()
+        ->notExists($langcode_key, $langcode)
+        ->condition($unsynced));
+    }
+    $ids = match ($status) {
+      TranslationStatus::UP_TO_DATE => $synced['current'],
+      TranslationStatus::OUTDATED => $synced['outdated'],
+      default => [],
+    };
+    if ($ids === []) {
+      return NULL;
+    }
+    return $query
+      ->condition($default_key, 0, '=', $langcode)
+      ->condition($id_key, $ids, 'IN');
+  }
+
+  /**
+   * Adds one entity type's per-language counts to the dashboard summary.
+   *
+   * @param array<string, array{total: int, upToDate: int, outdated: int, draft: int}> $summary
+   *   The summary, keyed by langcode.
+   * @param \Drupal\Core\Entity\Query\QueryInterface $query
+   *   The type's ::contentQuery(), not yet executed.
+   * @param string $entity_type_id
+   *   The entity type.
+   * @param array<string, list<string>> $drafts
+   *   See ::draftIdsByLangcode().
+   * @param array<string, array{current: list<string>, outdated: list<string>}> $synced
+   *   See ::syncIdsByLangcode().
+   */
+  private function addContentSummary(array &$summary, QueryInterface $query, string $entity_type_id, array $drafts, array $synced): void {
+    $default_key = (string) $this->entityTypeManager->getDefinition($entity_type_id)->getKey('default_langcode');
+    $count = static fn (?QueryInterface $q): int => $q ? (int) $q->count()->execute() : 0;
+    $all = $count(clone $query);
+    foreach ($summary as $langcode => &$counts) {
+      $counts['total'] += $all - $count((clone $query)->condition($default_key, 1, '=', $langcode));
+      foreach (self::SUMMARY_STATUSES as $key => $status) {
+        $counts[$key] += $count($this->withStatus(clone $query, $entity_type_id, $langcode, $status, $drafts[$langcode] ?? [], $synced[$langcode] ?? NULL));
+      }
+    }
+  }
+
+  /**
+   * Whether translation is blocked for every bundle with a component tree.
+   */
+  private function translationBlocked(): bool {
+    foreach ($this->glue->treeBundles() as $entity_type_id => $bundles) {
+      foreach ($bundles as $bundle) {
+        if (!$this->setupForBundle($entity_type_id, $bundle)['blocked']) {
+          return FALSE;
+        }
+      }
+    }
+    return TRUE;
   }
 
   /**
@@ -324,6 +770,8 @@ final class ApiTranslateController implements ContainerInjectionInterface {
           'label' => $label,
           'sourceLangcode' => $source_langcode,
           'translations' => $translations,
+          // Only layouts the user can update are listed (see above).
+          'editable' => TRUE,
         ];
       }
     }
@@ -402,29 +850,33 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Returns the side-by-side field list for one page + target language.
    */
-  public function getTranslation(ContentEntityInterface $canvas_page, string $langcode): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function getTranslation(EntityInterface $entity, string $langcode): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    if (!$canvas_page->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
+      return $error;
+    }
+    $stored = $this->loadUnchanged($entity);
+    if (!self::canUpdateTarget($stored, $langcode)) {
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
     }
     // Blocked setup (translation not enabled at all) refuses outright; fields
     // that are individually non-translatable are normal site configuration and
     // are silently excluded from the rows below.
-    $setup = $this->currentTranslatabilitySetup();
+    $setup = $this->setupFor($entity);
     if ($setup['blocked']) {
-      return $this->translatabilitySetupError();
+      return $this->translatabilitySetupError($entity);
     }
     $excluded = $setup['fields'];
-    $stored = $this->loadUnchanged($canvas_page);
     $source = $stored->getUntranslated();
 
     // When a draft exists, its flat values map is the authoritative source of
     // target values (overlaid per row below). With no draft we read the stored
     // translation and apply source fallback. $target is the stored translation,
     // used for non-draft values.
-    $draft_values = $this->draftStore->get(self::draftKey($stored->id(), $langcode));
+    $draft_values = $this->draftStore->get(self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode));
     $target = $stored->hasTranslation($langcode) ? $stored->getTranslation($langcode) : NULL;
 
     // When the translation has drifted from the source, derive the source as it
@@ -440,9 +892,9 @@ final class ApiTranslateController implements ContainerInjectionInterface {
 
     $groups = [];
 
-    // Simple string fields → a "Page" group.
+    // Simple string fields (pages only) → a "Page" group.
     $page_rows = [];
-    foreach (self::SIMPLE_FIELDS as $field_name) {
+    foreach (self::simpleFields($source) as $field_name) {
       if (!$source->hasField($field_name) || \in_array($field_name, $excluded, TRUE)) {
         continue;
       }
@@ -481,56 +933,78 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     // when there is no draft, and the published baseline for the "what changes
     // on publish" diff when there is one, so extract them whenever a target
     // translation exists. A non-translatable components field is excluded
-    // entirely (writing it would overwrite the source's layout content).
-    $source_data = \in_array('components', $excluded, TRUE)
-      ? []
-      : $this->glue->extractTranslatableData($source->get('components'));
-    $target_data = $target && $source_data !== [] ? $this->glue->extractTranslatableData($target->get('components')) : [];
-    foreach (Element::children($source_data) as $delta) {
-      $item = $source->get('components')->get($delta);
-      \assert($item instanceof ComponentTreeItem);
-      $rows = [];
-      $target_subtree = $target_data[$delta] ?? [];
-      foreach (self::flattenLeaves($source_data[$delta], []) as $found) {
-        ['path' => $path, 'leaf' => $leaf] = $found;
-        $target_leaf = NestedArray::getValue($target_subtree, $path);
-        $source_text = self::normalizeText($leaf['#text'] ?? '');
-        $stored_text = self::normalizeText($target_leaf['#text'] ?? '');
-        $key = 'components.' . $delta . '.' . \implode('.', $path);
-        $row = [
-          'key' => $key,
-          'label' => (string) ($leaf['#label'] ?? \end($path)),
-          'format' => $leaf['#format'] ?? NULL,
-          'source' => $source_text,
-          // Draft value when a draft exists; else stored value with source
-          // fallback (target == source means untranslated → show empty).
-          'target' => self::targetText($key, $draft_values, $stored_text, $source_text),
-        ];
-        if (isset($changed[$key])) {
-          $row['sourceWas'] = $changed[$key];
-        }
-        if ($draft_values !== NULL) {
-          $published = self::targetText($key, NULL, $stored_text, $source_text);
-          if ($published !== $row['target']) {
-            $row['targetWas'] = $published;
-          }
-        }
-        $rows[] = $row;
+    // entirely (writing it would overwrite the source's layout content). Each
+    // tree field (e.g. one per exposed slot) adds its groups in field order.
+    foreach ($this->glue->treeFieldNames($source) as $tree) {
+      if (\in_array($tree, $excluded, TRUE)) {
+        continue;
       }
-      if ($rows) {
-        $component = $item->getComponent();
-        $groups[] = [
-          'component' => [
-            'uuid' => $item->getUuid(),
-            'label' => (string) ($item->getLabel() ?? $component?->label() ?? $item->getComponentId()),
-          ],
-          'label' => (string) ($component?->label() ?? $item->getComponentId()),
-          'rows' => $rows,
-        ];
+      $source_data = $this->glue->extractTranslatableData($source->get($tree));
+      $target_data = $target ? $this->glue->extractTranslatableData($target->get($tree)) : [];
+      foreach (Element::children($source_data) as $delta) {
+        $item = $source->get($tree)->get($delta);
+        \assert($item instanceof ComponentTreeItem);
+        $rows = [];
+        $target_subtree = $target_data[$delta] ?? [];
+        foreach (self::flattenLeaves($source_data[$delta], []) as $found) {
+          ['path' => $path, 'leaf' => $leaf] = $found;
+          $target_leaf = NestedArray::getValue($target_subtree, $path);
+          $source_text = self::normalizeText($leaf['#text'] ?? '');
+          $stored_text = self::normalizeText($target_leaf['#text'] ?? '');
+          $key = TranslatableFieldGlue::rowKey($tree, (string) $item->getUuid(), $path);
+          $row = [
+            'key' => $key,
+            'label' => (string) ($leaf['#label'] ?? \end($path)),
+            'format' => $leaf['#format'] ?? NULL,
+            'source' => $source_text,
+            // Draft value when a draft exists; else stored value with source
+            // fallback (target == source means untranslated → show empty).
+            'target' => self::targetText($key, $draft_values, $stored_text, $source_text),
+          ];
+          if (isset($changed[$key])) {
+            $row['sourceWas'] = $changed[$key];
+          }
+          if ($draft_values !== NULL) {
+            $published = self::targetText($key, NULL, $stored_text, $source_text);
+            if ($published !== $row['target']) {
+              $row['targetWas'] = $published;
+            }
+          }
+          $rows[] = $row;
+        }
+        if ($rows) {
+          $component = $item->getComponent();
+          $groups[] = [
+            'component' => [
+              'uuid' => $item->getUuid(),
+              'label' => (string) ($item->getLabel() ?? $component?->label() ?? $item->getComponentId()),
+            ],
+            'label' => (string) ($component?->label() ?? $item->getComponentId()),
+            'rows' => $rows,
+          ];
+        }
       }
     }
 
-    return new JsonResponse([
+    // Outside pages, publishing never changes whether the translation is
+    // published (see ::applyDraftToTarget()), so the editor shows that state
+    // and links to core's Translate tab.
+    $published_state = [];
+    if ($stored->getEntityTypeId() !== Page::ENTITY_TYPE_ID && $stored instanceof EntityPublishedInterface) {
+      $published_state['targetPublished'] = $target !== NULL
+        ? $this->contentTranslationManager->getTranslationMetadata($target)->isPublished()
+        : NULL;
+      if ($stored->hasLinkTemplate('drupal:content-translation-overview')) {
+        $url = $stored->toUrl('drupal:content-translation-overview');
+        if ($url->access()) {
+          $published_state['coreTranslateUrl'] = $url->toString();
+        }
+      }
+    }
+
+    return new JsonResponse($published_state + [
+      'kind' => 'content',
+      'type' => $stored->getEntityTypeId(),
       'id' => (int) $stored->id(),
       'label' => (string) $stored->label(),
       'sourceLangcode' => $source->language()->getId(),
@@ -538,7 +1012,7 @@ final class ApiTranslateController implements ContainerInjectionInterface {
       'languages' => $this->languages(),
       'status' => $status,
       // Whether the pending draft has been approved (review pipeline step).
-      'approved' => $draft_values !== NULL && $this->approvalStore->isApproved(self::draftKey($stored->id(), $langcode)),
+      'approved' => $draft_values !== NULL && $this->approvalStore->isApproved(self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode)),
       // A fingerprint of the source's translatable strings, so the editor can
       // detect a concurrent source edit on its next autosave (see
       // ::saveDraft()).
@@ -551,18 +1025,22 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Saves target values as a langcode-keyed auto-save draft.
    */
-  public function saveDraft(ContentEntityInterface $canvas_page, string $langcode, Request $request): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function saveDraft(EntityInterface $entity, string $langcode, Request $request): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    $setup = $this->currentTranslatabilitySetup();
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
+      return $error;
+    }
+    $setup = $this->setupFor($entity);
     if ($setup['blocked']) {
-      return $this->translatabilitySetupError();
+      return $this->translatabilitySetupError($entity);
     }
     $body = \json_decode($request->getContent(), TRUE);
     $values = \is_array($body['values'] ?? NULL) ? $body['values'] : [];
 
-    $stored = $this->loadUnchanged($canvas_page);
+    $stored = $this->loadUnchanged($entity);
     // Access is checked against the target translation (seeded from source when
     // it does not yet exist). We do NOT persist this entity — only the values
     // map.
@@ -570,7 +1048,7 @@ final class ApiTranslateController implements ContainerInjectionInterface {
       ? $stored->getTranslation($langcode)
       : $stored->addTranslation($langcode, $stored->toArray());
     if (!$translation->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
     }
 
     // Persist the translator's target text in this module's own draft store.
@@ -581,14 +1059,15 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     // read and publish time (see ::getTranslation() and
     // ::applyDraftToTarget()).
     $excluded = $setup['fields'];
+    $simple = \array_diff(self::simpleFields($stored), $excluded);
+    $trees = \array_diff($this->glue->treeFieldNames($stored), $excluded);
     $values = \array_filter(
       $values,
       static fn($v, $k): bool => \is_string($v)
-        && ((\in_array($k, self::SIMPLE_FIELDS, TRUE) && !\in_array($k, $excluded, TRUE))
-          || (!\in_array('components', $excluded, TRUE) && \str_starts_with((string) $k, 'components.'))),
+        && (\in_array($k, $simple, TRUE) || \in_array(\strstr((string) $k, '.', TRUE), $trees, TRUE)),
       \ARRAY_FILTER_USE_BOTH,
     );
-    $key = self::draftKey($stored->id(), $langcode);
+    $key = self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode);
     // A rich-text row in a format the user may not use stays as it is, as in
     // core's own forms.
     $source = $stored->getUntranslated();
@@ -614,7 +1093,7 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     return new JsonResponse([
       'savedKey' => $key,
       'dataHash' => \hash('xxh64', (string) \json_encode($values)),
-      'entityType' => Page::ENTITY_TYPE_ID,
+      'entityType' => $stored->getEntityTypeId(),
       'entityId' => (int) $stored->id(),
       'status' => $this->singleStatus($stored, $langcode),
       'sourceChanged' => $base !== NULL && $base !== $source_hash,
@@ -625,18 +1104,22 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Discards the draft for one page + target language.
    */
-  public function discardDraft(ContentEntityInterface $canvas_page, string $langcode): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function discardDraft(EntityInterface $entity, string $langcode): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    $stored = $this->loadUnchanged($canvas_page);
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
+      return $error;
+    }
+    $stored = $this->loadUnchanged($entity);
     $probe = $stored->hasTranslation($langcode)
       ? $stored->getTranslation($langcode)
       : $stored->addTranslation($langcode, $stored->toArray());
     if (!$probe->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
     }
-    $key = self::draftKey($stored->id(), $langcode);
+    $key = self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode);
     if (!$this->draftStore->has($key)) {
       return new JsonResponse(['error' => 'No draft to discard.'], Response::HTTP_NOT_FOUND);
     }
@@ -653,15 +1136,19 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * discarded, or is published, so an approval always refers to the exact draft
    * that was reviewed.
    */
-  public function approve(ContentEntityInterface $canvas_page, string $langcode): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function approve(EntityInterface $entity, string $langcode): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    $stored = $this->loadUnchanged($canvas_page);
-    if (!$canvas_page->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
+      return $error;
     }
-    $key = self::draftKey($stored->id(), $langcode);
+    $stored = $this->loadUnchanged($entity);
+    if (!self::canUpdateTarget($stored, $langcode)) {
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
+    }
+    $key = self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode);
     if (!$this->draftStore->has($key)) {
       return new JsonResponse(['error' => 'There is no draft to approve.'], Response::HTTP_BAD_REQUEST);
     }
@@ -672,15 +1159,19 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Withdraws approval for a pending draft (no-op when not approved).
    */
-  public function unapprove(ContentEntityInterface $canvas_page, string $langcode): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function unapprove(EntityInterface $entity, string $langcode): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    $stored = $this->loadUnchanged($canvas_page);
-    if (!$canvas_page->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
+      return $error;
     }
-    $this->approvalStore->clear(self::draftKey($stored->id(), $langcode));
+    $stored = $this->loadUnchanged($entity);
+    if (!self::canUpdateTarget($stored, $langcode)) {
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
+    }
+    $this->approvalStore->clear(self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode));
     return new JsonResponse(['approved' => FALSE, 'status' => $this->singleStatus($stored, $langcode)]);
   }
 
@@ -721,17 +1212,21 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    *   is new, and (b) allows publishing a single language. Then these methods
    *   collapse into a call to Canvas's publisher. Net here: ~−150 lines.
    */
-  public function publish(ContentEntityInterface $canvas_page, string $langcode): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function publish(EntityInterface $entity, string $langcode): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    if (($error = $this->translatabilitySetupError()) !== NULL) {
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
       return $error;
     }
-    $stored = $this->loadUnchanged($canvas_page);
+    if (($error = $this->translatabilitySetupError($entity)) !== NULL) {
+      return $error;
+    }
+    $stored = $this->loadUnchanged($entity);
     $target = self::resolveTarget($stored, $langcode);
     if (!$target->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
     }
     if (!$this->applyDraftToTarget($stored, $target)) {
       return new JsonResponse(['error' => 'No draft to publish.'], Response::HTTP_NOT_FOUND);
@@ -751,14 +1246,16 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     $transaction = $this->database->startTransaction();
     try {
       $stored->save();
+      $transaction->commitOrRelease();
     }
     catch (\Exception $e) {
       $transaction->rollBack();
       return new JsonResponse(['error' => 'The translation could not be published.', 'details' => [$e->getMessage()]], Response::HTTP_INTERNAL_SERVER_ERROR);
     }
-    $key = self::draftKey($stored->id(), $langcode);
+    $key = self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode);
     $this->draftStore->delete($key);
     $this->approvalStore->clear($key);
+    $this->markInSync($stored, $langcode);
 
     return new JsonResponse(['status' => $this->singleStatus($stored, $langcode)]);
   }
@@ -771,19 +1268,29 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * apply; we only flip content_translation_outdated to FALSE and cut a new
    * default revision. That revision becomes the next ::baselineSource() anchor,
    * so a later source edit measures "what changed" from now, not from the last
-   * content publish.
+   * content publish. Outside pages only the Canvas sync record is updated.
    */
-  public function markReviewed(ContentEntityInterface $canvas_page, string $langcode): JsonResponse {
-    if (($error = $this->validateLangcode($langcode, $canvas_page)) !== NULL) {
+  public function markReviewed(EntityInterface $entity, string $langcode): JsonResponse {
+    if (($error = $this->unsupportedError($entity)) !== NULL) {
       return $error;
     }
-    $stored = $this->loadUnchanged($canvas_page);
+    \assert($entity instanceof ContentEntityInterface);
+    if (($error = $this->validateLangcode($langcode, $entity)) !== NULL) {
+      return $error;
+    }
+    $stored = $this->loadUnchanged($entity);
     if (!$stored->hasTranslation($langcode)) {
       return new JsonResponse(['error' => 'There is no translation to mark as reviewed.'], Response::HTTP_NOT_FOUND);
     }
     $target = $stored->getTranslation($langcode);
     if (!$target->access('update')) {
-      return new JsonResponse(['error' => 'You do not have permission to translate this page.'], Response::HTTP_FORBIDDEN);
+      return new JsonResponse(['error' => 'You do not have permission to translate this content.'], Response::HTTP_FORBIDDEN);
+    }
+    // Outside pages only the sync record changes: core's flag stays the
+    // editor's reminder about the other fields, and nothing is saved.
+    if (CanvasSyncStore::applies($stored->getEntityTypeId())) {
+      $this->markInSync($stored, $langcode);
+      return new JsonResponse(['status' => $this->singleStatus($stored, $langcode)]);
     }
     // Nothing to clear (e.g. translatability not enabled) — report current
     // state.
@@ -804,6 +1311,7 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     $transaction = $this->database->startTransaction();
     try {
       $stored->save();
+      $transaction->commitOrRelease();
     }
     catch (\Exception $e) {
       $transaction->rollBack();
@@ -822,7 +1330,8 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * a single new revision. Reuses the same source-safe per-language logic as
    * ::publish().
    *
-   * Body: `{ "items": [ { "id": <page id>, "langcode": "<lc>" }, ... ] }`.
+   * Body: `{ "items": [ { "type": "<entity type>", "id": <id>, "langcode":
+   * "<lc>" }, ... ] }`; `type` defaults to canvas_page.
    *
    * @see \Drupal\canvas\Controller\ApiAutoSaveController::post()
    */
@@ -830,69 +1339,83 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     $body = \json_decode($request->getContent(), TRUE);
     $items = \is_array($body['items'] ?? NULL) ? $body['items'] : [];
 
-    // Group requested langcodes by page id (deduplicated).
-    $by_page = [];
+    // Group requested langcodes by entity (deduplicated).
+    $by_entity = [];
     foreach ($items as $item) {
+      $type = (string) ($item['type'] ?? Page::ENTITY_TYPE_ID);
       $id = (int) ($item['id'] ?? 0);
       $langcode = (string) ($item['langcode'] ?? '');
       if ($id > 0 && $langcode !== '') {
-        $by_page[$id][$langcode] = TRUE;
+        $by_entity["$type:$id"]['type'] = $type;
+        $by_entity["$type:$id"]['id'] = $id;
+        $by_entity["$type:$id"]['langcodes'][$langcode] = TRUE;
       }
     }
-    if ($by_page === []) {
+    if ($by_entity === []) {
       return new JsonResponse(['error' => 'No items to publish.'], Response::HTTP_BAD_REQUEST);
     }
-    if (($error = $this->translatabilitySetupError()) !== NULL) {
-      return $error;
-    }
 
-    $storage = $this->entityTypeManager->getStorage(Page::ENTITY_TYPE_ID);
+    $tree_types = $this->glue->treeBundles();
     $known_languages = $this->languageManager->getLanguages();
-    // Prepared, validated pages keyed by id: ['stored' => Page, 'targets' =>
-    // [lc => target]].
+    // Prepared, validated entities keyed by "type:id": ['stored' => entity,
+    // 'targets' => [lc => target]].
     $prepared = [];
     $errors = [];
-    foreach ($by_page as $id => $langcodes) {
-      $stored = $storage->loadUnchanged($id);
-      if (!$stored instanceof Page) {
+    foreach ($by_entity as $entity_key => ['type' => $type, 'id' => $id, 'langcodes' => $langcodes]) {
+      $stored = isset($tree_types[$type]) ? $this->entityTypeManager->getStorage($type)->loadUnchanged($id) : NULL;
+      if (!$stored instanceof ContentEntityInterface || $this->glue->treeFieldNames($stored) === []) {
         foreach (\array_keys($langcodes) as $langcode) {
-          $errors[] = ['id' => $id, 'langcode' => $langcode, 'detail' => 'Page not found.'];
+          $errors[] = ['type' => $type, 'id' => $id, 'langcode' => $langcode, 'detail' => 'Not found.'];
         }
         continue;
+      }
+      // Translation not enabled at all: refuse the whole batch.
+      if (($error = $this->translatabilitySetupError($stored)) !== NULL) {
+        return $error;
       }
       $source_langcode = $stored->getUntranslated()->language()->getId();
       $targets = [];
       foreach (\array_keys($langcodes) as $langcode) {
         if (!\array_key_exists($langcode, $known_languages) || $langcode === $source_langcode) {
-          $errors[] = ['id' => $id, 'langcode' => $langcode, 'detail' => 'Cannot publish this language.'];
+          $errors[] = [
+            'type' => $type,
+            'id' => $id,
+            'langcode' => $langcode,
+            'detail' => 'Cannot publish this language.',
+          ];
           continue;
         }
         $target = self::resolveTarget($stored, $langcode);
         if (!$target->access('update')) {
           $errors[] = [
+            'type' => $type,
             'id' => $id,
             'langcode' => $langcode,
-            'detail' => 'You do not have permission to translate this page.',
+            'detail' => 'You do not have permission to translate this content.',
           ];
           continue;
         }
         if (!$this->applyDraftToTarget($stored, $target)) {
-          $errors[] = ['id' => $id, 'langcode' => $langcode, 'detail' => 'No draft to publish.'];
+          $errors[] = ['type' => $type, 'id' => $id, 'langcode' => $langcode, 'detail' => 'No draft to publish.'];
           continue;
         }
         $targets[$langcode] = $target;
       }
       if ($targets !== []) {
         $this->prepareNewRevision($stored);
-        $prepared[$id] = ['stored' => $stored, 'targets' => $targets];
+        $prepared[$entity_key] = ['stored' => $stored, 'targets' => $targets];
       }
     }
 
     // Validate every prepared page before saving any (all-or-nothing).
-    foreach ($prepared as $id => ['stored' => $stored]) {
+    foreach ($prepared as ['stored' => $stored]) {
       $violations = $stored->validate();
       foreach ($violations as $violation) {
-        $errors[] = ['id' => $id, 'detail' => (string) $violation->getMessage()];
+        $errors[] = [
+          'type' => $stored->getEntityTypeId(),
+          'id' => (int) $stored->id(),
+          'detail' => (string) $violation->getMessage(),
+        ];
       }
     }
     if ($errors !== []) {
@@ -905,6 +1428,7 @@ final class ApiTranslateController implements ContainerInjectionInterface {
       foreach ($prepared as ['stored' => $stored]) {
         $stored->save();
       }
+      $transaction->commitOrRelease();
     }
     catch (\Exception $e) {
       $transaction->rollBack();
@@ -915,18 +1439,24 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     }
 
     // Clear the published drafts only after a successful save.
-    foreach ($prepared as $id => ['targets' => $targets]) {
+    foreach ($prepared as ['stored' => $stored, 'targets' => $targets]) {
       foreach (\array_keys($targets) as $langcode) {
-        $batch_key = self::draftKey($id, $langcode);
+        $batch_key = self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode);
         $this->draftStore->delete($batch_key);
         $this->approvalStore->clear($batch_key);
+        $this->markInSync($stored, $langcode);
       }
     }
 
     $results = [];
-    foreach ($prepared as $id => ['stored' => $stored, 'targets' => $targets]) {
+    foreach ($prepared as ['stored' => $stored, 'targets' => $targets]) {
       foreach (\array_keys($targets) as $langcode) {
-        $results[] = ['id' => $id, 'langcode' => $langcode, 'status' => $this->singleStatus($stored, $langcode)];
+        $results[] = [
+          'type' => $stored->getEntityTypeId(),
+          'id' => (int) $stored->id(),
+          'langcode' => $langcode,
+          'status' => $this->singleStatus($stored, $langcode),
+        ];
       }
     }
     return new JsonResponse(['published' => \count($results), 'items' => $results]);
@@ -938,10 +1468,24 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * A new translation is seeded from the source so untranslated props keep
    * their source value (the no-data-loss invariant).
    */
-  private static function resolveTarget(Page $stored, string $langcode): ContentEntityInterface {
+  private static function resolveTarget(ContentEntityInterface $stored, string $langcode): ContentEntityInterface {
     return $stored->hasTranslation($langcode)
       ? $stored->getTranslation($langcode)
       : $stored->addTranslation($langcode, $stored->toArray());
+  }
+
+  /**
+   * Whether the current user may update one translation of an entity.
+   *
+   * Update access can differ per translation (a node's author is per
+   * translation, and node grants are per language), so this checks the
+   * target, not the source or the negotiated translation. A missing
+   * translation is checked as ::resolveTarget() would seed it, on a copy, so
+   * $entity does not gain a translation.
+   */
+  public static function canUpdateTarget(ContentEntityInterface $entity, string $langcode): bool {
+    $entity = $entity->getUntranslated();
+    return self::resolveTarget($entity->hasTranslation($langcode) ? $entity : clone $entity, $langcode)->access('update');
   }
 
   /**
@@ -967,8 +1511,8 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * @return bool
    *   TRUE if a draft was applied; FALSE if there is no draft to publish.
    */
-  private function applyDraftToTarget(Page $stored, ContentEntityInterface $target): bool {
-    $values = $this->draftStore->get(self::draftKey($stored->id(), $target->language()->getId()));
+  private function applyDraftToTarget(ContentEntityInterface $stored, ContentEntityInterface $target): bool {
+    $values = $this->draftStore->get(self::draftKey($stored->getEntityTypeId(), $stored->id(), $target->language()->getId()));
     if ($values === NULL) {
       return FALSE;
     }
@@ -976,22 +1520,35 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     // source language, so the write would overwrite the original page. Such
     // fields are excluded from the editor and stripped from drafts upstream;
     // this is the last line of defense at the write site.
-    foreach (self::SIMPLE_FIELDS as $field_name) {
+    foreach (self::simpleFields($target) as $field_name) {
       if (($values[$field_name] ?? '') !== ''
         && $target->hasField($field_name)
         && $target->getFieldDefinition($field_name)->isTranslatable()) {
         $target->set($field_name, $values[$field_name]);
       }
     }
-    if ($target->get('components')->getFieldDefinition()->isTranslatable()) {
-      $this->glue->applyValuesToComponents($values, $target->get('components'));
+    foreach ($this->glue->treeFieldNames($target) as $tree) {
+      if ($target->get($tree)->getFieldDefinition()->isTranslatable()) {
+        $this->glue->applyValuesToComponents($values, $target->get($tree));
+      }
     }
 
-    if ($target instanceof EntityPublishedInterface) {
-      $target->setPublished();
+    // A page translation goes live on publish. Any other entity's translation
+    // keeps the published state its editor set through core. A new one starts
+    // unpublished: its title and other fields are still the source's until the
+    // editor translates them through core.
+    if ($target->getEntityTypeId() === Page::ENTITY_TYPE_ID) {
+      if ($target instanceof EntityPublishedInterface) {
+        $target->setPublished();
+      }
     }
-    // The translation is now in sync with the source.
-    if ($target->hasField('content_translation_outdated')) {
+    elseif ($target->isNewTranslation()) {
+      $this->contentTranslationManager->getTranslationMetadata($target)->setPublished(FALSE);
+    }
+    // A page translation is now in sync with the source. Elsewhere core's flag
+    // also covers fields translated through core, so it is left alone; the
+    // Canvas sync record is updated after the save (see ::markInSync()).
+    if (!CanvasSyncStore::applies($target->getEntityTypeId()) && $target->hasField('content_translation_outdated')) {
       $target->set('content_translation_outdated', FALSE);
     }
     if ($target->hasField('content_translation_source')) {
@@ -1008,9 +1565,23 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   }
 
   /**
+   * Records that a translation's Canvas strings match the saved source.
+   *
+   * No-op for pages, which use core's outdated flag.
+   */
+  private function markInSync(ContentEntityInterface $stored, string $langcode): void {
+    if (CanvasSyncStore::applies($stored->getEntityTypeId())) {
+      $this->syncStore->markInSync(
+        self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode),
+        $this->stringsByKey($stored->getUntranslated()),
+      );
+    }
+  }
+
+  /**
    * Flags the stored page for a new default revision attributed to the user.
    */
-  private function prepareNewRevision(Page $stored): void {
+  private function prepareNewRevision(ContentEntityInterface $stored): void {
     $stored->setNewRevision(TRUE);
     $stored->isDefaultRevision(TRUE);
     if ($revision_user = $stored->getEntityType()->getRevisionMetadataKey('revision_user')) {
@@ -1238,19 +1809,20 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   }
 
   /**
-   * Loads a fresh, unchanged copy of the page (ignores auto-save state).
+   * Loads a fresh, unchanged copy of the entity (ignores auto-save state).
    */
-  private function loadUnchanged(ContentEntityInterface $canvas_page): Page {
-    $entity = $this->entityTypeManager->getStorage(Page::ENTITY_TYPE_ID)->loadUnchanged($canvas_page->id());
-    \assert($entity instanceof Page);
-    return $entity;
+  private function loadUnchanged(ContentEntityInterface $entity): ContentEntityInterface {
+    $stored = $this->entityTypeManager->getStorage($entity->getEntityTypeId())->loadUnchanged($entity->id());
+    \assert($stored instanceof ContentEntityInterface);
+    return $stored;
   }
 
   /**
    * The source as it was when a translation was last published.
    *
-   * Publishing a translation writes content_translation_outdated = FALSE on the
-   * target (see ::applyDraftToTarget()); a later source edit writes TRUE (see
+   * Pages only (see ::changedSourceStrings()). Publishing a translation writes
+   * content_translation_outdated = FALSE on the target (see
+   * ::applyDraftToTarget()); a later source edit writes TRUE (see
    * OutdatedFlagHooks). content_translation_outdated is revisionable, so the
    * most recent revision whose target translation has it FALSE holds the source
    * exactly as the translator last saw it. Diffing that against the current
@@ -1262,16 +1834,16 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * non-translatable columns — so that flag no longer isolates the last
    * publish.)
    *
-   * @return \Drupal\canvas\Entity\Page|null
+   * @return \Drupal\Core\Entity\ContentEntityInterface|null
    *   The default (source) translation of that revision, or NULL if the
    *   translation has never been published (no in-sync revision).
    */
-  private function baselineSource(Page $stored, string $langcode): ?Page {
-    $storage = $this->entityTypeManager->getStorage(Page::ENTITY_TYPE_ID);
+  private function baselineSource(ContentEntityInterface $stored, string $langcode): ?ContentEntityInterface {
     $type = $stored->getEntityType();
-    // ponytail: walks revisions newest-first until the last published (in-sync)
-    // one — normally the 1st or 2nd. Add a langcode + outdated query condition
-    // if a page ever accumulates thousands of revisions.
+    if (!$type->isRevisionable()) {
+      return NULL;
+    }
+    $storage = $this->entityTypeManager->getStorage($stored->getEntityTypeId());
     $revision_ids = $storage->getQuery()
       ->allRevisions()
       ->condition($type->getKey('id'), $stored->id())
@@ -1280,14 +1852,12 @@ final class ApiTranslateController implements ContainerInjectionInterface {
       ->execute();
     foreach (\array_keys($revision_ids) as $revision_id) {
       $revision = $storage->loadRevision($revision_id);
-      if (!$revision instanceof Page || !$revision->hasTranslation($langcode)) {
+      if (!$revision instanceof ContentEntityInterface || !$revision->hasTranslation($langcode)) {
         continue;
       }
       $translation = $revision->getTranslation($langcode);
       if ($translation->hasField('content_translation_outdated') && !$translation->get('content_translation_outdated')->value) {
-        $untranslated = $revision->getUntranslated();
-        \assert($untranslated instanceof Page);
-        return $untranslated;
+        return $revision->getUntranslated();
       }
     }
     return NULL;
@@ -1305,12 +1875,22 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    *   Keyed by the editor's dotted row key; the value is the prior source text.
    *   Only keys whose source actually changed are present.
    */
-  private function changedSourceStrings(Page $stored, string $langcode): array {
-    $baseline = $this->baselineSource($stored, $langcode);
-    if ($baseline === NULL) {
-      return [];
+  private function changedSourceStrings(ContentEntityInterface $stored, string $langcode): array {
+    if (CanvasSyncStore::applies($stored->getEntityTypeId())) {
+      // Outside pages, the sync record holds the source strings of the last
+      // publish or "mark as reviewed".
+      $prev = $this->syncStore->get(self::draftKey($stored->getEntityTypeId(), $stored->id(), $langcode))['source'] ?? NULL;
+      if ($prev === NULL) {
+        return [];
+      }
     }
-    $prev = $this->stringsByKey($baseline);
+    else {
+      $baseline = $this->baselineSource($stored, $langcode);
+      if ($baseline === NULL) {
+        return [];
+      }
+      $prev = $this->stringsByKey($baseline);
+    }
     $now = $this->stringsByKey($stored->getUntranslated());
     return \array_filter($prev, static fn($v, $k): bool => ($now[$k] ?? '') !== $v, \ARRAY_FILTER_USE_BOTH);
   }
@@ -1318,8 +1898,8 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Recomputes status for a single language (post-save / post-discard).
    */
-  private function singleStatus(Page $page, string $langcode): string {
-    $fresh = $this->loadUnchanged($page);
+  private function singleStatus(ContentEntityInterface $entity, string $langcode): string {
+    $fresh = $this->loadUnchanged($entity);
     return $this->translationStatus->forEntity($fresh, $this->translationStatus->loadDraftKeys())[$langcode]['status'];
   }
 
@@ -1358,11 +1938,11 @@ final class ApiTranslateController implements ContainerInjectionInterface {
   /**
    * Rejects the source langcode and unknown languages.
    */
-  private function validateLangcode(string $langcode, ContentEntityInterface $canvas_page): ?JsonResponse {
+  private function validateLangcode(string $langcode, ContentEntityInterface $entity): ?JsonResponse {
     if (!\array_key_exists($langcode, $this->languageManager->getLanguages())) {
       return new JsonResponse(['error' => 'Unknown language.'], Response::HTTP_BAD_REQUEST);
     }
-    if ($langcode === $canvas_page->getUntranslated()->language()->getId()) {
+    if ($langcode === $entity->getUntranslated()->language()->getId()) {
       return new JsonResponse(['error' => 'Cannot translate the source language. Edit the page in the Canvas editor instead.'], Response::HTTP_BAD_REQUEST);
     }
     return NULL;
@@ -1372,13 +1952,9 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    * Adds a completeness `percent` to each per-language status entry.
    *
    * The percentage is filled target strings divided by source strings.
-   *
-   * Ponytail: extracts translatable strings per page and per existing
-   * translation on every dashboard load. Fine for the page counts Canvas sites
-   * have today; memoize per revision if a site grows to thousands of pages.
    */
-  private function addPercentages(Page $page, array &$translations): void {
-    $source = $page->getUntranslated();
+  private function addPercentages(ContentEntityInterface $entity, array &$translations): void {
+    $source = $entity->getUntranslated();
     // Only strings that actually have source content count toward completeness;
     // an empty source field has nothing to translate.
     $source_strings = \array_filter($this->stringsByKey($source), static fn(string $v): bool => $v !== '');
@@ -1388,11 +1964,11 @@ final class ApiTranslateController implements ContainerInjectionInterface {
       if ($langcode === $source_langcode) {
         $state['percent'] = 100;
       }
-      elseif (!$page->hasTranslation($langcode)) {
+      elseif (!$entity->hasTranslation($langcode)) {
         $state['percent'] = 0;
       }
       else {
-        $target_strings = $this->stringsByKey($page->getTranslation($langcode));
+        $target_strings = $this->stringsByKey($entity->getTranslation($langcode));
         $filled = 0;
         foreach ($source_strings as $key => $source_value) {
           $target_value = $target_strings[$key] ?? '';
@@ -1413,16 +1989,11 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    *
    * The count of source strings changed since the last publish, non-NULL only
    * for outdated languages.
-   *
-   * Ponytail: runs the ::baselineSource() revision-walk per OUTDATED cell on
-   * dashboard load. Bounded because it skips in-sync/untranslated cells (the
-   * majority) and the walk stops at the first in-sync revision. Memoize per
-   * (revision id, langcode) if a site ever accrues many outdated cells.
    */
-  private function addChangedCounts(Page $page, array &$translations): void {
+  private function addChangedCounts(ContentEntityInterface $entity, array &$translations): void {
     foreach ($translations as $langcode => &$state) {
       $state['changedStrings'] = ($state['status'] ?? NULL) === TranslationStatus::OUTDATED
-        ? \count($this->changedSourceStrings($page, $langcode))
+        ? \count($this->changedSourceStrings($entity, $langcode))
         : NULL;
     }
   }
@@ -1442,19 +2013,22 @@ final class ApiTranslateController implements ContainerInjectionInterface {
     // (editor rows, drafts, publish), so keep them out of the denominator
     // too — completeness, the source hash, and outdated diffs all key off
     // this map and must match what the editor actually offers.
-    foreach (self::SIMPLE_FIELDS as $field_name) {
+    foreach (self::simpleFields($entity) as $field_name) {
       if ($entity->hasField($field_name) && $entity->getFieldDefinition($field_name)->isTranslatable()) {
         $strings[$field_name] = self::normalizeText($entity->get($field_name)->value ?? '');
       }
     }
-    if (!$entity->get('components')->getFieldDefinition()->isTranslatable()) {
-      return $strings;
-    }
-    $data = $this->glue->extractTranslatableData($entity->get('components'));
-    foreach (Element::children($data) as $delta) {
-      foreach (self::flattenLeaves($data[$delta], []) as $found) {
-        $key = 'components.' . $delta . '.' . \implode('.', $found['path']);
-        $strings[$key] = self::normalizeText($found['leaf']['#text'] ?? '');
+    foreach ($this->glue->treeFieldNames($entity) as $tree) {
+      if (!$entity->get($tree)->getFieldDefinition()->isTranslatable()) {
+        continue;
+      }
+      $data = $this->glue->extractTranslatableData($entity->get($tree));
+      foreach (Element::children($data) as $delta) {
+        $uuid = self::itemUuid($entity, $tree, $delta);
+        foreach (self::flattenLeaves($data[$delta], []) as $found) {
+          $key = TranslatableFieldGlue::rowKey($tree, $uuid, $found['path']);
+          $strings[$key] = self::normalizeText($found['leaf']['#text'] ?? '');
+        }
       }
     }
     return $strings;
@@ -1468,13 +2042,25 @@ final class ApiTranslateController implements ContainerInjectionInterface {
    */
   private function formatsByKey(ContentEntityInterface $entity): array {
     $formats = [];
-    $data = $this->glue->extractTranslatableData($entity->get('components'));
-    foreach (Element::children($data) as $delta) {
-      foreach (self::flattenLeaves($data[$delta], []) as $found) {
-        $formats['components.' . $delta . '.' . \implode('.', $found['path'])] = $found['leaf']['#format'] ?? NULL;
+    foreach ($this->glue->treeFieldNames($entity) as $tree) {
+      $data = $this->glue->extractTranslatableData($entity->get($tree));
+      foreach (Element::children($data) as $delta) {
+        $uuid = self::itemUuid($entity, $tree, $delta);
+        foreach (self::flattenLeaves($data[$delta], []) as $found) {
+          $formats[TranslatableFieldGlue::rowKey($tree, $uuid, $found['path'])] = $found['leaf']['#format'] ?? NULL;
+        }
       }
     }
     return $formats;
+  }
+
+  /**
+   * The UUID of one component in a tree field.
+   */
+  private static function itemUuid(ContentEntityInterface $entity, string $tree, int|string $delta): string {
+    $item = $entity->get($tree)->get((int) $delta);
+    \assert($item instanceof ComponentTreeItem);
+    return (string) $item->getUuid();
   }
 
   /**

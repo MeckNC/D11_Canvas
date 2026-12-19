@@ -20,15 +20,20 @@ review workspace.
 ### Requirement: Review and batch publish translations
 
 The system MUST provide a review workspace that lists every pending translation
-draft across all translatable pages and languages the editor can update, and
-MUST let the editor publish a selected set of those drafts in one operation. The
-batched publish MUST be all-or-nothing: if any selected draft fails validation,
-the system MUST publish none of them and leave every draft intact.
+draft, in every language, on the content entities with a component tree field
+and the config layouts the editor can view. Drafts on items the editor cannot
+update MUST be listed read-only, and MUST NOT be publishable or discardable
+there. The system MUST let the editor publish a selected set of drafts in one
+operation. Publishing the selected content drafts MUST be all-or-nothing: if any
+of them fails validation, has no stored draft, or targets a translation the
+editor cannot update, the system MUST publish none of them and leave every draft
+intact. Selected config layout drafts MUST be published after the content
+drafts, each in its own request.
 
 #### Scenario: Reviewing pending drafts
 
 - **WHEN** the editor opens the review workspace
-- **THEN** the system MUST list each page-and-language that has a pending draft
+- **THEN** the system MUST list each item and language that has a pending draft
 - **AND** items without a pending draft MUST NOT appear
 
 #### Scenario: Publishing a selected set of drafts
@@ -45,6 +50,6 @@ the system MUST publish none of them and leave every draft intact.
 
 #### Scenario: Batch publish is all-or-nothing
 
-- **WHEN** a batch includes one draft that fails validation
-- **THEN** the system MUST publish none of the drafts in that batch
+- **WHEN** a batch of content drafts includes one draft that fails validation, has no stored draft, or targets a translation the editor cannot update
+- **THEN** the system MUST publish none of the content drafts in that batch
 - **AND** every draft in the batch MUST remain unpublished and intact

@@ -21,92 +21,98 @@ canvas_translate.api.editor_assets:
     no_cache: TRUE
 
 canvas_translate.api.translation.get:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::getTranslation'
   requirements:
     _permission: 'translate canvas content'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [GET]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate.api.translation.save:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::saveDraft'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [PATCH]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate.api.translation.publish:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}/publish'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}/publish'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::publish'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [POST]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate.api.translation.mark_reviewed:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}/mark-reviewed'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}/mark-reviewed'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::markReviewed'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [POST]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate.api.translation.approve:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}/approve'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}/approve'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::approve'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [POST]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate.api.translation.unapprove:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}/unapprove'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}/unapprove'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::unapprove'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [POST]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate.api.publish_batch:
@@ -121,18 +127,19 @@ canvas_translate.api.publish_batch:
     no_cache: TRUE
 
 canvas_translate.api.translation.discard:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\ApiTranslateController::discardDraft'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [DELETE]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 # Config-entity (Content Template / Page Region / Page Variant) translation
@@ -225,15 +232,16 @@ canvas_translate.api.config_translation.discard:
 # Full-page themed preview of a page translation (draft applied). Returns HTML,
 # not JSON — the editor's preview pane iframes this so component assets load.
 canvas_translate.preview:
-  path: '/canvas-translate/preview/canvas_page/{canvas_page}/{langcode}'
+  path: '/canvas-translate/preview/{entity_type}/{entity}/{langcode}'
   defaults:
     _controller: '\Drupal\canvas_translate\Controller\PreviewController::preview'
     _title: 'Translation preview'
   requirements:
     _permission: 'translate canvas content'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE

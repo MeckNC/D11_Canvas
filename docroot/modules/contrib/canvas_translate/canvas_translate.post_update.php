@@ -8,8 +8,12 @@
 declare(strict_types=1);
 
 use Drupal\canvas\Entity\PageVariant;
+use Drupal\canvas\Plugin\Field\FieldType\ComponentTreeItem;
 use Drupal\canvas_translate\Service\PageRegionTranslationUpgrade;
+use Drupal\canvas_translate\Service\TranslatableFieldGlue;
+use Drupal\canvas_translate\Service\TranslationDraftStore;
 use Drupal\Core\Config\ConfigDirectoryNotDefinedException;
+use Drupal\Core\Entity\ContentEntityInterface;
 
 /**
  * Gives page variants the UUID the config export has for them.
@@ -38,7 +42,7 @@ function canvas_translate_post_update_0001_align_page_variant_uuids(): void {
     $exported = $sync->read($name);
     $config = $config_factory->getEditable($name);
     if (\is_array($exported) && isset($exported['uuid']) && $exported['uuid'] !== $config->get('uuid')) {
-      $config->set('uuid', $exported['uuid'])->save(TRUE);
+      $config->set('uuid', $exported['uuid'])->save();
     }
   }
   \Drupal::entityTypeManager()->getStorage(PageVariant::ENTITY_TYPE_ID)->resetCache();
@@ -49,4 +53,45 @@ function canvas_translate_post_update_0001_align_page_variant_uuids(): void {
  */
 function canvas_translate_post_update_0002_move_page_region_translations(): void {
   \Drupal::service(PageRegionTranslationUpgrade::class)->upgradeAll();
+}
+
+/**
+ * Keys content translation drafts by component UUID instead of position.
+ *
+ * A draft keyed `{field}.{delta}.…` lands on the wrong component once one is
+ * inserted before it. Each key is mapped onto the component now at that
+ * position, which is where publishing would have written it until now. A key
+ * whose position no longer exists had nothing to write onto and is dropped.
+ */
+function canvas_translate_post_update_0003_key_content_drafts_by_uuid(): void {
+  $drafts = \Drupal::service(TranslationDraftStore::class);
+  $glue = \Drupal::service(TranslatableFieldGlue::class);
+  $entity_type_manager = \Drupal::entityTypeManager();
+  foreach (\array_keys($drafts->allKeys()) as $key) {
+    $parts = \explode(':', (string) $key);
+    if (\count($parts) !== 3 || !$entity_type_manager->hasDefinition($parts[0])) {
+      continue;
+    }
+    $entity = $entity_type_manager->getStorage($parts[0])->load($parts[1]);
+    $values = $drafts->get($key);
+    if (!$entity instanceof ContentEntityInterface || $values === NULL) {
+      continue;
+    }
+    $trees = $glue->treeFieldNames($entity);
+    $upgraded = [];
+    foreach ($values as $value_key => $text) {
+      $segments = \explode('.', (string) $value_key);
+      if (\count($segments) < 2 || !\in_array($segments[0], $trees, TRUE) || !\ctype_digit($segments[1])) {
+        $upgraded[$value_key] = $text;
+        continue;
+      }
+      $item = $entity->get($segments[0])->get((int) $segments[1]);
+      if ($item instanceof ComponentTreeItem) {
+        $upgraded[TranslatableFieldGlue::rowKey($segments[0], (string) $item->getUuid(), \array_slice($segments, 2))] = $text;
+      }
+    }
+    if ($upgraded !== $values) {
+      $drafts->set($key, $upgraded);
+    }
+  }
 }

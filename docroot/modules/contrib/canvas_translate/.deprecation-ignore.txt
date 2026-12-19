@@ -1,0 +1,15 @@
+# Deprecations triggered by dependencies, not by Canvas Translate. CI appends
+# core's own ignore file to this one. Remove each entry once the dependency
+# release the tests install no longer triggers it.
+
+# Canvas.
+%system_region_list\(\) is deprecated in drupal:11\.4\.0%
+%Calling drupal_static\(\) with "Drupal\\canvas\\Entity\\CanvasPageForm_%
+# ApiAutoSaveController::post() lets its transaction go out of scope. The
+# message names no caller, so this also hides the same deprecation in this
+# module: commit explicitly with Transaction::commitOrRelease().
+%Database commit by letting a Transaction object go out of scope is deprecated in drupal:11\.5\.0%
+
+# AI, installed by the canvas_translate_ai submodule tests.
+%Using @EntityType annotation for plugin with ID ai_%
+%^ai_requirements without a \#\[LegacyRequirementsHook\] attribute%

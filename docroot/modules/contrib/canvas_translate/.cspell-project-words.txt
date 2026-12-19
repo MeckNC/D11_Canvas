@@ -1,5 +1,7 @@
 acquia
 affordances
+ddev
+discardable
 duplicative
 echoai
 greppable

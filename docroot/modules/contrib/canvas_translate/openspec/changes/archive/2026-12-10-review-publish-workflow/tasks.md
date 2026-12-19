@@ -48,8 +48,9 @@
 ## 4. Verify & archive
 
 - [x] 4.1 `npx -y @fission-ai/openspec@latest validate --specs` passes.
-- [ ] 4.2 Manual smoke on live ddev: draft on 2+ pages/languages, confirm the
-      review count, publish selected, confirm dashboard + rendered pages.
-- [ ] 4.3 After implementation lands, archive the change
+- [x] 4.2 Manual smoke on live ddev: draft on 2+ pages/languages, confirm the
+      review count, publish selected, confirm dashboard + rendered pages. Run on
+      2026-12-10, after archiving.
+- [x] 4.3 After implementation lands, archive the change
       (`/opsx:archive` / `openspec archive`) so `openspec/specs/` reflects the
       new behavior.
