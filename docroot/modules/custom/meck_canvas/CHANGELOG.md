@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.1 – Dec. 19, 2026
+
+- The AI Suggest buttons now show: the panel asks /meck-canvas/ai/status
+  (Canvas builds its own page, so page attachments never reached it).
+
 ## 0.24.0 – Dec. 19, 2026
 
 - Photos in Canvas get the same "Alternative text" choice as every Meck image

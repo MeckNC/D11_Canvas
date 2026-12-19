@@ -235,20 +235,6 @@ final class CanvasHooks {
   }
 
   /**
-   * Tells the settings panel whether to offer AI suggestions (0.24.0).
-   */
-  #[Hook('page_attachments')]
-  public function aiEditorSetting(array &$attachments): void {
-    $route = (string) \Drupal::routeMatch()->getRouteName();
-    if (!str_starts_with($route, 'canvas.')) {
-      return;
-    }
-    $attachments['#attached']['drupalSettings']['meckCanvas']['aiEditor'] = \Drupal::hasService('meck_ai_editor.assistant')
-      && \Drupal::currentUser()->hasPermission('use meck ai editor');
-    $attachments['#cache']['contexts'][] = 'user.permissions';
-  }
-
-  /**
    * How Canvas reads the Meck pickers' values.
    */
   #[Hook('field_widget_info_alter')]

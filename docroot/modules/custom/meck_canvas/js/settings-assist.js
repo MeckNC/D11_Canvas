@@ -16,6 +16,13 @@
   const SKIP = /url|_id\]|anchor|image_alt|icon|color|style|level|display|layout/;
   const altCache = new Map();
   let token = null;
+  // 0.24.1: whether this user gets AI suggestions. Canvas builds its own
+  // page, so drupalSettings from page attachments never reach it: ask.
+  let ai = false;
+  fetch('/meck-canvas/ai/status', { credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((data) => { ai = !!data.aiEditor; })
+    .catch(() => {});
 
   const csrf = async () => {
     if (!token) {
@@ -71,7 +78,7 @@
     const mode = select.value || 'media';
     if (customWrap) {
       customWrap.hidden = mode !== 'custom';
-      if (mode === 'custom' && window.drupalSettings?.meckCanvas?.aiEditor) {
+      if (mode === 'custom' && ai) {
         suggestAlt(uuid, custom, customWrap);
       }
     }
@@ -242,7 +249,7 @@
       }
       photoAlt(select);
     });
-    if (!window.drupalSettings?.meckCanvas?.aiEditor) {
+    if (!ai) {
       return;
     }
     panel.querySelectorAll(`input[type="text"][name^="${PREFIX}"][name$="[0][value]"], textarea[name^="${PREFIX}"][name$="[0][value]"]`).forEach((input) => {
