@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.4 – Dec. 18, 2026
+
+- translate-site also translates literal t('…') text in the meck_uswds theme's
+  PHP (Employment, Accessibility Support, the search page summary, No results
+  found) and meck_search.site_settings (the search page summary when set).
+
 ## 0.15.3 – Dec. 18, 2026
 
 - translate-site also translates views with a public page (such as Search

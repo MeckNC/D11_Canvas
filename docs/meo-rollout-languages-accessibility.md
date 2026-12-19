@@ -1,0 +1,59 @@
+# MEO rollout: languages and native accessibility (41 sites)
+
+Running record of the D11_Canvas work that has to be carried over to the
+MEO sites (MeckNC/D11, Acquia MEO). Everything here is in code or in the
+commands listed; nothing was changed by hand on the IDE that isn't listed.
+Update this file with each pull request in this area.
+
+## What changed, by pull request
+
+| PR | What | Where |
+|----|------|-------|
+| #11–#12 | Canvas pages and settings translatable; translate on publish | meck_canvas |
+| #13 | Language select (Dec. 18 design); only translated pages in other languages | meck_canvas, meck_uswds |
+| #14 | County languages admin page (Quick access 4 / More 18 / Inactive) | meck_canvas |
+| #15 | `translate-now --all`, `ai-setup` (OpenAI key from the secrets file) | meck_canvas |
+| #16 | `scripts/translate-es-vi.sh` (phone-friendly key prompt) | scripts |
+| #17, #19 | Translations keep links, mailto and mecknc.gov links | meck_canvas |
+| #18, #20, #21 | Language button: no background, check moves, Font Awesome language icon | meck_uswds |
+| #22 | Employment / Accessibility Support in the phone menu (`meck_banner_row`) | meck_uswds |
+| #23 | Blocks placed in Canvas (hero) translated | meck_canvas |
+| #24–#27 | Site text (menus, header, footer, views, search) translated: `translate-site`, cron | meck_canvas, meck_regions, meck_uswds |
+| #28 | Department menu home link and first breadcrumb translated | meck_uswds 1.0.176 |
+| #29 | translate-site also covers t() text in the theme's PHP and the search page summary | meck_canvas 0.15.4 |
+| branch feature/meck-accessibility | Native accessibility panel; Recite Me off unless provider is `legacy` | meck_accessibility 0.1.0, meck_reciteme 1.2.0, meck_uswds 1.0.177 |
+
+The accessibility branch is on the IDE for testing only and is not merged.
+
+## Per-site steps (after the code is deployed to MEO)
+
+Each MEO site has its own database, so these run once per site
+(`drush @<site>.<env> ...` or with `--uri`):
+
+1. `drush updb -y && drush cim -y && drush cr` (or the usual deploy hooks).
+2. Languages: enable only the ones the site will publish, e.g.
+   `drush meck-canvas:languages` / the County languages page at
+   `/admin/config/regional/county-languages`.
+3. AI key: in `/mnt/files/<group>.<env>/secrets.settings.php` (never in
+   git). `drush meck-canvas:ai-setup` connects it.
+4. Translate pages: `drush meck-canvas:translate-now --all --languages=es,vi`
+5. Translate site text: open one page per language (so the site records the
+   text it shows), then `drush meck-canvas:translate-site --languages=es,vi`.
+6. Accessibility (only once approved): `drush en meck_accessibility -y`, and
+   set `$settings['meck_accessibility_provider']` per environment.
+   Without the setting, non-IDE environments stay on Recite Me (`legacy`).
+
+## Cost and rate limits
+
+- Run ONE translation job at a time per OpenAI key; two at once caused the
+  "Request rate limit has been exceeded" errors. With 41 sites, run them one
+  after another (a loop), not in parallel.
+- First run on the Public Information IDE site (2 languages): about $2.
+  Re-runs only translate new or changed text.
+
+## Not done yet / to decide
+
+- SearchStax on the IDE is unreachable ("An error occurred while
+  searching"); needs a Dev token. Not related to translation.
+- Whether GTM-N2WXR4H also loads Recite Me on production (outside Drupal).
+- The accessibility test report (13 items) and approval before any merge.
