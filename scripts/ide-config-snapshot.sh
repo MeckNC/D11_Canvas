@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Saves the IDE's live configuration to GitHub, so the repository records
+# everything that was set up on the IDE by hand or with drush (modules turned
+# on, languages, Canvas, AI and translation settings, menus, blocks).
+#
+#   bash scripts/ide-config-snapshot.sh
+#
+# What it does:
+# 1. drush config:export into a temporary folder (the database is not
+#    changed, and config/default is NOT overwritten).
+# 2. Copies it to config/ide-snapshot/ on a new branch made from origin/main,
+#    in a separate working folder, so the IDE's own checkout and any
+#    uncommitted work are left alone.
+# 3. Adds a list of the modules turned on and the languages.
+# 4. Checks for secrets and stops without pushing if it finds one. Keys come
+#    from the secrets file as overrides, which config:export never writes.
+# 5. Commits and pushes the branch ide/config-snapshot-<date>.
+#
+# Nothing here imports config or changes the site. config/ide-snapshot/ is a
+# record to compare against; nothing reads it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo="$(pwd)"
+
+if [ "${AH_SITE_ENVIRONMENT:-}" != "ide" ]; then
+  echo "Run this in the Acquia Cloud IDE." >&2
+  exit 1
+fi
+
+stamp="$(date +%Y%m%d-%H%M)"
+branch="ide/config-snapshot-$stamp"
+export_dir="$(mktemp -d)"
+work="$(mktemp -d)/snapshot"
+trap 'rm -rf "$export_dir"; git -C "$repo" worktree remove --force "$work" >/dev/null 2>&1 || true' EXIT
+
+echo "1/5 Exporting the IDE's configuration..."
+drush config:export --destination="$export_dir" -y >/dev/null
+
+echo "2/5 Making branch $branch from origin/main..."
+git fetch -q origin main
+git worktree add -q -b "$branch" "$work" origin/main
+rm -rf "$work/config/ide-snapshot"
+mkdir -p "$work/config/ide-snapshot/config"
+cp "$export_dir"/*.yml "$work/config/ide-snapshot/config/"
+
+echo "3/5 Listing modules and languages..."
+drush pm:list --status=enabled --format=csv --fields=name,version > "$work/config/ide-snapshot/modules-enabled.csv"
+drush php:eval 'foreach (\Drupal::languageManager()->getLanguages() as $l) { print $l->getId() . "," . $l->getName() . "\n"; }' > "$work/config/ide-snapshot/languages.csv"
+drush status --fields=drupal-version,php-version,theme --format=yaml > "$work/config/ide-snapshot/status.yml"
+cat > "$work/config/ide-snapshot/README.md" <<EOF
+# IDE configuration snapshot
+
+Exported from the Acquia Cloud IDE on $(date '+%B %-d, %Y at %H:%M') by
+scripts/ide-config-snapshot.sh, from code at $(git -C "$repo" rev-parse --short HEAD)
+($(git -C "$repo" rev-parse --abbrev-ref HEAD)).
+
+A record of what was set up on the IDE, to compare with config/default and
+to carry over to MEO. Nothing reads or imports this folder.
+
+- config/: drush config:export of the IDE's active configuration
+- modules-enabled.csv: modules turned on
+- languages.csv: languages on the site
+- status.yml: Drupal and PHP versions
+EOF
+
+echo "4/5 Checking for secrets..."
+if grep -rInE "sk-[A-Za-z0-9_-]{16,}|(key_value|api_key|apikey|password|secret|token):[[:space:]]*['\"]?[A-Za-z0-9_\-]{12,}" "$work/config/ide-snapshot" > "$export_dir/hits.txt"; then
+  echo "Possible secrets found; nothing was pushed. Files and lines (values hidden):" >&2
+  cut -d: -f1,2 "$export_dir/hits.txt" >&2
+  exit 1
+fi
+
+echo "5/5 Committing and pushing..."
+git -C "$work" add config/ide-snapshot
+git -C "$work" -c user.name="Mike Taylor" -c user.email="Mike.Taylor@mecklenburgcountync.gov" \
+  commit -q -m "IDE configuration snapshot $stamp"
+git -C "$work" push -q -u origin "$branch"
+count="$(ls "$work/config/ide-snapshot/config" | wc -l | tr -d ' ')"
+echo "Done: $count config files pushed to branch $branch."

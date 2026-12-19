@@ -21,9 +21,17 @@ Update this file with each pull request in this area.
 | #24–#27 | Site text (menus, header, footer, views, search) translated: `translate-site`, cron | meck_canvas, meck_regions, meck_uswds |
 | #28 | Department menu home link and first breadcrumb translated | meck_uswds 1.0.176 |
 | #29 | translate-site also covers t() text in the theme's PHP and the search page summary | meck_canvas 0.15.4 |
-| branch feature/meck-accessibility | Native accessibility panel; Recite Me off unless provider is `legacy`; phone menu opens with Language and Accessibility buttons (icons moved out of the navy bar) | meck_accessibility 0.1.1, meck_reciteme 1.2.0, meck_uswds 1.0.178 |
+| #30 | Native accessibility panel; Recite Me off unless provider is `legacy`; phone menu opens with Language and Accessibility buttons (icons moved out of the navy bar) | meck_accessibility 0.1.1, meck_reciteme 1.2.0, meck_uswds 1.0.178 |
 
-The accessibility branch is on the IDE for testing only and is not merged.
+The accessibility work is merged (#30). Its provider switch keeps Recite Me
+everywhere except the IDE until `$settings['meck_accessibility_provider']` is
+set.
+
+The IDE's live configuration (modules, languages, Canvas, AI and translation
+settings) is recorded with `bash scripts/ide-config-snapshot.sh`, which pushes
+`config/ide-snapshot/` on its own branch for comparison with `config/default`.
+MEO deploys never run `drush cim`; modules reach MEO sites through
+`scripts/meck-modules.yml`.
 
 ## Per-site steps (after the code is deployed to MEO)
 
