@@ -4,6 +4,9 @@
 # on, languages, Canvas, AI and translation settings, menus, blocks).
 #
 #   bash scripts/ide-config-snapshot.sh
+#   bash scripts/ide-config-snapshot.sh --latest   (Dec. 19, 2026: one
+#     branch, ide/config-latest, replaced only when the configuration
+#     changed; used by scripts/ide-autosync.sh once a day)
 #
 # What it does:
 # 1. drush config:export into a temporary folder (the database is not
@@ -27,8 +30,11 @@ if [ "${AH_SITE_ENVIRONMENT:-}" != "ide" ]; then
   exit 1
 fi
 
+latest=0
+[ "${1:-}" = "--latest" ] && latest=1
 stamp="$(date +%Y%m%d-%H%M)"
 branch="ide/config-snapshot-$stamp"
+[ "$latest" = 1 ] && branch="ide/config-latest"
 export_dir="$(mktemp -d)"
 work="$(mktemp -d)/snapshot"
 trap 'rm -rf "$export_dir"; git -C "$repo" worktree remove --force "$work" >/dev/null 2>&1 || true' EXIT
@@ -38,7 +44,8 @@ drush config:export --destination="$export_dir" -y >/dev/null
 
 echo "2/5 Making branch $branch from origin/main..."
 git fetch -q origin main
-git worktree add -q -b "$branch" "$work" origin/main
+git worktree prune
+git worktree add -q -B "$branch" "$work" origin/main
 rm -rf "$work/config/ide-snapshot"
 mkdir -p "$work/config/ide-snapshot/config"
 cp "$export_dir"/*.yml "$work/config/ide-snapshot/config/"
@@ -74,8 +81,17 @@ fi
 
 echo "5/5 Committing and pushing..."
 git -C "$work" add config/ide-snapshot
+if [ "$latest" = 1 ] && git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" 2>/dev/null \
+  && git -C "$work" diff --cached --quiet "origin/$branch" -- config/ide-snapshot/config config/ide-snapshot/modules-enabled.csv config/ide-snapshot/languages.csv; then
+  echo "No configuration changes since the last snapshot; nothing pushed."
+  exit 0
+fi
 git -C "$work" -c user.name="Mike Taylor" -c user.email="Mike.Taylor@mecklenburgcountync.gov" \
   commit -q -m "IDE configuration snapshot $stamp"
-git -C "$work" push -q -u origin "$branch"
+if [ "$latest" = 1 ]; then
+  git -C "$work" push -q --force origin "$branch"
+else
+  git -C "$work" push -q -u origin "$branch"
+fi
 count="$(ls "$work/config/ide-snapshot/config" | wc -l | tr -d ' ')"
 echo "Done: $count config files pushed to branch $branch."
