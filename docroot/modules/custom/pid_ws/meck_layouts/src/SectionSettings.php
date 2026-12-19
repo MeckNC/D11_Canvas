@@ -134,6 +134,11 @@ final class SectionSettings {
   public const BLACK = '#333333';
 
   /**
+   * Black, for colors where County black is too light (2.0.53).
+   */
+  public const PURE_BLACK = '#000000';
+
+  /**
    * The region machine names of a kind.
    *
    * @return string[]
@@ -281,13 +286,22 @@ final class SectionSettings {
   }
 
   /**
-   * White or County black, whichever reaches 4.5:1 (the higher), else NULL.
+   * White or County black, whichever reaches 4.5:1 (the higher); else pure
+   * black when it does; else NULL.
+   *
+   * 2.0.53 (Mike, Dec. 19, 2026): the MeckNC Colors (Figma) pairings use
+   * black text on colors such as Light Orange #DF663D (6.1:1, AA), where
+   * County black reaches only 3.7:1. Such sections now get black text
+   * instead of no background.
    */
   public static function textOn(string $hex): ?string {
     $w = self::ratio(self::WHITE, $hex);
     $b = self::ratio(self::BLACK, $hex);
     $best = $w >= $b ? [self::WHITE, $w] : [self::BLACK, $b];
-    return $best[1] >= 4.5 ? $best[0] : NULL;
+    if ($best[1] >= 4.5) {
+      return $best[0];
+    }
+    return self::ratio(self::PURE_BLACK, $hex) >= 4.5 ? self::PURE_BLACK : NULL;
   }
 
   /**

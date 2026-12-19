@@ -87,7 +87,9 @@ final class SectionSettingsTest extends TestCase {
     $this->assertSame('#ffffff', SectionSettings::textOn('#211746'));
     $this->assertSame('#333333', SectionSettings::textOn('#f5f5fa'));
     // Mid grey: neither white (2.6:1) nor #333 (3.4:1) reaches 4.5:1.
-    $this->assertNull(SectionSettings::textOn('#808080'));
+    // 2.0.53: black where County black is too light (Light Orange, 6.1:1).
+    $this->assertSame('#000000', SectionSettings::textOn('#df663d'));
+    $this->assertSame('#000000', SectionSettings::textOn('#808080'));
   }
 
   /**
