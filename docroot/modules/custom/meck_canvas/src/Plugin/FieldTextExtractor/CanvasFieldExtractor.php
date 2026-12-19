@@ -8,7 +8,9 @@ use Drupal\ai_translate\Attribute\FieldTextExtractor;
 use Drupal\ai_translate\Plugin\FieldTextExtractor\FieldExtractorBase;
 use Drupal\canvas\Plugin\Field\FieldType\ComponentTreeItem;
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\TypedData\TraversableTypedDataInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
@@ -19,7 +21,12 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * item's text settings to the translator: plain text (headings, labels,
  * button text) and formatted text. Links, colors, icons, choices from a list
  * and anything with a pattern are left as they are, going by the component's
- * own settings schema. Blocks placed in Canvas are left as they are.
+ * own settings schema.
+ *
+ * Blocks placed in Canvas (such as the hero with search) are translated too
+ * (0.14.4): the settings their block schema marks as translatable text
+ * (types "label" and "text") are offered, at any depth; everything else in
+ * the block's settings is left as it is.
  *
  * Only used when AI Translate is turned on.
  */
@@ -66,6 +73,14 @@ final class CanvasFieldExtractor extends FieldExtractorBase {
           'value' => $text,
         ];
       }
+      foreach (static::blockTexts($item) as $path => $text) {
+        $meta[] = [
+          'delta' => $delta,
+          'parents' => [self::BLOCK_PREFIX . $path],
+          '_columns' => ['value'],
+          'value' => $text,
+        ];
+      }
     }
     return $meta;
   }
@@ -82,7 +97,18 @@ final class CanvasFieldExtractor extends FieldExtractorBase {
       }
       $inputs = $item->getInputs() ?? [];
       foreach ($props as $prop => $value) {
-        if (!is_array($value) || !isset($value['value']) || !is_string($value['value']) || !array_key_exists($prop, $inputs)) {
+        if (!is_array($value) || !isset($value['value']) || !is_string($value['value'])) {
+          continue;
+        }
+        // A block setting, by its path in the block's settings.
+        if (str_starts_with((string) $prop, self::BLOCK_PREFIX)) {
+          $parents = explode('/', substr((string) $prop, strlen(self::BLOCK_PREFIX)));
+          if (is_string(NestedArray::getValue($inputs, $parents))) {
+            NestedArray::setValue($inputs, $parents, $value['value']);
+          }
+          continue;
+        }
+        if (!array_key_exists($prop, $inputs)) {
           continue;
         }
         $inputs[$prop] = static::write($inputs[$prop], $value['value']);
@@ -123,6 +149,61 @@ final class CanvasFieldExtractor extends FieldExtractorBase {
       $props[] = $prop;
     }
     return $props;
+  }
+
+  /**
+   * Marks a block setting's path (parts joined with "/") in the text list.
+   */
+  private const BLOCK_PREFIX = 'block:';
+
+  /**
+   * A block's readable text settings: path => text.
+   *
+   * Goes by the block's settings schema (block.settings.PLUGIN_ID): a value
+   * whose type is translatable ("label", "text" and the like) is text people
+   * read; links, colors, IDs and choices are not.
+   *
+   * @return array<string, string>
+   */
+  public static function blockTexts(ComponentTreeItem $item): array {
+    $component = $item->getComponent();
+    if ($component === NULL || !str_starts_with((string) $component->id(), 'block.')) {
+      return [];
+    }
+    $plugin = substr((string) $component->id(), strlen('block.'));
+    $inputs = $item->getInputs() ?? [];
+    $typed = \Drupal::service('config.typed');
+    $name = 'block.settings.' . $plugin;
+    if (!$typed->hasConfigSchema($name)) {
+      return [];
+    }
+    try {
+      $data = $typed->createFromNameAndData($name, $inputs);
+    }
+    catch (\Throwable) {
+      return [];
+    }
+    $texts = [];
+    $walk = function ($element, array $parents) use (&$walk, &$texts): void {
+      if ($element instanceof TraversableTypedDataInterface) {
+        foreach ($element as $key => $child) {
+          $walk($child, array_merge($parents, [(string) $key]));
+        }
+        return;
+      }
+      $value = $element->getValue();
+      $definition = $element->getDataDefinition();
+      $translatable = !empty($definition['translatable']) || in_array($definition->getDataType(), ['label', 'text'], TRUE);
+      if ($parents && $translatable && is_string($value) && trim(strip_tags($value)) !== '') {
+        $texts[implode('/', $parents)] = $value;
+      }
+    };
+    $walk($data, []);
+    // The block's admin label is shown only when "Display title" is on.
+    if (empty($inputs['label_display'])) {
+      unset($texts['label']);
+    }
+    return $texts;
   }
 
   /**
