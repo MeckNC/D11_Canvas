@@ -30,6 +30,9 @@ set.
 The IDE's live configuration (modules, languages, Canvas, AI and translation
 settings) is recorded with `bash scripts/ide-config-snapshot.sh`, which pushes
 `config/ide-snapshot/` on its own branch for comparison with `config/default`.
+On the IDE, `bash scripts/ide-autosync.sh install` keeps the IDE on GitHub's
+main (pull every 5 minutes, then updb and cr) and pushes the configuration to
+`ide/config-latest` once a day when it changed.
 MEO deploys never run `drush cim`; modules reach MEO sites through
 `scripts/meck-modules.yml`.
 
