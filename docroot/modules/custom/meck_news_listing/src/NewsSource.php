@@ -387,7 +387,9 @@ class NewsSource {
       'iso' => $published?->format('Y-m-d') ?? '',
       'date_text' => $published ? $this->dateFormatter->date($published) : '',
       // 1.0.7: a story with no News Category is tagged "News Release".
-      'category' => implode(', ', (array) ($raw['categories'] ?? [])) ?: (string) new TranslatableMarkup('News Release'),
+      // 1.6.2: category names in the page's language, as site text
+      // (translated by drush meck-canvas:translate-site).
+      'category' => implode(', ', array_map([static::class, 'siteText'], (array) ($raw['categories'] ?? []))) ?: (string) new TranslatableMarkup('News Release'),
       // 1.4.0: the Summary field, as plain text (list cards).
       'summary' => ListingSearch::summary(isset($raw['summary']) ? (string) $raw['summary'] : NULL),
       'image' => is_array($image) && !empty($image['src']) ? [
@@ -398,6 +400,24 @@ class NewsSource {
       ] : NULL,
       'cache_tags' => is_array($image) ? array_values($image['tags'] ?? []) : [],
     ];
+  }
+
+  /**
+   * A category name in the page's language, as County site text.
+   *
+   * The same context as the theme's _meck_uswds_site_text(), so
+   * meck-canvas:translate-site translates it once it is seen on a page.
+   */
+  public static function siteText(mixed $text): string {
+    $text = trim((string) $text);
+    if ($text === '' || !\Drupal::moduleHandler()->moduleExists('locale')) {
+      return $text;
+    }
+    $manager = \Drupal::languageManager();
+    if (!$manager->isMultilingual() || $manager->getCurrentLanguage()->getId() === $manager->getDefaultLanguage()->getId()) {
+      return $text;
+    }
+    return (string) new TranslatableMarkup($text, [], ['context' => 'meck site text']);
   }
 
   /**

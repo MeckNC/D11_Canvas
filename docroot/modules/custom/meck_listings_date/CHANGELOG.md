@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 – Dec. 19, 2026
+
+- Dates on pages in another language use that language
+  ("Thứ Tư, 11 tháng 11", "miércoles, 11 de noviembre", with the year when it
+  is not this year). English keeps AP style. Needs PHP intl; without it,
+  English as before.
+
 ## 1.1.4 – Dec. 9, 2026
 
 - The keyword box has its right border. USWDS removes the right border of every search input
