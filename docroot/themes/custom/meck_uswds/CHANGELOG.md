@@ -14,6 +14,9 @@
   click outside closes it. Replaces the 1.0.167 list.
 - Only the languages the page is published in are listed; pages with no
   translations (listings, search) show no language select.
+- Flags for all 22 languages; Hmong and Dari, which have no single country
+  flag, get a neutral language badge. The list scrolls inside the card when
+  it is taller than the screen.
 
 ## 1.0.167 – Dec. 18, 2026
 

@@ -151,6 +151,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* 22 languages: the list scrolls inside the card, under its title. */
+  max-height: min(32rem, calc(100vh - var(--meck-lang-top, 8rem) - 6rem));
+  max-height: min(32rem, calc(100dvh - var(--meck-lang-top, 8rem) - 6rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .meck-lang-panel__link {
   display: flex;

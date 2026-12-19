@@ -29,17 +29,28 @@ require_once __DIR__ . '/includes/seal.drupal.inc';
 const MECK_USWDS_LANGUAGE_FLAGS = [
   'en' => 'us',
   'es' => 'mx',
-  'fr' => 'fr',
+  'te' => 'in',
   'vi' => 'vn',
+  'fr' => 'fr',
   'zh-hans' => 'cn',
   'zh-hant' => 'tw',
-  'hi' => 'in',
+  'ru' => 'ru',
+  'ar' => 'sa',
   'pt' => 'pt',
   'pt-pt' => 'pt',
   'pt-br' => 'pt',
-  'ar' => 'sa',
+  'ht' => 'ht',
   'ko' => 'kr',
-  'ru' => 'ru',
+  'gu' => 'in',
+  'hi' => 'in',
+  'my' => 'mm',
+  'ne' => 'np',
+  'ta' => 'in',
+  'fil' => 'ph',
+  'uk' => 'ua',
+  'de' => 'de',
+  // Hmong and Dari have no single country flag: they get a neutral
+  // language badge (images/flags/language.svg) instead.
 ];
 
 /**
@@ -2791,7 +2802,7 @@ function _meck_uswds_language_data(): array {
       'dir' => $language->getDirection(),
       'href' => $href,
       'current' => $code === $current->getId(),
-      'flag' => isset(MECK_USWDS_LANGUAGE_FLAGS[$code]) ? $flags . MECK_USWDS_LANGUAGE_FLAGS[$code] . '.svg' : '',
+      'flag' => $flags . (MECK_USWDS_LANGUAGE_FLAGS[$code] ?? 'language') . '.svg',
     ];
     $items[] = $item;
     if ($item['current']) {

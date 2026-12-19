@@ -32,6 +32,8 @@
             panel.style.top = `${Math.round(bottom - box.top + 12)}px`;
             panel.style.right = '';
           }
+          // Lets the language list scroll within the space below the card's top.
+          panel.style.setProperty('--meck-lang-top', `${Math.max(0, Math.round(panel.getBoundingClientRect().top))}px`);
         };
 
         const set = (open, button) => {

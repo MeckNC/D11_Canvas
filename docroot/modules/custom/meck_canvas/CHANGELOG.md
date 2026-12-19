@@ -6,6 +6,12 @@
   language it is not published in sends them to the page's own language
   (302). The language menu (meck_uswds 1.0.168) lists only the languages the
   page is published in, and does not show on pages with no translations.
+- Approved languages are now the County's list of 21 (in this order, after
+  English): Spanish, Telugu, Vietnamese, French, Simplified and Traditional
+  Chinese, Russian, Arabic, Portuguese, Haitian Creole, Korean, Gujarati,
+  Hindi, Burmese, Nepali, Tamil, Hmong, Filipino, Ukrainian, Dari and German.
+  Hmong (hmn) and Dari (prs) are custom languages; Dari is right to left.
+  Run `drush meck-canvas:languages --save` to add the new ones.
 
 ## 0.13.0 – Dec. 18, 2026
 

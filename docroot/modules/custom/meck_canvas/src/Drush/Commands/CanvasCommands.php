@@ -380,7 +380,7 @@ final class CanvasCommands extends DrushCommands {
     $manager = \Drupal::languageManager();
     foreach (AutoTranslate::LANGUAGES as $weight => $code) {
       if ($manager->getLanguage($code)) {
-        // Keep the order of the Language access notice, after English.
+        // Keep the approved order (the language select's), after English.
         if ($save && ($existing = \Drupal\language\Entity\ConfigurableLanguage::load($code)) && $existing->getWeight() !== $weight + 1) {
           $existing->setWeight($weight + 1)->save();
         }
@@ -392,7 +392,11 @@ final class CanvasCommands extends DrushCommands {
         $language = \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode($code);
         // Named in their own language, so visitors recognize theirs in the
         // language menu.
-        $language->setName(AutoTranslate::NATIVE_NAMES[$code] ?? $language->getName())->setWeight($weight + 1)->save();
+        $language->setName(AutoTranslate::NATIVE_NAMES[$code] ?? $language->getName())->setWeight($weight + 1);
+        if (in_array($code, AutoTranslate::RTL, TRUE)) {
+          $language->set('direction', \Drupal\Core\Language\LanguageInterface::DIRECTION_RTL);
+        }
+        $language->save();
       }
     }
     if (!$save) {

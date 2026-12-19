@@ -34,23 +34,46 @@ use Drupal\node\NodeInterface;
 final class AutoTranslate implements DestructableInterface {
 
   /**
-   * The approved languages, in the order of the Language access notice.
+   * The approved languages, in the order of the language select (after
+   * English). Codes are Drupal's where it has one; Hmong (hmn) and Dari
+   * (prs) are added as custom languages.
    */
-  public const LANGUAGES = ['es', 'vi', 'zh-hans', 'ar', 'fr', 'ko', 'ru', 'pt-br'];
+  public const LANGUAGES = [
+    'es', 'te', 'vi', 'fr', 'zh-hans', 'zh-hant', 'ru', 'ar', 'pt-br', 'ht',
+    'ko', 'gu', 'hi', 'my', 'ne', 'ta', 'hmn', 'fil', 'uk', 'prs', 'de',
+  ];
 
   /**
-   * Each approved language's name in that language, for the language menu.
+   * Each approved language's name in that language, for the language select.
    */
   public const NATIVE_NAMES = [
     'es' => 'Español',
+    'te' => 'తెలుగు',
     'vi' => 'Tiếng Việt',
-    'zh-hans' => '简体中文',
-    'ar' => 'العربية',
     'fr' => 'Français',
-    'ko' => '한국어',
+    'zh-hans' => '简体中文',
+    'zh-hant' => '繁體中文',
     'ru' => 'Русский',
+    'ar' => 'العربية',
     'pt-br' => 'Português',
+    'ht' => 'Kreyòl ayisyen',
+    'ko' => '한국어',
+    'gu' => 'ગુજરાતી',
+    'hi' => 'हिन्दी',
+    'my' => 'မြန်မာဘာသာ',
+    'ne' => 'नेपाली',
+    'ta' => 'தமிழ்',
+    'hmn' => 'Hmoob',
+    'fil' => 'Filipino',
+    'uk' => 'Українська',
+    'prs' => 'دری',
+    'de' => 'Deutsch',
   ];
+
+  /**
+   * Languages written right to left that Drupal does not already know.
+   */
+  public const RTL = ['ar', 'prs'];
 
   /**
    * The queue's name.
