@@ -110,6 +110,44 @@ final class Translation {
   }
 
   /**
+   * Turns on translation for Canvas pages (canvas_page), as Canvas
+   * Translate's status check asks (0.18.4, Dec. 19, 2026): the bundle, and
+   * its title, description, components, URL alias and image.
+   *
+   * @return string[]
+   *   What changed (or would change).
+   */
+  public function enablePages(bool $save): array {
+    if (!$this->moduleHandler->moduleExists('content_translation') || !$this->entityTypeManager->hasDefinition('canvas_page')) {
+      return [];
+    }
+    /** @var \Drupal\content_translation\ContentTranslationManagerInterface $manager */
+    $manager = \Drupal::service('content_translation.manager');
+    $changes = [];
+    if (!$manager->isEnabled('canvas_page', 'canvas_page')) {
+      $changes[] = 'translation turned on';
+      if ($save) {
+        ContentLanguageSettings::loadByEntityTypeBundle('canvas_page', 'canvas_page')->setLanguageAlterable(TRUE)->setDefaultLangcode('site_default')->save();
+        $manager->setEnabled('canvas_page', 'canvas_page', TRUE);
+      }
+    }
+    $definitions = $this->fieldManager->getFieldDefinitions('canvas_page', 'canvas_page');
+    foreach (['title', 'description', 'components', 'path', 'image'] as $name) {
+      if (isset($definitions[$name]) && !$definitions[$name]->isTranslatable()) {
+        $changes[] = "$name translatable";
+        if ($save) {
+          $definitions[$name]->getConfig('canvas_page')->setTranslatable(TRUE)->save();
+        }
+      }
+    }
+    if ($save && $changes) {
+      $this->fieldManager->clearCachedFieldDefinitions();
+      $this->entityTypeManager->clearCachedDefinitions();
+    }
+    return $changes;
+  }
+
+  /**
    * Node types with a Canvas sections field.
    *
    * @return string[]
