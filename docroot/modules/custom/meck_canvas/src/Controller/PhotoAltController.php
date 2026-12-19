@@ -83,6 +83,17 @@ final class PhotoAltController {
   }
 
   /**
+   * Whether the current user gets AI suggestions in the panel.
+   */
+  public function status(): JsonResponse {
+    $response = new JsonResponse([
+      'aiEditor' => \Drupal::hasService('meck_ai_editor.assistant') && \Drupal::currentUser()->hasPermission('use meck ai editor'),
+    ]);
+    $response->setPrivate();
+    return $response;
+  }
+
+  /**
    * A01 rewrites of one short field.
    */
   public function text(Request $request): JsonResponse {

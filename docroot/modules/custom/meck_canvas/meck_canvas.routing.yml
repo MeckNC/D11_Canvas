@@ -95,3 +95,13 @@ meck_canvas.ai_text:
     _csrf_request_header_token: 'TRUE'
   options:
     no_cache: TRUE
+
+meck_canvas.ai_status:
+  path: '/meck-canvas/ai/status'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PhotoAltController::status'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
