@@ -1,91 +1,180 @@
 /**
  * @file
- * Language select (1.0.168).
+ * Language select (1.0.169), from the Dec. 18 design.
  *
- * The banner tab (desktop) and the globe button (phones) open one
- * "Select a language" card, placed under the button that opened it. Close
- * button, Escape and a click outside close it; focus goes back to the
- * button.
+ * The banner tab (desktop) and the globe button (phones) open the
+ * "Select a language" <dialog> as a modal: a centered window on desktop, a
+ * sheet under the navy bar on phones. The close button, Escape and a click
+ * on the dimmed page close it; focus goes back to the button.
+ *
+ * The search box filters by own name, English name or code.
+ *
+ * "Remember my choice on this device": picking a language with the box
+ * ticked keeps its code in this browser's localStorage (no cookie, so page
+ * caching is not affected, and nothing is sent to the server). Later pages
+ * that are published in that language open in it. Picking with the box
+ * cleared forgets the choice.
  */
 ((Drupal, once) => {
+  const KEY = 'meck.language';
+
+  const stored = () => {
+    try {
+      return window.localStorage.getItem(KEY);
+    }
+    catch (e) {
+      return null;
+    }
+  };
+  const store = (code) => {
+    try {
+      if (code) {
+        window.localStorage.setItem(KEY, code);
+      }
+      else {
+        window.localStorage.removeItem(KEY);
+      }
+    }
+    catch (e) {
+      // Storage blocked: the choice is simply not remembered.
+    }
+  };
+
   Drupal.behaviors.meckLanguageSelect = {
     attach(context) {
       once('meck-lang', '[data-meck-lang-panel]', context).forEach((panel) => {
-        const header = panel.closest('[data-meck-header]') || panel.parentElement;
+        // Open the remembered language if this page is published in it.
+        const remembered = stored();
+        const current = panel.querySelector('[data-meck-lang-browse] [aria-current="true"]');
+        if (remembered && current && current.dataset.meckLangCode !== remembered) {
+          const target = panel.querySelector(`[data-meck-lang-browse] [data-meck-lang-code="${CSS.escape(remembered)}"]`);
+          if (target && target.href && target.href !== window.location.href) {
+            window.location.replace(target.href);
+            return;
+          }
+        }
+
+        const header = panel.closest('[data-meck-header]') || document;
         const toggles = () => Array.from(document.querySelectorAll(`[data-meck-lang-toggle][aria-controls="${panel.id}"]`));
+        const search = panel.querySelector('[data-meck-lang-search]');
+        const browse = panel.querySelector('[data-meck-lang-browse]');
+        const results = panel.querySelector('[data-meck-lang-results]');
+        const count = panel.querySelector('[data-meck-lang-count]');
+        const remember = panel.querySelector('[data-meck-lang-remember]');
+        const modal = typeof panel.showModal === 'function';
         let opener = null;
 
+        // Phones: the sheet starts under the navy bar.
         const place = () => {
-          if (!opener || panel.hidden) {
+          const bar = header.querySelector('[data-meck-navbar]');
+          const top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
+          panel.style.setProperty('--meck-lang-top', `${top}px`);
+        };
+
+        const filter = () => {
+          const query = search.value.trim().toLowerCase();
+          browse.hidden = query !== '';
+          results.hidden = query === '';
+          if (!query) {
+            count.textContent = '';
             return;
           }
-          const box = header.getBoundingClientRect();
-          const button = opener.getBoundingClientRect();
-          const desktop = window.matchMedia('(min-width: 1024px)').matches;
-          if (desktop) {
-            panel.style.top = `${Math.round(button.bottom - box.top)}px`;
-            panel.style.right = `${Math.max(16, Math.round(box.right - button.right))}px`;
+          let shown = 0;
+          results.querySelectorAll('[data-meck-lang-terms]').forEach((item) => {
+            const match = item.dataset.meckLangTerms.includes(query);
+            item.hidden = !match;
+            shown += match ? 1 : 0;
+          });
+          count.textContent = shown ? count.dataset.label.replace('@count', shown) : count.dataset.none;
+        };
+
+        const open = (button) => {
+          opener = button;
+          // The phone menu and the search panel share the space: close them.
+          document.querySelectorAll('[data-meck-menu-toggle][aria-expanded="true"], [data-meck-search-toggle][aria-expanded="true"]').forEach((other) => other.click());
+          remember.checked = stored() !== null || remember.defaultChecked;
+          place();
+          if (modal) {
+            panel.showModal();
           }
           else {
-            const bar = header.querySelector('[data-meck-navbar]');
-            const bottom = bar ? bar.getBoundingClientRect().bottom : button.bottom;
-            panel.style.top = `${Math.round(bottom - box.top + 12)}px`;
-            panel.style.right = '';
+            panel.setAttribute('open', '');
           }
-          // Lets the language list scroll within the space below the card's top.
-          panel.style.setProperty('--meck-lang-top', `${Math.max(0, Math.round(panel.getBoundingClientRect().top))}px`);
+          document.documentElement.classList.add('meck-lang-open');
+          toggles().forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
+          panel.querySelector('#meck-language-title')?.focus({ preventScroll: true });
         };
 
-        const set = (open, button) => {
-          if (open) {
-            opener = button;
-            // The phone menu and the search panel share the space: close them.
-            document.querySelectorAll('[data-meck-menu-toggle][aria-expanded="true"], [data-meck-search-toggle][aria-expanded="true"]').forEach((other) => other.click());
+        const close = () => {
+          if (modal && panel.open) {
+            panel.close();
           }
-          panel.hidden = !open;
-          toggles().forEach((toggle) => toggle.setAttribute('aria-expanded', open ? 'true' : 'false'));
-          if (open) {
-            place();
-            const title = panel.querySelector('#meck-language-title');
-            (title || panel).focus({ preventScroll: true });
+          else {
+            panel.removeAttribute('open');
           }
         };
 
-        const close = (returnFocus) => {
-          if (panel.hidden) {
-            return;
-          }
-          const button = opener;
-          set(false);
-          if (returnFocus && button) {
-            button.focus();
-          }
-        };
+        panel.addEventListener('close', () => {
+          document.documentElement.classList.remove('meck-lang-open');
+          toggles().forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
+          search.value = '';
+          filter();
+          opener?.focus();
+          opener = null;
+        });
 
         toggles().forEach((toggle) => {
           toggle.addEventListener('click', (event) => {
             event.stopPropagation();
-            if (!panel.hidden && opener === toggle) {
-              close(false);
+            if (panel.open) {
+              close();
             }
             else {
-              set(true, toggle);
+              open(toggle);
             }
           });
         });
-        panel.querySelector('[data-meck-lang-close]')?.addEventListener('click', () => close(true));
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && !panel.hidden) {
-            close(panel.contains(document.activeElement));
+        panel.querySelector('[data-meck-lang-close]')?.addEventListener('click', close);
+        // A click on the dimmed page around the window (the dialog itself,
+        // not its frame) closes it.
+        panel.addEventListener('click', (event) => {
+          if (event.target === panel) {
+            close();
           }
         });
-        document.addEventListener('click', (event) => {
-          if (!panel.hidden && !panel.contains(event.target) && !toggles().some((toggle) => toggle.contains(event.target))) {
-            close(false);
+        if (!modal) {
+          document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && panel.open) {
+              close();
+            }
+          });
+        }
+        search.addEventListener('input', filter);
+        // Enter in the search box opens the only match.
+        search.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter') {
+            return;
+          }
+          const matches = Array.from(results.querySelectorAll('[data-meck-lang-terms]:not([hidden]) a'));
+          if (matches.length === 1) {
+            event.preventDefault();
+            matches[0].click();
           }
         });
-        window.addEventListener('resize', place);
-        document.addEventListener('meck:header-resize', place);
+        panel.addEventListener('click', (event) => {
+          const link = event.target.closest('a[data-meck-lang-code]');
+          if (link) {
+            store(remember.checked ? link.dataset.meckLangCode : null);
+          }
+        });
+        // Clearing the box forgets the choice right away.
+        remember.addEventListener('change', () => {
+          if (!remember.checked) {
+            store(null);
+          }
+        });
+        window.addEventListener('resize', () => panel.open && place());
+        document.addEventListener('meck:header-resize', () => panel.open && place());
       });
     },
   };

@@ -38,7 +38,7 @@ const MECK_USWDS_LANGUAGE_FLAGS = [
   'ar' => 'sa',
   'pt' => 'pt',
   'pt-pt' => 'pt',
-  'pt-br' => 'pt',
+  'pt-br' => 'br',
   'ht' => 'ht',
   'ko' => 'kr',
   'gu' => 'in',
@@ -49,9 +49,44 @@ const MECK_USWDS_LANGUAGE_FLAGS = [
   'fil' => 'ph',
   'uk' => 'ua',
   'de' => 'de',
-  // Hmong and Dari have no single country flag: they get a neutral
-  // language badge (images/flags/language.svg) instead.
+  'prs' => 'af',
+  // Hmong has no country flag: it gets a globe (images/flags/language.svg).
 ];
+
+/**
+ * English names in the language select, under or beside each own name.
+ */
+const MECK_USWDS_LANGUAGE_ENGLISH = [
+  'en' => 'English',
+  'es' => 'Spanish',
+  'te' => 'Telugu',
+  'vi' => 'Vietnamese',
+  'fr' => 'French',
+  'zh-hans' => 'Chinese, Simplified',
+  'zh-hant' => 'Chinese, Traditional',
+  'ru' => 'Russian',
+  'ar' => 'Arabic',
+  'pt' => 'Portuguese',
+  'pt-br' => 'Portuguese',
+  'pt-pt' => 'Portuguese',
+  'ht' => 'Haitian Creole',
+  'ko' => 'Korean',
+  'gu' => 'Gujarati',
+  'hi' => 'Hindi',
+  'my' => 'Burmese',
+  'ne' => 'Nepali',
+  'ta' => 'Tamil',
+  'hmn' => 'Hmong',
+  'fil' => 'Filipino',
+  'uk' => 'Ukrainian',
+  'prs' => 'Dari',
+  'de' => 'German',
+];
+
+/**
+ * Languages shown as "Quick access" tiles, in this order.
+ */
+const MECK_USWDS_LANGUAGE_QUICK = ['en', 'es', 'te', 'vi'];
 
 /**
  * Implements hook_preprocess_HOOK.
@@ -2380,6 +2415,7 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
   if ($language) {
     $language['globe'] = _meck_uswds_icon('globe');
     $language['check'] = _meck_uswds_icon('check');
+    $language['search'] = _meck_uswds_icon('magnifying-glass');
     $language['chevrons'] = $variables['meck_header_chevrons'] ?? [
       'down' => _meck_uswds_icon('chevron-down'),
       'up' => _meck_uswds_icon('chevron-up'),
@@ -2803,7 +2839,12 @@ function _meck_uswds_language_data(): array {
       'href' => $href,
       'current' => $code === $current->getId(),
       'flag' => $flags . (MECK_USWDS_LANGUAGE_FLAGS[$code] ?? 'language') . '.svg',
+      'english' => MECK_USWDS_LANGUAGE_ENGLISH[$code] ?? '',
     ];
+    // No English name under a name that already is English ("Filipino").
+    if ($item['english'] === $item['name']) {
+      $item['english'] = '';
+    }
     $items[] = $item;
     if ($item['current']) {
       $selected = $item;
@@ -2812,8 +2853,24 @@ function _meck_uswds_language_data(): array {
   if (count($items) < 2) {
     return [];
   }
+  // Quick access tiles first (in their order), then every other language
+  // A to Z by its English name, as in the Dec. 18 design.
+  $quick = $more = [];
+  foreach ($items as $item) {
+    if (in_array($item['code'], MECK_USWDS_LANGUAGE_QUICK, TRUE)) {
+      $quick[array_search($item['code'], MECK_USWDS_LANGUAGE_QUICK, TRUE)] = $item;
+    }
+    else {
+      $more[] = $item;
+    }
+  }
+  ksort($quick);
+  usort($more, static fn(array $a, array $b): int => strcasecmp($a['english'] ?: $a['name'], $b['english'] ?: $b['name']));
+  $all = array_merge(array_values($quick), $more);
   return [
-    'items' => $items,
+    'items' => $all,
+    'quick' => array_values($quick),
+    'more' => $more,
     'current' => $selected ?? $items[0],
     'cache_tags' => $entity->getCacheTags(),
   ];

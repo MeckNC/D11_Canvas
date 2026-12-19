@@ -4,6 +4,21 @@
 
 
 
+## 1.0.169 – Dec. 18, 2026
+
+- "Select a language" redone from the Dec. 18 design: a centered window on
+  desktop and a sheet under the navy bar on phones, over a dimmed page (a
+  modal dialog: focus stays inside, Escape or a click outside closes it).
+- Search by language name (own name, English name or code), with a
+  "Search results (n)" list; Enter opens a single match.
+- "Quick access" tiles for English, Español, Telugu and Tiếng Việt; every
+  other language A to Z by English name, in three columns on desktop and one
+  on phones, each with its English name.
+- "Remember my choice on this device" (ticked by default): the choice is
+  kept in this browser (localStorage, no cookie, nothing sent to the
+  server), and later pages published in that language open in it.
+- Flags for Brazil (Portuguese) and Afghanistan (Dari); Hmong shows a globe.
+
 ## 1.0.168 – Dec. 18, 2026
 
 - Language select, from the Dec. 18 mockups: on desktop a tab at the right
