@@ -3,6 +3,11 @@
   attributes: attributes,
   layout_attributes_prepared: layout_attributes_prepared|default(false),
   region_attributes: region_attributes|default({}),
+  canvas: {
+    is_preview: canvas_is_preview ?? false,
+    uuid: canvas_uuid ?? null,
+    slot_ids: canvas_slot_ids ?? [],
+  },
   settings: {
     bg_color: bg_color|default(''),
     spacing_outer: spacing_outer|default('md'),
