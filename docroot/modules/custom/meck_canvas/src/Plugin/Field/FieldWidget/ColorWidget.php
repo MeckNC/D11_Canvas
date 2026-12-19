@@ -71,7 +71,7 @@ final class ColorWidget extends WidgetBase {
           }
         }
       }
-      $element['#description'] = trim(($element['#description'] ?? '') . ' ' . new TranslatableMarkup('Only colors that white or County black text can be read on (4.5:1) are offered.'));
+      $element['#description'] = trim(($element['#description'] ?? '') . ' ' . new TranslatableMarkup('Text on the background is white, County black or black, whichever is readable (4.5:1).'));
     }
     if ($list && isset($allowed[self::NONE])) {
       $options = [self::NONE => (string) $allowed[self::NONE]] + $options;

@@ -29,8 +29,9 @@ final class BlockStyleTest extends TestCase {
     // Amber, light 5 (#F5D59D) takes County black text; Teal, dark 3 white.
     self::assertSame('--meck-block-bg: var(--x, #f5d59d); --meck-block-text: #333333', BlockStyle::style($s, 'var(--x, #f5d59d)', '#f5d59d'));
     self::assertStringEndsWith('#ffffff', BlockStyle::style($s, 'var(--x)', '#23535f'));
-    // A background neither text color can be read on prints nothing.
-    self::assertSame('', BlockStyle::style($s, 'var(--x)', '#808080'));
+    // 2.0.53: where County black is too light, black (as the MeckNC Colors
+    // pairings do).
+    self::assertSame('--meck-block-bg: var(--x); --meck-block-text: #000000', BlockStyle::style($s, 'var(--x)', '#808080'));
   }
 
   public function testApText(): void {
