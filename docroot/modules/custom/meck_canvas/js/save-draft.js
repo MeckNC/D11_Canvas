@@ -179,30 +179,55 @@
       close.style.top = `${Math.round(rr.top + (rr.height - 32) / 2)}px`;
       close.style.left = `${Math.round(rr.right + 12)}px`;
     }
-    const top = `${Math.round(r.top + (r.height - 32) / 2)}px`;
-    save.hidden = false;
-    save.style.top = top;
-    save.style.left = `${Math.round(left - save.offsetWidth - 12)}px`;
-    undo.hidden = !unsaved || published;
-    undo.style.top = top;
-    undo.style.left = `${Math.round(left - save.offsetWidth - undo.offsetWidth - 20)}px`;
-    note.style.top = `${Math.round(r.bottom + 8)}px`;
-    note.style.right = `${Math.round(window.innerWidth - r.right)}px`;
-    if (save.classList.contains('is-working')) {
-      return;
+    if (!save.classList.contains('is-working')) {
+      const changes = !/^No changes$/.test(target.textContent.trim());
+      if (unsaved) {
+        save.disabled = false;
+        save.textContent = 'Save draft';
+        save.hidden = false;
+      }
+      else {
+        save.disabled = true;
+        save.textContent = `Draft saved${savedTime ? ` ${clock(savedTime)}` : ''}`;
+        // Nothing waiting (published or never changed): Canvas's own "No
+        // changes" says it; no second grey button.
+        save.hidden = !changes;
+      }
     }
-    const changes = !/^No changes$/.test(target.textContent.trim());
-    if (unsaved) {
-      save.disabled = false;
-      save.textContent = 'Save draft';
+    undo.hidden = !unsaved || published;
+
+    // 0.19.1: never cover Canvas's own top bar (page title, Changed badge).
+    // In the top bar when there is room left of the language and Review
+    // buttons; otherwise in the empty space under Review, right of the
+    // panel tabs.
+    let limit = close.hidden ? 0 : close.getBoundingClientRect().right;
+    document.querySelectorAll('button, a, span').forEach((el) => {
+      if (el === save || el === undo || el === close || save.contains(el) || undo.contains(el)) {
+        return;
+      }
+      const b = el.getBoundingClientRect();
+      if (b.width > 0 && b.height >= 12 && b.top < 44 && b.bottom < 56 && b.right <= left - 2 && b.width < window.innerWidth * 0.4) {
+        limit = Math.max(limit, b.right);
+      }
+    });
+    const widths = (save.hidden ? 0 : save.offsetWidth) + (undo.hidden ? 0 : undo.offsetWidth + 8);
+    const room = left - 12 - (limit + 12);
+    let rowTop;
+    let rowRight;
+    if (widths <= room) {
+      rowTop = Math.round(r.top + (r.height - 32) / 2);
+      rowRight = left - 12;
     }
     else {
-      save.disabled = true;
-      save.textContent = `Draft saved${savedTime ? ` ${clock(savedTime)}` : ''}`;
-      // Nothing waiting (published or never changed): Canvas's own "No
-      // changes" says it; no second grey button.
-      save.hidden = !changes;
+      rowTop = Math.round(r.bottom + 10);
+      rowRight = r.right;
     }
+    save.style.top = `${rowTop}px`;
+    save.style.left = `${Math.round(rowRight - save.offsetWidth)}px`;
+    undo.style.top = `${rowTop}px`;
+    undo.style.left = `${Math.round(rowRight - (save.hidden ? 0 : save.offsetWidth + 8) - undo.offsetWidth)}px`;
+    note.style.top = `${Math.round(Math.max(r.bottom, rowTop + 32) + 8)}px`;
+    note.style.right = `${Math.round(window.innerWidth - r.right)}px`;
   };
 
   const refresh = async () => {
