@@ -18,7 +18,25 @@
 
   const wrapperOf = (picker) => picker.closest('.field--widget-meck-canvas-color') || picker.parentElement;
   const radios = (picker) => [...wrapperOf(picker).querySelectorAll('input[type="radio"]')];
-  const current = (picker) => radios(picker).find((r) => r.checked)?.value ?? '';
+  // The radio of a color. The radios are in the same order as the colors;
+  // "None" may have a different value in the browser (Canvas shows an empty
+  // value as "0"), so match by position when the counts agree.
+  const radioFor = (picker, ref) => {
+    const all = radios(picker);
+    const index = picker.meckColors.findIndex((c) => c.ref === ref);
+    if (all.length === picker.meckColors.length && index >= 0) {
+      return all[index];
+    }
+    return all.find((r) => r.value === ref) || (ref === '' ? all.find((r) => r.value === '0') : undefined);
+  };
+  const current = (picker) => {
+    const all = radios(picker);
+    const index = all.findIndex((r) => r.checked);
+    if (index < 0) {
+      return '';
+    }
+    return all.length === picker.meckColors.length ? picker.meckColors[index].ref : all[index].value;
+  };
 
   // Black or white "Aa" on a swatch, whichever reads better.
   const ink = (hex) => {
@@ -138,7 +156,7 @@
       // inside another click is not seen by Canvas's React form, which then
       // puts the old value back.
       setTimeout(() => {
-        const radio = radios(picker).find((r) => r.value === ref);
+        const radio = radioFor(picker, ref);
         if (radio && !radio.checked) {
           radio.click();
         }
