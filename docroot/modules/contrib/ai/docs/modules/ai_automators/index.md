@@ -55,8 +55,15 @@ Field UI module enabled**.
     1. **Automator Input Mode**: A dropdown to select the method of applying the
        AI Automator. Basic allows you to specify a single field attached to the
        entity to provide the context for the AI Automator; Advanced Mode (Token)
-       allow you to use supported tokens (see [the Token module for more information](https://www.drupal.org/project/token))
-       to inject multiple conditional values into the context.
+       allows you to use supported tokens (see [the Token module for more information](https://www.drupal.org/project/token))
+       to inject multiple conditional values into the context. In Advanced Mode,
+       automator type plugins may also provide additional tokens as
+       `[ai_automator:*]`. The available tokens depend on the automator
+       type — for example, taxonomy automators provide
+       `[ai_automator:value_options_nl]` (list of available terms). These can
+       be combined with regular entity tokens like `[node:title]` in the same
+       prompt. See the "Automator tokens available" section on the field
+       config form for the list of tokens provided by your selected automator.
     2. **Automator Base Field**: Selects the field to use the value of to provide
        context to the AI.
     3. **Automator Prompt**: Allows you to add a custom prompt to send to the AI

@@ -3,6 +3,7 @@
 namespace Drupal\search_api_autocomplete\Search;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api_autocomplete\Plugin\PluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -33,14 +34,14 @@ abstract class SearchPluginBase extends PluginBase implements SearchPluginInterf
   /**
    * The entity manager.
    *
-   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   * @var EntityTypeManagerInterface
    */
   protected $entityTypeManager;
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     /** @var static $plugin */
     $plugin = parent::create($container, $configuration, $plugin_id, $plugin_definition);
 
@@ -53,22 +54,22 @@ abstract class SearchPluginBase extends PluginBase implements SearchPluginInterf
   /**
    * Retrieves the entity manager.
    *
-   * @return \Drupal\Core\Entity\EntityTypeManagerInterface
+   * @return EntityTypeManagerInterface
    *   The entity manager.
    */
-  public function getEntityTypeManager() {
-    return $this->entityTypeManager;
+  public function getEntityTypeManager(): EntityTypeManagerInterface {
+    return $this->entityTypeManager ?: \Drupal::entityTypeManager();
   }
 
   /**
    * Sets the entity manager.
    *
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   * @param EntityTypeManagerInterface $entity_type_manager
    *   The entity manager.
    *
    * @return $this
    */
-  public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager) {
+  public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager): static {
     $this->entityTypeManager = $entity_type_manager;
     return $this;
   }
@@ -105,10 +106,12 @@ abstract class SearchPluginBase extends PluginBase implements SearchPluginInterf
   /**
    * {@inheritdoc}
    */
-  public function getIndex() {
-    return $this->getEntityTypeManager()
+  public function getIndex(): IndexInterface {
+    /** @var IndexInterface $index */
+    $index = $this->getEntityTypeManager()
       ->getStorage('search_api_index')
       ->load($this->getIndexId());
+    return $index;
   }
 
 }

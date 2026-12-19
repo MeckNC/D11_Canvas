@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class EventsTest extends SearchApiBrowserTestBase {
 
   use PluginTestTrait;
@@ -78,7 +80,7 @@ class EventsTest extends SearchApiBrowserTestBase {
   /**
    * Tests whether events are correctly dispatched when using the admin UI.
    */
-  public function testEvents() {
+  public function testEvents(): void {
     // The BackendInfo event was invoked.
     $this->drupalGet('admin/config/search/search-api/add-server');
     $this->assertSession()->pageTextContains('Slims return');

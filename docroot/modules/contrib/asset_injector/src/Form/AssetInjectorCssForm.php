@@ -5,7 +5,7 @@ namespace Drupal\asset_injector\Form;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * Config entity form for css assets.
+ * Form for adding and editing CSS asset injectors.
  *
  * @package Drupal\asset_injector\Form
  */
@@ -34,7 +34,7 @@ class AssetInjectorCssForm extends AssetInjectorFormBase {
 
     $form['advanced']['media'] = [
       '#type' => 'select',
-      '#title' => 'Media',
+      '#title' => $this->t('Media'),
       '#description' => $this->t('Which media types is the CSS used.'),
       '#options' => [
         'all' => $this->t('All'),
@@ -49,6 +49,12 @@ class AssetInjectorCssForm extends AssetInjectorFormBase {
       '#title' => $this->t('Preprocess CSS'),
       '#description' => $this->t('If the CSS is preprocessed, and CSS aggregation is enabled, the script file will be aggregated.'),
       '#default_value' => $entity->preprocess,
+    ];
+    $form['advanced']['ckeditor'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Add to CKEditor 5'),
+      '#description' => $this->t('Add this CSS to every page with a CKEditor 5 editor, so content looks the same while editing. It is added whenever the asset is enabled, regardless of its conditions. It also applies to the rest of those pages, including the administration theme, so scope the selectors with %selector.', ['%selector' => '.ck-content']),
+      '#default_value' => $entity->includeInEditor(),
     ];
     $form['code']['#attributes']['data-ace-mode'] = 'css';
     return $form;

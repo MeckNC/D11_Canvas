@@ -5,6 +5,7 @@ namespace Drupal\Tests\search_api\FunctionalJavascript;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\node\Entity\NodeType;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class AjaxTest extends WebDriverTestBase {
 
   use PluginTestTrait;
@@ -71,7 +73,7 @@ class AjaxTest extends WebDriverTestBase {
   /**
    * Tests AJAX functionality in the Search API module.
    */
-  public function testAjax() {
+  public function testAjax(): void {
     $this->checkServerBackendAjax();
     $this->checkIndexDatasourceAjax();
   }

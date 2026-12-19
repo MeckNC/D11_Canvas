@@ -3,11 +3,11 @@
 namespace Drupal\search_api\Plugin\views\field;
 
 use Drupal\Core\Cache\CacheableMetadata;
-use Drupal\views\Attribute\ViewsField;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\search_api\LoggerTrait;
 use Drupal\search_api\SearchApiException;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\Plugin\views\field\EntityOperations;
 use Drupal\views\ResultRow;
 

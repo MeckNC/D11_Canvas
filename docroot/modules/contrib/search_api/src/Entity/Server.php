@@ -709,7 +709,7 @@ class Server extends ConfigEntityBase implements ServerInterface {
    *   The backend plugin manager.
    */
   protected function backendPluginManager(): BackendPluginManager {
-    return \Drupal::service('plugin.manager.search_api.backend');
+    return \Drupal::getContainer()->get('plugin.manager.search_api.backend');
   }
 
   /**

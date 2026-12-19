@@ -2,10 +2,10 @@
 
 namespace Drupal\search_api\Plugin\views\cache;
 
-use Drupal\views\Attribute\ViewsCache;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\views\Attribute\ViewsCache;
 use Drupal\views\Plugin\views\cache\Time;
 use Drupal\views\ResultRow;
 

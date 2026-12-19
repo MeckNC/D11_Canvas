@@ -146,6 +146,12 @@ final class TranslationGenerator extends AiApiExplorerPluginBase {
         ];
       }
       else {
+        $message = $this->t('The provider did not generate a valid translation. Please check your input and try again.')
+          . (
+            $translationOutput->getMetadata()
+              ? '<br />' . ((string) $translationOutput->getMetadata())
+              : ''
+          );
         $form['right']['response']['#context']['ai_response'] = [
           'heading' => [
             '#type' => 'html_tag',
@@ -155,13 +161,7 @@ final class TranslationGenerator extends AiApiExplorerPluginBase {
           'message' => [
             '#type' => 'html_tag',
             '#tag' => 'div',
-            '#value'
-            => $this->t('The provider did not generate a valid translation. Please check your input and try again.')
-            . (
-              $translationOutput->getMetadata()
-                ? '<br />' . ((string) $translationOutput->getMetadata())
-                : ''
-            ),
+            '#value' => $message,
             '#attributes' => [
               'class' => ['ai-text-response', 'ai-error-message'],
             ],

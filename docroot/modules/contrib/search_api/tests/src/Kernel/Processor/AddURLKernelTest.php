@@ -4,17 +4,20 @@ namespace Drupal\Tests\search_api\Kernel\Processor;
 
 use Drupal\node\Entity\Node;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Plugin\search_api\processor\AddURL;
 use Drupal\search_api\Utility\Utility;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Add URL" processor at a higher level.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\AddURL
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(AddURL::class, 'addFieldValues')]
 class AddURLKernelTest extends ProcessorTestBase {
 
   /**
@@ -22,7 +25,7 @@ class AddURLKernelTest extends ProcessorTestBase {
    *
    * @var \Drupal\node\Entity\Node[]
    */
-  protected $nodes;
+  protected array $nodes;
 
   /**
    * {@inheritdoc}
@@ -46,10 +49,8 @@ class AddURLKernelTest extends ProcessorTestBase {
 
   /**
    * Tests extracting the field for a search item.
-   *
-   * @covers ::addFieldValues
    */
-  public function testItemFieldExtraction() {
+  public function testItemFieldExtraction(): void {
     $node = $this->nodes[0];
     $id = Utility::createCombinedId('entity:node', $node->id() . ':en');
     $item = \Drupal::getContainer()

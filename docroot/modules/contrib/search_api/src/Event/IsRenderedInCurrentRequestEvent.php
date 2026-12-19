@@ -7,41 +7,30 @@ use Drupal\search_api\Display\DisplayInterface;
 
 /**
  * Wraps an "is rendered in current request" event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::IS_RENDERED_IN_CURRENT_REQUEST
  */
 final class IsRenderedInCurrentRequestEvent extends Event {
 
   /**
-   * The search display.
-   *
-   * @var \Drupal\search_api\Display\DisplayInterface
-   */
-  protected $display;
-
-  /**
-   * Indicates if the search display is rendered in current request or not.
-   *
-   * @var bool
-   */
-  protected $rendered;
-
-  /**
    * Constructs a new class instance.
    *
-   * @param \Drupal\search_api\Display\DisplayInterface $display
+   * @param DisplayInterface $display
    *   The search display.
    * @param bool $rendered
    *   TRUE if the search display is currently thought to be rendered in the
    *   current request, FALSE otherwise.
    */
-  public function __construct(DisplayInterface $display, bool $rendered) {
-    $this->display = $display;
-    $this->rendered = $rendered;
+  public function __construct(
+    protected DisplayInterface $display,
+    protected bool $rendered,
+  ) {
   }
 
   /**
    * Retrieves the search display in question.
    *
-   * @return \Drupal\search_api\Display\DisplayInterface
+   * @return DisplayInterface
    *   The search display in question.
    */
   public function getDisplay(): DisplayInterface {

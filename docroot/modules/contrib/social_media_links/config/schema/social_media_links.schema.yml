@@ -1,0 +1,93 @@
+# Schema for the configuration files of the Social Media Links module.
+
+block.settings.social_media_links_block:
+  type: block_settings
+  label: 'Social Media Links block'
+  mapping:
+    platforms:
+      type: social_media_links.platforms
+      label: Platforms
+    appearance:
+      type: mapping
+      label: Appearance
+      mapping:
+        orientation:
+          type: string
+          label: Orientation
+          constraints:
+            Choice:
+              choices:
+                - h
+                - v
+        show_name:
+          type: boolean
+          label: 'Show name'
+        suggestion:
+          type: string
+          label: 'Theme hook suggestion'
+    link_attributes:
+      type: mapping
+      label: 'Link attributes'
+      mapping:
+        target:
+          type: string
+          label: 'Target attribute'
+          constraints:
+            Choice:
+              choices:
+                - '<none>'
+                - _blank
+                - _self
+                - _parent
+                - _top
+        rel:
+          type: string
+          label: 'Rel attribute'
+          constraints:
+            Choice:
+              choices:
+                - '<none>'
+                - nofollow
+    iconset:
+      type: mapping
+      label: Iconset
+      mapping:
+        style:
+          type: string
+          label: Style
+        # No longer stored. Kept so that configuration saved before this key
+        # was removed from the block settings still validates.
+        installed_iconsets:
+          type: sequence
+          label: 'Installed iconsets (legacy, unused)'
+          sequence:
+            type: mapping
+            label: 'Installed iconset'
+            mapping:
+              examples:
+                type: string
+                label: Examples
+
+# The platforms of a block, keyed by platform plugin ID. The class sets the
+# name of the platform as the label of each item, so that the items can be told
+# apart in the configuration translation form.
+social_media_links.platforms:
+  type: sequence
+  label: Platforms
+  class: '\Drupal\social_media_links\Plugin\Config\Schema\Platforms'
+  sequence:
+    type: social_media_links.platform
+
+social_media_links.platform:
+  type: mapping
+  label: 'Platform settings'
+  mapping:
+    value:
+      type: label
+      label: Value
+    description:
+      type: label
+      label: Description
+    weight:
+      type: integer
+      label: Weight

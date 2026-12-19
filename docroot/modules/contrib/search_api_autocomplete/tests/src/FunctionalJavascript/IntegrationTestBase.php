@@ -128,7 +128,7 @@ abstract class IntegrationTestBase extends WebDriverTestBase {
     $current_url = $session->getCurrentUrl();
     $url = $url ?: $current_url;
     $html_output = "$method request to: $url<hr />Ending URL: $current_url";
-    $html_output .= '<hr />' . $session->getPage()->getContent();;
+    $html_output .= '<hr />' . $session->getPage()->getContent();
     $html_output .= $this->getHtmlOutputHeaders();
     $this->htmlOutput($html_output);
   }

@@ -36,7 +36,7 @@ function search_api_post_update_fix_index_dependencies_orders(&$sandbox = NULL) 
  * In some cases, Views creates Search API views with the default "views_query"
  * query type instead of "search_api_query".
  */
-function search_api_post_update_views_query_type() {
+function search_api_post_update_views_query_type(): ?TranslatableMarkup {
   $config_factory = \Drupal::configFactory();
   $changed_cache = [];
 

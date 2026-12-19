@@ -10,30 +10,31 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api_autocomplete\SearchInterface;
 use Drupal\search_api_autocomplete\Utility\AutocompleteHelper;
+use Drupal\search_api_autocomplete\Utility\AutocompleteHelperInterface;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\MockObject\Stub;
 
 /**
  * Tests access to the autocomplete path.
  *
  * @group search_api_autocomplete
- *
- * @coversDefaultClass \Drupal\search_api_autocomplete\Utility\AutocompleteHelper
  */
+#[Group('search_api_autocomplete')]
+#[CoversMethod(AutocompleteHelper::class, 'access')]
 class AccessTest extends UnitTestCase {
 
   /**
    * The autocomplete helper object used for the test.
-   *
-   * @var \Drupal\search_api_autocomplete\Utility\AutocompleteHelperInterface
    */
-  protected $autocompleteHelper;
+  protected AutocompleteHelperInterface $autocompleteHelper;
 
   /**
    * The search entity used in this test.
-   *
-   * @var \Drupal\search_api_autocomplete\SearchInterface|\PHPUnit\Framework\MockObject\MockObject
    */
-  protected $search;
+  protected SearchInterface&Stub $search;
 
   /**
    * {@inheritdoc}
@@ -42,7 +43,7 @@ class AccessTest extends UnitTestCase {
     parent::setUp();
 
     $this->autocompleteHelper = new AutocompleteHelper();
-    $this->search = $this->createMock(SearchInterface::class);
+    $this->search = $this->createStub(SearchInterface::class);
     $this->search->method('id')->willReturn('test');
     $this->search->method('getCacheContexts')->willReturn(['test']);
     $this->search->method('getCacheTags')->willReturn(['test']);
@@ -73,11 +74,10 @@ class AccessTest extends UnitTestCase {
    * @param bool $should_be_allowed
    *   Whether access should be allowed.
    *
-   * @covers ::access
-   *
    * @dataProvider accessTestDataProvider
    */
-  public function testAccess(array $options, $should_be_allowed) {
+  #[DataProvider('accessTestDataProvider')]
+  public function testAccess(array $options, bool $should_be_allowed) {
     $options += [
       'status' => TRUE,
       'index' => TRUE,
@@ -89,13 +89,12 @@ class AccessTest extends UnitTestCase {
     $this->search->method('status')->willReturn($options['status']);
     $this->search->method('hasValidIndex')->willReturn($options['index']);
     if ($options['index']) {
-      $index = $this->createMock(IndexInterface::class);
+      $index = $this->createStub(IndexInterface::class);
       $index->method('status')->willReturn($options['index_status']);
       $this->search->method('getIndex')->willReturn($index);
     }
 
-    /** @var \Drupal\Core\Session\AccountInterface|\PHPUnit\Framework\MockObject\MockObject $account */
-    $account = $this->createMock(AccountInterface::class);
+    $account = $this->createStub(AccountInterface::class);
     $permission = 'use search_api_autocomplete for ' . $this->search->id();
     $account->method('hasPermission')->willReturnMap([
       [$permission, $options['permission']],
@@ -107,7 +106,7 @@ class AccessTest extends UnitTestCase {
     /** @var \Drupal\Core\Access\AccessResultNeutral $result */
     $result = $this->autocompleteHelper->access($this->search, $account);
     $this->assertEquals($should_be_allowed, $result->isAllowed());
-    $this->assertEquals(FALSE, $result->isForbidden());
+    $this->assertFalse($result->isForbidden());
     $this->assertEquals(!$should_be_allowed, $result->isNeutral());
 
     $this->assertInstanceOf(CacheableDependencyInterface::class, $result);

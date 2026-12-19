@@ -5,18 +5,19 @@ namespace Drupal\crop\Plugin\Crop\EntityProvider;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\crop\Attribute\CropEntityProvider;
 use Drupal\crop\EntityProviderBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Media crop integration.
- *
- * @CropEntityProvider(
- *   entity_type = "media",
- *   label = @Translation("Media"),
- *   description = @Translation("Provides crop integration for media.")
- * )
  */
+#[CropEntityProvider(
+  entity_type: 'media',
+  label: new TranslatableMarkup('Media'),
+  description: new TranslatableMarkup('Provides crop integration for media.'),
+)]
 class Media extends EntityProviderBase implements ContainerFactoryPluginInterface {
 
   /**

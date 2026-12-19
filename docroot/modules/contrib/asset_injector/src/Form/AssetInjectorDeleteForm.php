@@ -43,7 +43,7 @@ class AssetInjectorDeleteForm extends EntityConfirmFormBase {
     /** @var \Drupal\Core\Config\Entity\ConfigEntityInterface $entity */
     $entity = $this->entity;
     $this->logger('asset_injector')->notice('%type asset %id deleted', [
-      '%type' => $entity->get('entityTypeId'),
+      '%type' => $entity->getEntityTypeId(),
       '%id' => $entity->id(),
     ]);
 

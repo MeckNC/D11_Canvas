@@ -87,7 +87,7 @@ class SoulMate extends ProcessorPluginBase {
    *   The fields helper.
    */
   public function getFieldsHelper() {
-    return $this->fieldsHelper ?: \Drupal::service('search_api.fields_helper');
+    return $this->fieldsHelper ?: \Drupal::getContainer()->get('search_api.fields_helper');
   }
 
   /**

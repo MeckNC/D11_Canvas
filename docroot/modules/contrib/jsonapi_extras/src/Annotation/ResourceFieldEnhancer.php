@@ -52,6 +52,30 @@ class ResourceFieldEnhancer extends Plugin {
    *
    * @var array
    */
+  public $requiredModules;
+
+  /**
+   * The former name for $requiredModules.
+   *
+   * Still read by ResourceFieldEnhancerManager as a fallback for
+   * annotation-based enhancers that have not migrated yet.
+   *
+   * @var array
+   *
+   * @deprecated in jsonapi_extras:3.29.0 and is removed from
+   *   jsonapi_extras:4.0.0. Use $requiredModules instead.
+   *
+   * @see https://www.drupal.org/project/jsonapi_extras/issues/3584099
+   */
   public $dependencies;
+
+  /**
+   * The field types that this enhancer can be applied to.
+   *
+   * An empty array means the enhancer is available for every field type.
+   *
+   * @var array
+   */
+  public array $field_types = [];
 
 }

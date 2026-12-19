@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\search_api\Functional;
 
+use Drupal\search_api\Plugin\search_api\display\ViewsBlock;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +15,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(ViewsBlock::class, 'isRenderedInCurrentRequest')]
 class LayoutBuilderTest extends SearchApiBrowserTestBase {
 
   /**
@@ -29,8 +34,6 @@ class LayoutBuilderTest extends SearchApiBrowserTestBase {
 
   /**
    * Tests that a Views block placed via Layout Builder is detected correctly.
-   *
-   * @covers \Drupal\search_api\Plugin\search_api\display\ViewsBlock::isRenderedInCurrentRequest
    */
   public function testViewsBlockRenderedInCurrentRequest(): void {
     $assert_session = $this->assertSession();

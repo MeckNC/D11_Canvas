@@ -32,8 +32,15 @@ class EntityCloneServiceProvider {
    *   Returns boolean for the owner trait test.
    */
   public function entityTypeHasOwnerTrait(EntityTypeInterface $entityType) {
+    // getDecoratedClasses() replaces getOriginalClass() since Drupal 11.4.
+    if (method_exists($entityType, 'getDecoratedClasses')) {
+      $class = $entityType->getDecoratedClasses()[0] ?? $entityType->getClass();
+    }
+    else {
+      $class = $entityType->getOriginalClass();
+    }
     try {
-      $reflectionClass = new \ReflectionClass($entityType->getOriginalClass());
+      $reflectionClass = new \ReflectionClass($class);
     }
     catch (\ReflectionException $e) {
       return FALSE;

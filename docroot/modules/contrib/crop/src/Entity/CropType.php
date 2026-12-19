@@ -3,6 +3,8 @@
 namespace Drupal\crop\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBundleBase;
+use Drupal\Core\Entity\Attribute\ConfigEntityType;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\crop\CropTypeInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 
@@ -49,6 +51,45 @@ use Symfony\Component\Validator\ConstraintViolationList;
  *   }
  * )
  */
+#[ConfigEntityType(
+  id: 'crop_type',
+  label: new TranslatableMarkup('Crop type'),
+  handlers: [
+    'form' => [
+      'add' => 'Drupal\crop\Form\CropTypeForm',
+      'edit' => 'Drupal\crop\Form\CropTypeForm',
+      'delete' => 'Drupal\crop\Form\CropTypeDeleteForm',
+      'flush' => 'Drupal\crop\Form\CropTypeFlushForm',
+    ],
+    'list_builder' => 'Drupal\crop\CropTypeListBuilder',
+  ],
+  admin_permission: 'administer crop types',
+  config_prefix: 'type',
+  bundle_of: 'crop',
+  entity_keys: [
+    'id' => 'id',
+    'label' => 'label',
+  ],
+  links: [
+    'edit-form' => '/admin/config/media/crop/manage/{crop_type}',
+    'delete-form' => '/admin/config/media/crop/manage/{crop_type}/delete',
+    'flush-form' => '/admin/config/media/crop/manage/{crop_type}/flush',
+  ],
+  constraints: [
+    'CropTypeMachineNameValidation' => [],
+    'CropTypeAspectRatioValidation' => [],
+  ],
+  config_export: [
+    'id',
+    'label',
+    'description',
+    'aspect_ratio',
+    'soft_limit_width',
+    'soft_limit_height',
+    'hard_limit_width',
+    'hard_limit_height',
+  ],
+)]
 class CropType extends ConfigEntityBundleBase implements \IteratorAggregate, CropTypeInterface {
 
   /**

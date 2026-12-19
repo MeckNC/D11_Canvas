@@ -36,7 +36,7 @@ class JsonapiExtrasServiceProvider extends ServiceProviderBase {
     $container_namespaces = $container->getParameter('container.namespaces');
     $container_modules = $container->getParameter('container.modules');
     $jsonapi_impostor_path = dirname($container_modules['jsonapi_extras']['pathname']) . '/src-impostor-normalizers';
-    $container_namespaces['Drupal\jsonapi\Normalizer\ImpostorFrom\jsonapi_extras'][] = $jsonapi_impostor_path;
+    $container_namespaces['Drupal\jsonapi\Normalizer\ImpostorFrom\jsonapi_extras'] = $jsonapi_impostor_path;
     // Manually include the impostor definitions to avoid class not found error
     // during compilation, which gets triggered though cache-clear.
     $container->getDefinition('serializer.normalizer.field_item.jsonapi_extras')

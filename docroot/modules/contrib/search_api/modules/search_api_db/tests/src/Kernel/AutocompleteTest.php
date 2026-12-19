@@ -6,16 +6,18 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\search_api_db\Plugin\search_api\backend\Database;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests autocomplete functionality of the Database backend.
  *
- * @requires module search_api_autocomplete
- * @coversDefaultClass \Drupal\search_api_db\Plugin\search_api\backend\Database
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(Database::class, 'getAutocompleteSuggestions')]
 class AutocompleteTest extends KernelTestBase {
 
   use ExampleContentTrait;
@@ -41,17 +43,13 @@ class AutocompleteTest extends KernelTestBase {
 
   /**
    * A search server ID.
-   *
-   * @var string
    */
-  protected $serverId = 'database_search_server';
+  protected string $serverId = 'database_search_server';
 
   /**
    * A search index ID.
-   *
-   * @var string
    */
-  protected $indexId = 'database_search_index';
+  protected string $indexId = 'database_search_index';
 
   /**
    * {@inheritdoc}
@@ -80,10 +78,8 @@ class AutocompleteTest extends KernelTestBase {
 
   /**
    * Tests whether autocomplete suggestions are correctly created.
-   *
-   * @covers ::getAutocompleteSuggestions
    */
-  public function testAutocompletion() {
+  public function testAutocompletion(): void {
     /** @var \Drupal\search_api_autocomplete\SearchInterface $autocomplete */
     $autocomplete = Search::load('search_api_db_test_autocomplete');
     $index = $autocomplete->getIndex();
@@ -122,7 +118,7 @@ class AutocompleteTest extends KernelTestBase {
    * @param \Drupal\search_api_autocomplete\Suggestion\SuggestionInterface[] $suggestions
    *   The suggestions returned by the backend.
    */
-  protected function assertSuggestionsEqual(array $expected, array $suggestions) {
+  protected function assertSuggestionsEqual(array $expected, array $suggestions): void {
     $terms = [];
     foreach ($suggestions as $suggestion) {
       $terms[$suggestion->getSuggestedKeys()] = $suggestion->getResultsCount();

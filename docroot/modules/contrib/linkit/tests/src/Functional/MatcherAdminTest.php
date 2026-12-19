@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Functional;
 
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\linkit\Entity\Profile;
 use Drupal\linkit\Tests\ProfileCreationTrait;
-use Drupal\Core\StringTranslation\StringTranslationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests adding, listing, updating and deleting matchers on a profile.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class MatcherAdminTest extends LinkitBrowserTestBase {
 
   use ProfileCreationTrait;

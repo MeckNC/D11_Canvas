@@ -6,24 +6,18 @@ use Drupal\Component\EventDispatcher\Event;
 
 /**
  * Wraps a mapping Views field handlers event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::MAPPING_VIEWS_FIELD_HANDLERS
  */
 final class MappingViewsFieldHandlersEvent extends Event {
 
   /**
-   * The Views field handler mapping.
-   *
-   * @var array
-   */
-  protected $fieldHandlerMapping;
-
-  /**
    * Constructs a new class instance.
    *
-   * @param array $handlerMapping
+   * @param array $fieldHandlerMapping
    *   The Views field handler mapping.
    */
-  public function __construct(array &$handlerMapping) {
-    $this->fieldHandlerMapping = &$handlerMapping;
+  public function __construct(protected array &$fieldHandlerMapping) {
   }
 
   /**

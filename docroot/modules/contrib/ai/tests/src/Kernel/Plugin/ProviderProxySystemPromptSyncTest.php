@@ -126,4 +126,49 @@ class ProviderProxySystemPromptSyncTest extends KernelTestBase {
     $this->assertSame('Original prompt.', $provider->getChatSystemRole());
   }
 
+  /**
+   * A reused provider keeps each call's own system prompt.
+   *
+   * The provider instance holds the deprecated chat system role in memory
+   * between calls. When an agent and its subagent share one instance, the
+   * prompt from the first call must not replace the prompt of the next.
+   *
+   * @covers ::wrapperCall
+   */
+  public function testReusedProviderKeepsEachCallsSystemPrompt(): void {
+    $provider = $this->container->get('ai.provider')->createInstance('echoai');
+
+    $first = new ChatInput([
+      new ChatMessage('user', 'Hello there.'),
+    ]);
+    $first->setSystemPrompt('Subagent prompt.');
+    $provider->chat($first, 'test');
+
+    $second = new ChatInput([
+      new ChatMessage('user', 'Hello again.'),
+    ]);
+    $second->setSystemPrompt('Parent prompt.');
+    $provider->chat($second, 'test');
+
+    $this->assertSame('Parent prompt.', $second->getSystemPrompt());
+    $this->assertSame('Parent prompt.', $provider->getChatSystemRole());
+  }
+
+  /**
+   * The deprecated provider-level system role still fills an empty input.
+   *
+   * @covers ::wrapperCall
+   */
+  public function testDeprecatedSystemRoleFillsInputWithoutPrompt(): void {
+    $provider = $this->container->get('ai.provider')->createInstance('echoai');
+    $provider->setChatSystemRole('Legacy prompt.');
+
+    $input = new ChatInput([
+      new ChatMessage('user', 'Hello there.'),
+    ]);
+    $provider->chat($input, 'test');
+
+    $this->assertSame('Legacy prompt.', $input->getSystemPrompt());
+  }
+
 }

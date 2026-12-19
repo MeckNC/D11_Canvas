@@ -17,16 +17,18 @@ use Drupal\node\NodeInterface;
 use Drupal\Tests\search_api\Kernel\ResultsTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Content access" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\ContentAccess
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ContentAccessTest extends ProcessorTestBase {
 
   use CommentTestTrait;
@@ -146,7 +148,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests searching when content is accessible to all.
    */
-  public function testQueryAccessAll() {
+  public function testQueryAccessAll(): void {
     // @todo Use Role::grantPermissions() once we depend on Drupal 11.5.
     Role::load(Role::ANONYMOUS_ID)
       ->grantPermission('access content')
@@ -172,7 +174,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests searching when only comments are accessible.
    */
-  public function testQueryAccessComments() {
+  public function testQueryAccessComments(): void {
     Role::load(Role::ANONYMOUS_ID)->grantPermission('access comments')->save();
     $this->index->reindex();
     $this->indexItems();
@@ -189,7 +191,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests searching for own unpublished content.
    */
-  public function testQueryAccessOwn() {
+  public function testQueryAccessOwn(): void {
     // Create the user that will be passed into the query.
     $permissions = [
       'access content',
@@ -223,7 +225,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests building the query when content is accessible based on node grants.
    */
-  public function testQueryAccessWithNodeGrants() {
+  public function testQueryAccessWithNodeGrants(): void {
     // Create the user that will be passed into the query.
     $permissions = [
       'access content',
@@ -303,7 +305,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests comment indexing when all users have access to content.
    */
-  public function testContentAccessAll() {
+  public function testContentAccessAll(): void {
     // Deactivate our custom grant and re-save the grant records.
     \Drupal::state()->set('search_api_test_add_node_access_grant', FALSE);
     /** @var \Drupal\node\NodeAccessControlHandlerInterface $access_control_handler */
@@ -347,7 +349,7 @@ class ContentAccessTest extends ProcessorTestBase {
     $grants = DeprecationHelper::backwardsCompatibleCall(
       \Drupal::VERSION,
       '11.4.0',
-      fn () => \Drupal::service(NodeGrantsHelper::class)->nodeAccessGrants('view', $account),
+      fn () => \Drupal::getContainer()->get(NodeGrantsHelper::class)->nodeAccessGrants('view', $account),
       fn () => node_access_grants('view', $account),
     );
     $this->assertEquals(['all' => [0]], $grants);
@@ -356,7 +358,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests comment indexing when hook_node_grants() takes effect.
    */
-  public function testContentAccessWithNodeGrants() {
+  public function testContentAccessWithNodeGrants(): void {
     $items = [];
     foreach ($this->comments as $comment) {
       $items[] = [
@@ -381,7 +383,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests that acquiring node grants leads to re-indexing of that node.
    */
-  public function testNodeGrantsChange() {
+  public function testNodeGrantsChange(): void {
     $this->index->setOption('index_directly', FALSE)->save();
     $this->indexItems();
     $remaining = $this->index->getTrackerInstance()->getRemainingItems();
@@ -404,7 +406,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests whether the "search_api_bypass_access" query option is respected.
    */
-  public function testQueryAccessBypass() {
+  public function testQueryAccessBypass(): void {
     $this->index->reindex();
     $this->indexItems();
     $this->assertEquals(5, $this->index->getTrackerInstance()->getIndexedItemsCount(), '5 items indexed, as expected.');
@@ -425,7 +427,7 @@ class ContentAccessTest extends ProcessorTestBase {
   /**
    * Tests whether the property is correctly added by the processor.
    */
-  public function testAlterPropertyDefinitions() {
+  public function testAlterPropertyDefinitions(): void {
     // Check for added properties when no datasource is given.
     $properties = $this->processor->getPropertyDefinitions(NULL);
     $this->assertArrayHasKey('search_api_node_grants', $properties, 'The Properties where modified with the "search_api_node_grants".');

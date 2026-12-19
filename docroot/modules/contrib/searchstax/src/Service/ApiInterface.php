@@ -326,6 +326,59 @@ interface ApiInterface {
   public function publishRelevanceModel(string $account, int $app_id, string $langcode, int $model_id): array;
 
   /**
+   * Saves the given rankings config.
+   *
+   * @param string $account
+   *   The account name.
+   * @param int $app_id
+   *   The app ID.
+   * @param string $langcode
+   *   The language code.
+   * @param int $model_id
+   *   The relevance model ID.
+   * @param array $rankings
+   *   The Rankings config to save.
+   *
+   * @return array
+   *   The server response.
+   *
+   * @throws \Drupal\searchstax\Exception\SearchStaxException
+   *   Thrown if there is no active login or if another problem occurred.
+   */
+  public function saveRankings(
+    string $account,
+    int $app_id,
+    string $langcode,
+    int $model_id,
+    array $rankings
+  ): array;
+
+  /**
+   * Publishes the currently saved rankings config.
+   *
+   * @param string $account
+   *   The account name.
+   * @param int $app_id
+   *   The app ID.
+   * @param string $langcode
+   *   The language code.
+   * @param int $model_id
+   *   The relevance model ID.
+   *
+   * @return array
+   *   The server response.
+   *
+   * @throws \Drupal\searchstax\Exception\SearchStaxException
+   *   Thrown if there is no active login or if another problem occurred.
+   */
+  public function publishRankings(
+    string $account,
+    int $app_id,
+    string $langcode,
+    int $model_id
+  ): array;
+
+  /**
    * Checks compatibility of a SearchStax app with a specific version of Drupal.
    *
    * @param string $account

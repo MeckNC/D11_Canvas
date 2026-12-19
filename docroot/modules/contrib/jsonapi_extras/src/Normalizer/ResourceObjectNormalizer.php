@@ -23,7 +23,10 @@ class ResourceObjectNormalizer extends JsonApiNormalizerDecoratorBase {
     $resource_type = $object->getResourceType();
     $cacheable_normalization = parent::normalize($object, $format, $context);
     assert($cacheable_normalization instanceof CacheableNormalization);
-    if (is_subclass_of($resource_type->getDeserializationTargetClass(), ConfigEntityInterface::class)) {
+    if (
+      $resource_type instanceof ConfigurableResourceType
+      && is_subclass_of($resource_type->getDeserializationTargetClass(), ConfigEntityInterface::class)
+    ) {
       return new CacheableNormalization(
         $cacheable_normalization,
         static::enhanceConfigFields($object, $cacheable_normalization->getNormalization(), $resource_type)

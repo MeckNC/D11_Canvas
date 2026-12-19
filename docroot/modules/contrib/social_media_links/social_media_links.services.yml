@@ -17,3 +17,14 @@ services:
     class: Drupal\social_media_links\TwigExtension\SocialMediaLinksTwigExtension
     tags:
       - { name: twig.extension }
+
+  # Hook classes. Drupal 11.1 and later register them on their own; these
+  # definitions are for the procedural hooks that earlier versions call.
+  Drupal\social_media_links\Hook\SocialMediaLinksBlockHooks:
+    autowire: true
+  Drupal\social_media_links\Hook\SocialMediaLinksHelpHooks:
+    autowire: true
+  Drupal\social_media_links\Hook\SocialMediaLinksPageHooks:
+    autowire: true
+  Drupal\social_media_links\Hook\SocialMediaLinksThemeHooks:
+    autowire: true

@@ -3,6 +3,7 @@
 namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\entity_test\Entity\EntityTestMulRevChanged;
 use Drupal\entity_test\EntityTestHelper;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Utility\Utility;
@@ -17,19 +18,19 @@ trait ExampleContentTrait {
    *
    * @var \Drupal\entity_test\Entity\EntityTestMulRevChanged[]
    */
-  protected $entities = [];
+  protected array $entities = [];
 
   /**
    * The Search API item IDs of the generated entities.
    *
    * @var string[]
    */
-  protected $ids = [];
+  protected array $ids = [];
 
   /**
    * Sets up the necessary bundles on the test entity type.
    */
-  protected function setUpExampleStructure() {
+  protected function setUpExampleStructure(): void {
     DeprecationHelper::backwardsCompatibleCall(
       \Drupal::VERSION,
       '11.2.0',
@@ -47,7 +48,7 @@ trait ExampleContentTrait {
   /**
    * Creates several test entities.
    */
-  protected function insertExampleContent() {
+  protected function insertExampleContent(): void {
     // To test Unicode compliance, include all kind of strange characters here.
     $smiley = json_decode('"\u1F601"');
     $this->addTestEntity(1, [
@@ -104,7 +105,7 @@ trait ExampleContentTrait {
    * @return \Drupal\entity_test\Entity\EntityTestMulRevChanged
    *   The created entity.
    */
-  protected function addTestEntity($id, array $values) {
+  protected function addTestEntity(int $id, array $values): EntityTestMulRevChanged {
     $entity_type = 'entity_test_mulrev_changed';
     $storage = \Drupal::entityTypeManager()->getStorage($entity_type);
     $values['id'] = $id;
@@ -122,7 +123,7 @@ trait ExampleContentTrait {
    *
    * @return $this
    */
-  protected function removeTestEntity($id) {
+  protected function removeTestEntity(int $id): static {
     $this->entities[$id]->delete();
     unset($this->entities[$id]);
     return $this;
@@ -137,7 +138,7 @@ trait ExampleContentTrait {
    * @return int
    *   The number of successfully indexed items.
    */
-  protected function indexItems($index_id) {
+  protected function indexItems(string $index_id): int {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load($index_id);
     return $index->indexItems();
@@ -152,7 +153,7 @@ trait ExampleContentTrait {
    * @return string[]
    *   An array of item IDs.
    */
-  protected function getItemIds(array $entity_ids) {
+  protected function getItemIds(array $entity_ids): array {
     $map = $this->ids;
     $translate_ids = function ($entity_id) use ($map) {
       return $map[$entity_id];

@@ -9,12 +9,12 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Render\ElementInfoManagerInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
 use Drupal\search_api\Item\FieldInterface;
-use Drupal\search_api\Utility\DataTypeHelperInterface;
 use Drupal\search_api\Plugin\PluginFormTrait;
 use Drupal\search_api\Plugin\search_api\data_type\value\TextValueInterface;
 use Drupal\search_api\Query\ConditionGroupInterface;
 use Drupal\search_api\Query\ConditionInterface;
 use Drupal\search_api\Query\QueryInterface;
+use Drupal\search_api\Utility\DataTypeHelperInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -80,7 +80,7 @@ abstract class FieldsProcessorPluginBase extends ProcessorPluginBase implements 
    *   The data type helper.
    */
   public function getDataTypeHelper() {
-    return $this->dataTypeHelper ?: \Drupal::service('search_api.data_type_helper');
+    return $this->dataTypeHelper ?: \Drupal::getContainer()->get('search_api.data_type_helper');
   }
 
   /**
@@ -103,7 +103,7 @@ abstract class FieldsProcessorPluginBase extends ProcessorPluginBase implements 
    *   The element info manager.
    */
   public function getElementInfoManager() {
-    return $this->elementInfoManager ?: \Drupal::service('plugin.manager.element_info');
+    return $this->elementInfoManager ?: \Drupal::getContainer()->get('plugin.manager.element_info');
   }
 
   /**

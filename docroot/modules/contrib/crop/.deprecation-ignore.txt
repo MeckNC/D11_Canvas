@@ -1,0 +1,10 @@
+# This file contains patterns to be ignored while testing for use of
+# deprecated code. Core's .deprecation-ignore.txt is appended to it in CI.
+# See https://www.drupal.org/node/3285162 for more details.
+
+# Adding these return types would break classes that extend Crop API's entity,
+# storage schema and plugin classes, so it has to wait for a new major version.
+%Method "[^"]+" might add "[^"]+" as a native return type declaration in the future\. Do the same in (?:implementation|child class) "Drupal\\crop\\[^"]+" now to avoid errors or add an explicit @return annotation to suppress this message\.%
+
+# Drupal core's Twig loader, which core has to fix.
+%The "Drupal\\Core\\Template\\Loader\\FilesystemLoader::addPath\(\)" method will require a new "bool \$check" argument in the next major version of its parent class "Twig\\Loader\\FilesystemLoader", not defining it is deprecated\.%

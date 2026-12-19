@@ -9,6 +9,8 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Utility\CommandHelper;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Psr\Log\NullLogger;
 
@@ -16,9 +18,10 @@ use Psr\Log\NullLogger;
  * Tests Search API functionality that gets executed by console utilities.
  *
  * @group search_api
- * @coversDefaultClass \Drupal\search_api\Utility\CommandHelper
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(CommandHelper::class)]
 class CommandHelperTest extends KernelTestBase {
 
   use ExampleContentTrait;
@@ -36,10 +39,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * System under test.
-   *
-   * @var \Drupal\search_api\Utility\CommandHelper
    */
-  protected $systemUnderTest;
+  protected CommandHelper $systemUnderTest;
 
   /**
    * {@inheritdoc}
@@ -109,10 +110,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the "List indexes" command.
-   *
-   * @covers ::indexListCommand
    */
-  public function testListCommand() {
+  public function testListCommand(): void {
     $results = $this->systemUnderTest->indexListCommand();
     $this->assertIsArray($results);
     $this->assertCount(2, $results);
@@ -139,10 +138,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the "Index status" command.
-   *
-   * @covers ::indexStatusCommand
    */
-  public function testStatusCommand() {
+  public function testStatusCommand(): void {
     $results = $this->systemUnderTest->indexStatusCommand();
     $this->assertIsArray($results);
     $this->assertCount(2, $results);
@@ -161,10 +158,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the enable index command.
-   *
-   * @covers ::enableIndexCommand
    */
-  public function testEnableIndexCommand() {
+  public function testEnableIndexCommand(): void {
     $index = Index::load('second_index');
     $this->assertFalse($index->status());
     $this->systemUnderTest->enableIndexCommand(['second_index']);
@@ -177,10 +172,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the enable index command.
-   *
-   * @covers ::enableIndexCommand
    */
-  public function testEnableIndexWithNoIndexes() {
+  public function testEnableIndexWithNoIndexes(): void {
     /** @var \Drupal\search_api\IndexInterface[] $indexes */
     $indexes = Index::loadMultiple();
     foreach ($indexes as $index) {
@@ -193,10 +186,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the clear index command.
-   *
-   * @covers ::clearIndexCommand
    */
-  public function testClearIndexCommand() {
+  public function testClearIndexCommand(): void {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load('test_index');
     $this->assertSame(5, $index->getTrackerInstance()->getIndexedItemsCount());
@@ -206,10 +197,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the disable index command.
-   *
-   * @covers ::disableIndexCommand
    */
-  public function testDisableIndexCommand() {
+  public function testDisableIndexCommand(): void {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load('test_index');
     $this->assertTrue($index->status());
@@ -223,10 +212,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the indexItemsToIndexCommand.
-   *
-   * @covers ::indexItemsToIndexCommand
    */
-  public function testIndexItemsToIndexCommand() {
+  public function testIndexItemsToIndexCommand(): void {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load('test_index');
     $this->assertSame(5, $index->getTrackerInstance()->getIndexedItemsCount());
@@ -242,10 +229,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests resetTrackerCommand.
-   *
-   * @covers ::resetTrackerCommand
    */
-  public function testResetTrackerCommand() {
+  public function testResetTrackerCommand(): void {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load('test_index');
     $this->assertSame(5, $index->getTrackerInstance()->getIndexedItemsCount());
@@ -257,10 +242,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests searchIndexCommand.
-   *
-   * @covers ::searchIndexCommand
    */
-  public function testSearchIndexCommand() {
+  public function testSearchIndexCommand(): void {
     $results = $this->systemUnderTest->searchIndexCommand('test_index');
     $this->assertNotEmpty($results);
     $this->assertCount(2, $results);
@@ -271,10 +254,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the server list command.
-   *
-   * @covers ::serverListCommand
    */
-  public function testServerListCommand() {
+  public function testServerListCommand(): void {
     $result = $this->systemUnderTest->serverListCommand();
     $this->assertIsArray($result);
     $this->assertCount(1, $result);
@@ -303,10 +284,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the server enable command.
-   *
-   * @covers ::enableServerCommand
    */
-  public function testServerEnableCommand() {
+  public function testServerEnableCommand(): void {
     /** @var \Drupal\search_api\ServerInterface $server */
     $server = Server::load('test_server');
     $server->setStatus(FALSE);
@@ -322,10 +301,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the server disable command.
-   *
-   * @covers ::disableServerCommand
    */
-  public function testServerDisableCommand() {
+  public function testServerDisableCommand(): void {
     $this->systemUnderTest->disableServerCommand('test_server');
     /** @var \Drupal\search_api\ServerInterface $server */
     $server = Server::load('test_server');
@@ -337,10 +314,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests the clear server command.
-   *
-   * @covers ::clearServerCommand
    */
-  public function testClearServerCommand() {
+  public function testClearServerCommand(): void {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load('test_index');
     $this->assertSame(5, $index->getTrackerInstance()->getIndexedItemsCount());
@@ -350,10 +325,8 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests setIndexServerCommand.
-   *
-   * @covers ::setIndexServerCommand
    */
-  public function testSetIndexServerCommand() {
+  public function testSetIndexServerCommand(): void {
     /** @var \Drupal\search_api\IndexInterface $index */
     $index = Index::load('test_index');
     $index->setServer(NULL);
@@ -370,20 +343,16 @@ class CommandHelperTest extends KernelTestBase {
 
   /**
    * Tests setIndexServerCommand.
-   *
-   * @covers ::setIndexServerCommand
    */
-  public function testSetIndexServerCommandWithInvalidIndex() {
+  public function testSetIndexServerCommandWithInvalidIndex(): void {
     $this->expectException(ConsoleException::class);
     $this->systemUnderTest->setIndexServerCommand('foo', 'test_server');
   }
 
   /**
    * Tests setIndexServerCommand.
-   *
-   * @covers ::setIndexServerCommand
    */
-  public function testSetIndexServerCommandWithInvalidServer() {
+  public function testSetIndexServerCommandWithInvalidServer(): void {
     $this->expectException(ConsoleException::class);
     $this->systemUnderTest->setIndexServerCommand('test_index', 'bar');
   }
@@ -391,7 +360,7 @@ class CommandHelperTest extends KernelTestBase {
   /**
    * Runs the currently set batch, if any exists.
    */
-  protected function runBatch() {
+  protected function runBatch(): void {
     $batch = &batch_get();
     if ($batch) {
       $batch['progressive'] = FALSE;

@@ -31,9 +31,8 @@ class AssetInjectorDisableForm extends EntityConfirmFormBase {
    * {@inheritdoc}
    */
   public function getDescription() {
-    return $this->t('Disable @type: %label?', [
+    return $this->t('The @type will no longer be added to any page.', [
       '@type' => $this->entity->getEntityType()->getLabel(),
-      '%label' => $this->entity->label(),
     ]);
   }
 
@@ -54,8 +53,8 @@ class AssetInjectorDisableForm extends EntityConfirmFormBase {
     $entity->disable()->save();
 
     $this->logger('asset_injector')->notice('%type asset %id disabled', [
-      '%type' => $entity->get('entityTypeId'),
-      '%id' => $entity->id,
+      '%type' => $entity->getEntityTypeId(),
+      '%id' => $entity->id(),
     ]);
 
     parent::submitForm($form, $form_state);

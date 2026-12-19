@@ -3,8 +3,8 @@
 namespace Drupal\search_api\Contrib;
 
 use Consolidation\OutputFormatters\Options\FormatterOptions;
-use Consolidation\OutputFormatters\StructuredData\RowsOfFields;
 use Consolidation\OutputFormatters\StructuredData\RenderCellInterface;
+use Consolidation\OutputFormatters\StructuredData\RowsOfFields;
 
 /**
  * Outputs multi-valued data as comma-separated values.

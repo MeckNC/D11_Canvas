@@ -4,7 +4,10 @@ namespace Drupal\acquia_purge\Plugin\Purge\Purger;
 
 use Drupal\acquia_purge\AcquiaCloud\Hash;
 use Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface;
+use Drupal\acquia_purge\Http\AcquiaCloudBalancerException;
 use Drupal\acquia_purge\Plugin\Purge\TagsHeader\TagsHeaderValue;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\purge\Attribute\PurgePurger;
 use Drupal\purge\Plugin\Purge\Invalidation\InvalidationInterface;
 use Drupal\purge\Plugin\Purge\Purger\PurgerBase;
 use Drupal\purge\Plugin\Purge\Purger\PurgerInterface;
@@ -14,17 +17,16 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Acquia Cloud.
- *
- * @PurgePurger(
- *   id = "acquia_purge",
- *   label = @Translation("Acquia Cloud"),
- *   configform = "",
- *   cooldown_time = 0.2,
- *   description = @Translation("Invalidate content from Acquia Cloud."),
- *   multi_instance = FALSE,
- *   types = {"url", "wildcardurl", "tag", "everything"},
- * )
  */
+#[PurgePurger(
+  id: 'acquia_purge',
+  label: new TranslatableMarkup('Acquia Cloud'),
+  configform: '',
+  cooldown_time: 0.2,
+  description: new TranslatableMarkup('Invalidate content from Acquia Cloud.'),
+  multi_instance: FALSE,
+  types: ['url', 'wildcardurl', 'tag', 'everything'],
+)]
 class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, PurgerInterface {
   use DebuggerAwareTrait;
 
@@ -87,6 +89,9 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -134,6 +139,31 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
   }
 
   /**
+   * Succeed all invalidations as a no-op when not running on Acquia Cloud.
+   *
+   * Outside Acquia Cloud (local development, CI, third-party hosting) there
+   * are no balancers to send requests to. Marking the invalidations as FAILED
+   * would make Purge release them back to the queue and retry them forever,
+   * so they are marked SUCCEEDED instead and the queue drains normally.
+   *
+   * @param \Drupal\purge\Plugin\Purge\Invalidation\InvalidationInterface[] $invalidations
+   *   The invalidation objects passed to the invalidate* method.
+   *
+   * @return bool
+   *   TRUE when the caller should return immediately, FALSE to continue.
+   */
+  protected function succeedWhenNotOnAcquiaCloud(array $invalidations) {
+    if ($this->platformInfo->isThisAcquiaCloud()) {
+      return FALSE;
+    }
+    foreach ($invalidations as $invalidation) {
+      $invalidation->setState(InvalidationInterface::SUCCEEDED);
+    }
+    $this->logger->debug("Not on Acquia Cloud, no-op for @n invalidations.", ['@n' => count($invalidations)]);
+    return TRUE;
+  }
+
+  /**
    * Concurrently execute the given requests.
    *
    * @param \Closure $requests
@@ -163,15 +193,58 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
     // Initiate the transfers and create a promise.
     $promise = $pool->promise();
 
-    // Force the pool of requests to complete.
-    $promise->wait();
+    // Catch AcquiaCloudBalancerException (and any other
+    // runtime exception) so a misconfigured/test balancer responding
+    // with a 4xx (e.g. 421 from cVCL ACL rejection) cannot kill the
+    // PHP process and abort invalidations to healthy balancers.
+    try {
+      $promise->wait();
+    }
+    catch (AcquiaCloudBalancerException $e) {
+      $this->logger->error(
+        'AcquiaCloudBalancerException caught during cache invalidation: @message',
+        ['@message' => $e->getMessage()]
+      );
+    }
+    catch (\Exception $e) {
+      $this->logger->error(
+        'Unexpected exception caught during cache invalidation: @message',
+        ['@message' => $e->getMessage()]
+      );
+    }
 
     $this->debugger()->callerRemove(__METHOD__);
     return $results;
   }
 
   /**
+   * Point a URL at a load balancer while leaving the rest of it untouched.
+   *
+   * Only the authority part of the URL is rewritten. A plain str_replace()
+   * of the hostname would also rewrite it wherever else it appears, such as
+   * in a multisite files path (/sites/example.com/files/...) or a query
+   * string, which sends the wrong URL to the balancer.
+   *
+   * @param string $uri
+   *   The URL to invalidate, e.g. "https://example.com/sites/example.com/f".
+   * @param string $host
+   *   The hostname of $uri, as returned by parse_url().
+   * @param string $ipv4
+   *   The IPv4 address of the load balancer to send the request to.
+   *
+   * @return string
+   *   The URL with only its hostname swapped for the balancer address.
+   */
+  protected function replaceHostWithBalancer($uri, $host, $ipv4) {
+    $pattern = '~^([a-z][a-z0-9+.-]*://(?:[^/@]*@)?)' . preg_quote($host, '~') . '~i';
+    return preg_replace($pattern, '${1}' . $ipv4, $uri, 1);
+  }
+
+  /**
    * {@inheritdoc}
+   *
+   * @return int
+   *   The number of invalidations that can be processed under ideal conditions.
    */
   public function getIdealConditionsLimit() {
     // The max amount of outgoing HTTP requests that can be made during script
@@ -188,6 +261,9 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
 
   /**
    * {@inheritdoc}
+   *
+   * @return bool
+   *   Whether the purger supports runtime measurement.
    */
   public function hasRuntimeMeasurement() {
     return TRUE;
@@ -212,19 +288,26 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
   public function invalidateTags(array $invalidations) {
     $this->debugger()->callerAdd(__METHOD__);
 
-    // Set invalidation states to PROCESSING. Detect tags with spaces in them,
-    // as space is the only character Drupal core explicitely forbids in tags.
+    if ($this->succeedWhenNotOnAcquiaCloud($invalidations)) {
+      $this->debugger()->callerRemove(__METHOD__);
+      return;
+    }
+
+    // Set invalidation states to PROCESSING. Tags containing whitespace are
+    // forbidden by Drupal core, but only hashes travel over the wire (see
+    // TagsHeaderValue) and AcquiaCloudTagsHeader hashed the exact same string
+    // into the response, so the BAN still matches. Purge them like any other
+    // tag; failing them would only make purge retry them forever. Log so the
+    // module generating the tag can be tracked down.
     foreach ($invalidations as $invalidation) {
       $tag = $invalidation->getExpression();
-      if (strpos($tag, ' ') !== FALSE) {
-        $invalidation->setState(InvalidationInterface::FAILED);
+      if (preg_match('/\s/', $tag)) {
         $this->logger->error(
-          "Tag '%tag' contains a space, this is forbidden.", ['%tag' => $tag]
+          "Tag '%tag' contains whitespace, which Drupal core forbids in cache tags. It is purged anyway, but the module generating it should be fixed.",
+          ['%tag' => $tag]
         );
       }
-      else {
-        $invalidation->setState(InvalidationInterface::PROCESSING);
-      }
+      $invalidation->setState(InvalidationInterface::PROCESSING);
     }
 
     // Create grouped sets of 12 so that we can spread out the BAN load.
@@ -320,6 +403,11 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
   public function invalidateUrls(array $invalidations) {
     $this->debugger()->callerAdd(__METHOD__);
 
+    if ($this->succeedWhenNotOnAcquiaCloud($invalidations)) {
+      $this->debugger()->callerRemove(__METHOD__);
+      return;
+    }
+
     // Change all invalidation objects into the PROCESS state before kickoff.
     foreach ($invalidations as $inv) {
       $inv->setState(InvalidationInterface::PROCESSING);
@@ -334,7 +422,7 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
           yield $inv->getId() => function ($poolopt) use ($inv, $ipv4, $token) {
             $uri = $inv->getExpression();
             $host = parse_url($uri, PHP_URL_HOST);
-            $uri = str_replace($host, $ipv4, $uri);
+            $uri = $this->replaceHostWithBalancer($uri, $host, $ipv4);
             $opt = [
               'headers' => [
                 'X-Acquia-Purge' => $token,
@@ -383,6 +471,11 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
   public function invalidateWildcardUrls(array $invalidations) {
     $this->debugger()->callerAdd(__METHOD__);
 
+    if ($this->succeedWhenNotOnAcquiaCloud($invalidations)) {
+      $this->debugger()->callerRemove(__METHOD__);
+      return;
+    }
+
     // Change all invalidation objects into the PROCESS state before kickoff.
     foreach ($invalidations as $inv) {
       $inv->setState(InvalidationInterface::PROCESSING);
@@ -397,7 +490,7 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
           yield $inv->getId() => function ($poolopt) use ($inv, $ipv4, $token) {
             $uri = str_replace('https://', 'http://', $inv->getExpression());
             $host = parse_url($uri, PHP_URL_HOST);
-            $uri = str_replace($host, $ipv4, $uri);
+            $uri = $this->replaceHostWithBalancer($uri, $host, $ipv4);
             $opt = [
               'headers' => [
                 'X-Acquia-Purge' => $token,
@@ -452,6 +545,11 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
   public function invalidateEverything(array $invalidations) {
     $this->debugger()->callerAdd(__METHOD__);
 
+    if ($this->succeedWhenNotOnAcquiaCloud($invalidations)) {
+      $this->debugger()->callerRemove(__METHOD__);
+      return;
+    }
+
     // Set the 'everything' object(s) into processing mode.
     foreach ($invalidations as $invalidation) {
       $invalidation->setState(InvalidationInterface::PROCESSING);
@@ -496,6 +594,9 @@ class AcquiaCloudPurger extends PurgerBase implements DebuggerAwareInterface, Pu
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The name of the method handling the given invalidation type.
    */
   public function routeTypeToMethod($type) {
     $methods = [

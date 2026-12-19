@@ -14,6 +14,10 @@ include:
 variables:
   # Give more verbose PHPUnit output.
   _PHPUNIT_EXTRA: --verbose
+  # Drupal 11.5's run-tests.sh fails a test class on any deprecation, which
+  # 11.4 did not do in CI. Deprecations still show in the output.
+  # @todo Remove --suppress-deprecations once the deprecations are fixed.
+  _RUNTESTS_EXTRA: --verbose --suppress-deprecations
   # Opt into the relevant versions.
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   OPT_IN_TEST_PREVIOUS_MINOR: 1

@@ -4,16 +4,17 @@ namespace Drupal\social_media_links\Plugin\SocialMediaLinks\Platform;
 
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\social_media_links\Attribute\Platform;
 use Drupal\social_media_links\PlatformBase;
 
 /**
  * Provides 'website' platform.
- *
- * @Platform(
- *   id = "website",
- *   name = @Translation("Website"),
- * )
  */
+#[Platform(
+  id: 'website',
+  name: new TranslatableMarkup('Website'),
+)]
 class Website extends PlatformBase {
 
   /**

@@ -125,13 +125,6 @@ trait SearchApiFieldTrait {
   protected $typedDataManager;
 
   /**
-   * The entity type manager.
-   *
-   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
-   */
-  protected $entityTypeManager;
-
-  /**
    * Static cache for whether the number of displayed values should be limited.
    *
    * @var bool
@@ -148,7 +141,7 @@ trait SearchApiFieldTrait {
    *   The typed data manager.
    */
   public function getTypedDataManager() {
-    return $this->typedDataManager ?: \Drupal::service('typed_data_manager');
+    return $this->typedDataManager ?: \Drupal::typedDataManager();
   }
 
   /**
@@ -171,7 +164,7 @@ trait SearchApiFieldTrait {
    *   The entity type manager.
    */
   public function getEntityTypeManager() {
-    return $this->entityTypeManager ?: \Drupal::entityTypeManager();
+    return $this->entityTypeManager ?? \Drupal::entityTypeManager();
   }
 
   /**
@@ -183,7 +176,9 @@ trait SearchApiFieldTrait {
    * @return $this
    */
   public function setEntityTypeManager(EntityTypeManagerInterface $entity_type_manager) {
-    $this->entityTypeManager = $entity_type_manager;
+    if (property_exists($this, 'entityTypeManager')) {
+      $this->entityTypeManager = $entity_type_manager;
+    }
     return $this;
   }
 
@@ -194,7 +189,7 @@ trait SearchApiFieldTrait {
    *   The fields helper.
    */
   public function getFieldsHelper() {
-    return $this->fieldsHelper ?: \Drupal::service('search_api.fields_helper');
+    return $this->fieldsHelper ?: \Drupal::getContainer()->get('search_api.fields_helper');
   }
 
   /**

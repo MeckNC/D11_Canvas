@@ -6,6 +6,7 @@ use Drupal\Core\Theme\ActiveTheme;
 use Drupal\Core\Theme\ThemeManagerInterface;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\block\Traits\BlockCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ViewsDisplayTest extends KernelTestBase {
 
   use BlockCreationTrait;
@@ -58,7 +60,7 @@ class ViewsDisplayTest extends KernelTestBase {
   /**
    * Tests whether the search display plugin for a new view is available.
    */
-  public function testViewsPageDisplayPluginAvailable() {
+  public function testViewsPageDisplayPluginAvailable(): void {
     // Retrieve the display plugins once first, to fill the cache.
     $displays = $this->container
       ->get('plugin.manager.search_api.display')
@@ -77,7 +79,7 @@ class ViewsDisplayTest extends KernelTestBase {
   /**
    * Tests the dependency information on the display.
    */
-  public function testDependencyInfo() {
+  public function testDependencyInfo(): void {
     $this->installConfig('search_api_test_views');
 
     /** @var \Drupal\search_api\Display\DisplayInterface $display */
@@ -98,11 +100,11 @@ class ViewsDisplayTest extends KernelTestBase {
   /**
    * Tests whether block displays' "rendered in current request" work correctly.
    */
-  public function testBlockRenderedInCurrentRequest() {
+  public function testBlockRenderedInCurrentRequest(): void {
     $this->installConfig('search_api_test_views');
-    \Drupal::service('theme_installer')->install(['starterkit_theme']);
+    \Drupal::getContainer()->get('theme_installer')->install(['starterkit_theme']);
     $admin_theme = version_compare(\Drupal::VERSION, '11.4-dev', '>=') ? 'default_admin' : 'claro';
-    \Drupal::service('theme_installer')->install([$admin_theme]);
+    \Drupal::getContainer()->get('theme_installer')->install([$admin_theme]);
 
     $block = $this->placeBlock('views_block:search_api_test_block_view-block_1', [
       'theme' => 'starterkit_theme',
@@ -115,9 +117,9 @@ class ViewsDisplayTest extends KernelTestBase {
       ->createInstance('views_block:search_api_test_block_view__block_1');
     $this->assertEquals('views_block:search_api_test_block_view__block_1', $display->getPluginId());
 
-    $theme = $this->createMock(ActiveTheme::class);
+    $theme = $this->createStub(ActiveTheme::class);
     $theme->method('getName')->willReturn($admin_theme, 'starterkit_theme');
-    $theme_manager = $this->createMock(ThemeManagerInterface::class);
+    $theme_manager = $this->createStub(ThemeManagerInterface::class);
     $theme_manager->method('getActiveTheme')->willReturn($theme);
     $display->setThemeManager($theme_manager);
 

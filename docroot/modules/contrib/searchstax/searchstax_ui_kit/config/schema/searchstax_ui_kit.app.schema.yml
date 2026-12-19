@@ -1,0 +1,43 @@
+searchstax_ui_kit.app.*:
+  type: config_entity
+  label: 'SearchStax app'
+  mapping:
+    id:
+      type: string
+      label: 'ID'
+    label:
+      type: string
+      label: 'Label'
+    model:
+      type: string
+      label: 'Model'
+    searchURL:
+      type: string
+      label: 'Search URL'
+    suggesterURL:
+      type: string
+      label: 'Suggester URL'
+    authType:
+      type: string
+      label: 'Auth Type'
+    searchAuth:
+      type: string
+      label: 'Auth Value'
+    analyticsBaseUrl:
+      type: string
+      label: 'Analytics Base URL'
+    trackApiKey:
+      type: string
+      label: 'Tracking API Key'
+    relatedSearchesURL:
+      type: string
+      label: 'Related Searches URL'
+    relatedSearchesAPIKey:
+      type: string
+      label: 'Related Searches API Key'
+    questionURL:
+      type: string
+      label: 'Question URL'
+    geocodingURL:
+      type: string
+      label: 'Geocoding URL'

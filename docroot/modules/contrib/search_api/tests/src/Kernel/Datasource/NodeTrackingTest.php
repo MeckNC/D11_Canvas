@@ -9,18 +9,21 @@ use Drupal\node\Entity\Node;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Plugin\search_api\datasource\ContentEntityTrackingManager;
 use Drupal\Tests\search_api\Kernel\PostRequestIndexingTrait;
 use Drupal\Tests\search_api\Kernel\TestLogger;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests correct functionality of the content entity datasource.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\datasource\ContentEntityTrackingManager
- *
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(ContentEntityTrackingManager::class, 'trackEntityChange')]
 class NodeTrackingTest extends KernelTestBase {
 
   use PostRequestIndexingTrait;
@@ -137,8 +140,6 @@ class NodeTrackingTest extends KernelTestBase {
 
   /**
    * Tests that editing an entity of a disabled language produces no error.
-   *
-   * @covers ::trackEntityChange
    */
   public function testIgnoredLanguageEntityUpdate(): void {
     $entity = Node::create([

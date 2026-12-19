@@ -5,9 +5,18 @@ namespace Drupal\social_media_links;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
+use Drupal\social_media_links\Annotation\Iconset as IconsetAnnotation;
+use Drupal\social_media_links\Attribute\Iconset;
 
 /**
  * Manager class for the iconset plugins.
+ *
+ * Plugins are declared with the Iconset attribute. The annotation of the same
+ * name is still discovered, for plugins of other modules that have not been
+ * converted yet.
+ *
+ * @see \Drupal\social_media_links\Attribute\Iconset
+ * @see \Drupal\social_media_links\Annotation\Iconset
  */
 class SocialMediaLinksIconsetManager extends DefaultPluginManager {
 
@@ -23,7 +32,7 @@ class SocialMediaLinksIconsetManager extends DefaultPluginManager {
    *   The module handler to invoke the alter hook with.
    */
   public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
-    parent::__construct('Plugin/SocialMediaLinks/Iconset', $namespaces, $module_handler, 'Drupal\social_media_links\IconsetInterface', 'Drupal\social_media_links\Annotation\Iconset');
+    parent::__construct('Plugin/SocialMediaLinks/Iconset', $namespaces, $module_handler, IconsetInterface::class, Iconset::class, IconsetAnnotation::class);
 
     $this->alterInfo('social_media_links_iconset_info');
     $this->setCacheBackend($cache_backend, 'social_media_links_iconsets');

@@ -1,0 +1,10 @@
+services:
+  logger.channel.searchstax_ui_kit:
+    parent: logger.channel_base
+    arguments: [ 'searchstax_ui_kit' ]
+
+  searchstax_ui_kit.proxy_request_routing:
+    class: Drupal\searchstax_ui_kit\ProxyRequestRouting
+    arguments:
+      - '@entity_type.manager'
+      - '@logger.channel.searchstax_ui_kit'

@@ -1,22 +1,4 @@
 ################
-# DrupalCI GitLabCI template
-#
-# Gitlab-ci.yml to replicate DrupalCI testing for Contrib
-#
-# With thanks to:
-#   * The GitLab Acceleration Initiative participants
-#   * DrupalSpoons
-################
-
-################
-# Guidelines
-#
-# This template is designed to give any Contrib maintainer everything they need to test, without requiring modification. It is also designed to keep up to date with Core Development automatically through the use of include files that can be centrally maintained.
-#
-# However, you can modify this template if you have additional needs for your project.
-################
-
-################
 # Includes
 #
 # Additional configuration can be provided through includes.
@@ -36,8 +18,6 @@ include:
     ref: $_GITLAB_TEMPLATES_REF
     file:
       - '/includes/include.drupalci.main.yml'
-      # EXPERIMENTAL: For Drupal 7, remove the above line and uncomment the below.
-      # - '/includes/include.drupalci.main-d7.yml'
       - '/includes/include.drupalci.variables.yml'
       - '/includes/include.drupalci.workflows.yml'
 
@@ -55,7 +35,7 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
-  OPT_IN_TEST_NEXT_MAJOR: 0
+  OPT_IN_TEST_NEXT_MAJOR: 1
   OPT_IN_TEST_DRUPAL_CMS: 1
   OPT_IN_TEST_MAX_PHP: 1
   # Uncomment to automatically run various optional tests:
@@ -67,14 +47,58 @@ variables:
 #  _AUTORUN_MAX_PHP: all
 
 # Use the latest version of Search API for testing.
-composer:
+.composer-base:
   after_script:
     - composer require drupal/search_api:1.x-dev
 
-# Enable deprecation warnings during tests.
-phpunit:
+# Temporary fix for Drupal 12 tests: Declare Drupal 12 compatibility for the
+# search_api_page module.
+# @todo Remove once search_api_page is available for Drupal 12.
+composer (next major):
   variables:
+    _LENIENT_ALLOW_LIST: 'search_api_page'
+
+# Do not run PHPStan for previous Drupal versions.
+phpstan (previous major):
+  rules:
+    - when: never
+
+# Report deprecations for the current Drupal version and the newest supported
+# PHP version but not when testing other versions of Drupal.
+phpunit:
+  before_script:
+    # Merge Core's deprecation ignore file into the module's own file.
+    # Make sure the Core file exists (for older Drupal versions)
+    - |
+      CORE_FILE="$CI_PROJECT_DIR/$_WEB_ROOT/core/.deprecation-ignore.txt"
+      touch "$CORE_FILE"
+      cat "$CORE_FILE" >> "$DRUPAL_PROJECT_FOLDER/.ignored-deprecations.txt"
+      echo "Added `wc -l $CORE_FILE` lines to $DRUPAL_PROJECT_FOLDER/.ignored-deprecations.txt."
+  variables:
+    _RUNTESTS_EXTRA: ''
+    # Setup the deprecation helper for Drupal 11.5+.
+    DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.ignored-deprecations.txt", "enableDebugClassLoader":false}'
+    # Setup the deprecation helper for older Drupal versions.
+    # @todo Remove once "current version" is Drupal 11.5+.
     SYMFONY_DEPRECATIONS_HELPER: "ignoreFile=$CI_PROJECT_DIR/.ignored-deprecations.txt"
+phpunit (previous major):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+    # Legacy way of disabling deprecation warnings.
+    # @todo Remove once "previous major" is Drupal 11.5+.
+    SYMFONY_DEPRECATIONS_HELPER: "disabled"
+phpunit (previous minor):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+    # Legacy way of disabling deprecation warnings.
+    # @todo Remove once "previous minor" is Drupal 11.5+.
+    SYMFONY_DEPRECATIONS_HELPER: "disabled"
+phpunit (next minor):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+phpunit (next major):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
 
 # Override the default pipeline to start chromedriver slightly differently.
 default:
@@ -86,50 +110,3 @@ default:
         - "--log-path=/tmp/chromedriver.log"
         - "--verbose"
         - "--whitelisted-ips="
-
-
-###################################################################################
-#
-#                                        *
-#                                       /(
-#                                      ((((,
-#                                    /(((((((
-#                                   ((((((((((*
-#                                ,(((((((((((((((
-#                              ,(((((((((((((((((((
-#                            ((((((((((((((((((((((((*
-#                         *(((((((((((((((((((((((((((((
-#                       ((((((((((((((((((((((((((((((((((*
-#                    *((((((((((((((((((  .((((((((((((((((((
-#                  ((((((((((((((((((.       /(((((((((((((((((*
-#                /(((((((((((((((((            .(((((((((((((((((,
-#             ,((((((((((((((((((                 ((((((((((((((((((
-#           .((((((((((((((((((((                   .(((((((((((((((((
-#          (((((((((((((((((((((((                     ((((((((((((((((/
-#        (((((((((((((((((((((((((((/                    ,(((((((((((((((*
-#      .((((((((((((((/  /(((((((((((((.                   ,(((((((((((((((
-#     *((((((((((((((      ,(((((((((((((/                   *((((((((((((((.
-#    ((((((((((((((,          /(((((((((((((.                  ((((((((((((((,
-#   (((((((((((((/              ,(((((((((((((*                 ,(((((((((((((,
-#  *(((((((((((((                .(((((((((((((((                ,(((((((((((((
-#  ((((((((((((/                /((((((((((((((((((.              ,((((((((((((/
-# (((((((((((((              *(((((((((((((((((((((((*             *((((((((((((
-# (((((((((((((            ,(((((((((((((..(((((((((((((           *((((((((((((
-# ((((((((((((,          /((((((((((((*      /((((((((((((/         ((((((((((((
-# (((((((((((((        /((((((((((((/          (((((((((((((*       ((((((((((((
-# (((((((((((((/     /((((((((((((               ,((((((((((((,    *((((((((((((
-#  ((((((((((((((  *(((((((((((/                   *((((((((((((.  ((((((((((((/
-#  *((((((((((((((((((((((((((,                      /(((((((((((((((((((((((((
-#   (((((((((((((((((((((((((                         ((((((((((((((((((((((((,
-#   .(((((((((((((((((((((((/                         ,(((((((((((((((((((((((
-#     ((((((((((((((((((((((/                         ,(((((((((((((((((((((/
-#      *(((((((((((((((((((((                         (((((((((((((((((((((,
-#       ,(((((((((((((((((((((,                      ((((((((((((((((((((/
-#         ,(((((((((((((((((((((*                  /((((((((((((((((((((
-#            ((((((((((((((((((((((,           ,/((((((((((((((((((((,
-#              ,(((((((((((((((((((((((((((((((((((((((((((((((((((
-#                 .(((((((((((((((((((((((((((((((((((((((((((((
-#                     .((((((((((((((((((((((((((((((((((((,.
-#                          .,(((((((((((((((((((((((((.
-#
-###################################################################################

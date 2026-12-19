@@ -353,7 +353,7 @@ class ContentAccess extends ProcessorPluginBase {
     $grants = DeprecationHelper::backwardsCompatibleCall(
       \Drupal::VERSION,
       '11.4.0',
-      fn () => \Drupal::service(NodeGrantsHelper::class)->nodeAccessGrants('view', $account),
+      fn () => \Drupal::getContainer()->get(NodeGrantsHelper::class)->nodeAccessGrants('view', $account),
       fn () => node_access_grants('view', $account),
     );
     foreach ($grants as $realm => $gids) {

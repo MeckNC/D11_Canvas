@@ -93,7 +93,7 @@ class IndexBatchHelper {
    *   The index batch helper service.
    */
   protected static function service(): IndexingBatchHelperInterface {
-    return \Drupal::service('search_api.indexing_batch_helper');
+    return \Drupal::getContainer()->get('search_api.indexing_batch_helper');
   }
 
 }

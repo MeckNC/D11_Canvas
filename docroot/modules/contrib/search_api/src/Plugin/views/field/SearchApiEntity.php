@@ -2,12 +2,12 @@
 
 namespace Drupal\search_api\Plugin\views\field;
 
-use Drupal\views\Attribute\ViewsField;
 use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfo;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\TypedData\TranslatableInterface;
+use Drupal\views\Attribute\ViewsField;
 use Drupal\views\FieldAPIHandlerTrait;
 use Drupal\views\ResultRow;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -56,7 +56,7 @@ class SearchApiEntity extends SearchApiStandard {
    *   The entity entity display repository.
    */
   public function getEntityDisplayRepository() {
-    return $this->entityDisplayRepository ?: \Drupal::service('entity_display.repository');
+    return $this->entityDisplayRepository ?: \Drupal::getContainer()->get('entity_display.repository');
   }
 
   /**
@@ -79,7 +79,7 @@ class SearchApiEntity extends SearchApiStandard {
    *   The entity type bundle info.
    */
   public function getEntityTypeBundleInfo() {
-    return $this->entityTypeBundleInfo ?: \Drupal::service('entity_type.bundle.info');
+    return $this->entityTypeBundleInfo ?: \Drupal::getContainer()->get('entity_type.bundle.info');
   }
 
   /**

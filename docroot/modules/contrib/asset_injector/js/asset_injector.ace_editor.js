@@ -3,7 +3,7 @@
  * Asset Injector applies Ace Editor to simplify work.
  */
 
-(function ($, Drupal, once) {
+(function ($, Drupal, drupalSettings, once) {
   Drupal.behaviors.assetInjector = {
     attach() {
       /* global ace */
@@ -18,20 +18,24 @@
         if (mode) {
           $(textarea).addClass('ace-editor-text-area');
 
-          ace.config.set(
-            'basePath',
-            '//cdnjs.cloudflare.com/ajax/libs/ace/1.8.1',
-          );
-          ace.config.set(
-            'modePath',
-            '//cdnjs.cloudflare.com/ajax/libs/ace/1.8.1',
-          );
-          ace.config.set(
-            'themePath',
-            '//cdnjs.cloudflare.com/ajax/libs/ace/1.8.1',
-          );
+          const settings = drupalSettings.assetInjector?.ace || {};
+          if (settings.basePath) {
+            // A local copy loads its modes and worker from its own directory.
+            // Ace can't find that directory itself when JS is aggregated.
+            const basePath = `${drupalSettings.path.baseUrl}${settings.basePath}`;
+            ['basePath', 'modePath', 'themePath', 'workerPath'].forEach((key) =>
+              ace.config.set(key, basePath),
+            );
+            // Load the worker from its file, not a blob: URL, which a
+            // content security policy would also have to allow.
+            ace.config.set('loadWorkerFromBlob', false);
+          }
 
-          const editor = ace.edit(this);
+          // From the CDN, the modes are loaded by the library with
+          // Sub-resource Integrity, and the worker is off.
+          const editor = ace.edit(this, {
+            useWorker: Boolean(settings.useWorker),
+          });
           editor.getSession().setMode(`ace/mode/${mode}`);
           editor.getSession().setTabSize(2);
           editor.getSession().setUseSoftTabs();
@@ -51,4 +55,4 @@
       });
     },
   };
-})(jQuery, Drupal, once);
+})(jQuery, Drupal, drupalSettings, once);

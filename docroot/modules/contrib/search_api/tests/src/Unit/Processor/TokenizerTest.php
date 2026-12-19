@@ -8,17 +8,19 @@ use Drupal\search_api\Plugin\search_api\processor\Tokenizer;
 use Drupal\search_api\Query\Query;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\MockObject\Stub;
 
 // cspell:ignore wordxword wordxwordrword wordxwordxword
-
 /**
  * Tests the "Tokenizer" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\Tokenizer
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class TokenizerTest extends UnitTestCase {
 
   use ProcessorTestTrait;
@@ -44,7 +46,8 @@ class TokenizerTest extends UnitTestCase {
    *
    * @dataProvider textDataProvider
    */
-  public function testProcessFieldValue($passed_value, $expected_value, array $config = []) {
+  #[DataProvider('textDataProvider')]
+  public function testProcessFieldValue($passed_value, $expected_value, array $config = []): void {
     if ($config) {
       $this->processor->setConfiguration($config);
     }
@@ -169,7 +172,7 @@ class TokenizerTest extends UnitTestCase {
    * character classes are tokenized properly. See PREG_CLASS_CJK for more
    * information.
    */
-  public function testCjkSupport() {
+  public function testCjkSupport(): void {
     $this->invokeMethod('prepare');
 
     // Create a string of CJK characters from various character ranges in
@@ -262,7 +265,7 @@ class TokenizerTest extends UnitTestCase {
    * This is just a sanity check – it verifies that strings of letters are
    * not tokenized.
    */
-  public function testNoTokenizer() {
+  public function testNoTokenizer(): void {
     // Set the minimum word size to 1 (to split all CJK characters).
     $this->processor->setConfiguration(['minimum_word_size' => 1]);
     $this->invokeMethod('prepare');
@@ -310,22 +313,20 @@ class TokenizerTest extends UnitTestCase {
   /**
    * Tests that all Unicode characters simplify correctly.
    *
-   * This test uses a Drupal core search file that was constructed so that the
+   * This test uses a Unicode test text file that was constructed so that the
    * even lines are boundary characters, and the odd lines are valid word
    * characters. (It was generated as a sequence of all the Unicode characters,
    * and then the boundary characters (punctuation, spaces, etc.) were split
    * off into their own lines).  So the even-numbered lines should simplify to
    * nothing, and the odd-numbered lines we need to split into shorter chunks
    * and verify that simplification doesn't lose any characters.
-   *
-   * @see \Drupal\search\Tests\SearchSimplifyTest::testSearchSimplifyUnicode()
    */
-  public function testSearchSimplifyUnicode() {
+  public function testSearchSimplifyUnicode(): void {
     // Set the minimum word size to 1 (to split all CJK characters).
     $this->processor->setConfiguration(['minimum_word_size' => 1]);
     $this->invokeMethod('prepare');
 
-    $input = file_get_contents($this->root . '/core/modules/search/tests/UnicodeTest.txt');
+    $input = file_get_contents(__DIR__ . '/../../../fixtures/UnicodeTest.txt');
     $base_strings = explode(chr(10), $input);
     $strings = [];
     foreach ($base_strings as $key => $string) {
@@ -378,7 +379,8 @@ class TokenizerTest extends UnitTestCase {
    *
    * @dataProvider searchSimplifyPunctuationProvider
    */
-  public function testSearchSimplifyPunctuation($passed_value, $expected_value, $message) {
+  #[DataProvider('searchSimplifyPunctuationProvider')]
+  public function testSearchSimplifyPunctuation($passed_value, $expected_value, $message): void {
     // Set the minimum word size to 1 (to split all CJK characters).
     $this->processor->setConfiguration(['minimum_word_size' => 1]);
     $this->invokeMethod('prepare');
@@ -439,10 +441,11 @@ class TokenizerTest extends UnitTestCase {
    *
    * @dataProvider preprocessSearchQueryProvider
    */
-  public function testPreprocessSearchQuery($keys, $expected) {
-    $index = $this->createMock(Index::class);
+  #[DataProvider('preprocessSearchQueryProvider')]
+  public function testPreprocessSearchQuery($keys, $expected): void {
+    $index = $this->createStub(Index::class);
     assert($index instanceof Index);
-    assert($index instanceof MockObject);
+    assert($index instanceof Stub);
     $index->method('status')->willReturn(TRUE);
     $this->processor->setIndex($index);
 

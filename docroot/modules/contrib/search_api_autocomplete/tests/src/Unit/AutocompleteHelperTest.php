@@ -4,6 +4,9 @@ namespace Drupal\Tests\search_api_autocomplete\Unit;
 
 use Drupal\search_api_autocomplete\Utility\AutocompleteHelper;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests various utility methods of the Search API Autocomplete module.
@@ -12,6 +15,8 @@ use Drupal\Tests\UnitTestCase;
  *
  * @coversDefaultClass \Drupal\search_api_autocomplete\Utility\AutocompleteHelper
  */
+#[Group('search_api_autocomplete')]
+#[CoversMethod(AutocompleteHelper::class, 'splitKeys')]
 class AutocompleteHelperTest extends UnitTestCase {
 
   /**
@@ -26,6 +31,7 @@ class AutocompleteHelperTest extends UnitTestCase {
    *
    * @dataProvider splitKeysTestDataProvider
    */
+  #[DataProvider('splitKeysTestDataProvider')]
   public function testSplitKeys(string $keys, array $expected): void {
     $service = new AutocompleteHelper();
     $this->assertEquals($expected, $service->splitKeys($keys));

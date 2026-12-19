@@ -4,4 +4,5 @@ linkit_test.form_element:
     _form: '\Drupal\linkit_test\Form\LinkitFormElementTestForm'
     _title: 'Linkit form element test'
   requirements:
+    # This is only a test, so access can be open
     _access: 'TRUE'

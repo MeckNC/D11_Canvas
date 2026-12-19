@@ -1,0 +1,4 @@
+convert links to linkit links:
+  title: 'Convert existing links to Linkit links'
+  description: 'Run the bulk conversion of plain internal links in formatted text fields to Linkit links and change the settings of the conversion when content is saved.'
+  restrict access: true

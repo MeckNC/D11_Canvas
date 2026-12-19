@@ -198,7 +198,7 @@ class Field implements \IteratorAggregate, FieldInterface {
    *   The data type manager.
    */
   public function getDataTypeManager() {
-    return $this->dataTypeManager ?: \Drupal::service('plugin.manager.search_api.data_type');
+    return $this->dataTypeManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.data_type');
   }
 
   /**

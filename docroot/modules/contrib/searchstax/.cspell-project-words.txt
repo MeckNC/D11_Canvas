@@ -1,4 +1,3 @@
-acquia
 bokmal
 customizerequest
 datasource

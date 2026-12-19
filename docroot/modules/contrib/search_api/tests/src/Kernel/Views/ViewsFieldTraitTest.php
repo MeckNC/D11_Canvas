@@ -6,22 +6,26 @@ use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\entity_test\Entity\EntityTestMulRevChanged;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Item;
+use Drupal\search_api\Plugin\views\field\SearchApiFieldTrait;
 use Drupal\search_api\Plugin\views\query\SearchApiQuery;
+use Drupal\search_api\Plugin\views\ResultRow;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\search_api\Kernel\ViewsTestField;
 use Drupal\user\Entity\User;
-use Drupal\search_api\Plugin\views\ResultRow;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the functionality of our Views field plugin trait.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\views\field\SearchApiFieldTrait
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(SearchApiFieldTrait::class, 'preRender')]
 class ViewsFieldTraitTest extends KernelTestBase {
 
   /**
@@ -40,31 +44,27 @@ class ViewsFieldTraitTest extends KernelTestBase {
 
   /**
    * The test index.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * The field used for testing.
-   *
-   * @var \Drupal\Tests\search_api\Kernel\ViewsTestField
    */
-  protected $field;
+  protected ViewsTestField $field;
 
   /**
    * Users created for this test.
    *
    * @var \Drupal\user\Entity\User[]
    */
-  protected $users;
+  protected array $users;
 
   /**
    * Test entities created for this test.
    *
    * @var \Drupal\entity_test\Entity\EntityTestMulRevChanged[]
    */
-  protected $entities;
+  protected array $entities;
 
   /**
    * {@inheritdoc}
@@ -126,10 +126,8 @@ class ViewsFieldTraitTest extends KernelTestBase {
     ]);
 
     $this->field = new ViewsTestField([], 'search_api', []);
-    /** @var \Drupal\search_api\Plugin\views\query\SearchApiQuery|\PHPUnit\Framework\MockObject\MockObject $query */
-    $query = $this->getMockBuilder(SearchApiQuery::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    /** @var \Drupal\search_api\Plugin\views\query\SearchApiQuery|\PHPUnit\Framework\MockObject\Stub $query */
+    $query = $this->createStub(SearchApiQuery::class);
     $query->method('getIndex')->willReturn($this->index);
     $query->method('getAccessAccount')->willReturn($this->users[1]);
     $this->field->setQuery($query);
@@ -137,10 +135,8 @@ class ViewsFieldTraitTest extends KernelTestBase {
 
   /**
    * Tests that entity loading in the pre-render phase works correctly.
-   *
-   * @covers ::preRender
    */
-  public function testPreRender() {
+  public function testPreRender(): void {
     $datasource_id = 'entity:entity_test_mulrev_changed';
     $entity_name = Utility::createCombinedId($datasource_id, 'name');
     $entity_body = Utility::createCombinedId($datasource_id, 'body');

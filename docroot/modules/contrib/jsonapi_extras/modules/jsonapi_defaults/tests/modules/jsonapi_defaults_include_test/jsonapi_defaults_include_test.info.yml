@@ -1,0 +1,10 @@
+name: 'JSON:API Defaults include test'
+type: module
+description: 'Exposes the request include query argument in a response header for testing default include caching.'
+package: Testing
+core_version_requirement: ^10.3 || ^11 || ^12
+
+# Information added by Drupal.org packaging script on 2026-12-19
+version: '8.x-3.30'
+project: 'jsonapi_extras'
+datestamp: 1797692224

@@ -6,6 +6,7 @@ use Drupal\Component\Serialization\Yaml;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\views\Entity\View;
 use Drupal\views\ViewEntityInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ViewsQueryTypeTest extends KernelTestBase {
 
   /**
@@ -56,8 +58,8 @@ class ViewsQueryTypeTest extends KernelTestBase {
   /**
    * Tests that a new view with default incorrect query gets corrected.
    */
-  public function testViewInsert() {
-    $view_yml = file_get_contents(\Drupal::service('extension.list.module')->getPath('search_api') . '/tests/fixtures/views.view.search_api_query_type_test.yml');
+  public function testViewInsert(): void {
+    $view_yml = file_get_contents(\Drupal::getContainer()->get('extension.list.module')->getPath('search_api') . '/tests/fixtures/views.view.search_api_query_type_test.yml');
     $values = Yaml::decode($view_yml);
     $view = View::create($values);
     $this->assertTrue($view->isNew());

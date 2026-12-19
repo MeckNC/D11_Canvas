@@ -249,7 +249,7 @@ class ContentEntity extends DatasourcePluginBase implements PluginFormInterface 
    *   The entity field manager.
    */
   public function getEntityFieldManager() {
-    return $this->entityFieldManager ?: \Drupal::service('entity_field.manager');
+    return $this->entityFieldManager ?: \Drupal::getContainer()->get('entity_field.manager');
   }
 
   /**
@@ -272,7 +272,7 @@ class ContentEntity extends DatasourcePluginBase implements PluginFormInterface 
    *   The entity entity display repository.
    */
   public function getEntityDisplayRepository() {
-    return $this->entityDisplayRepository ?: \Drupal::service('entity_display.repository');
+    return $this->entityDisplayRepository ?: \Drupal::getContainer()->get('entity_display.repository');
   }
 
   /**
@@ -295,7 +295,7 @@ class ContentEntity extends DatasourcePluginBase implements PluginFormInterface 
    *   The entity entity display repository.
    */
   public function getEntityTypeBundleInfo() {
-    return $this->entityTypeBundleInfo ?: \Drupal::service('entity_type.bundle.info');
+    return $this->entityTypeBundleInfo ?: \Drupal::getContainer()->get('entity_type.bundle.info');
   }
 
   /**
@@ -397,7 +397,7 @@ class ContentEntity extends DatasourcePluginBase implements PluginFormInterface 
    *   The fields helper.
    */
   public function getFieldsHelper() {
-    return $this->fieldsHelper ?: \Drupal::service('search_api.fields_helper');
+    return $this->fieldsHelper ?: \Drupal::getContainer()->get('search_api.fields_helper');
   }
 
   /**

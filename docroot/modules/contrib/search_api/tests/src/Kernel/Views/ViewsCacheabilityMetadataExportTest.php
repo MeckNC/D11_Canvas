@@ -5,6 +5,7 @@ namespace Drupal\Tests\search_api\Kernel\Views;
 use Drupal\Core\Config\Config;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\views\ViewExecutable;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ViewsCacheabilityMetadataExportTest extends KernelTestBase {
 
   /**
@@ -94,7 +96,7 @@ class ViewsCacheabilityMetadataExportTest extends KernelTestBase {
   /**
    * Tests that an exported view contains the right cacheability metadata.
    */
-  public function testViewExport() {
+  public function testViewExport(): void {
     $expected_cacheability_metadata = [
       'contexts' => [
         // Search API uses the core EntityFieldRenderer for rendering content.

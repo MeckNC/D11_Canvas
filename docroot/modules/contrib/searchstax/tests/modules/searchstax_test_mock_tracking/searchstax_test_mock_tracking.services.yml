@@ -1,0 +1,5 @@
+services:
+  Drupal\searchstax_test_mock_tracking\Hook\Hooks:
+    class: Drupal\searchstax_test_mock_tracking\Hook\Hooks
+    arguments:
+      - '@keyvalue'

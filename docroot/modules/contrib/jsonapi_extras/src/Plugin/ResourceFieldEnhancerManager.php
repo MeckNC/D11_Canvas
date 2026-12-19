@@ -46,21 +46,52 @@ class ResourceFieldEnhancerManager extends DefaultPluginManager {
   protected function alterDefinitions(&$definitions) {
     // Loop through all definitions.
     foreach ($definitions as $definition_key => $definition_info) {
-      // Check to see if dependencies key is set.
-      if (!empty($definition_info['dependencies'])) {
-        $definition_dependencies = $definition_info['dependencies'];
-        // Loop through dependencies to confirm if enabled.
-        foreach ($definition_dependencies as $dependency) {
-          // If dependency is not enabled removed from list of definitions.
-          if (!$this->moduleHandler->moduleExists($dependency)) {
-            unset($definitions[$definition_key]);
-            continue;
-          }
+      // Remove the enhancer when one of its required modules is not enabled.
+      foreach ($this->getRequiredModules($definition_info) as $module) {
+        if (!$this->moduleHandler->moduleExists($module)) {
+          unset($definitions[$definition_key]);
+          break;
         }
       }
     }
 
     parent::alterDefinitions($definitions);
+  }
+
+  /**
+   * Gets the modules an enhancer requires to be enabled.
+   *
+   * The list is read from the enhancer's "requiredModules" key. For backwards
+   * compatibility the legacy "dependencies" key is also honoured, but only when
+   * it is a flat list of module name strings (the annotation-based format).
+   *
+   * The legacy key cannot be trusted for attribute-based enhancers on
+   * Drupal 11.3+: core's attribute discovery reuses the reserved "dependencies"
+   * property to store the plugin's class/interface/trait dependencies keyed by
+   * type (e.g. ['class' => [...], 'interface' => [...]]). Passing those nested
+   * arrays to ModuleHandler::moduleExists() triggers a TypeError, so anything
+   * that is not a plain list of strings is ignored here.
+   *
+   * @param array $definition_info
+   *   The plugin definition.
+   *
+   * @return string[]
+   *   The list of required module names.
+   */
+  protected function getRequiredModules(array $definition_info): array {
+    if (!empty($definition_info['requiredModules']) && is_array($definition_info['requiredModules'])) {
+      return $definition_info['requiredModules'];
+    }
+
+    // Backwards-compatible fallback: only accept a flat list of strings.
+    if (!empty($definition_info['dependencies']) && is_array($definition_info['dependencies'])) {
+      $dependencies = $definition_info['dependencies'];
+      if ($dependencies === array_filter($dependencies, 'is_string')) {
+        return $dependencies;
+      }
+    }
+
+    return [];
   }
 
 }

@@ -196,7 +196,9 @@ class Debugger implements DebuggerInterface {
       foreach ($this->extractRequestInfo($req, TRUE) as $key => $value) {
         $debug[$key] = $value;
       }
-      if ($exception->hasResponse() && ($rsp = $exception->getResponse())) {
+      // Guzzle 8 only exposes the response on ResponseException, Guzzle 7 on
+      // every RequestException, where it can be NULL.
+      if (method_exists($exception, 'getResponse') && ($rsp = $exception->getResponse())) {
         foreach ($this->extractResponseInfo($rsp, TRUE) as $key => $value) {
           $debug[$key] = $value;
         }

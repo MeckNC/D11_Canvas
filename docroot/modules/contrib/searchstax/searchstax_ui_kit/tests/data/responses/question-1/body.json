@@ -1,0 +1,6 @@
+{
+    "success": true,
+    "question": "What is foobar?",
+    "answer": "Foobar is a nonsense word commonly used by lazy programmers that cannot think of any other word to use in tests or demonstrations.",
+    "processing_time": 1.337
+}

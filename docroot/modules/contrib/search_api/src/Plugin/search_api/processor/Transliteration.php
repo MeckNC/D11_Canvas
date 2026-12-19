@@ -67,7 +67,7 @@ class Transliteration extends FieldsProcessorPluginBase {
    *   The transliterator.
    */
   public function getTransliterator() {
-    return $this->transliterator ?: \Drupal::service('transliteration');
+    return $this->transliterator ?: \Drupal::getContainer()->get('transliteration');
   }
 
   /**

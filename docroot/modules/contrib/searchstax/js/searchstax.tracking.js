@@ -162,6 +162,29 @@
   };
 
   /**
+   * Generates a CSS selector for a search result link.
+   *
+   * Will not only match the exact URL, but also URLs where additional query
+   * parameters or a fragment were added.
+   *
+   * @param {string} url
+   *   The search result URL.
+   */
+  Drupal.searchstax.searchResultUrlToCssSelector = function (url) {
+    // Make the URL safe for inclusion in the CSS selector by escaping all
+    // backslashes and double quotes.
+    const urlStringEsc = url.replaceAll(/([\\"])/g, '\\$1');
+    let selector = `a[href="${urlStringEsc}"]`;
+    if (url.indexOf('?') === -1) {
+      selector += `,a[href^="${urlStringEsc}?"]`;
+    } else {
+      selector += `,a[href^="${urlStringEsc}&"]`;
+    }
+    selector += `,a[href^="${urlStringEsc}#"]`;
+    return selector;
+  };
+
+  /**
    * Enables tracking for clicks on all search results links.
    */
   Drupal.behaviors.searchstax = {
@@ -236,7 +259,7 @@
         }
         $.each(resultUrls[searchId], function () {
           $resultsArea
-            .find(`a[href="${this.url}"]`)
+            .find(Drupal.searchstax.searchResultUrlToCssSelector(this.url))
             .data('searchstax-position', this.position)
             .data('searchstax-search', searchId)
             .click(Drupal.searchstax.trackClick);

@@ -2,20 +2,19 @@
 
 namespace Drupal\social_media_links_field\Plugin\Field\FieldWidget;
 
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Plugin implementation of the 'social_media_links_field_default' widget.
- *
- * @FieldWidget(
- *   id = "social_media_links_field_default",
- *   label = @Translation("List with all available platforms"),
- *   field_types = {
- *     "social_media_links_field"
- *   }
- * )
  */
+#[FieldWidget(
+  id: 'social_media_links_field_default',
+  label: new TranslatableMarkup('List with all available platforms'),
+  field_types: ['social_media_links_field'],
+)]
 class SocialMediaLinksFieldDefaultWidget extends SocialMediaLinksFieldBaseWidget {
 
   /**

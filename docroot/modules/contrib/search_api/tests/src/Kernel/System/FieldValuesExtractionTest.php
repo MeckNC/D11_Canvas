@@ -8,43 +8,49 @@ use Drupal\Core\TypedData\MapDataDefinition;
 use Drupal\Core\TypedData\Plugin\DataType\ItemList;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Item\Item;
+use Drupal\search_api\Utility\FieldsHelper;
+use Drupal\search_api\Utility\FieldsHelperInterface;
 use Drupal\search_api\Utility\Utility;
 use Drupal\search_api_test_extraction\Plugin\search_api\processor\TestAddPropertiesProcessor;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests extraction of field values, as used during indexing.
  *
- * @coversDefaultClass \Drupal\search_api\Utility\FieldsHelper
- *
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(FieldsHelper::class, 'extractFields')]
+#[CoversMethod(FieldsHelper::class, 'extractField')]
+#[CoversMethod(FieldsHelper::class, 'extractFieldValues')]
+#[CoversMethod(FieldsHelper::class, 'extractItemValues')]
+#[CoversMethod(Item::class, 'getFields')]
 class FieldValuesExtractionTest extends KernelTestBase {
 
   /**
    * The search index used for testing.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * The test entities used in this test.
    *
    * @var \Drupal\Core\Entity\EntityInterface[]
    */
-  protected $entities = [];
+  protected array $entities = [];
 
   /**
    * The fields helper service.
-   *
-   * @var \Drupal\search_api\Utility\FieldsHelperInterface
    */
-  protected $fieldsHelper;
+  protected FieldsHelperInterface $fieldsHelper;
 
   /**
    * Modules to enable for this test.
@@ -142,12 +148,8 @@ class FieldValuesExtractionTest extends KernelTestBase {
 
   /**
    * Tests extraction of field values, as used during indexing.
-   *
-   * @covers ::extractFields
-   * @covers ::extractField
-   * @covers ::extractFieldValues
    */
-  public function testFieldValuesExtraction() {
+  public function testFieldValuesExtraction(): void {
     $object = $this->entities[3]->getTypedData();
     /** @var \Drupal\search_api\Item\FieldInterface[][] $fields */
     $fields = [
@@ -194,10 +196,8 @@ class FieldValuesExtractionTest extends KernelTestBase {
 
   /**
    * Tests extraction of properties, as used in processors or for result lists.
-   *
-   * @covers ::extractItemValues
    */
-  public function testPropertyValuesExtraction() {
+  public function testPropertyValuesExtraction(): void {
     $items['foobar'] = $this->fieldsHelper->createItemFromObject(
       $this->index,
       $this->entities[0]->getTypedData(),
@@ -306,10 +306,8 @@ class FieldValuesExtractionTest extends KernelTestBase {
 
   /**
    * Tests extraction of field values from nested complex data structures.
-   *
-   * @covers ::extractFieldValues
    */
-  public function testNestedComplexFieldValuesExtraction() {
+  public function testNestedComplexFieldValuesExtraction(): void {
     // Complex data definition structure.
 
     // phpcs:disable Drupal.Commenting.InlineComment.NotCapital,Drupal.Commenting.InlineComment.SpacingBefore
@@ -367,8 +365,6 @@ class FieldValuesExtractionTest extends KernelTestBase {
 
   /**
    * Tests that field extraction via the item object also works correctly.
-   *
-   * @covers \Drupal\search_api\Item\Item::getFields
    */
   public function testItemGetFields(): void {
     $datasource_id = 'entity:entity_test_mulrev_changed';

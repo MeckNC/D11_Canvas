@@ -6,30 +6,24 @@ use Drupal\Component\EventDispatcher\Event;
 
 /**
  * Wraps a mapping Views handlers event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::MAPPING_VIEWS_HANDLERS
  */
 final class MappingViewsHandlersEvent extends Event {
 
   /**
-   * The Views handler mapping.
-   *
-   * @var array
-   */
-  protected $handlerMapping;
-
-  /**
    * Constructs a new class instance.
    *
-   * @param array $handlerMapping
+   * @param array<string, array> $handlerMapping
    *   The Views handler mapping.
    */
-  public function __construct(array &$handlerMapping) {
-    $this->handlerMapping = &$handlerMapping;
+  public function __construct(protected array &$handlerMapping) {
   }
 
   /**
    * Retrieves a reference to the Views handler mapping.
    *
-   * @return array
+   * @return array<string, array>
    *   An associative array with data types as the keys and Views table data
    *   definition items as the values. In addition to all normally defined
    *   Search API data types, keys can also be "options" for any field with an

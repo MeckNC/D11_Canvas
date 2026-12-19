@@ -5,6 +5,7 @@ namespace Drupal\Tests\search_api_autocomplete\Functional;
 use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api_autocomplete
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api_autocomplete')]
 class CacheInvalidationTest extends BrowserTestBase {
 
   /**

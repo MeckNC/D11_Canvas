@@ -1,11 +1,11 @@
 name: Acquia Web Governance
 type: module
 description: Integrate Acquia Web Governance with your Drupal site.
-core_version_requirement: ^10.3 | ^11
+core_version_requirement: ^10.3 || ^11 || ^12
 package: SEO
 configure: acquia_optimize.admin_settings
 
-# Information added by Drupal.org packaging script on 2025-10-01
-version: '2.0.0'
+# Information added by Drupal.org packaging script on 2026-12-09
+version: '2.0.1'
 project: 'acquia_optimize'
-datestamp: 1759319824
+datestamp: 1796854158

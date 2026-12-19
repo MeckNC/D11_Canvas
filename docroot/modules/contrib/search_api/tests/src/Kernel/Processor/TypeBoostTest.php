@@ -3,20 +3,24 @@
 namespace Drupal\Tests\search_api\Kernel\Processor;
 
 use Drupal\Core\Form\FormState;
-use Drupal\node\NodeInterface;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\node\NodeInterface;
+use Drupal\search_api\Plugin\search_api\processor\TypeBoost;
 use Drupal\search_api\Utility\Utility;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Type-specific boosting" processor.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\TypeBoost
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(TypeBoost::class, 'preprocessIndexItems')]
+#[CoversMethod(TypeBoost::class, 'buildConfigurationForm')]
 class TypeBoostTest extends ProcessorTestBase {
 
   /**
@@ -68,10 +72,8 @@ class TypeBoostTest extends ProcessorTestBase {
 
   /**
    * Tests that the correct boost is set on items.
-   *
-   * @covers ::preprocessIndexItems
    */
-  public function testEntityBundleBoost() {
+  public function testEntityBundleBoost(): void {
     // Enable the processor indexing.
     $processor = $this->index->getProcessor('type_boost');
     $configuration = [
@@ -137,7 +139,7 @@ class TypeBoostTest extends ProcessorTestBase {
   /**
    * Tests that default values are correct in the config form.
    */
-  public function testConfigFormDefaultValues() {
+  public function testConfigFormDefaultValues(): void {
     $form = $this->processor->buildConfigurationForm([], new FormState());
 
     $this->assertEquals(Utility::formatBoostFactor(1), $form['boosts']['entity:node']['datasource_boost']['#default_value']);

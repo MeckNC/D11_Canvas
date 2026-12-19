@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api;
 
-use Drupal\Core\Utility\Error;
 use Drupal\Core\Logger\RfcLogLevel;
+use Drupal\Core\Utility\Error;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -27,7 +27,7 @@ trait LoggerTrait {
   public function getLogger() {
     // @todo Make the channel name a constant to improve reusability once we
     //   depend on PHP 8.2+ (Drupal 11.0+).
-    return $this->logger ?: \Drupal::service('logger.channel.search_api');
+    return $this->logger ?: \Drupal::getContainer()->get('logger.channel.search_api');
   }
 
   /**

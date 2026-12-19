@@ -314,6 +314,51 @@ class Imce {
   }
 
   /**
+   * Returns the local path of an item with its parent resolved but not itself.
+   *
+   * Unlike realpath(stream wrappers), this keeps a link as the link.
+   */
+  public static function localPath(string $uri): ?string {
+    $pos = strrpos($uri, '/');
+    if ($pos !== FALSE) {
+      $parent = static::service('file_system')->realpath(substr($uri, 0, $pos + 1));
+      if ($parent) {
+        return rtrim($parent, '\\/') . DIRECTORY_SEPARATOR . substr($uri, $pos + 1);
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Checks if an uri is a symlink, or a junction on Windows.
+   *
+   * Use local path to avoid is_link() always returning false for URIs.
+   */
+  public static function isLink(string $uri): bool {
+    $path = static::localPath($uri);
+    $stat = isset($path) ? @lstat($path) : FALSE;
+    if (!$stat) {
+      return FALSE;
+    }
+    if ($stat['mode'] === 0) {
+      // On Windows, junctions come back with mode 0 and can poison
+      // the stat cache for subsequent stat() calls on the same path.
+      clearstatcache();
+      return DIRECTORY_SEPARATOR === '\\';
+    }
+    return ($stat['mode'] & 0170000) === 0120000;
+  }
+
+  /**
+   * Removes a symlink or junction without touching its target.
+   */
+  public static function removeLink(string $uri): bool {
+    $path = static::localPath($uri);
+    // Windows removes folder links with rmdir.
+    return isset($path) && (@unlink($path) || @rmdir($path));
+  }
+
+  /**
    * Returns a managed file entity by uri.
    *
    * Optionally creates it.

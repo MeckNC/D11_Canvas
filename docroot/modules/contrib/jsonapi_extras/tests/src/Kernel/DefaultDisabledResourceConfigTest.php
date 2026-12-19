@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\jsonapi_extras\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Core\Cache\Cache;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\jsonapi_extras\Entity\JsonapiResourceConfig;
@@ -14,6 +16,8 @@ use Drupal\jsonapi_extras\ResourceType\ConfigurableResourceTypeRepository;
  *
  * @group jsonapi_extras
  */
+#[Group('jsonapi_extras')]
+#[RunTestsInSeparateProcesses]
 class DefaultDisabledResourceConfigTest extends KernelTestBase {
 
   /**

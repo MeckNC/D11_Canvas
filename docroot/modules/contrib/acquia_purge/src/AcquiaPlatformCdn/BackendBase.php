@@ -62,7 +62,7 @@ abstract class BackendBase implements BackendInterface {
   /**
    * {@inheritdoc}
    */
-  public static function platformInfo(PlatformInfoInterface $set = NULL) {
+  public static function platformInfo(?PlatformInfoInterface $set = NULL) {
     static $platforminfo;
     if (is_null($platforminfo) && (!is_null($set))) {
       $platforminfo = $set;

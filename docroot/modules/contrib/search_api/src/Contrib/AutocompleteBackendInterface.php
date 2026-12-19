@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Contrib;
 
-use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Backend\BackendInterface;
+use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api_autocomplete\SearchInterface;
 
 /**

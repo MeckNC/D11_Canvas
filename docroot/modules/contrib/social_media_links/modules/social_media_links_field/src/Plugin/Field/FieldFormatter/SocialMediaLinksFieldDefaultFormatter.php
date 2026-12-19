@@ -2,26 +2,25 @@
 
 namespace Drupal\social_media_links_field\Plugin\Field\FieldFormatter;
 
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Template\Attribute;
 use Drupal\social_media_links\IconsetBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Plugin implementation of the 'social_media_links_field_default' formatter.
- *
- * @FieldFormatter(
- *   id = "social_media_links_field_default",
- *   label = @Translation("Default"),
- *   field_types = {
- *     "social_media_links_field",
- *   }
- * )
  */
+#[FieldFormatter(
+  id: 'social_media_links_field_default',
+  label: new TranslatableMarkup('Default'),
+  field_types: ['social_media_links_field'],
+)]
 class SocialMediaLinksFieldDefaultFormatter extends FormatterBase implements ContainerFactoryPluginInterface {
 
   use StringTranslationTrait;
@@ -41,13 +40,36 @@ class SocialMediaLinksFieldDefaultFormatter extends FormatterBase implements Con
   protected $iconsetFinder;
 
   /**
+   * The logger channel of the Social Media Links module.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected $logger;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
     $instance->socialMediaManager = $container->get('plugin.manager.social_media_links.platform');
     $instance->iconsetFinder = $container->get('plugin.manager.social_media_links.iconset');
+    $instance->logger = $container->get('logger.channel.social_media_links');
     return $instance;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function view(FieldItemListInterface $items, $langcode = NULL) {
+    $elements = parent::view($items, $langcode);
+
+    // All items of the field are rendered as one list, and this formatter has
+    // never wrapped that list in the field template. Keep it that way, so the
+    // markup on entity displays does not gain a field wrapper and label. The
+    // list stays a child element, which is what Views needs to render it.
+    unset($elements['#theme']);
+
+    return $elements;
   }
 
   /**
@@ -61,6 +83,16 @@ class SocialMediaLinksFieldDefaultFormatter extends FormatterBase implements Con
 
     $iconset_style = IconsetBase::explodeStyle($items->getSetting('iconset'));
     $iconset = $this->getIconset($iconset_style['iconset']);
+
+    // The field can be saved without an iconset, and the plugin of a selected
+    // iconset can be removed later.
+    if (empty($iconset['instance'])) {
+      $this->logger->error('The selected "@iconset" iconset plugin of the field "@field" does not exist.', [
+        '@iconset' => $iconset_style['iconset'],
+        '@field' => $items->getName(),
+      ]);
+      return [];
+    }
 
     $link_attributes = $this->getSetting('link_attributes');
 
@@ -96,7 +128,11 @@ class SocialMediaLinksFieldDefaultFormatter extends FormatterBase implements Con
       $output['#attached']['library'] = array_merge_recursive($output['#attached']['library'], $library);
     }
 
-    return $output;
+    // The platforms of all field items are combined into one list. Return it
+    // as the element of the first item: code that works with the formatted
+    // items, such as a view that displays fields, only renders the children
+    // of this array.
+    return [$output];
   }
 
   /**
@@ -251,11 +287,12 @@ class SocialMediaLinksFieldDefaultFormatter extends FormatterBase implements Con
    *   The iconset id.
    *
    * @return array
-   *   $iconsets
+   *   The iconset definition with its plugin instance in the "instance" key, or
+   *   an empty array if the iconset does not exist.
    */
   protected function getIconset($iconset) {
     $iconsets = $this->iconsetFinder->getIconsets();
-    return $iconsets[$iconset];
+    return $iconsets[$iconset] ?? [];
   }
 
 }

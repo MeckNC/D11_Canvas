@@ -7,18 +7,24 @@ use Drupal\Core\Database\Transaction;
 use Drupal\Core\Database\Transaction\TransactionManagerBase;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Plugin\search_api\tracker\Basic;
 use Drupal\search_api\Utility\Utility;
-use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Psr\Log\LoggerInterface;
 
 /**
  * Tests the "default" tracker plugin.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\tracker\Basic
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(Basic::class)]
 class BasicTrackerTest extends KernelTestBase {
 
   /**
@@ -32,24 +38,18 @@ class BasicTrackerTest extends KernelTestBase {
 
   /**
    * The tracker plugin used for this test.
-   *
-   * @var \Drupal\search_api\Plugin\search_api\tracker\Basic
    */
-  protected $tracker;
+  protected Basic $tracker;
 
   /**
    * The search index used for this test.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * The test time service used for this test.
-   *
-   * @var \Drupal\Tests\search_api\Kernel\TestTimeService
    */
-  protected $timeService;
+  protected TestTimeService $timeService;
 
   /**
    * {@inheritdoc}
@@ -79,11 +79,12 @@ class BasicTrackerTest extends KernelTestBase {
    *
    * @dataProvider trackingDataProvider
    */
-  public function testTracking($indexing_order) {
+  #[DataProvider('trackingDataProvider')]
+  public function testTracking(string $indexing_order): void {
     // Add a logger that throws an exception when used, so a caught exception
     // within any of the tracker methods will still cause a test fail.
-    /** @var \PHPUnit\Framework\MockObject\MockObject|\Psr\Log\LoggerInterface $logger */
-    $logger = $this->createMock(LoggerInterface::class);
+    /** @var \PHPUnit\Framework\MockObject\Stub|\Psr\Log\LoggerInterface $logger */
+    $logger = $this->createStub(LoggerInterface::class);
     $logger->method('log')
       ->willReturnCallback(function ($level, $message, array $variables) {
         $error = 'Tracking operation threw ';
@@ -273,7 +274,7 @@ class BasicTrackerTest extends KernelTestBase {
    *
    * @see \Drupal\Tests\search_api\Kernel\BasicTrackerTest::testTracking()
    */
-  public static function trackingDataProvider() {
+  public static function trackingDataProvider(): array {
     return [
       'FIFO' => ['fifo'],
       'LIFO' => ['lifo'],
@@ -290,10 +291,10 @@ class BasicTrackerTest extends KernelTestBase {
    *
    * @dataProvider exceptionHandlingDataProvider
    */
-  public function testExceptionHandling($tracker_method, array $args = []) {
-    $connection = $this->getMockBuilder(Connection::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+  #[DataProvider('exceptionHandlingDataProvider')]
+  #[AllowMockObjectsWithoutExpectations]
+  public function testExceptionHandling(string $tracker_method, array $args = []): void {
+    $connection = $this->createStub(Connection::class);
     foreach (['select', 'insert', 'update', 'delete'] as $method) {
       $connection->method($method)->willThrowException(new \Exception());
     }
@@ -310,7 +311,7 @@ class BasicTrackerTest extends KernelTestBase {
 
     // Mock the transactionManager() method since otherwise the destructor of
     // $transaction might lead to a fatal error.
-    $transaction_manager = $this->createMock(TransactionManagerBase::class);
+    $transaction_manager = $this->createStub(TransactionManagerBase::class);
     $connection->method('transactionManager')->willReturn($transaction_manager);
     // This will keep PHPUnit from resetting the invocation handler of the
     // $connection mock object, otherwise the above two lines are useless
@@ -320,7 +321,7 @@ class BasicTrackerTest extends KernelTestBase {
     // @todo Remove once we can depend on the fix for #3398767.
     $this->setDependencyInput([$connection]);
 
-    $logger = $this->createMock(LoggerInterface::class);
+    $logger = $this->createStub(LoggerInterface::class);
     $log = [];
     $logger->method('log')->willReturnCallback(function () use (&$log) {
       $log[] = func_get_args();
@@ -343,7 +344,7 @@ class BasicTrackerTest extends KernelTestBase {
    *
    * @see \Drupal\Tests\search_api\Kernel\BasicTrackerTest::testExceptionHandling()
    */
-  public static function exceptionHandlingDataProvider() {
+  public static function exceptionHandlingDataProvider(): array {
     return [
       'trackItemsInserted()' => ['trackItemsInserted', [['']]],
       'trackItemsUpdated()' => ['trackItemsUpdated', [['']]],
@@ -369,7 +370,7 @@ class BasicTrackerTest extends KernelTestBase {
    *   (optional) The datasource for which to check indexing status, or NULL to
    *   check for the whole index.
    */
-  protected function assertIndexingStatus($indexed, $total, $datasource_id = NULL) {
+  protected function assertIndexingStatus(int $indexed, int $total, ?string $datasource_id = NULL): void {
     $datasource = $datasource_id ? " for datasource $datasource_id" : '';
     $actual_indexed = $this->tracker->getIndexedItemsCount($datasource_id);
     $this->assertEquals($indexed, $actual_indexed, "$actual_indexed items indexed$datasource, $indexed expected.");

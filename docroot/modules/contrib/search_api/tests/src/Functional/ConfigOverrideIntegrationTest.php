@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\search_api_test\MethodOverrides;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ConfigOverrideIntegrationTest extends SearchApiBrowserTestBase {
 
   use PluginTestTrait;
@@ -55,7 +57,7 @@ class ConfigOverrideIntegrationTest extends SearchApiBrowserTestBase {
   /**
    * Tests that the UI works correctly with config entity overrides present.
    */
-  public function testConfigOverrideIntegration() {
+  public function testConfigOverrideIntegration(): void {
     $base_path = 'admin/config/search/search-api';
     $new_user = $this->drupalCreateUser();
 

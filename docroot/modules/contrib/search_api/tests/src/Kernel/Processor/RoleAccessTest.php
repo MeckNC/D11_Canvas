@@ -9,17 +9,19 @@ use Drupal\node\NodeInterface;
 use Drupal\Tests\search_api\Kernel\ResultsTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Role-based access" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\RoleAccess
  * @see search_api_test_entity_access()
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class RoleAccessTest extends ProcessorTestBase {
 
   use ResultsTrait;
@@ -87,7 +89,7 @@ class RoleAccessTest extends ProcessorTestBase {
   /**
    * Tests the role based access filtering.
    */
-  public function testRoleBasedAccess() {
+  public function testRoleBasedAccess(): void {
     $allowed_foo = $this->createTestNode('allow for foo role');
     $allowed_bar = $this->createTestNode('allow for bar role');
     $allowed_anonymous = $this->createTestNode('allow for anonymous role');
@@ -129,7 +131,7 @@ class RoleAccessTest extends ProcessorTestBase {
   /**
    * Tests whether the correct field values are created for nodes.
    */
-  public function testComputedFieldValues() {
+  public function testComputedFieldValues(): void {
     $allowed_foo = $this->createTestNode('allow for foo role');
     $allowed_bar = $this->createTestNode('allow for bar role');
     $allowed_anonymous = $this->createTestNode('allow for anonymous role');
@@ -161,7 +163,7 @@ class RoleAccessTest extends ProcessorTestBase {
   /**
    * Tests whether the access check correctly defaults to the logged-in user.
    */
-  public function testDefaultingToLoggedInUser() {
+  public function testDefaultingToLoggedInUser(): void {
     $allowed_foo = $this->createTestNode('allow for foo role');
 
     \Drupal::currentUser()->setAccount($this->testUsers['foo']);
@@ -186,7 +188,7 @@ class RoleAccessTest extends ProcessorTestBase {
   /**
    * Tests the account in the processor when it's based on an ID.
    */
-  public function testIdBasedCurrentUser() {
+  public function testIdBasedCurrentUser(): void {
     $allowed_foo = $this->createTestNode('allow for foo role');
     $this->createTestNode('allow for bar role');
 
@@ -207,7 +209,7 @@ class RoleAccessTest extends ProcessorTestBase {
   /**
    * Tests whether the "search_api_bypass_access" query option is respected.
    */
-  public function testQueryAccessBypass() {
+  public function testQueryAccessBypass(): void {
     $disallowed = $this->createTestNode('disallowed');
     $this->index->reindex();
     $this->indexItems();
@@ -225,7 +227,7 @@ class RoleAccessTest extends ProcessorTestBase {
   /**
    * Tests whether the property is correctly added by the processor.
    */
-  public function testAlterPropertyDefinitions() {
+  public function testAlterPropertyDefinitions(): void {
     // Check for added properties when no datasource is given.
     $properties = $this->processor->getPropertyDefinitions(NULL);
     $this->assertArrayHasKey('search_api_role_access', $properties);

@@ -11,6 +11,7 @@ use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Utility\Utility;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -19,6 +20,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class LanguageKernelTest extends KernelTestBase {
 
   /**
@@ -148,7 +150,7 @@ class LanguageKernelTest extends KernelTestBase {
   /**
    * Tests translation handling of the content entity datasource.
    */
-  public function testItemTranslations() {
+  public function testItemTranslations(): void {
     // Test retrieving language and translations when no translations are
     // available.
     /** @var \Drupal\entity_test\Entity\EntityTestMulRevChanged $entity_1 */
@@ -282,7 +284,7 @@ class LanguageKernelTest extends KernelTestBase {
   /**
    * Tests tracking when the datasource has only specific languages enabled.
    */
-  public function testDatasourceLanguagesSetting() {
+  public function testDatasourceLanguagesSetting(): void {
     $datasource_id = 'entity:' . $this->testEntityTypeId;
     $datasource = $this->index->getDatasource($datasource_id);
     $datasource->setConfiguration([

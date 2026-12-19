@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\jsonapi_defaults\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\Component\Serialization\Json;
 use Drupal\Tests\jsonapi_extras\Functional\JsonApiExtrasFunctionalTestBase;
 use Drupal\jsonapi\Query\OffsetPage;
@@ -13,6 +15,8 @@ use GuzzleHttp\Psr7\Query;
  *
  * @group jsonapi_extras
  */
+#[Group('jsonapi_extras')]
+#[RunTestsInSeparateProcesses]
 class JsonApiDefaultsFunctionalTest extends JsonApiExtrasFunctionalTestBase {
 
   /**

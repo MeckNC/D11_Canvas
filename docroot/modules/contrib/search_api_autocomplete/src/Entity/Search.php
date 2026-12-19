@@ -5,10 +5,17 @@ namespace Drupal\search_api_autocomplete\Entity;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\Attribute\ConfigEntityType;
+use Drupal\Core\Entity\EntityDeleteForm;
+use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Query\QueryInterface;
+use Drupal\search_api_autocomplete\Form\SearchEditForm;
+use Drupal\search_api_autocomplete\Search\SearchPluginInterface;
 use Drupal\search_api_autocomplete\SearchApiAutocompleteException;
 use Drupal\search_api_autocomplete\SearchInterface;
 use Drupal\search_api_autocomplete\Suggester\SuggesterInterface;
@@ -77,20 +84,20 @@ use Drupal\search_api_autocomplete\Suggester\SuggesterInterface;
     'status' => 'status',
   ],
   handlers: [
-    'storage' => 'Drupal\search_api_autocomplete\Entity\SearchStorage',
+    'storage' => SearchStorage::class,
     'form' => [
-      'default' => '\Drupal\search_api_autocomplete\Form\SearchEditForm',
-      'edit' => '\Drupal\search_api_autocomplete\Form\SearchEditForm',
-      'delete' => '\Drupal\Core\Entity\EntityDeleteForm',
+      'default' => SearchEditForm::class,
+      'edit' => SearchEditForm::class,
+      'delete' => EntityDeleteForm::class,
     ],
-    'list_builder' => '\Drupal\Core\Entity\EntityListBuilder',
+    'list_builder' => EntityListBuilder::class,
     'route_provider' => [
-    'default' => '\Drupal\Core\Entity\Routing\DefaultHtmlRouteProvider',
+      'default' => DefaultHtmlRouteProvider::class,
     ],
   ],
   links: [
     'edit-form' => '/admin/config/search/search-api/index/{search_api_index}/autocomplete/{search_api_autocomplete_search}/edit',
-    'delete-form' => '/admin/config/search/search-api/index/{search_api_index}/autocomplete/{search_api_autocomplete_search}/delete'
+    'delete-form' => '/admin/config/search/search-api/index/{search_api_index}/autocomplete/{search_api_autocomplete_search}/delete',
   ],
   admin_permission: 'administer search_api_autocomplete',
   label_count: [
@@ -216,7 +223,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public static function getDefaultOptions() {
+  public static function getDefaultOptions(): array {
     return [
       'autosubmit' => TRUE,
       'delay' => NULL,
@@ -229,7 +236,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  protected function urlRouteParameters($rel) {
+  protected function urlRouteParameters($rel): array {
     $parameters = parent::urlRouteParameters($rel);
 
     $parameters['search_api_index'] = $this->getIndexId();
@@ -240,21 +247,21 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getIndexId() {
+  public function getIndexId(): string {
     return $this->index_id;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function hasValidIndex() {
+  public function hasValidIndex(): bool {
     return $this->index || Index::load($this->index_id);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getIndex() {
+  public function getIndex(): IndexInterface {
     if (!isset($this->index)) {
       $this->index = Index::load($this->index_id);
       if (!$this->index) {
@@ -267,7 +274,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSuggesters() {
+  public function getSuggesters(): array {
     if ($this->suggesterInstances === NULL) {
       $this->suggesterInstances = \Drupal::getContainer()
         ->get('search_api_autocomplete.plugin_helper')
@@ -280,7 +287,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSuggesterIds() {
+  public function getSuggesterIds(): array {
     if ($this->suggesterInstances !== NULL) {
       return array_keys($this->suggesterInstances);
     }
@@ -290,7 +297,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function isValidSuggester($suggester_id) {
+  public function isValidSuggester($suggester_id): bool {
     $suggesters = $this->getSuggesters();
     return !empty($suggesters[$suggester_id]);
   }
@@ -298,7 +305,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSuggester($suggester_id) {
+  public function getSuggester($suggester_id): SuggesterInterface {
     $suggesters = $this->getSuggesters();
 
     if (empty($suggesters[$suggester_id])) {
@@ -312,7 +319,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function addSuggester(SuggesterInterface $suggester) {
+  public function addSuggester(SuggesterInterface $suggester): static {
     // Make sure the suggesterInstances are loaded before trying to add a plugin
     // to them.
     if ($this->suggesterInstances === NULL) {
@@ -326,7 +333,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function removeSuggester($suggester_id) {
+  public function removeSuggester($suggester_id): static {
     // Depending on whether the suggesters have already been loaded, we have to
     // either remove the settings or the instance.
     if ($this->suggesterInstances === NULL) {
@@ -344,7 +351,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function setSuggesters(?array $suggesters = NULL) {
+  public function setSuggesters(?array $suggesters = NULL): static {
     $this->suggesterInstances = $suggesters;
 
     // Sanitize the suggester weights and limits.
@@ -357,21 +364,21 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSuggesterWeights() {
+  public function getSuggesterWeights(): array {
     return $this->suggester_weights;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getSuggesterLimits() {
+  public function getSuggesterLimits(): array {
     return $this->suggester_limits;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function hasValidSearchPlugin() {
+  public function hasValidSearchPlugin(): bool {
     return (bool) \Drupal::getContainer()
       ->get('plugin.manager.search_api_autocomplete.search')
       ->getDefinition($this->getSearchPluginId(), FALSE);
@@ -380,7 +387,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSearchPluginId() {
+  public function getSearchPluginId(): string {
     if ($this->searchPlugin) {
       return $this->searchPlugin->getPluginId();
     }
@@ -391,7 +398,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getSearchPlugin() {
+  public function getSearchPlugin(): SearchPluginInterface {
     if (!$this->searchPlugin) {
       $plugin_id = $this->getSearchPluginId();
 
@@ -411,22 +418,22 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function getOption($name) {
+  public function getOption($key): mixed {
     $options = $this->getOptions();
-    return isset($options[$name]) ? $options[$name] : NULL;
+    return $options[$key] ?? NULL;
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getOptions() {
+  public function getOptions(): array {
     return $this->options + static::getDefaultOptions();
   }
 
   /**
    * {@inheritdoc}
    */
-  public function setOption($name, $option) {
+  public function setOption($name, $option): static {
     $this->options[$name] = $option;
     return $this;
   }
@@ -434,7 +441,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function setOptions(array $options) {
+  public function setOptions(array $options): static {
     $this->options = $options;
     return $this;
   }
@@ -442,14 +449,14 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function createQuery($keys, array $data = []) {
+  public function createQuery($keys, array $data = []): QueryInterface {
     return $this->getSearchPlugin()->createQuery($keys, $data);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function preSave(EntityStorageInterface $storage) {
+  public function preSave(EntityStorageInterface $storage): void {
     parent::preSave($storage);
 
     // Make sure the search plugin's index matches this entity's index.
@@ -487,7 +494,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  protected function invalidateTagsOnSave($update) {
+  protected function invalidateTagsOnSave($update): void {
     parent::invalidateTagsOnSave($update);
 
     $plugin_id = $this->getSearchPluginId();
@@ -497,7 +504,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  protected static function invalidateTagsOnDelete(EntityTypeInterface $entity_type, array $entities) {
+  protected static function invalidateTagsOnDelete(EntityTypeInterface $entity_type, array $entities): void {
     parent::invalidateTagsOnDelete($entity_type, $entities);
 
     $tags = [];
@@ -520,7 +527,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
    *
    * @return $this
    */
-  protected function writeChangesToSettings() {
+  protected function writeChangesToSettings(): static {
     // Write the enabled suggesters to the settings property.
     $this->suggester_settings = [];
     foreach ($this->getSuggesters() as $suggester_id => $suggester) {
@@ -553,7 +560,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function calculateDependencies() {
+  public function calculateDependencies(): static {
     $dependencies = $this->getDependencyData();
     // Keep only "enforced" dependencies, then add those computed by
     // getDependencyData().
@@ -565,7 +572,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
   /**
    * {@inheritdoc}
    */
-  public function onDependencyRemoval(array $dependencies) {
+  public function onDependencyRemoval(array $dependencies): bool {
     $changed = parent::onDependencyRemoval($dependencies);
 
     $plugins = $this->getAllPlugins();
@@ -692,7 +699,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
    *   and/or "suggesters" and values arrays of IDs mapped to their entities or
    *   plugins.
    */
-  protected function getDependencyData() {
+  protected function getDependencyData(): array {
     $dependency_data = [];
 
     // Since calculateDependencies() will work directly on the $dependencies
@@ -752,7 +759,7 @@ class Search extends ConfigEntityBase implements SearchInterface {
    *   All plugins contained in this search, keyed by the plugin type
    *   ("search_plugin" or "suggesters") and their plugin IDs.
    */
-  protected function getAllPlugins() {
+  protected function getAllPlugins(): array {
     $plugins = [];
 
     if ($this->hasValidSearchPlugin()) {

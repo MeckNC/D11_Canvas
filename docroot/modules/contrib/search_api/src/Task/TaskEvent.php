@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Task;
 
-use Drupal\search_api\SearchApiException;
 use Drupal\Component\EventDispatcher\Event;
+use Drupal\search_api\SearchApiException;
 
 /**
  * Represents an event that was fired to execute a pending task.

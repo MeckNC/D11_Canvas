@@ -13,16 +13,18 @@ use Drupal\search_api\Processor\ProcessorInterface;
 use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests generation of highlighted excerpts by the "Highlight" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\Highlight
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class HighlightExcerptTest extends ProcessorTestBase {
 
   use CommentTestTrait;
@@ -139,7 +141,7 @@ class HighlightExcerptTest extends ProcessorTestBase {
 
     // Simulate a backend that includes the field values in the search results
     // and verify that this works correctly in that scenario, too.
-    $processor = $this->createMock(ProcessorInterface::class);
+    $processor = $this->createStub(ProcessorInterface::class);
     $processor->method('getPluginId')->willReturn('test');
     $processor->method('supportsStage')
       ->willReturnCallback(function (string $stage): bool {

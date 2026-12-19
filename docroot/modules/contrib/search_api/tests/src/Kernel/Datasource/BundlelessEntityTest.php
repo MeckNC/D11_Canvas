@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Kernel\Datasource;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class BundlelessEntityTest extends KernelTestBase {
 
   /**
@@ -67,7 +69,7 @@ class BundlelessEntityTest extends KernelTestBase {
   /**
    * Tests that view modes are returned correctly.
    */
-  public function testViewModes() {
+  public function testViewModes(): void {
     $datasource = $this->index->getDatasource('entity:' . $this->testEntityTypeId);
 
     $bundles = $datasource->getBundles();

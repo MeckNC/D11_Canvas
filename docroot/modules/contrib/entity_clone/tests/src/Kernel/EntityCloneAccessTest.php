@@ -3,6 +3,7 @@
 namespace Drupal\Tests\entity_clone\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\Tests\user\Traits\UserCreationTrait;
@@ -26,6 +27,7 @@ class EntityCloneAccessTest extends KernelTestBase {
     'user',
     'entity_clone',
     'system',
+    'language',
   ];
 
   /**
@@ -43,6 +45,7 @@ class EntityCloneAccessTest extends KernelTestBase {
       'user',
       'system',
       'entity_clone',
+      'language',
     ]);
 
     // Call the user module install process that creates the anonymous user
@@ -115,6 +118,63 @@ class EntityCloneAccessTest extends KernelTestBase {
     $access_control_handler->resetCache();
     $this->assertFalse($access_control_handler->access($node, 'clone', $user_that_can_do_both));
     $this->assertFalse($url->access($user_that_can_do_both));
+  }
+
+  /**
+   * Tests that users need to be able to view an entity to clone it.
+   */
+  public function testCloneRequiresViewAccess() {
+    $this->container->get('config.factory')->getEditable('entity_clone.cloneable_entities')->set('cloneable_entities', ['node'])->save();
+    $node = Node::create([
+      'type' => 'page',
+      'title' => 'Unpublished node',
+      'uid' => $this->createUser(['access content'])->id(),
+      'status' => FALSE,
+    ]);
+    $node->save();
+    $user = $this->createUser([
+      'access content',
+      'clone node entity',
+      'create page content',
+      'view own unpublished content',
+    ]);
+
+    $access_control_handler = $this->container->get('entity_type.manager')->getAccessControlHandler('node');
+
+    // The user cannot view, so cannot clone, another user's unpublished node.
+    // The "view own unpublished content" permission makes the view access, and
+    // so the clone access, vary per user.
+    $access = $access_control_handler->access($node, 'clone', $user, TRUE);
+    $this->assertFalse($access->isAllowed());
+    $this->assertContains('user', $access->getCacheContexts());
+    $this->assertContains('node:' . $node->id(), $access->getCacheTags());
+    $this->assertFalse($node->toUrl('clone-form')->access($user));
+
+    // Once the user owns the node, they can view and clone it.
+    $node->setOwner($user)->save();
+    $access_control_handler->resetCache();
+    $this->assertTrue($access_control_handler->access($node, 'clone', $user));
+    $this->assertTrue($node->toUrl('clone-form')->access($user));
+
+    // The user cannot clone a published node with an unpublished translation
+    // they cannot view, as all translations are cloned.
+    ConfigurableLanguage::createFromLangcode('fr')->save();
+    $node = Node::create([
+      'type' => 'page',
+      'title' => 'Published node',
+      'uid' => $this->createUser(['access content'])->id(),
+      'status' => TRUE,
+    ]);
+    $node->save();
+    $this->assertTrue($access_control_handler->access($node, 'clone', $user));
+    $node->addTranslation('fr', [
+      'title' => 'Unpublished translation',
+      'status' => FALSE,
+    ])->save();
+    $access_control_handler->resetCache();
+    $this->assertTrue($node->access('view', $user));
+    $this->assertFalse($access_control_handler->access($node, 'clone', $user));
+    $this->assertFalse($access_control_handler->access($node->getTranslation('fr'), 'clone', $user));
   }
 
 }

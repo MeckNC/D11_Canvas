@@ -6,6 +6,7 @@ use Drupal\block\Entity\Block;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Task;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class CacheabilityTest extends SearchApiBrowserTestBase {
 
   use ExampleContentTrait;
@@ -22,6 +24,8 @@ class CacheabilityTest extends SearchApiBrowserTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
+    'dynamic_page_cache',
+    'page_cache',
     'rest',
     'search_api',
     'search_api_test',
@@ -48,7 +52,7 @@ class CacheabilityTest extends SearchApiBrowserTestBase {
   /**
    * Tests the cacheability settings of Search API.
    */
-  public function testFramework() {
+  public function testFramework(): void {
     $this->drupalLogin($this->adminUser);
 
     // Verify that the search results are marked as uncacheable.
@@ -67,7 +71,7 @@ class CacheabilityTest extends SearchApiBrowserTestBase {
   /**
    * Tests the cache metadata of the "Execute pending tasks" action.
    */
-  public function testExecuteTasksAction() {
+  public function testExecuteTasksAction(): void {
     // Enable the "Local actions" block so we can verify which local actions are
     // displayed.
     $success = \Drupal::getContainer()
@@ -122,7 +126,7 @@ class CacheabilityTest extends SearchApiBrowserTestBase {
   /**
    * Tests that indexing or deleting items clears the cache.
    */
-  public function testViewsCacheAddRemoveContent() {
+  public function testViewsCacheAddRemoveContent(): void {
     $entity = $this->addTestEntity(6, [
       'name' => 'Fresh node',
       'body' => 'test foobar Case',

@@ -5,69 +5,31 @@
  * Defines common functions and hook implementations for Acquia Web Governance.
  */
 
-use Drupal\acquia_optimize\Form\AcquiaOptimizeFormAlter;
-use Drupal\Core\Entity\EntityInterface;
+use Drupal\acquia_optimize\Hook\AcquiaOptimizeHooks;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
  * Implements hook_theme().
  */
+#[LegacyHook]
 function acquia_optimize_theme(): array {
-  return [
-    'acquia_optimize_modal' => [
-      'variables' => [
-        'stage' => 'initial',
-        'scan_id' => NULL,
-        'has_error' => FALSE,
-        'error_message' => NULL,
-        'config_url' => NULL,
-        'account_url' => NULL,
-        'account_text' => NULL,
-        'total_issues' => 0,
-        'scan_date' => NULL,
-        'accessibility_issues' => [],
-        'seo_issues' => [],
-        'readability_data' => [],
-        'data_protection_violations' => [],
-        'image_path' => NULL,
-        'scan_result' => [],
-        'status' => NULL,
-      ],
-      'template' => 'acquia-optimize-modal',
-    ],
-    // Individual section templates.
-    'accessibility_section' => [
-      'template' => 'accessibility-section',
-    ],
-    'seo_section' => [
-      'template' => 'seo-section',
-    ],
-    'readability_section' => [
-      'template' => 'readability-section',
-    ],
-    'data_privacy_section' => [
-      'template' => 'data-privacy-section',
-    ],
-  ];
+  return \Drupal::service(AcquiaOptimizeHooks::class)->theme();
 }
 
 /**
  * Implements hook_form_node_form_alter().
  */
+#[LegacyHook]
 function acquia_optimize_form_node_form_alter(&$form, FormStateInterface &$formState) {
-  Drupal::classResolver(AcquiaOptimizeFormAlter::class)->formAlter($form, $formState);
+  \Drupal::service(AcquiaOptimizeHooks::class)->formNodeFormAlter($form, $formState);
 }
 
 /**
  * Implements hook_metatag_route_entity().
  */
+#[LegacyHook]
 function acquia_optimize_metatag_route_entity(RouteMatchInterface $route_match) {
-  // Check if the route is for the node preview.
-  if ($route_match->getRouteName() === 'acquia_optimize.node_preview') {
-    $node_preview = $route_match->getParameter('node_preview');
-    if ($node_preview instanceof EntityInterface) {
-      return $node_preview;
-    }
-  }
+  return \Drupal::service(AcquiaOptimizeHooks::class)->metatagRouteEntity($route_match);
 }

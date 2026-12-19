@@ -75,6 +75,26 @@ which plugins to use.
 You can create additional profiles at `/admin/config/content/linkit`.
 
 
+CONVERTING EXISTING LINKS
+-------------------------
+
+The Linkit filter only processes links that were inserted with Linkit. The
+included "Linkit link converter" submodule converts plain internal links (e.g.
+`/node/123`, URL aliases or absolute links to the site) in formatted text
+fields into Linkit links, so they get the current URL alias and title, too.
+
+ * Bulk conversion of existing content with a preview, in the admin UI, with
+   Drush or with the Drupal core console (`dr`)
+ * Conversion of links when content is saved (enabled by default)
+ * Selection of entity types, bundles, fields and text formats
+ * Optionally keeps the "changed" date and converts drafts of Content
+   Moderation
+ * Supports Path alias, File, Redirect (links to redirects are updated to their
+   target), Content Moderation and Pathologic
+
+See `modules/linkit_convert/README.md`.
+
+
 PLUGIN EXAMPLES
 ---------------
 

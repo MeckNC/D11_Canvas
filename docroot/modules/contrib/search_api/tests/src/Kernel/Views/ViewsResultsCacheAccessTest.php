@@ -8,6 +8,8 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\search_api\Entity\Index;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -21,6 +23,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group search_api
  */
+#[Group('search_api')]
 #[RunTestsInSeparateProcesses]
 class ViewsResultsCacheAccessTest extends KernelTestBase {
 
@@ -127,6 +130,7 @@ class ViewsResultsCacheAccessTest extends KernelTestBase {
    *
    * @dataProvider cachedResultsRespectItemAccessTestDataProvider
    */
+  #[DataProvider('cachedResultsRespectItemAccessTestDataProvider')]
   public function testCachedResultsRespectItemAccess(bool $caching_enabled, bool $same_permissions): void {
     if (!$same_permissions) {
       $this->users['author']->addRole($this->createRole(['access user profiles']))->save();

@@ -9,17 +9,22 @@ use Drupal\Core\Recipe\RecipeRunner;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
+use Drupal\search_api\Plugin\ConfigAction\AddDatasourceToIndex;
 use Drupal\search_api\ServerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that the "add datasource to index" config action works correctly.
  *
- * @covers \Drupal\search_api\Plugin\ConfigAction\AddDatasourceToIndex
- * @group search_api
  * @group Recipe
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[Group('Recipe')]
+#[CoversClass(AddDatasourceToIndex::class)]
 class AddDatasourceToIndexTest extends KernelTestBase {
 
   /**
@@ -86,6 +91,7 @@ class AddDatasourceToIndexTest extends KernelTestBase {
    *
    * @dataProvider addDatasourceToIndexTestDataProvider
    */
+  #[DataProvider('addDatasourceToIndexTestDataProvider')]
   public function testAddDatasourceToIndex(string $entity_name, ?string $message): void {
     if (version_compare(\Drupal::VERSION, '10.3', '<')) {
       $this->markTestSkipped('Config actions and recipes are not available before Drupal 10.3.');

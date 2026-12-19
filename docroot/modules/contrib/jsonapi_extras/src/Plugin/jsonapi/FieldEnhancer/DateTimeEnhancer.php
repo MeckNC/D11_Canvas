@@ -15,7 +15,7 @@ use Shaper\Util\Context;
   id: 'date_time',
   label: new TranslatableMarkup('Date Time (Timestamp field)'),
   description: new TranslatableMarkup('Formats a date based the configured date format for timestamp fields.'),
-  dependencies: ['datetime'],
+  requiredModules: ['datetime'],
 )]
 class DateTimeEnhancer extends DateTimeEnhancerBase {
 

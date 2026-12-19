@@ -17,6 +17,9 @@ asset_injector.css.*:
     preprocess:
       type: boolean
       label: "Preprocess CSS before using"
+    ckeditor:
+      type: boolean
+      label: "Add the CSS to CKEditor 5"
     conditions:
       type: sequence
       label: "Conditions Conditions"

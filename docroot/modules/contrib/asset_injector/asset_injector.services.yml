@@ -1,0 +1,6 @@
+services:
+  _defaults:
+    autowire: true
+  asset_injector.manager:
+    class: Drupal\asset_injector\AssetInjectorManager
+  Drupal\asset_injector\AssetInjectorManager: '@asset_injector.manager'

@@ -2,21 +2,21 @@
 
 namespace Drupal\social_media_links\Plugin\SocialMediaLinks\Iconset;
 
+use Drupal\social_media_links\Attribute\Iconset;
 use Drupal\social_media_links\IconsetBase;
 use Drupal\social_media_links\IconsetInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides 'elegantthemes' iconset.
- *
- * @Iconset(
- *   id = "fontawesome",
- *   publisher = "Font Awesome",
- *   publisherUrl = "http://fontawesome.github.io/",
- *   downloadUrl = "http://fortawesome.github.io/Font-Awesome/",
- *   name = "Font Awesome",
- * )
  */
+#[Iconset(
+  id: 'fontawesome',
+  publisher: 'Font Awesome',
+  publisherUrl: 'https://fontawesome.com/',
+  downloadUrl: 'https://fontawesome.com/download',
+  name: 'Font Awesome',
+)]
 class FontAwesome extends IconsetBase implements IconsetInterface {
 
   /**
@@ -91,9 +91,14 @@ class FontAwesome extends IconsetBase implements IconsetInterface {
       case 'patreon':
         $icon_name = 'patreon';
         break;
+
+      case 'wechat':
+        // Font Awesome names the WeChat icon after its Chinese name.
+        $icon_name = 'weixin';
+        break;
     }
 
-    if ($icon_name == 'envelope' || $icon_name == 'home' || $icon_name == 'rss') {
+    if ($icon_name == 'envelope' || $icon_name == 'home' || $icon_name == 'rss' || $icon_name == 'feed') {
       $icon = [
         '#type' => 'markup',
         '#markup' => "<span class='fa fa-$icon_name fa-$style'></span>",

@@ -15,14 +15,17 @@ use Drupal\search_api\Plugin\search_api\processor\EntityStatus;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Entity status" processor.
  *
- * @group search_api
- *
  * @var \Drupal\search_api\Plugin\search_api\processor\EntityStatus
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class EntityStatusTest extends UnitTestCase {
 
   use TestItemsTrait;
@@ -37,7 +40,7 @@ class EntityStatusTest extends UnitTestCase {
   /**
    * The test index.
    *
-   * @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\MockObject
+   * @var \Drupal\search_api\IndexInterface|\PHPUnit\Framework\MockObject\Stub
    */
   protected $index;
 
@@ -58,12 +61,11 @@ class EntityStatusTest extends UnitTestCase {
 
     $this->processor = new EntityStatus([], 'entity_status', []);
 
-    $this->index = $this->createMock(IndexInterface::class);
+    $this->index = $this->createStub(IndexInterface::class);
 
     foreach (['node', 'comment', 'user', 'file'] as $entity_type) {
-      $datasource = $this->createMock(DatasourceInterface::class);
-      $datasource->expects($this->any())
-        ->method('getEntityTypeId')
+      $datasource = $this->createStub(DatasourceInterface::class);
+      $datasource->method('getEntityTypeId')
         ->willReturn($entity_type);
       $this->datasources["entity:$entity_type"] = $datasource;
     }
@@ -80,6 +82,7 @@ class EntityStatusTest extends UnitTestCase {
    *
    * @dataProvider supportsIndexDataProvider
    */
+  #[DataProvider('supportsIndexDataProvider')]
   public function testSupportsIndex(?array $datasource_ids, bool $expected): void {
     if ($datasource_ids !== NULL) {
       $datasource_ids = array_flip($datasource_ids);
@@ -93,10 +96,10 @@ class EntityStatusTest extends UnitTestCase {
     // check whether it implements \Drupal\Core\Entity\EntityPublishedInterface.
     // We therefore need to ensure each of these calls returns an appropriate
     // value.
-    $entity_type_manager = $this->createMock(EntityTypeManagerInterface::class);
+    $entity_type_manager = $this->createStub(EntityTypeManagerInterface::class);
     $entity_type_manager->method('getDefinition')
       ->willReturnCallback(function ($entity_type_id) {
-        $entity_type = $this->createMock(EntityTypeInterface::class);
+        $entity_type = $this->createStub(EntityTypeInterface::class);
         $publishable = in_array($entity_type_id, ['node', 'comment']);
         $entity_type->method('entityClassImplements')
           ->willReturnMap([
@@ -128,7 +131,7 @@ class EntityStatusTest extends UnitTestCase {
   /**
    * Tests if unpublished/inactive entities are removed from the indexed items.
    */
-  public function testAlterItems() {
+  public function testAlterItems(): void {
     $entity_type_classes = [
       'node' => Node::class,
       'comment' => Comment::class,
@@ -142,16 +145,13 @@ class EntityStatusTest extends UnitTestCase {
       foreach ([1 => TRUE, 2 => FALSE] as $i => $status) {
         $item_id = Utility::createCombinedId($datasource_id, "$i:en");
         $item = $fields_helper->createItem($this->index, $item_id, $this->datasources[$datasource_id]);
-        $entity = $this->getMockBuilder($class)
-          ->disableOriginalConstructor()
-          ->getMock();
+        $entity = $this->createStub($class);
         if ($entity instanceof EntityPublishedInterface) {
-          /** @var \Drupal\Core\Entity\EntityPublishedInterface&\PHPUnit\Framework\MockObject\MockObject $entity */
-          $entity->method('isPublished')
-            ->willReturn($status);
+          /** @var \Drupal\Core\Entity\EntityPublishedInterface&\PHPUnit\Framework\MockObject\Stub $entity */
+          $entity->method('isPublished')->willReturn($status);
         }
         elseif ($entity instanceof User) {
-          /** @var \Drupal\user\Entity\User&\PHPUnit\Framework\MockObject\MockObject $entity */
+          /** @var \Drupal\user\Entity\User&\PHPUnit\Framework\MockObject\Stub $entity */
           $entity->method('isActive')
             ->willReturn($status);
         }

@@ -21,18 +21,19 @@ use Drupal\Tests\node\Traits\ContentTypeCreationTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore knoten körper titel zusammenfassung
-
 /**
  * Tests the "Rendered item" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\RenderedItem
+ *
+ * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class RenderedItemTest extends ProcessorTestBase {
 
   use ContentTypeCreationTrait;
@@ -86,7 +87,7 @@ class RenderedItemTest extends ProcessorTestBase {
     // Load additional configuration and needed schemas. (The necessary schemas
     // for using nodes are already installed by the parent method.)
     $this->installConfig(['system', 'filter', 'node', 'comment', 'user']);
-    \Drupal::service('router.builder')->rebuild();
+    \Drupal::getContainer()->get('router.builder')->rebuild();
 
     // Create the default languages and a new one for translations.
     $this->installConfig(['language']);
@@ -203,11 +204,11 @@ class RenderedItemTest extends ProcessorTestBase {
     // Enable the Claro and Starterkit themes as the tests rely on markup from
     // that. Set Claro as the active theme, but make Starterkit the default. The
     // processor should switch to Starterkit to perform the rendering.
-    \Drupal::service('theme_installer')->install(['starterkit_theme']);
+    \Drupal::getContainer()->get('theme_installer')->install(['starterkit_theme']);
     $claro = $drupal_115_plus ? 'default_admin' : 'claro';
-    \Drupal::service('theme_installer')->install([$claro]);
+    \Drupal::getContainer()->get('theme_installer')->install([$claro]);
     \Drupal::configFactory()->getEditable('system.theme')->set('default', 'starterkit_theme')->save();
-    \Drupal::theme()->setActiveTheme(\Drupal::service('theme.initialization')->initTheme($claro));
+    \Drupal::theme()->setActiveTheme(\Drupal::getContainer()->get('theme.initialization')->initTheme($claro));
 
     // Reload the processor to get the latest services. This is necessary due to
     // the installation of additional themes after the processor was initially
@@ -295,7 +296,7 @@ class RenderedItemTest extends ProcessorTestBase {
   /**
    * Tests whether the rendered_item field is correctly filled by the processor.
    */
-  public function testAddFieldValues() {
+  public function testAddFieldValues(): void {
     $this->installEntitySchema('entity_view_mode');
 
     $view_mode = EntityViewDisplay::load('node.article.teaser');
@@ -483,7 +484,7 @@ class RenderedItemTest extends ProcessorTestBase {
   /**
    * Tests that hiding a rendered item works.
    */
-  public function testHideRenderedItem() {
+  public function testHideRenderedItem(): void {
     // Change the processor configuration to make sure that that the rendered
     // item content will be empty.
     $field = $this->index->getField('rendered_item');
@@ -523,7 +524,7 @@ class RenderedItemTest extends ProcessorTestBase {
   /**
    * Tests that the "Search excerpt" field in entity displays works correctly.
    */
-  public function testSearchExcerptField() {
+  public function testSearchExcerptField(): void {
     \Drupal::getContainer()->get('module_installer')
       ->install(['search_api_test_excerpt_field']);
     $this->installEntitySchema('entity_view_mode');
@@ -557,7 +558,7 @@ class RenderedItemTest extends ProcessorTestBase {
   /**
    * Tests whether the property is correctly added by the processor.
    */
-  public function testAlterPropertyDefinitions() {
+  public function testAlterPropertyDefinitions(): void {
     // Check for added properties when no datasource is given.
     $properties = $this->processor->getPropertyDefinitions(NULL);
     $this->assertArrayHasKey('rendered_item', $properties, 'The Properties where modified with the "rendered_item".');
@@ -573,7 +574,7 @@ class RenderedItemTest extends ProcessorTestBase {
   /**
    * Tests whether the processor reacts correctly to removed dependencies.
    */
-  public function testDependencyRemoval() {
+  public function testDependencyRemoval(): void {
     $expected = [
       'config' => [
         'core.entity_view_mode.comment.full',
@@ -605,7 +606,7 @@ class RenderedItemTest extends ProcessorTestBase {
   /**
    * Tests default (global) view mode set for all bundles in datasource.
    */
-  public function testDefaultViewModeSet() {
+  public function testDefaultViewModeSet(): void {
     foreach (['rendered_item', 'rendered_item_1'] as $field_name) {
       // Change the field configuration to make sure that all bundles except for
       // "page" have rendered item content in view mode teaser.

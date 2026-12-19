@@ -18,6 +18,9 @@
   },
   "license": "GPL-2.0-or-later",
   "require": {
-    "drupal/core": "^10.3 || ^11"
+    "drupal/core": "^11.4 || ^12"
+  },
+  "suggest": {
+    "vardot/ace": "Loads the Ace editor from the libraries directory instead of the CDN. See README.md."
   }
 }

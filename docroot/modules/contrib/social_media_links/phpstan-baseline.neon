@@ -1,0 +1,21 @@
+parameters:
+	ignoreErrors:
+		# PHPUnit attributes do not exist in PHPUnit 9, which Drupal 10 uses.
+		# Tests carry both the annotation and the attribute.
+		-
+			message: '#^Attribute class PHPUnit\\Framework\\Attributes\\[A-Za-z]+ does not exist\.$#'
+			path: modules/social_media_links_field/tests/*
+
+		-
+			message: '#^Attribute class PHPUnit\\Framework\\Attributes\\[A-Za-z]+ does not exist\.$#'
+			path: tests/*
+
+		# The hook attributes do not exist before Drupal 11.1. Earlier versions
+		# call the functions in the module files and ignore the attributes.
+		-
+			message: '#^Attribute class Drupal\\Core\\Hook\\Attribute\\(Hook|LegacyHook) does not exist\.$#'
+			path: '*.module'
+
+		-
+			message: '#^Attribute class Drupal\\Core\\Hook\\Attribute\\Hook does not exist\.$#'
+			path: '*/Hook/*'

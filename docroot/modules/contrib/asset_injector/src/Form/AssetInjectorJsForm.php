@@ -5,7 +5,7 @@ namespace Drupal\asset_injector\Form;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * Form controller for the duplication of JavaScript asset injector.
+ * Form for adding and editing JavaScript asset injectors.
  *
  * @package Drupal\asset_injector\Form
  */
@@ -62,7 +62,7 @@ class AssetInjectorJsForm extends AssetInjectorFormBase {
       '#title' => $this->t('Add additional %noscript fallback element', ['%noscript' => '<noscript>']),
       '#description' => $this->t('Allows to enter the contents for an additional %noscript element which is added to the page (if rules apply).
         %noscript content is displayed for clients with JavaScript disabled.', ['%noscript' => '<noscript>']),
-      '#default_value' => empty(array_filter($entity->noscriptRegion)) ? 0 : 1,
+      '#default_value' => empty(array_filter((array) $entity->noscriptRegion)) ? 0 : 1,
     ];
 
     $form['advanced']['noscript_wrap'] = [
@@ -103,7 +103,7 @@ class AssetInjectorJsForm extends AssetInjectorFormBase {
         '#options' => $theme->info['regions'],
         "#empty_option" => $this->t('-- None --'),
         '#multiple' => FALSE,
-        '#default_value' => $entity->noscriptRegion[$name] ?? NULL,
+        '#default_value' => is_array($entity->noscriptRegion) ? ($entity->noscriptRegion[$name] ?? NULL) : NULL,
       ];
     }
 

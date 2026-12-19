@@ -9,8 +9,8 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 use Drupal\node\Entity\NodeType;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -61,7 +61,7 @@ class IndexListBuilder extends ConfigEntityListBuilder {
     ];
 
     /** @var \Drupal\Core\Entity\EntityFieldManager $entity_field_manager */
-    $entity_field_manager = \Drupal::service('entity_field.manager');
+    $entity_field_manager = \Drupal::getContainer()->get('entity_field.manager');
 
     foreach ($required_types as $required_type_id => $required_fields) {
       if (!isset($node_types[$required_type_id])) {
@@ -89,7 +89,7 @@ class IndexListBuilder extends ConfigEntityListBuilder {
       ];
 
       /** @var \Drupal\Core\Entity\EntityTypeManager $entity_type_manager */
-      $entity_type_manager = \Drupal::service('entity_type.manager');
+      $entity_type_manager = \Drupal::entityTypeManager();
       foreach ($entities_to_check as $entity_type => $entity_id) {
         try {
           // Find out if the entity is already in place. If so, fail to install

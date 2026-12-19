@@ -3,6 +3,7 @@
 namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\search_api\Entity\Index;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -11,6 +12,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ExcerptFieldTest extends SearchApiBrowserTestBase {
 
   use ExampleContentTrait;
@@ -49,7 +51,7 @@ class ExcerptFieldTest extends SearchApiBrowserTestBase {
    *
    * @see search_api_test_excerpt_field_search_api_results_alter()
    */
-  public function testSearchExcerptField() {
+  public function testSearchExcerptField(): void {
     $assertSession = $this->assertSession();
 
     $path = '/search-api-test-excerpt-field';

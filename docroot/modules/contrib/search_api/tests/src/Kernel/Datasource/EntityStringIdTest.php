@@ -6,6 +6,8 @@ use Drupal\entity_test\Entity\EntityTestStringId;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -17,6 +19,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class EntityStringIdTest extends KernelTestBase {
 
   /**
@@ -106,6 +109,7 @@ class EntityStringIdTest extends KernelTestBase {
    *
    * @dataProvider entityStringIdList
    */
+  #[DataProvider('entityStringIdList')]
   public function testUriStringId(string $entity_id): void {
     $entity = EntityTestStringId::create([
       'id' => $entity_id,

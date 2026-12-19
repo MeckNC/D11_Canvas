@@ -2,45 +2,34 @@
 
 namespace Drupal\search_api\Event;
 
-use Drupal\search_api\IndexInterface;
 use Drupal\Component\EventDispatcher\Event;
+use Drupal\search_api\IndexInterface;
 
 /**
  * Wraps an indexing items event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::INDEXING_ITEMS
  */
 final class IndexingItemsEvent extends Event {
 
   /**
-   * The index on which items will be indexed.
-   *
-   * @var \Drupal\search_api\IndexInterface
-   */
-  protected $index;
-
-  /**
-   * The items that will be indexed.
-   *
-   * @var \Drupal\search_api\Item\ItemInterface[]
-   */
-  protected $items;
-
-  /**
    * Constructs a new class instance.
    *
-   * @param \Drupal\search_api\IndexInterface $index
+   * @param IndexInterface $index
    *   The index on which items will be indexed.
    * @param \Drupal\search_api\Item\ItemInterface[] $items
    *   The items that will be indexed.
    */
-  public function __construct(IndexInterface $index, array $items) {
-    $this->index = $index;
-    $this->items = $items;
+  public function __construct(
+    protected IndexInterface $index,
+    protected array $items,
+  ) {
   }
 
   /**
    * Retrieves the index on which items will be indexed.
    *
-   * @return \Drupal\search_api\IndexInterface
+   * @return IndexInterface
    *   The index on which items will be indexed.
    */
   public function getIndex(): IndexInterface {
@@ -63,7 +52,7 @@ final class IndexingItemsEvent extends Event {
    * @param \Drupal\search_api\Item\ItemInterface[] $items
    *   The new items that will be indexed.
    */
-  public function setItems(array $items) {
+  public function setItems(array $items): void {
     $this->items = $items;
   }
 

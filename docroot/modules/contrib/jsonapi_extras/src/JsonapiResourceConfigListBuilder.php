@@ -2,6 +2,7 @@
 
 namespace Drupal\jsonapi_extras;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Entity\EntityStorageInterface;
@@ -151,6 +152,7 @@ class JsonapiResourceConfigListBuilder extends ConfigEntityListBuilder {
       ];
     }
 
+    $cacheability = new CacheableMetadata();
     $prefix = $this->config->get('path_prefix');
     /** @var \Drupal\jsonapi_extras\ResourceType\ConfigurableResourceType[] $resource_types */
     $resource_types = $this->resourceTypeRepository->all();
@@ -226,12 +228,12 @@ class JsonapiResourceConfigListBuilder extends ConfigEntityListBuilder {
       if ($resource_config && !($resource_config instanceof NullJsonapiResourceConfig)) {
         $row['state']['#value'] = $this->t('Overwritten');
         $row['state']['#attributes']['class'][] = 'label--overwritten';
-        $row['operations']['#links'] = $this->getDefaultOperations($resource_config);
+        $row['operations']['#links'] = $this->getDefaultOperations($resource_config, $cacheability);
         $row['operations']['#links']['delete']['title'] = $this->t('Revert');
       }
       $list[$group]['table'][] = $row;
     }
-    $list['#cache']['tags'][] = 'jsonapi_resource_types';
+    $cacheability->addCacheTags(['jsonapi_resource_types'])->applyTo($list);
 
     return $list;
   }

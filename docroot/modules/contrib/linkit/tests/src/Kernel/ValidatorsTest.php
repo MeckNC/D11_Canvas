@@ -4,22 +4,26 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Kernel;
 
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\SchemaCheckTestTrait;
+use Drupal\Tests\ckeditor5\Kernel\CKEditor5ValidationTestTrait;
 use Drupal\editor\Entity\Editor;
 use Drupal\filter\Entity\FilterFormat;
-use Drupal\KernelTests\KernelTestBase;
-use Drupal\Tests\ckeditor5\Kernel\CKEditor5ValidationTestTrait;
-use Drupal\Tests\SchemaCheckTestTrait;
+use Drupal\linkit\Plugin\CKEditor5Plugin\Linkit;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\Validator\ConstraintViolationListInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 /**
- * @covers \Drupal\linkit\Plugin\CKEditor5Plugin\Linkit::validChoices
- * @covers \Drupal\linkit\Plugin\CKEditor5Plugin\Linkit::requireProfileIfEnabled
- * @see linkit.schema.yml
+ * Tests linkit-specific validation.
  *
- * @group linkit
+ * @see linkit.schema.yml
  */
+#[Group('linkit')]
+#[CoversMethod(Linkit::class, 'validChoices')]
+#[CoversMethod(Linkit::class, 'requireProfileIfEnabled')]
 abstract class ValidatorsTest extends KernelTestBase {
 
   use SchemaCheckTestTrait;
@@ -69,10 +73,9 @@ abstract class ValidatorsTest extends KernelTestBase {
 if (version_compare(\Drupal::VERSION, '10.3', '>')) {
   /**
    * {@inheritdoc}
-   *
-   * @group linkit
    */
   #[RunTestsInSeparateProcesses]
+  #[Group('linkit')]
   class LinkitValidatorsTest extends ValidatorsTest {
 
     /**
@@ -250,9 +253,9 @@ if (version_compare(\Drupal::VERSION, '10.3', '>')) {
 else {
   /**
    * {@inheritdoc}
-   *
-   * @group linkit
    */
+  #[Group('linkit')]
+  #[RunTestsInSeparateProcesses]
   class LinkitValidatorsTest extends ValidatorsTest {
 
     /**

@@ -26,6 +26,16 @@ class EntityCloneCloneableEntitiesConfigTest extends NodeTestBase {
   protected $defaultTheme = 'stark';
 
   /**
+   * Disable strict config schema checks in this test.
+   *
+   * The paragraphs_demo config lacks schema for some body widget settings
+   * since Drupal 11.5.
+   *
+   * @var bool
+   */
+  protected $strictConfigSchema = FALSE;
+
+  /**
    * Profile to install.
    *
    * @var string

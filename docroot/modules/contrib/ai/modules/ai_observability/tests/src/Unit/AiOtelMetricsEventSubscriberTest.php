@@ -13,6 +13,7 @@ use Drupal\ai_observability\EventSubscriber\AiOtelMetricsEventSubscriber;
 use Drupal\ai_observability\Form\SettingsForm;
 use Drupal\opentelemetry_metrics\OpentelemetryMetrics;
 use Drupal\test_helpers\TestHelpers;
+use Drupal\Tests\ai_observability\Traits\TestHelpersSupportTrait;
 use Drupal\Tests\UnitTestCase;
 use OpenTelemetry\API\Metrics\CounterInterface;
 use OpenTelemetry\API\Metrics\HistogramInterface;
@@ -24,6 +25,16 @@ use OpenTelemetry\API\Metrics\MeterInterface;
  * @group ai_observability
  */
 class AiOtelMetricsEventSubscriberTest extends UnitTestCase {
+
+  use TestHelpersSupportTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setUp(): void {
+    parent::setUp();
+    $this->setUpTestHelpers();
+  }
 
   /**
    * Tests that no metrics are exported when OTEL is disabled.

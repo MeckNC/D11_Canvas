@@ -2,22 +2,26 @@
 
 namespace Drupal\Tests\search_api\Kernel\Processor;
 
-use Drupal\node\Entity\NodeType;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\node\Entity\Node;
+use Drupal\node\Entity\NodeType;
+use Drupal\node\NodeInterface;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Plugin\search_api\processor\LanguageWithFallback;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\search_api\Kernel\PostRequestIndexingTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Language (with fallback)" processor at a higher level.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\LanguageWithFallback
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(LanguageWithFallback::class, 'addFieldValues')]
 class LanguageWithFallbackTest extends ProcessorTestBase {
 
   use PostRequestIndexingTrait;
@@ -36,7 +40,7 @@ class LanguageWithFallbackTest extends ProcessorTestBase {
    *
    * @var \Drupal\node\NodeInterface
    */
-  protected $node;
+  protected NodeInterface $node;
 
   /**
    * {@inheritdoc}
@@ -75,11 +79,9 @@ class LanguageWithFallbackTest extends ProcessorTestBase {
    * Note that language_fallback_fix.module (which is a test dependency) ensures
    * that there can be languages without fallback, which we test here.
    *
-   * @covers ::addFieldValues
-   *
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
-  public function testIndexing() {
+  public function testIndexing(): void {
     $nodeValues = [
       'title' => 'Test',
       'type' => 'article',
@@ -173,7 +175,7 @@ class LanguageWithFallbackTest extends ProcessorTestBase {
    *   The indexed "language_with_fallback" field values for all indexed items,
    *   keyed by item ID.
    */
-  protected function getLanguageWithFallbackValues() {
+  protected function getLanguageWithFallbackValues(): array {
     $query = $this->index->query();
     // We don't need a query condition as we have only one node anyway.
     $results = $query->execute();
@@ -196,7 +198,7 @@ class LanguageWithFallbackTest extends ProcessorTestBase {
    * @return string
    *   The Search API item ID for the test node in the given language.
    */
-  protected function getItemIdForLanguage($langcode) {
+  protected function getItemIdForLanguage(string $langcode): string {
     $nid = $this->node->id();
     return Utility::createCombinedId('entity:node', "$nid:$langcode");
   }

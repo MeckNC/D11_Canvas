@@ -1,0 +1,5 @@
+services:
+  jsonapi_defaults_include_test.include_header_subscriber:
+    class: Drupal\jsonapi_defaults_include_test\EventSubscriber\IncludeHeaderSubscriber
+    tags:
+      - { name: event_subscriber }

@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Kernel\Matchers;
 
+use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
 use Drupal\media\Entity\Media;
 use Drupal\media\Entity\MediaType;
-use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests media matcher.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class MediaMatcherTest extends LinkitKernelTestBase {
 
   /**

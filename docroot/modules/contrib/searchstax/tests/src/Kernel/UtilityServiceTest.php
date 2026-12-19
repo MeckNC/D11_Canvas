@@ -6,16 +6,18 @@ namespace Drupal\Tests\searchstax\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\searchstax\Service\SearchStax;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the utility service.
  *
- * @coversDefaultClass \Drupal\searchstax\Service\SearchStax
- *
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversClass(SearchStax::class)]
 class UtilityServiceTest extends KernelTestBase {
 
   /**
@@ -46,8 +48,6 @@ class UtilityServiceTest extends KernelTestBase {
 
   /**
    * Tests the isSearchstaxSolr() method.
-   *
-   * @covers ::isSearchstaxSolr
    */
   public function testIsSearchstaxSolr(): void {
     $config = [
@@ -63,8 +63,6 @@ class UtilityServiceTest extends KernelTestBase {
 
   /**
    * Tests the stringifyComplexKeys() method.
-   *
-   * @covers ::stringifyComplexKeys
    */
   public function testStringifyComplexKeys(): void {
     $method = new \ReflectionMethod($this->utility, 'stringifyComplexKeys');

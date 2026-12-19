@@ -2,9 +2,9 @@
 
 namespace Drupal\search_api\Plugin\views\argument;
 
-use Drupal\views\Attribute\ViewsArgument;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\views\Attribute\ViewsArgument;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -41,7 +41,7 @@ class SearchApiDate extends SearchApiStandard {
    *   The date formatter.
    */
   public function getDateFormatter() {
-    return $this->dateFormatter ?: \Drupal::service('date.formatter');
+    return $this->dateFormatter ?: \Drupal::getContainer()->get('date.formatter');
   }
 
   /**

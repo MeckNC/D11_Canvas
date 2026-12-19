@@ -55,13 +55,13 @@ class AcquiaOptimizeFormAlter implements ContainerInjectionInterface {
    *   The currently active route match object.
    */
   public function __construct(
-    private readonly AccountInterface $currentUser,
-    private readonly ConfigFactoryInterface $configFactory,
-    private readonly MessengerInterface $messenger,
-    private readonly RendererInterface $renderer,
-    private readonly PrivateTempStoreFactory $tempStoreFactory,
-    private readonly Utilities $utilities,
-    private readonly RouteMatchInterface $currentRouteMatch,
+    protected readonly AccountInterface $currentUser,
+    protected readonly ConfigFactoryInterface $configFactory,
+    protected readonly MessengerInterface $messenger,
+    protected readonly RendererInterface $renderer,
+    protected readonly PrivateTempStoreFactory $tempStoreFactory,
+    protected readonly Utilities $utilities,
+    protected readonly RouteMatchInterface $currentRouteMatch,
   ) {
   }
 
@@ -310,7 +310,7 @@ class AcquiaOptimizeFormAlter implements ContainerInjectionInterface {
         'width' => 500,
         'height' => 'auto',
         'modal' => TRUE,
-        'dialogClass' => 'acquia-optimize-dialog',
+        'classes' => ['ui-dialog' => 'acquia-optimize-dialog'],
         'resizable' => FALSE,
         'draggable' => TRUE,
       ],

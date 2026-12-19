@@ -1,0 +1,4 @@
+administer json api extra configuration:
+  title: 'Administer JSON API extra configuration'
+  description: "Allow access and update JSON API extra configurations."
+  restrict access: true

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Kernel\Matchers;
 
+use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
 use Drupal\file\Entity\File;
 use Drupal\file\FileInterface;
-use Drupal\Tests\linkit\Kernel\LinkitKernelTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests file matcher.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class FileMatcherTest extends LinkitKernelTestBase {
 
   /**

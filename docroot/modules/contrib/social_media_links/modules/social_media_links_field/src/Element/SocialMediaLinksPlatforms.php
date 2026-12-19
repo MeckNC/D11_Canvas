@@ -5,14 +5,14 @@ namespace Drupal\social_media_links_field\Element;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Render\Element\FormElement;
+use Drupal\Core\Render\Attribute\FormElement;
+use Drupal\Core\Render\Element\FormElementBase;
 
 /**
  * Provides an social media links form element.
- *
- * @FormElement("social_media_links_platforms")
  */
-class SocialMediaLinksPlatforms extends FormElement {
+#[FormElement('social_media_links_platforms')]
+class SocialMediaLinksPlatforms extends FormElementBase {
 
   /**
    * {@inheritdoc}

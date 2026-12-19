@@ -4,6 +4,8 @@ namespace Drupal\acquia_purge\Plugin\Purge\Purger;
 
 use Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface;
 use Drupal\acquia_purge\AcquiaPlatformCdn\BackendFactory;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\purge\Attribute\PurgePurger;
 use Drupal\purge\Plugin\Purge\Purger\PurgerBase;
 use Drupal\purge\Plugin\Purge\Purger\PurgerInterface;
 use GuzzleHttp\ClientInterface;
@@ -11,17 +13,16 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Acquia Platform CDN.
- *
- * @PurgePurger(
- *   id = "acquia_platform_cdn",
- *   label = @Translation("Acquia Platform CDN"),
- *   configform = "",
- *   cooldown_time = 0.0,
- *   description = @Translation("Invalidate content from Acquia Platform CDN."),
- *   multi_instance = FALSE,
- *   types = {"url", "tag", "everything"},
- * )
  */
+#[PurgePurger(
+  id: 'acquia_platform_cdn',
+  label: new TranslatableMarkup('Acquia Platform CDN'),
+  configform: '',
+  cooldown_time: 0.0,
+  description: new TranslatableMarkup('Invalidate content from Acquia Platform CDN.'),
+  multi_instance: FALSE,
+  types: ['url', 'tag', 'everything'],
+)]
 class AcquiaPlatformCdnPurger extends PurgerBase implements DebuggerAwareInterface, PurgerInterface {
   use DebuggerAwareTrait;
 
@@ -68,6 +69,9 @@ class AcquiaPlatformCdnPurger extends PurgerBase implements DebuggerAwareInterfa
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -81,6 +85,9 @@ class AcquiaPlatformCdnPurger extends PurgerBase implements DebuggerAwareInterfa
 
   /**
    * {@inheritdoc}
+   *
+   * @return bool
+   *   Whether the purger supports runtime measurement.
    */
   public function hasRuntimeMeasurement() {
     return TRUE;
@@ -164,6 +171,9 @@ class AcquiaPlatformCdnPurger extends PurgerBase implements DebuggerAwareInterfa
 
   /**
    * {@inheritdoc}
+   *
+   * @return string
+   *   The name of the method handling the given invalidation type.
    */
   public function routeTypeToMethod($type) {
     $methods = [

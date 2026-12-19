@@ -17,7 +17,7 @@ class ViewsDeriver extends SearchPluginDeriverBase {
   /**
    * {@inheritdoc}
    */
-  public function getDerivativeDefinitions($base_plugin_definition) {
+  public function getDerivativeDefinitions($base_plugin_definition): array {
     if (!isset($this->derivatives)) {
       $this->derivatives = [];
 
@@ -25,7 +25,7 @@ class ViewsDeriver extends SearchPluginDeriverBase {
         /** @var \Drupal\Core\Entity\EntityStorageInterface $views_storage */
         $views_storage = $this->getEntityTypeManager()->getStorage('view');
       }
-      catch (PluginException $e) {
+      catch (PluginException) {
         return $this->derivatives;
       }
 

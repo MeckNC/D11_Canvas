@@ -4,8 +4,8 @@ namespace Drupal\Tests\search_api\Unit\Processor;
 
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
-use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\Core\Field\TypedData\FieldItemDataDefinition;
+use Drupal\Core\TypedData\ComplexDataInterface;
 use Drupal\Core\TypedData\DataDefinition;
 use Drupal\Core\TypedData\TypedDataInterface;
 use Drupal\field\Entity\FieldConfig;
@@ -20,15 +20,18 @@ use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Query\ResultSet;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests the "Highlight" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\Highlight
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class HighlightTest extends UnitTestCase {
 
   use TestItemsTrait;
@@ -43,7 +46,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * The index mock used for the tests.
    *
-   * @var \PHPUnit\Framework\MockObject\MockObject|\Drupal\search_api\IndexInterface
+   * @var \PHPUnit\Framework\MockObject\Stub|\Drupal\search_api\IndexInterface
    */
   protected $index;
 
@@ -57,7 +60,7 @@ class HighlightTest extends UnitTestCase {
 
     $this->processor = new Highlight([], 'highlight', []);
 
-    $this->index = $this->createMock(IndexInterface::class);
+    $this->index = $this->createStub(IndexInterface::class);
     $this->index->method('getFulltextFields')
       ->willReturn(['body', 'title']);
     $property_definitions = [
@@ -86,7 +89,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests whether the processor handles field ID changes correctly.
    */
-  public function testFieldRenaming() {
+  public function testFieldRenaming(): void {
     $configuration['exclude_fields'] = ['body', 'title'];
     $this->processor->setConfiguration($configuration);
 
@@ -105,8 +108,8 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests postprocessing with an empty result set.
    */
-  public function testPostprocessSearchResultsWithEmptyResult() {
-    $query = $this->createMock(QueryInterface::class);
+  public function testPostprocessSearchResultsWithEmptyResult(): void {
+    $query = $this->createStub(QueryInterface::class);
 
     $results = $this->getMockBuilder(ResultSet::class)
       ->onlyMethods(['getResultCount', 'getQuery', 'getResultItems'])
@@ -129,7 +132,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Makes sure that queries with "basic" processing set are ignored.
    */
-  public function testPostprocessBasicQuery() {
+  public function testPostprocessBasicQuery(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -156,7 +159,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests postprocessing on a query without keywords.
    */
-  public function testPostprocessSearchResultsWithoutKeywords() {
+  public function testPostprocessSearchResultsWithoutKeywords(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -187,7 +190,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests postprocessing on a query with the skip tag.
    */
-  public function testPostprocessSearchResultsWithSkipTag() {
+  public function testPostprocessSearchResultsWithSkipTag(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -218,7 +221,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests field highlighting with a normal result set.
    */
-  public function testPostprocessSearchResultsWithResults() {
+  public function testPostprocessSearchResultsWithResults(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -230,8 +233,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = ['Some foo value'];
@@ -271,8 +273,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $this->processor->setIndex($this->index);
@@ -301,7 +302,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests changing the prefix and suffix used for highlighting.
    */
-  public function testPostprocessSearchResultsWithChangedPrefixSuffix() {
+  public function testPostprocessSearchResultsWithChangedPrefixSuffix(): void {
     $this->processor->setConfiguration([
       'prefix' => '<em>',
       'suffix' => '</em>',
@@ -318,8 +319,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = ['Some foo value'];
@@ -345,7 +345,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests whether field highlighting can be disabled.
    */
-  public function testPostprocessSearchResultsWithoutHighlight() {
+  public function testPostprocessSearchResultsWithoutHighlight(): void {
     $this->processor->setConfiguration(['highlight' => 'never']);
 
     $query = $this->createMock(QueryInterface::class);
@@ -359,8 +359,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = ['Some foo value'];
@@ -395,7 +394,8 @@ class HighlightTest extends UnitTestCase {
    *
    * @dataProvider postprocessSearchResultsHighlightPartialDataProvider
    */
-  public function testPostprocessSearchResultsHighlightPartial($text, $keywords, $highlighted) {
+  #[DataProvider('postprocessSearchResultsHighlightPartialDataProvider')]
+  public function testPostprocessSearchResultsHighlightPartial($text, $keywords, $highlighted): void {
     $this->processor->setConfiguration(['highlight_partial' => TRUE]);
 
     $query = $this->createMock(QueryInterface::class);
@@ -409,8 +409,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $fields = [
@@ -463,7 +462,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests field highlighting when previous highlighting is present.
    */
-  public function testPostprocessSearchResultsWithPreviousHighlighting() {
+  public function testPostprocessSearchResultsWithPreviousHighlighting(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -475,8 +474,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = ['Some foo value'];
@@ -507,7 +505,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests whether highlighting works on a longer text.
    */
-  public function testPostprocessSearchResultsExcerpt() {
+  public function testPostprocessSearchResultsExcerpt(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -519,8 +517,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = [$this->getFieldBody()];
@@ -548,7 +545,7 @@ class HighlightTest extends UnitTestCase {
   /**
    * Tests whether excerpt creation correctly handles HTML tags.
    */
-  public function testPostprocessSearchResultsExcerptStripTags() {
+  public function testPostprocessSearchResultsExcerptStripTags(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -560,8 +557,7 @@ class HighlightTest extends UnitTestCase {
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_value = <<<'END'
@@ -602,8 +598,8 @@ END;
    *
    * @see https://www.drupal.org/node/3264239
    */
-  public function testPostprocessSearchResultsInvalidHtml() {
-    $logger = $this->createMock(LoggerInterface::class);
+  public function testPostprocessSearchResultsInvalidHtml(): void {
+    $logger = $this->createStub(LoggerInterface::class);
     $logger->method('warning')->willReturnCallback(function (string $message, array $context = []) {
       $context_json = json_encode($context, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
       trigger_error("$message\n$context_json", E_USER_WARNING);
@@ -621,8 +617,7 @@ END;
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $this->processor->setIndex($this->index);
@@ -659,7 +654,7 @@ END;
   /**
    * Tests whether highlighting works on a longer text matching near the end.
    */
-  public function testPostprocessSearchResultsExcerptMatchNearEnd() {
+  public function testPostprocessSearchResultsExcerptMatchNearEnd(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -671,8 +666,7 @@ END;
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = [$this->getFieldBody()];
@@ -700,7 +694,7 @@ END;
   /**
    * Tests whether highlighting works with a changed excerpt length.
    */
-  public function testPostprocessSearchResultsWithChangedExcerptLength() {
+  public function testPostprocessSearchResultsWithChangedExcerptLength(): void {
     $this->processor->setConfiguration(['excerpt_length' => 64]);
 
     $query = $this->createMock(QueryInterface::class);
@@ -714,8 +708,7 @@ END;
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = [$this->getFieldBody()];
@@ -743,7 +736,7 @@ END;
   /**
    * Tests whether adding an excerpt can be successfully disabled.
    */
-  public function testPostprocessSearchResultsWithoutExcerpt() {
+  public function testPostprocessSearchResultsWithoutExcerpt(): void {
     $this->processor->setConfiguration(['excerpt' => FALSE]);
 
     $query = $this->createMock(QueryInterface::class);
@@ -757,8 +750,7 @@ END;
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = [$this->getFieldBody()];
@@ -785,7 +777,7 @@ END;
   /**
    * Tests whether excerpt creation uses the "highlighted_keys" extra data.
    */
-  public function testPostprocessSearchResultsExcerptWithKeysFromBackend() {
+  public function testPostprocessSearchResultsExcerptWithKeysFromBackend(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -798,8 +790,7 @@ END;
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $body_values = [$this->getFieldBody()];
@@ -830,7 +821,7 @@ END;
   /**
    * Tests whether highlighting works on a longer text.
    */
-  public function testPostprocessSearchResultsWithComplexKeys() {
+  public function testPostprocessSearchResultsWithComplexKeys(): void {
     $keys = [
       '#conjunction' => 'AND',
       [
@@ -857,8 +848,7 @@ END;
 
     $body_field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $body_field]);
 
     $fields = [
@@ -888,7 +878,7 @@ END;
   /**
    * Tests field highlighting and excerpts for two fields.
    */
-  public function testPostprocessSearchResultsWithTwoFields() {
+  public function testPostprocessSearchResultsWithTwoFields(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -901,8 +891,7 @@ END;
     $body_field = $this->createTestField('body', 'entity:node/body');
     $title_field = $this->createTestField('title', 'title');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn([
         'body' => $body_field,
         'title' => $title_field,
@@ -944,7 +933,7 @@ END;
   /**
    * Tests field highlighting and excerpts with two items.
    */
-  public function testPostprocessSearchResultsWithTwoItems() {
+  public function testPostprocessSearchResultsWithTwoItems(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -956,8 +945,7 @@ END;
 
     $body_field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $body_field]);
 
     $body_values = ['Some foo value', 'foo bar'];
@@ -995,7 +983,7 @@ END;
   /**
    * Tests excerpts with some fields excluded.
    */
-  public function testExcerptExcludeFields() {
+  public function testExcerptExcludeFields(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -1008,8 +996,7 @@ END;
     $body_field = $this->createTestField('body', 'entity:node/body');
     $title_field = $this->createTestField('title', 'title');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn([
         'body' => $body_field,
         'title' => $title_field,
@@ -1052,15 +1039,15 @@ END;
   /**
    * Tests that field extraction in the processor works correctly.
    */
-  public function testFieldExtraction() {
-    /** @var \Drupal\Core\TypedData\ComplexDataInterface|\PHPUnit\Framework\MockObject\MockObject $object */
-    $object = $this->createMock(ComplexDataInterface::class);
-    $bar_foo_property = $this->createMock(TypedDataInterface::class);
+  public function testFieldExtraction(): void {
+    /** @var \Drupal\Core\TypedData\ComplexDataInterface|\PHPUnit\Framework\MockObject\Stub $object */
+    $object = $this->createStub(ComplexDataInterface::class);
+    $bar_foo_property = $this->createStub(TypedDataInterface::class);
     $bar_foo_property->method('getValue')
       ->willReturn('value3 foo');
     $bar_foo_property->method('getDataDefinition')
       ->willReturn(new DataDefinition());
-    $bar_property = $this->createMock(ComplexDataInterface::class);
+    $bar_property = $this->createStub(ComplexDataInterface::class);
     $bar_property->method('get')
       ->willReturnMap([
         ['foo', $bar_foo_property],
@@ -1069,7 +1056,7 @@ END;
       ->willReturn([
         'foo' => TRUE,
       ]);
-    $foobar_property = $this->createMock(TypedDataInterface::class);
+    $foobar_property = $this->createStub(TypedDataInterface::class);
     $foobar_property->method('getValue')
       ->willReturn('wrong_value2 foo');
     $foobar_property->method('getDataDefinition')
@@ -1085,7 +1072,7 @@ END;
         'foobar' => TRUE,
       ]);
 
-    $this->index = $this->createMock(IndexInterface::class);
+    $this->index = $this->createStub(IndexInterface::class);
     $this->processor->setIndex($this->index);
     $this->index->method('getFields')
       ->willReturn([
@@ -1119,7 +1106,7 @@ END;
           ],
         ],
       ]);
-    $processor_mock = $this->createMock(ProcessorInterface::class);
+    $processor_mock = $this->createStub(ProcessorInterface::class);
     $processor_mock->method('addFieldValues')
       ->willReturnCallback(function (ItemInterface $item) {
         foreach ($item->getFields(FALSE) as $field) {
@@ -1141,8 +1128,8 @@ END;
       ]);
     $this->processor->setIndex($this->index);
 
-    /** @var \Drupal\search_api\Datasource\DatasourceInterface|\PHPUnit\Framework\MockObject\MockObject $datasource */
-    $datasource = $this->createMock(DatasourceInterface::class);
+    /** @var \Drupal\search_api\Datasource\DatasourceInterface|\PHPUnit\Framework\MockObject\Stub $datasource */
+    $datasource = $this->createStub(DatasourceInterface::class);
     $datasource->method('getPluginId')
       ->willReturn('entity:test1');
 
@@ -1159,7 +1146,7 @@ END;
     $item->setField('field5', $field);
 
     $this->processor->setConfiguration(['excerpt' => FALSE]);
-    /** @var \Drupal\search_api\Query\QueryInterface|\PHPUnit\Framework\MockObject\MockObject $query */
+    /** @var \Drupal\search_api\Query\QueryInterface|\PHPUnit\Framework\MockObject\Stub $query */
     $query = $this->createMock(QueryInterface::class);
     $query->method('getOriginalKeys')
       ->willReturn('foo');
@@ -1206,7 +1193,8 @@ END;
    *
    * @dataProvider regressionBug3022724DataProvider
    */
-  public function testRegressionBug3022724($text, array $keys, $expected) {
+  #[DataProvider('regressionBug3022724DataProvider')]
+  public function testRegressionBug3022724($text, array $keys, $expected): void {
     /* @see \Drupal\search_api\Plugin\search_api\processor\Highlight::createExcerptForFields() */
     $method = new \ReflectionMethod($this->processor, 'createExcerptForFields');
     $excerpt = $method->invoke(
@@ -1263,7 +1251,7 @@ END;
   /**
    * Tests field highlighting with a result set that has some highlighting data.
    */
-  public function testPostprocessSearchResultsWithExistingHighlighting() {
+  public function testPostprocessSearchResultsWithExistingHighlighting(): void {
     $query = $this->createMock(QueryInterface::class);
     $query->expects($this->once())
       ->method('getProcessingLevel')
@@ -1276,8 +1264,7 @@ END;
     $body = $this->createTestField('body', 'entity:node/body');
     $title = $this->createTestField('title', 'entity:node/title');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $body, 'title' => $title]);
 
     $body_values = ['Some foo value'];
@@ -1336,8 +1323,7 @@ END;
 
     $field = $this->createTestField('body', 'entity:node/body');
 
-    $this->index->expects($this->atLeastOnce())
-      ->method('getFields')
+    $this->index->method('getFields')
       ->willReturn(['body' => $field]);
 
     $this->processor->setIndex($this->index);
@@ -1432,11 +1418,11 @@ Fusce in mauris eu leo fermentum feugiat. Proin varius diam ante, non eleifend i
    */
   protected function createFieldItemDataDefinition($field_type) {
     // Create a mock field definition.
-    $field_definition = $this->createMock(FieldDefinitionInterface::class);
+    $field_definition = $this->createStub(FieldDefinitionInterface::class);
     $field_definition->method('getType')->willReturn($field_type);
 
     // Create a mock field storage definition.
-    $storage_definition = $this->createMock(FieldStorageDefinitionInterface::class);
+    $storage_definition = $this->createStub(FieldStorageDefinitionInterface::class);
     $storage_definition->method('getPropertyDefinitions')->willReturn([]);
     $storage_definition->method('getMainPropertyName')->willReturn('value');
 

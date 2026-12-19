@@ -68,7 +68,7 @@ abstract class DisplayPluginBase extends HideablePluginBase implements DisplayIn
    *   The current path service.
    */
   public function getCurrentPath() {
-    return $this->currentPath ?: \Drupal::service('path.current');
+    return $this->currentPath ?: \Drupal::getContainer()->get('path.current');
   }
 
   /**
@@ -91,7 +91,7 @@ abstract class DisplayPluginBase extends HideablePluginBase implements DisplayIn
    *   The entity type manager.
    */
   public function getEntityTypeManager() {
-    return $this->entityTypeManager ?: \Drupal::service('entity_type.manager');
+    return $this->entityTypeManager ?: \Drupal::entityTypeManager();
   }
 
   /**

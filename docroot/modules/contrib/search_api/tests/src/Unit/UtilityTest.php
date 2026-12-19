@@ -7,14 +7,17 @@ use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the Search API utility class.
  *
- * @coversDefaultClass \Drupal\search_api\Utility\Utility
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversMethod(Utility::class, 'formatBoostFactor')]
+#[CoversMethod(Utility::class, 'getBoostFactors')]
 class UtilityTest extends UnitTestCase {
 
   /**
@@ -24,8 +27,8 @@ class UtilityTest extends UnitTestCase {
     parent::setUp();
 
     $container = new ContainerBuilder();
-    $config_factory = $this->createMock(ConfigFactoryInterface::class);
-    $config = $this->createMock(ImmutableConfig::class);
+    $config_factory = $this->createStub(ConfigFactoryInterface::class);
+    $config = $this->createStub(ImmutableConfig::class);
     $config->method('get')->willReturn(NULL);
     $config_factory->method('get')->willReturnMap([
       ['search_api.settings', $config],
@@ -36,10 +39,8 @@ class UtilityTest extends UnitTestCase {
 
   /**
    * Tests formatting of boost factors.
-   *
-   * @covers ::formatBoostFactor
    */
-  public function testFormatBoostFactor() {
+  public function testFormatBoostFactor(): void {
     $this->assertEquals('0.00', Utility::formatBoostFactor(0));
     $this->assertEquals('0.00', Utility::formatBoostFactor(0.0));
     $this->assertEquals('0.00', Utility::formatBoostFactor(0.00));
@@ -59,10 +60,8 @@ class UtilityTest extends UnitTestCase {
 
   /**
    * Tests obtaining a list of available boost factors.
-   *
-   * @covers ::getBoostFactors
    */
-  public function testGetBoostFactors() {
+  public function testGetBoostFactors(): void {
     $expected = [
       '0.00' => '0.00',
       '0.10' => '0.10',

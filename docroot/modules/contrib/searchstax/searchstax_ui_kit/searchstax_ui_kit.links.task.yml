@@ -1,0 +1,9 @@
+entity.searchstax_ui_kit_app.canonical:
+  route_name: entity.searchstax_ui_kit_app.canonical
+  base_route: entity.searchstax_ui_kit_app.canonical
+  title: 'View'
+entity.searchstax_ui_kit_app.edit_form:
+  route_name: entity.searchstax_ui_kit_app.edit_form
+  base_route: entity.searchstax_ui_kit_app.canonical
+  title: 'Edit'
+  weight: 5

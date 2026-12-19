@@ -7,6 +7,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\jsonapi\Normalizer\FieldItemNormalizer as JsonapiFieldItemNormalizer;
 use Drupal\jsonapi\Normalizer\Value\CacheableNormalization;
 use Drupal\jsonapi_extras\Plugin\ResourceFieldEnhancerManager;
+use Drupal\jsonapi_extras\ResourceType\ConfigurableResourceType;
 use Drupal\serialization\Normalizer\CacheableNormalizerInterface;
 use Shaper\Util\Context;
 
@@ -52,8 +53,11 @@ class FieldItemNormalizer extends JsonApiNormalizerDecoratorBase {
     // First get the regular output.
     $normalized_output = parent::normalize($object, $format, $context);
     // Then detect if there is any enhancer to be applied here.
-    /** @var \Drupal\jsonapi_extras\ResourceType\ConfigurableResourceType $resource_type */
     $resource_type = $context['resource_object']->getResourceType();
+    // Other modules can provide resource types that are not configurable.
+    if (!$resource_type instanceof ConfigurableResourceType) {
+      return $normalized_output;
+    }
     $enhancer = $resource_type->getFieldEnhancer($object->getParent()->getName());
     if (!$enhancer) {
       return $normalized_output;

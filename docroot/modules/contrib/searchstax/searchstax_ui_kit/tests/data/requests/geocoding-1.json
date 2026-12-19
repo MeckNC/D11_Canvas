@@ -1,0 +1,5 @@
+{
+    "method": "GET",
+    "uri": "https://geocoding.searchstax.com/forward?app_id=123&components=country%3AUS&location=95139&model=test1&language=en",
+    "auth_header": "Token 24680foobar"
+}

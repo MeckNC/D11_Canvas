@@ -6,6 +6,11 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api_solr\Plugin\SolrConnector\StandardSolrConnector;
 use Drupal\search_api_solr\SearchApiSolrException;
 use Drupal\search_api_solr\Solarium\EventDispatcher\Psr14Bridge;
+use Drupal\searchstax\EventSubscriber\SolrErrorDetectionSubscriber;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\MockObject\MockObject;
 use Solarium\Client as SolariumClient;
@@ -22,10 +27,11 @@ use Solarium\QueryType\Update\Query\Query as UpdateQuery;
  * Tests the Solr error detection subscriber.
  *
  * @group searchstax
- *
- * @coversDefaultClass \Drupal\searchstax\EventSubscriber\SolrErrorDetectionSubscriber
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
+#[CoversClass(SolrErrorDetectionSubscriber::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SolrErrorDetectionTest extends KernelTestBase {
 
   /**
@@ -92,9 +98,8 @@ class SolrErrorDetectionTest extends KernelTestBase {
    *   Whether to expect an exception.
    *
    * @dataProvider errorDetectionTestDataProvider
-   *
-   * @covers ::postCreateResult
    */
+  #[DataProvider('errorDetectionTestDataProvider')]
   public function testErrorDetection(
     QueryInterface $query,
     Response $response,

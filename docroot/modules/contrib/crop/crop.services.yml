@@ -2,3 +2,14 @@ services:
   plugin.manager.crop.entity_provider:
     class: Drupal\crop\EntityProviderManager
     parent: default_plugin_manager
+
+  # Drupal 11.1 and later register hook classes on their own. These definitions
+  # are for the procedural implementations that older versions call.
+  Drupal\crop\Hook\CropFileHooks:
+    autowire: true
+  Drupal\crop\Hook\CropFormHooks:
+    autowire: true
+  Drupal\crop\Hook\CropHelpHooks:
+    autowire: true
+  Drupal\crop\Hook\CropThemeHooks:
+    autowire: true

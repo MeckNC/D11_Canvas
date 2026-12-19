@@ -66,6 +66,9 @@ class ConfigSubscriber implements EventSubscriberInterface {
       // @see \Drupal\jsonapi_extras\JsonapiExtrasServiceProvider::alter()
       if ($event->isChanged('path_prefix')) {
         $this->drupalKernel->rebuildContainer();
+        // Use the rebuilt container from here on. The old one would leak into
+        // the cached resource types and get serialized with them.
+        $container = $this->drupalKernel->getContainer();
         // Because \Drupal\jsonapi\Routing\Routes::routes() uses a container
         // parameter, we need to ensure that it uses the freshly rebuilt
         // container. Due to that, it's impossible to use an injected route

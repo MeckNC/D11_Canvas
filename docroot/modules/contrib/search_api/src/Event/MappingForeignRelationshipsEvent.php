@@ -4,56 +4,38 @@ declare(strict_types=1);
 
 namespace Drupal\search_api\Event;
 
+use Drupal\Component\EventDispatcher\Event;
 use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\search_api\IndexInterface;
-use Drupal\Component\EventDispatcher\Event;
 
 /**
  * Wraps a foreign relationships mapping event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::MAPPING_FOREIGN_RELATIONSHIPS
  */
 final class MappingForeignRelationshipsEvent extends Event {
 
   /**
-   * The index whose foreign relationships are mapped.
-   *
-   * @var \Drupal\search_api\IndexInterface
-   */
-  protected $index;
-
-  /**
-   * Reference to the foreign relationships mapping.
-   *
-   * @var array
-   */
-  protected $foreignRelationshipsMapping;
-
-  /**
-   * Cacheability associated with the foreign relationships mapping.
-   *
-   * @var \Drupal\Core\Cache\RefinableCacheableDependencyInterface
-   */
-  protected $cacheability;
-
-  /**
    * Constructs a new class instance.
    *
-   * @param \Drupal\search_api\IndexInterface $index
+   * @param IndexInterface $index
    *   The index whose foreign relationships are mapped.
-   * @param array $foreign_relationships_mapping
+   * @param array $foreignRelationshipsMapping
    *   The foreign relationships that were already found.
-   * @param \Drupal\Core\Cache\RefinableCacheableDependencyInterface $cacheability
+   * @param RefinableCacheableDependencyInterface $cacheability
    *   The cacheability associated with the foreign relationships mapping.
    */
-  public function __construct(IndexInterface $index, array &$foreign_relationships_mapping, RefinableCacheableDependencyInterface $cacheability) {
-    $this->index = $index;
-    $this->foreignRelationshipsMapping = &$foreign_relationships_mapping;
-    $this->cacheability = $cacheability;
+  public function __construct(
+    protected IndexInterface $index,
+    protected array &$foreignRelationshipsMapping,
+    protected RefinableCacheableDependencyInterface $cacheability,
+  ) {
   }
 
   /**
    * Retrieves the index whose foreign relationships are mapped.
    *
-   * @return \Drupal\search_api\IndexInterface
+   * @return IndexInterface
    *   The index whose foreign relationships are mapped.
    */
   public function getIndex(): IndexInterface {
@@ -85,7 +67,7 @@ final class MappingForeignRelationshipsEvent extends Event {
   /**
    * Retrieves cacheability associated with the foreign relationships mapping.
    *
-   * @return \Drupal\Core\Cache\RefinableCacheableDependencyInterface
+   * @return RefinableCacheableDependencyInterface
    *   Cacheability associated with the foreign relationships mapping.
    */
   public function getCacheability(): RefinableCacheableDependencyInterface {

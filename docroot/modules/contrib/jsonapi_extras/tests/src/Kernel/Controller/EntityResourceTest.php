@@ -2,11 +2,13 @@
 
 namespace Drupal\Tests\jsonapi_extras\Kernel\Controller;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Config\ConfigException;
 use Drupal\KernelTests\KernelTestBase;
-use Drupal\jsonapi\Access\EntityAccessChecker;
-use Drupal\jsonapi\Controller\EntityResource;
 use Drupal\jsonapi\JsonApiResource\JsonApiDocumentTopLevel as JsonApiDocumentTopLevel2;
 use Drupal\jsonapi\JsonApiResource\ResourceObject;
 use Drupal\jsonapi\ResourceType\ResourceType;
@@ -24,6 +26,9 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @internal
  */
+#[Group('jsonapi_extras')]
+#[IgnoreDeprecations]
+#[RunTestsInSeparateProcesses]
 class EntityResourceTest extends KernelTestBase {
 
   /**
@@ -71,24 +76,7 @@ class EntityResourceTest extends KernelTestBase {
         ],
       ],
     ]);
-    $entity_resource = new EntityResource(
-      $this->container->get('entity_type.manager'),
-      $this->container->get('entity_field.manager'),
-      $this->container->get('jsonapi.resource_type.repository'),
-      $this->container->get('renderer'),
-      $this->container->get('entity.repository'),
-      $this->container->get('jsonapi.include_resolver'),
-      new EntityAccessChecker(
-        $this->container->get('jsonapi.resource_type.repository'),
-        $this->container->get('router.no_access_checks'),
-        $this->container->get('current_user'),
-        $this->container->get('entity.repository')
-      ),
-      $this->container->get('jsonapi.field_resolver'),
-      $this->container->get('jsonapi.serializer'),
-      $this->container->get('datetime.time'),
-      $this->container->get('current_user')
-    );
+    $entity_resource = $this->container->get('jsonapi.entity_resource');
     $response = $entity_resource->createIndividual($resource_type, Request::create('/jsonapi/node_type/node_type', 'POST', [], [], [], [], $payload));
     // As a side effect, the node type will also be saved.
     $node_type = NodeType::load('test');
@@ -103,6 +91,7 @@ class EntityResourceTest extends KernelTestBase {
    * @covers ::patchIndividual
    * @dataProvider patchIndividualConfigProvider
    */
+  #[DataProvider('patchIndividualConfigProvider')]
   public function testPatchIndividualConfig($values) {
     // List of fields to be ignored.
     $ignored_fields = ['uuid', 'entityTypeId', 'type'];
@@ -133,24 +122,7 @@ class EntityResourceTest extends KernelTestBase {
       'type' => new ResourceTypeAttribute('drupal_internal__type'),
     ]);
     $resource_type->setRelatableResourceTypes([]);
-    $entity_resource = new EntityResource(
-      $this->container->get('entity_type.manager'),
-      $this->container->get('entity_field.manager'),
-      $this->container->get('jsonapi.resource_type.repository'),
-      $this->container->get('renderer'),
-      $this->container->get('entity.repository'),
-      $this->container->get('jsonapi.include_resolver'),
-      new EntityAccessChecker(
-        $this->container->get('jsonapi.resource_type.repository'),
-        $this->container->get('router.no_access_checks'),
-        $this->container->get('current_user'),
-        $this->container->get('entity.repository')
-      ),
-      $this->container->get('jsonapi.field_resolver'),
-      $this->container->get('jsonapi.serializer'),
-      $this->container->get('datetime.time'),
-      $this->container->get('current_user')
-    );
+    $entity_resource = $this->container->get('jsonapi.entity_resource');
     $response = $entity_resource->patchIndividual($resource_type, $node_type, $request);
 
     // As a side effect, the node will also be saved.
@@ -183,6 +155,7 @@ class EntityResourceTest extends KernelTestBase {
    * @covers ::patchIndividual
    * @dataProvider patchIndividualConfigFailedProvider
    */
+  #[DataProvider('patchIndividualConfigFailedProvider')]
   public function testPatchIndividualFailedConfig($values, $expected_message) {
     $this->expectException(ConfigException::class);
     $this->expectExceptionMessage($expected_message);
@@ -218,24 +191,7 @@ class EntityResourceTest extends KernelTestBase {
     Role::load(Role::ANONYMOUS_ID)
       ->grantPermission('administer content types')
       ->save();
-    $entity_resource = new EntityResource(
-      $this->container->get('entity_type.manager'),
-      $this->container->get('entity_field.manager'),
-      $this->container->get('jsonapi.resource_type.repository'),
-      $this->container->get('renderer'),
-      $this->container->get('entity.repository'),
-      $this->container->get('jsonapi.include_resolver'),
-      new EntityAccessChecker(
-        $this->container->get('jsonapi.resource_type.repository'),
-        $this->container->get('router.no_access_checks'),
-        $this->container->get('current_user'),
-        $this->container->get('entity.repository')
-      ),
-      $this->container->get('jsonapi.field_resolver'),
-      $this->container->get('jsonapi.serializer'),
-      $this->container->get('datetime.time'),
-      $this->container->get('current_user')
-    );
+    $entity_resource = $this->container->get('jsonapi.entity_resource');
     $response = $entity_resource->deleteIndividual($node_type);
     // As a side effect, the node will also be deleted.
     $count = $this->container->get('entity_type.manager')

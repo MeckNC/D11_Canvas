@@ -5,6 +5,7 @@ namespace Drupal\ai\Plugin;
 use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\ai\Attribute\OperationType as OperationTypeAttribute;
 use Drupal\ai\Base\AiProviderClientBase;
 use Drupal\ai\Event\AiExceptionEvent;
 use Drupal\ai\Event\PostGenerateResponseEvent;
@@ -26,6 +27,7 @@ use Drupal\ai\OperationType\OperationTypeInterface;
 use Drupal\ai\Service\HostnameFilter;
 use Psr\Http\Client\ClientExceptionInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use function Symfony\Component\String\u;
 
 /**
  * Proxies calls to a plugin and logs before and after the method execution.
@@ -239,12 +241,11 @@ class ProviderProxy {
     // And also do the reverse for the providers that might not have updated.
     // @todo Remove in 2.0.0.
     // @phpstan-ignore-next-line
-    if (!empty($this->plugin->getChatSystemRole()) && isset($arguments[0]) && $arguments[0] instanceof ChatInput) {
+    if (!empty($this->plugin->getChatSystemRole()) && isset($arguments[0]) && $arguments[0] instanceof ChatInput && empty($arguments[0]->getSystemPrompt())) {
       // @phpstan-ignore-next-line
       $arguments[0]->setSystemPrompt($this->plugin->getChatSystemRole());
     }
-    // @phpstan-ignore-next-line
-    if (empty($this->plugin->getChatSystemRole()) && isset($arguments[0]) && $arguments[0] instanceof ChatInput && !empty($arguments[0]->getSystemPrompt())) {
+    if (isset($arguments[0]) && $arguments[0] instanceof ChatInput && !empty($arguments[0]->getSystemPrompt())) {
       // @phpstan-ignore-next-line
       $this->plugin->setChatSystemRole($arguments[0]->getSystemPrompt());
     }
@@ -542,7 +543,15 @@ class ProviderProxy {
   }
 
   /**
-   * We have to figure out the operation type trigger methods.
+   * Gets the operation type trigger methods of a provider class.
+   *
+   * A trigger method is the method of an operation type interface that makes
+   * the request, for example chat() of ChatInterface. Two rules find it:
+   * - The method has the name of the interface without "Interface", compared
+   *   without case. This rule runs first, for every operation type interface.
+   * - If that finds nothing and the interface has the OperationType attribute,
+   *   the method has the name of the attribute id in camel case, for example
+   *   summarize() of SummarizationInterface.
    *
    * @param string $className
    *   The class name.
@@ -552,31 +561,46 @@ class ProviderProxy {
    */
   public function getOperationTypeTriggerMethods(string $className): array {
     $reflectionClass = new \ReflectionClass($className);
-    $methods = $reflectionClass->getMethods();
-
-    $interfaces = $reflectionClass->getInterfaces();
-
     $methodInterfaces = [];
 
-    foreach ($methods as $method) {
-      $methodName = $method->getName();
+    foreach ($reflectionClass->getInterfaces() as $interface) {
+      // Only operation type interfaces can have trigger methods.
+      if (!in_array(OperationTypeInterface::class, $interface->getInterfaceNames(), TRUE)) {
+        continue;
+      }
 
-      foreach ($interfaces as $interface) {
-        if ($interface->hasMethod($methodName)) {
-          // Get the parent interface.
-          foreach ($interface->getInterfaces() as $parentInterface) {
-            // Only run if its the actual trigger method name of the interface.
-            if (
-              isset($parentInterface->name) && OperationTypeInterface::class === $parentInterface->name &&
-              str_replace('interface', '', strtolower($interface->getShortName())) == strtolower($methodName)) {
-              $methodInterfaces[] = $methodName;
-            }
-          }
+      // The trigger method is named after the interface, e.g. ChatInterface
+      // has chat() and TextToImageInterface has textToImage().
+      $nameRule = str_replace('interface', '', strtolower($interface->getShortName()));
+      $found = FALSE;
+      foreach ($reflectionClass->getMethods() as $method) {
+        $methodName = $method->getName();
+        if ($interface->hasMethod($methodName) && strtolower($methodName) === $nameRule) {
+          $methodInterfaces[] = $methodName;
+          $found = TRUE;
         }
+      }
+      if ($found) {
+        continue;
+      }
+
+      // The name rule found nothing. Interfaces that declare their operation
+      // type with the attribute can differ in name, e.g. SummarizationInterface
+      // has summarize(), so use the attribute id, e.g. text_to_image becomes
+      // textToImage. Interfaces without the attribute are left as they are.
+      $attributes = $interface->getAttributes(OperationTypeAttribute::class);
+      if (!$attributes) {
+        continue;
+      }
+      $methodName = u($attributes[0]->newInstance()->id)->camel()->toString();
+      if ($interface->hasMethod($methodName) && $reflectionClass->hasMethod($methodName)) {
+        // Method lookup ignores case, but wrapperCall() compares the declared
+        // name, so return the name as the provider class declares it.
+        $methodInterfaces[] = $reflectionClass->getMethod($methodName)->getName();
       }
     }
 
-    return $methodInterfaces;
+    return array_values(array_unique($methodInterfaces));
   }
 
   /**

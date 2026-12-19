@@ -16,6 +16,7 @@ use Drupal\ai_observability\EventSubscriber\AiOtelSpansEventSubscriber;
 use Drupal\ai_observability\Form\SettingsForm;
 use Drupal\opentelemetry\OpentelemetryService;
 use Drupal\test_helpers\TestHelpers;
+use Drupal\Tests\ai_observability\Traits\TestHelpersSupportTrait;
 use Drupal\Tests\UnitTestCase;
 
 /**
@@ -24,6 +25,8 @@ use Drupal\Tests\UnitTestCase;
  * @group ai_observability
  */
 class AiOtelSpansEventSubscriberTest extends UnitTestCase {
+
+  use TestHelpersSupportTrait;
 
   /**
    * Storage for OpenTelemetry spans created during tests.
@@ -37,6 +40,7 @@ class AiOtelSpansEventSubscriberTest extends UnitTestCase {
    */
   public function setUp(): void {
     parent::setUp();
+    $this->setUpTestHelpers();
     $this->spanStorage = new \ArrayObject();
   }
 

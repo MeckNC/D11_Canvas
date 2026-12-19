@@ -2,11 +2,11 @@
 
 namespace Drupal\search_api\Plugin\views\filter;
 
-use Drupal\views\Attribute\ViewsFilter;
 use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\ParseMode\ParseModePluginManager;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\FilterPluginBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -53,7 +53,7 @@ class SearchApiFulltext extends FilterPluginBase {
    *   The parse mode manager.
    */
   public function getParseModeManager() {
-    return $this->parseModeManager ?: \Drupal::service('plugin.manager.search_api.parse_mode');
+    return $this->parseModeManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.parse_mode');
   }
 
   /**

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\acquia_optimize\Functional;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Drupal\acquia_optimize\Enum\ReadabilityData;
 use Drupal\acquia_optimize\Enum\SeoIssues;
 use Drupal\Core\Url;
@@ -12,6 +14,8 @@ use Drupal\Tests\BrowserTestBase;
  *
  * @group acquia_optimize
  */
+#[Group('acquia_optimize')]
+#[RunTestsInSeparateProcesses]
 class OptimizeResultsRenderTest extends BrowserTestBase {
 
   /**

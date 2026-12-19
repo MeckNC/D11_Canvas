@@ -22,6 +22,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests exporting and importing crops as default content.
+ *
+ * @group crop
  */
 #[Group('crop')]
 #[CoversClass(DefaultContentSubscriber::class)]

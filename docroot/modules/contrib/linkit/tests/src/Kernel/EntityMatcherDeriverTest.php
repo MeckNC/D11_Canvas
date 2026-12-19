@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\linkit\Kernel;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the entity matcher deriver.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class EntityMatcherDeriverTest extends LinkitKernelTestBase {
 
   /**

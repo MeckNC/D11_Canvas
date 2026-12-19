@@ -7,18 +7,22 @@ use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\search_api\Datasource\DatasourceInterface;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Plugin\search_api\processor\ReverseEntityReferences;
 use Drupal\search_api\Processor\ProcessorPropertyInterface;
 use Drupal\user\Entity\User;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the "Reverse entity references" processor.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\ReverseEntityReferences
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(ReverseEntityReferences::class, 'getPropertyDefinitions')]
+#[CoversMethod(ReverseEntityReferences::class, 'addFieldValues')]
 class ReverseEntityReferencesTest extends ProcessorTestBase {
 
   /**
@@ -26,14 +30,14 @@ class ReverseEntityReferencesTest extends ProcessorTestBase {
    *
    * @var \Drupal\node\Entity\Node[]
    */
-  protected $nodes;
+  protected array $nodes;
 
   /**
    * The author UIDs of the created nodes, keyed by index in $this->nodes.
    *
-   * @var array
+   * @var list<int>
    */
-  protected $nodeUids = [
+  protected array $nodeUids = [
     1,
     0,
     1,
@@ -108,14 +112,12 @@ class ReverseEntityReferencesTest extends ProcessorTestBase {
 
   /**
    * Tests that property definitions are created correctly.
-   *
-   * @covers ::getPropertyDefinitions
    */
-  public function testGetPropertyDefinitions() {
+  public function testGetPropertyDefinitions(): void {
     $properties = $this->processor->getPropertyDefinitions(NULL);
     $this->assertEmpty($properties);
 
-    $datasource = $this->createMock(DatasourceInterface::class);
+    $datasource = $this->createStub(DatasourceInterface::class);
     $datasource->method('getEntityTypeId')
       ->willReturn(NULL);
     $properties = $this->processor->getPropertyDefinitions($datasource);
@@ -136,10 +138,8 @@ class ReverseEntityReferencesTest extends ProcessorTestBase {
 
   /**
    * Tests that field value extraction works correctly.
-   *
-   * @covers ::addFieldValues
    */
-  public function testAddFieldValues() {
+  public function testAddFieldValues(): void {
     $nids_by_user = [];
     foreach ($this->nodeUids as $i => $uid) {
       $nids_by_user[$uid][] = $this->nodes[$i]->id();

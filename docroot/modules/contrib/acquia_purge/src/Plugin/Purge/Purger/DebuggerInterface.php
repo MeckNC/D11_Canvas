@@ -79,7 +79,7 @@ interface DebuggerInterface extends PurgeLoggerAwareInterface {
    * @param \Psr\Http\Message\ResponseInterface $response
    *   The HTTP response object.
    * @param bool $body_title
-   *   Whether the respone body should be a titled array key.
+   *   Whether the response body should be a titled array key.
    *
    * @return string[]
    *   Tabular information which could be fed to ::writeTable().

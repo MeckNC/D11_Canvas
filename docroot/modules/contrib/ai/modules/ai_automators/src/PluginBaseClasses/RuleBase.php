@@ -484,14 +484,18 @@ abstract class RuleBase implements AiAutomatorTypeInterface, AiAutomatorPostChec
    * {@inheritDoc}
    */
   public function generateTokens(ContentEntityInterface $entity, FieldDefinitionInterface $fieldDefinition, array $automatorConfig, $delta = 0) {
-    $values = $entity->get($automatorConfig['base_field'])->getValue();
-    $rawContext = $values[$delta]['value'] ?? '';
-
-    return [
-      'context' => strip_tags($rawContext),
-      'raw_context' => $rawContext,
+    $tokens = [
+      'context' => '',
+      'raw_context' => '',
       'max_amount' => $fieldDefinition->getFieldStorageDefinition()->getCardinality() == -1 ? '' : $fieldDefinition->getFieldStorageDefinition()->getCardinality(),
     ];
+    if (!empty($automatorConfig['base_field']) && $entity->hasField($automatorConfig['base_field'])) {
+      $values = $entity->get($automatorConfig['base_field'])->getValue();
+      $rawContext = $values[$delta]['value'] ?? '';
+      $tokens['context'] = strip_tags($rawContext);
+      $tokens['raw_context'] = $rawContext;
+    }
+    return $tokens;
   }
 
   /**
@@ -502,7 +506,11 @@ abstract class RuleBase implements AiAutomatorTypeInterface, AiAutomatorPostChec
     $prompts = [];
     // @phpstan-ignore-next-line
     if (!empty($automatorConfig['mode']) && $automatorConfig['mode'] == 'token' && \Drupal::service('module_handler')->moduleExists('token')) {
-      $prompts[] = \Drupal::service('ai_automator.prompt_helper')->renderTokenPrompt($automatorConfig['token'], $entity); /* @phpstan-ignore-line */
+      $automatorTokens = $this->generateTokens($entity, $fieldDefinition, $automatorConfig, 0);
+      // Remove base-field-dependent tokens that don't apply in token mode.
+      // Token mode uses entity tokens (e.g., [node:title]) instead.
+      unset($automatorTokens['context'], $automatorTokens['raw_context']);
+      $prompts[] = \Drupal::service('ai_automator.prompt_helper')->renderTokenPrompt($automatorConfig['token'], $entity, $automatorTokens); /* @phpstan-ignore-line */
     }
     elseif ($this->needsPrompt()) {
       foreach ($entity->get($automatorConfig['base_field'])->getValue() as $i => $item) {

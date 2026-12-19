@@ -16,6 +16,7 @@ use Drupal\search_api\SearchApiException;
 use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\search_api_autocomplete\Search\SearchPluginInterface;
 use Drupal\search_api_autocomplete\Search\SearchPluginManager;
+use Drupal\search_api_autocomplete\SearchInterface;
 use Drupal\search_api_autocomplete\Utility\PluginHelperInterface;
 use Drupal\search_api_solr\SolrBackendInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -77,19 +78,19 @@ class IndexOverviewForm extends FormBase {
   /**
    * Creates a new AutocompleteSearchAdminOverview instance.
    *
-   * @param \Drupal\Component\Plugin\PluginManagerInterface $suggester_manager
+   * @param PluginManagerInterface $suggester_manager
    *   The suggester manager.
-   * @param \Drupal\search_api_autocomplete\Search\SearchPluginManager $search_plugin_manager
+   * @param SearchPluginManager $search_plugin_manager
    *   The search plugin manager.
-   * @param \Drupal\search_api_autocomplete\Utility\PluginHelperInterface $plugin_helper
+   * @param PluginHelperInterface $plugin_helper
    *   The plugin helper.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   * @param EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
-   * @param \Drupal\Core\Routing\RedirectDestinationInterface $redirect_destination
+   * @param RedirectDestinationInterface $redirect_destination
    *   The redirect destination.
-   * @param \Drupal\Core\Messenger\MessengerInterface $messenger
+   * @param MessengerInterface $messenger
    *   The messenger.
-   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   * @param ModuleHandlerInterface $module_handler
    *   The module handler.
    */
   public function __construct(PluginManagerInterface $suggester_manager, SearchPluginManager $search_plugin_manager, PluginHelperInterface $plugin_helper, EntityTypeManagerInterface $entity_type_manager, RedirectDestinationInterface $redirect_destination, MessengerInterface $messenger, ModuleHandlerInterface $module_handler) {
@@ -105,7 +106,7 @@ class IndexOverviewForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('plugin.manager.search_api_autocomplete.suggester'),
       $container->get('plugin.manager.search_api_autocomplete.search'),
@@ -120,14 +121,14 @@ class IndexOverviewForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'search_api_autocomplete_admin_overview';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ?IndexInterface $search_api_index = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?IndexInterface $search_api_index = NULL): array {
     try {
       // Display hint about using the new Search API Solr Autocomplete module.
       // See search_api_autocomplete_requirements().
@@ -141,7 +142,7 @@ class IndexOverviewForm extends FormBase {
         $this->messenger->addWarning($this->t('When using a Solr server as the search backend, it is recommended to enable the "Search API Solr Autocomplete" module for improved autocomplete functionality.'));
       }
     }
-    catch (SearchApiException $e) {
+    catch (SearchApiException) {
       // Ignore here, will cause enough problems elsewhere.
     }
 
@@ -246,16 +247,16 @@ class IndexOverviewForm extends FormBase {
   /**
    * Creates a new search entity for the given search plugin.
    *
-   * @param \Drupal\search_api_autocomplete\Search\SearchPluginInterface $plugin
+   * @param SearchPluginInterface $plugin
    *   The search plugin for which to create a search entity.
    * @param true[] $used_ids
    *   The IDs of the searches created so far for this form (to avoid
    *   duplicates). IDs are used as array keys, mapping to TRUE.
    *
-   * @return \Drupal\search_api_autocomplete\SearchInterface
+   * @return SearchInterface
    *   The new search entity.
    */
-  protected function createSearchForPlugin(SearchPluginInterface $plugin, array $used_ids) {
+  protected function createSearchForPlugin(SearchPluginInterface $plugin, array $used_ids): SearchInterface {
     $plugin_id = $plugin->getPluginId();
     $index_id = $plugin->getIndexId();
 
@@ -311,7 +312,7 @@ class IndexOverviewForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $messages = $this->t('The settings have been saved.');
     foreach ($form_state->getValue('searches') as $id => $enabled) {
       /** @var \Drupal\search_api_autocomplete\SearchInterface $search */
@@ -340,11 +341,11 @@ class IndexOverviewForm extends FormBase {
    * @param string $index_id
    *   The index ID.
    *
-   * @return \Drupal\search_api_autocomplete\SearchInterface[]
+   * @return SearchInterface[]
    *   An array of autocomplete plugins.
    */
-  protected function loadAutocompleteSearchByIndex($index_id) {
-    /** @var \Drupal\search_api_autocomplete\SearchInterface[] $searches */
+  protected function loadAutocompleteSearchByIndex($index_id): array {
+    /** @var SearchInterface[] $searches */
     $searches = $this->entityTypeManager
       ->getStorage('search_api_autocomplete_search')
       ->loadByProperties([

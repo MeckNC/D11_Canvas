@@ -5,6 +5,7 @@ namespace Drupal\Tests\search_api\Kernel\Server;
 use Drupal\Component\Uuid\Php;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Server;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ServerImportTest extends KernelTestBase {
 
   /**
@@ -65,7 +67,7 @@ class ServerImportTest extends KernelTestBase {
   /**
    * Tests that importing new server config works correctly.
    */
-  public function testServerImport() {
+  public function testServerImport(): void {
     // Stolen from
     // \Drupal\Tests\system\Kernel\Entity\ConfigEntityImportTest::assertConfigUpdateImport().
     $name = $this->server->getConfigDependencyName();

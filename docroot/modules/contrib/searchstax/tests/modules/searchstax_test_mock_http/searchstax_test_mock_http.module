@@ -7,11 +7,13 @@
 
 declare(strict_types=1);
 
-use Drupal\searchstax_test_mock_http\Plugin\SolrConnector\SearchStaxMockHttpSolrConnector;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\searchstax_test_mock_http\Hook\Hooks;
 
 /**
  * Implements hook_search_api_solr_connector_info_alter().
  */
+#[LegacyHook]
 function searchstax_test_mock_http_search_api_solr_connector_info_alter(array &$definitions): void {
-  $definitions['searchstax']['class'] = SearchStaxMockHttpSolrConnector::class;
+  \Drupal::service(Hooks::class)->searchApiSolrConnectorInfoAlter($definitions);
 }

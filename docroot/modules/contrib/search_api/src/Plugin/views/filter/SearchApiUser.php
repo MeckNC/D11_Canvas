@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Plugin\views\filter;
 
-use Drupal\views\Attribute\ViewsFilter;
 use Drupal\user\Plugin\views\filter\Name;
+use Drupal\views\Attribute\ViewsFilter;
 
 /**
  * Defines a filter for filtering on user references.

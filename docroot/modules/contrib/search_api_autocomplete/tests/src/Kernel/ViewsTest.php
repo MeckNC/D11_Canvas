@@ -9,6 +9,8 @@ use Drupal\search_api_autocomplete\Entity\Search;
 use Drupal\search_api_autocomplete\Search\SearchPluginManager;
 use Drupal\search_api_autocomplete\Utility\PluginHelper;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -16,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group search_api_autocomplete
  */
+#[Group('search_api_autocomplete')]
 #[RunTestsInSeparateProcesses]
 class ViewsTest extends KernelTestBase {
 
@@ -102,7 +105,7 @@ class ViewsTest extends KernelTestBase {
     $this->assertEquals($index_id, $index->id());
     $fields = $query->getFulltextFields();
     $all_fulltext_fields = $index->getFulltextFields();
-    $fields = isset($fields) ? $fields : $all_fulltext_fields;
+    $fields = $fields ?? $all_fulltext_fields;
     $this->assertEquals($all_fulltext_fields, $fields);
 
     $query = $plugin->createQuery('', $data);
@@ -139,7 +142,7 @@ class ViewsTest extends KernelTestBase {
    *   All conditions contained in the given array of conditions and condition
    *   groups.
    */
-  protected function collectConditions(array $conditions) {
+  protected function collectConditions(array $conditions): array {
     $ret = [];
 
     foreach ($conditions as $condition) {
@@ -162,6 +165,7 @@ class ViewsTest extends KernelTestBase {
    *
    * @dataProvider formAlteringDataProvider
    */
+  #[DataProvider('formAlteringDataProvider')]
   public function testFormAltering($display_id, $expect_altered) {
     $this->installConfig('search_api_autocomplete_test');
 
@@ -183,7 +187,6 @@ class ViewsTest extends KernelTestBase {
     ])->save();
 
     $view = View::load('search_api_autocomplete_test_view');
-    /** @var \Drupal\views\ViewExecutable $executable */
     $executable = $view->getExecutable();
     $this->assertTrue($executable->setDisplay($display_id));
     $executable->initHandlers();

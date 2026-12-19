@@ -4,6 +4,7 @@ namespace Drupal\Tests\searchstax\Functional;
 
 use Drupal\searchstax_test_mock_http\MockHttpTestTrait;
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class VersionCheckTest extends BrowserTestBase {
 
   use MockHttpTestTrait;

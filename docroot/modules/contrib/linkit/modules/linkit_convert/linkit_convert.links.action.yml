@@ -1,0 +1,5 @@
+linkit_convert.convert_links:
+  route_name: linkit_convert.convert_links
+  title: 'Convert existing links'
+  appears_on:
+    - entity.linkit_profile.collection

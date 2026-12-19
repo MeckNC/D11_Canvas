@@ -11,6 +11,8 @@ use Drupal\search_api\Item\FieldInterface;
 use Drupal\search_api\Plugin\search_api\processor\Transliteration;
 use Drupal\search_api\Query\Query;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 
 // cspell:ignore translit
 
@@ -18,9 +20,11 @@ use Drupal\Tests\UnitTestCase;
  * Tests the "Transliteration" processor.
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\Transliteration
  */
+#[Group('search_api')]
+#[CoversMethod(Transliteration::class, 'process')]
+#[CoversMethod(Transliteration::class, 'preprocessIndexItems')]
+#[CoversMethod(Transliteration::class, 'preprocessSearchQuery')]
 class TransliterationTest extends UnitTestCase {
 
   use ProcessorTestTrait;
@@ -42,7 +46,7 @@ class TransliterationTest extends UnitTestCase {
     $this->index = new Index([], 'search_api_index');
 
     $this->setUpMockContainer();
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
     $language_manager->method('getDefaultLanguage')->willReturn(new Language(['id' => 'en']));
     $language_manager->method('getCurrentLanguage')->willReturnMap([
       [LanguageInterface::TYPE_CONTENT, new Language(['id' => 'it'])],
@@ -52,12 +56,11 @@ class TransliterationTest extends UnitTestCase {
     $this->processor = new Transliteration([], 'transliteration', []);
     $this->processor->setIndex($this->index);
 
-    $transliterator = $this->createMock(TransliterationInterface::class);
+    $transliterator = $this->createStub(TransliterationInterface::class);
     $transliterate = function ($string, $langcode = 'en', $unknown_character = '?', $max_length = NULL) {
       return "translit-$string-$langcode$unknown_character$max_length";
     };
-    $transliterator->expects($this->any())
-      ->method('transliterate')
+    $transliterator->method('transliterate')
       ->willReturnCallback($transliterate);
     /** @var \Drupal\Component\Transliteration\TransliterationInterface $transliterator */
     $this->processor->setTransliterator($transliterator);
@@ -65,11 +68,8 @@ class TransliterationTest extends UnitTestCase {
 
   /**
    * Tests that integers are not affected.
-   *
-   * @covers ::preprocessIndexItems
-   * @covers ::process
    */
-  public function testTransliterationWithInteger() {
+  public function testTransliterationWithInteger(): void {
     $field_value = 5;
     $items = $this->createSingleFieldItemWithLanguage('int', $field_value, $field);
     $this->processor->preprocessIndexItems($items);
@@ -78,11 +78,8 @@ class TransliterationTest extends UnitTestCase {
 
   /**
    * Tests that floating point numbers are not affected.
-   *
-   * @covers ::preprocessIndexItems
-   * @covers ::process
    */
-  public function testTransliterationWithDouble() {
+  public function testTransliterationWithDouble(): void {
     $field_value = 3.14;
     $items = $this->createSingleFieldItemWithLanguage('double', $field_value, $field);
     $this->processor->preprocessIndexItems($items);
@@ -91,11 +88,8 @@ class TransliterationTest extends UnitTestCase {
 
   /**
    * Tests that strings are affected.
-   *
-   * @covers ::preprocessIndexItems
-   * @covers ::process
    */
-  public function testTransliterationWithString() {
+  public function testTransliterationWithString(): void {
     $field_value = 'test_string';
     $items = $this->createSingleFieldItemWithLanguage('string', $field_value, $field);
     $this->processor->preprocessIndexItems($items);
@@ -105,9 +99,6 @@ class TransliterationTest extends UnitTestCase {
 
   /**
    * Tests that items with multiple languages are handled correctly.
-   *
-   * @covers ::preprocessIndexItems
-   * @covers ::process
    */
   public function testLanguageHandling(): void {
     $items = [];
@@ -126,9 +117,6 @@ class TransliterationTest extends UnitTestCase {
 
   /**
    * Tests that queries are correctly processed.
-   *
-   * @covers ::preprocessSearchQuery
-   * @covers ::process
    */
   public function testPreprocessQuery(): void {
     $query = Query::create($this->index)

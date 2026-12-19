@@ -10,6 +10,7 @@ use Drupal\searchstax_test_mock_api\Mock\MockApiService;
 use Drupal\searchstax_test_mock_http\MockHttpTestTrait;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore défaut deuxième drittes erstes troisième zweites
@@ -22,6 +23,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class ViewsSelectRelevanceModelTest extends BrowserTestBase {
 
   use MockHttpTestTrait;

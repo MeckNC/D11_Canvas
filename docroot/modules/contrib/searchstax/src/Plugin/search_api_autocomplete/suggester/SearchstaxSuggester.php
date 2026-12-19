@@ -80,17 +80,17 @@ class SearchstaxSuggester extends SuggesterPluginBase {
   /**
    * Retrieves the SearchStax utility service.
    *
-   * @return \Drupal\searchstax\Service\SearchStaxServiceInterface
+   * @return SearchStaxServiceInterface
    *   The SearchStax utility service.
    */
   public function getSearchStaxUtility(): SearchStaxServiceInterface {
-    return $this->searchstaxUtility ?? \Drupal::service('searchstax.utility');
+    return $this->searchstaxUtility ?? \Drupal::getContainer()->get('searchstax.utility');
   }
 
   /**
    * Sets the SearchStax utility service.
    *
-   * @param \Drupal\searchstax\Service\SearchStaxServiceInterface $searchstax_utility
+   * @param SearchStaxServiceInterface $searchstax_utility
    *   The new SearchStax utility service.
    *
    * @return $this
@@ -194,10 +194,10 @@ class SearchstaxSuggester extends SuggesterPluginBase {
   /**
    * Retrieves the Solr backend plugin associated with the given index.
    *
-   * @param \Drupal\search_api\IndexInterface $index
+   * @param IndexInterface $index
    *   The search index.
    *
-   * @return \Drupal\search_api_solr\SolrBackendInterface|null
+   * @return SolrBackendInterface|null
    *   The backend plugin of the Solr server attached to the index. Or NULL if
    *   the index isn't attached to a Solr server.
    *
@@ -219,9 +219,9 @@ class SearchstaxSuggester extends SuggesterPluginBase {
   /**
    * Creates a Solarium endpoint for the given server's auto-suggest endpoint.
    *
-   * @param \Drupal\search_api\ServerInterface $server
+   * @param ServerInterface $server
    *   The search server.
-   * @param \Drupal\search_api_solr\SolrConnectorInterface $connector
+   * @param SolrConnectorInterface $connector
    *   The Solr connector.
    *
    * @return \Solarium\Core\Client\Endpoint|null

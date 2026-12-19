@@ -7,8 +7,8 @@
  * Can be used for setting up a base Search API DB installation.
  */
 
-use Drupal\Core\Database\Database;
 use Drupal\Component\Serialization\Yaml;
+use Drupal\Core\Database\Database;
 
 $connection = Database::getConnection();
 

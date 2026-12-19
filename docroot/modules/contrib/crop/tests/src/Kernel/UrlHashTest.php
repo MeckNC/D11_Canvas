@@ -7,12 +7,16 @@ use Drupal\crop\Entity\Crop;
 use Drupal\file\FileInterface;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the image URL contains a short hash of the crop.
+ *
+ * @group crop
  */
 #[Group('crop')]
 #[CoversFunction('crop_file_url_alter')]
+#[RunTestsInSeparateProcesses]
 class UrlHashTest extends CropUnitTestBase {
 
   /**

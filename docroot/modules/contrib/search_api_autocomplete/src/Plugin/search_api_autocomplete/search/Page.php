@@ -8,9 +8,11 @@ use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\search_api\LoggerTrait;
 use Drupal\search_api\ParseMode\ParseModePluginManager;
+use Drupal\search_api\Query\QueryInterface;
 use Drupal\search_api\Utility\QueryHelperInterface;
 use Drupal\search_api_autocomplete\Attribute\SearchApiAutocompleteSearch;
 use Drupal\search_api_autocomplete\Search\SearchPluginBase;
+use Drupal\search_api_page\SearchApiPageInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -58,7 +60,7 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
    *   The plugin_id for the plugin instance.
    * @param mixed $plugin_definition
    *   The plugin implementation definition.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   * @param EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
    */
   public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entity_type_manager) {
@@ -69,7 +71,7 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $plugin = new static(
       $configuration,
       $plugin_id,
@@ -89,22 +91,22 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
   /**
    * Retrieves the query helper.
    *
-   * @return \Drupal\search_api\Utility\QueryHelperInterface
+   * @return QueryHelperInterface
    *   The query helper.
    */
-  public function getQueryHelper() {
-    return $this->queryHelper ?: \Drupal::service('search_api.query_helper');
+  public function getQueryHelper(): QueryHelperInterface {
+    return $this->queryHelper ?: \Drupal::getContainer()->get('search_api.query_helper');
   }
 
   /**
    * Sets the query helper.
    *
-   * @param \Drupal\search_api\Utility\QueryHelperInterface $query_helper
+   * @param QueryHelperInterface $query_helper
    *   The new query helper.
    *
    * @return $this
    */
-  public function setQueryHelper(QueryHelperInterface $query_helper) {
+  public function setQueryHelper(QueryHelperInterface $query_helper): static {
     $this->queryHelper = $query_helper;
     return $this;
   }
@@ -112,17 +114,17 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
   /**
    * Retrieves the parse mode manager.
    *
-   * @return \Drupal\search_api\ParseMode\ParseModePluginManager
+   * @return ParseModePluginManager
    *   The parse mode manager.
    */
   public function getParseModeManager(): ParseModePluginManager {
-    return $this->parseModeManager ?: \Drupal::service('plugin.manager.search_api.parse_mode');
+    return $this->parseModeManager ?: \Drupal::getContainer()->get('plugin.manager.search_api.parse_mode');
   }
 
   /**
    * Sets the parse mode manager.
    *
-   * @param \Drupal\search_api\ParseMode\ParseModePluginManager $parse_mode_manager
+   * @param ParseModePluginManager $parse_mode_manager
    *   The new parse mode manager.
    *
    * @return $this
@@ -139,13 +141,13 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
    *   The logger.
    */
   public function getLogger(): LoggerInterface {
-    return $this->logger ?: \Drupal::service('logger.channel.search_api_autocomplete');
+    return $this->logger ?: \Drupal::logger('search_api_autocomplete');
   }
 
   /**
    * {@inheritdoc}
    */
-  public function createQuery($keys, array $data = []) {
+  public function createQuery($keys, array $data = []): QueryInterface {
     $query = $this->getQueryHelper()->createQuery($this->getIndex());
     $page = $this->getPage();
     if ($page && $page->getSearchedFields()) {
@@ -163,7 +165,7 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
           ->createInstance($parse_mode_id);
         $query->setParseMode($parse_mode);
       }
-      catch (PluginException $e) {
+      catch (PluginException) {
         $this->getLogger()->error('Search page %page specifies an unknown parse mode %parse_mode. Falling back to default for autocomplete.', [
           '%page' => $this->getDerivativeId(),
           '%parse_mode' => $parse_mode_id,
@@ -177,10 +179,10 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
   /**
    * Retrieves the search page entity for this plugin.
    *
-   * @return \Drupal\search_api_page\SearchApiPageInterface|null
+   * @return SearchApiPageInterface|null
    *   The search page, or NULL if it couldn't be loaded.
    */
-  protected function getPage() {
+  protected function getPage(): ?SearchApiPageInterface {
     /** @var \Drupal\search_api_page\SearchApiPageInterface $page */
     $page = $this->getEntityTypeManager()
       ->getStorage('search_api_page')
@@ -191,7 +193,7 @@ class Page extends SearchPluginBase implements ContainerFactoryPluginInterface {
   /**
    * {@inheritdoc}
    */
-  public function calculateDependencies() {
+  public function calculateDependencies(): array {
     $this->dependencies = parent::calculateDependencies();
 
     $page = $this->getPage();

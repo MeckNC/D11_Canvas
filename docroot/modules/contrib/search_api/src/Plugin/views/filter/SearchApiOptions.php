@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Plugin\views\filter;
 
-use Drupal\views\Attribute\ViewsFilter;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsFilter;
 use Drupal\views\Plugin\views\filter\ManyToOne;
 
 /**

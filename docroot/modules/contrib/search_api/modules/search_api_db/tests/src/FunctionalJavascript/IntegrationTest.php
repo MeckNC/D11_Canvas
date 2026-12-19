@@ -3,6 +3,7 @@
 namespace Drupal\Tests\search_api_db\FunctionalJavascript;
 
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -11,6 +12,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class IntegrationTest extends WebDriverTestBase {
 
   /**
@@ -31,7 +33,7 @@ class IntegrationTest extends WebDriverTestBase {
   /**
    * Tests that adding a server works.
    */
-  public function testAddingServer() {
+  public function testAddingServer(): void {
     $admin_user = $this->drupalCreateUser(['administer search_api', 'access content']);
     $this->drupalLogin($admin_user);
 

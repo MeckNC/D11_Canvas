@@ -4,21 +4,22 @@ namespace Drupal\acquia_purge\Plugin\Purge\DiagnosticCheck;
 
 use Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface;
 use Drupal\acquia_purge\AcquiaPlatformCdn\BackendFactory;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\purge\Attribute\PurgeDiagnosticCheck;
 use Drupal\purge\Plugin\Purge\DiagnosticCheck\DiagnosticCheckBase;
 use Drupal\purge\Plugin\Purge\DiagnosticCheck\DiagnosticCheckInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Acquia Purge CDN.
- *
- * @PurgeDiagnosticCheck(
- *   id = "acquia_purge_platformcdn_check",
- *   title = @Translation("Acquia Platform CDN"),
- *   description = @Translation("Validates the Acquia Platform CDN configuration."),
- *   dependent_queue_plugins = {},
- *   dependent_purger_plugins = {"acquia_platform_cdn"}
- * )
  */
+#[PurgeDiagnosticCheck(
+  id: 'acquia_purge_platformcdn_check',
+  title: new TranslatableMarkup('Acquia Platform CDN'),
+  description: new TranslatableMarkup('Validates the Acquia Platform CDN configuration.'),
+  dependent_queue_plugins: [],
+  dependent_purger_plugins: ['acquia_platform_cdn'],
+)]
 class AcquiaPlatformCdnCheck extends DiagnosticCheckBase implements DiagnosticCheckInterface {
 
   /**
@@ -47,6 +48,9 @@ class AcquiaPlatformCdnCheck extends DiagnosticCheckBase implements DiagnosticCh
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -59,6 +63,9 @@ class AcquiaPlatformCdnCheck extends DiagnosticCheckBase implements DiagnosticCh
 
   /**
    * {@inheritdoc}
+   *
+   * @return int
+   *   One of the DiagnosticCheckInterface::SEVERITY_* constants.
    */
   public function run() {
     // Verify if we're able to fetch the Platform CDN configuration array.

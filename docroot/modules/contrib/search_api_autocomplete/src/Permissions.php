@@ -4,7 +4,7 @@ namespace Drupal\search_api_autocomplete;
 
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\BundlePermissionHandlerTrait;
-use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -16,21 +16,9 @@ class Permissions implements ContainerInjectionInterface {
   use BundlePermissionHandlerTrait;
   use StringTranslationTrait;
 
-  /**
-   * The entity storage service.
-   *
-   * @var \Drupal\Core\Entity\EntityStorageInterface
-   */
-  protected $storage;
-
-  /**
-   * Constructs a Permissions object.
-   *
-   * @param \Drupal\Core\Entity\EntityStorageInterface $storage
-   *   The entity storage service.
-   */
-  public function __construct(EntityStorageInterface $storage) {
-    $this->storage = $storage;
+  public function __construct(
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {
   }
 
   /**
@@ -38,7 +26,7 @@ class Permissions implements ContainerInjectionInterface {
    */
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('entity_type.manager')->getStorage('search_api_autocomplete_search')
+      $container->get('entity_type.manager')
     );
   }
 
@@ -49,7 +37,10 @@ class Permissions implements ContainerInjectionInterface {
    *   A list of permission definitions, keyed by permission machine name.
    */
   public function bySearch() {
-    return $this->generatePermissions($this->storage->loadMultiple(), [$this, 'buildPermissions']);
+    $searches = $this->entityTypeManager
+      ->getStorage('search_api_autocomplete_search')
+      ->loadMultiple();
+    return $this->generatePermissions($searches, [$this, 'buildPermissions']);
   }
 
   /**

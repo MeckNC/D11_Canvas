@@ -12,6 +12,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api_attachments\Plugin\search_api\processor\FilesExtractor;
+use Drupal\search_api_attachments\Utility as AttachmentsUtility;
 
 /**
  * Adds a status message to the index overview about any unindexed attachments.
@@ -95,7 +96,12 @@ class UnindexedAttachmentsInfo {
     if (!$index->isValidProcessor('file_attachments')) {
       return FALSE;
     }
-    $prefix = FilesExtractor::SAA_PREFIX;
+    if (defined(FilesExtractor::class . '::SAA_PREFIX')) {
+      $prefix = FilesExtractor::SAA_PREFIX;
+    }
+    else {
+      $prefix = AttachmentsUtility::SAA_PREFIX;
+    }
     $prefix_len = strlen($prefix);
     foreach ($index->getFields() as $field) {
       if (

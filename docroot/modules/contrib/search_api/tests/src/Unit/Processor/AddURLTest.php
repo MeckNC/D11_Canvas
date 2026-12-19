@@ -9,14 +9,16 @@ use Drupal\search_api\Plugin\search_api\processor\AddURL;
 use Drupal\search_api\Plugin\search_api\processor\Property\AddURLProperty;
 use Drupal\Tests\search_api\Unit\TestUrl;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "URL field" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\AddURL
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class AddURLTest extends UnitTestCase {
 
   use TestItemsTrait;
@@ -54,19 +56,15 @@ class AddURLTest extends UnitTestCase {
     $this->setUpMockContainer();
 
     // Mock the datasource of the indexer to return the mocked url object.
-    $datasource = $this->createMock(DatasourceInterface::class);
-    $datasource->expects($this->any())
-      ->method('getItemUrl')
-      ->withAnyParameters()
+    $datasource = $this->createStub(DatasourceInterface::class);
+    $datasource->method('getItemUrl')
       ->willReturn(new TestUrl(self::TEST_PATH));
 
     // Create a mock for the index to return the datasource mock.
     /** @var \Drupal\search_api\IndexInterface $index */
-    $index = $this->index = $this->createMock(IndexInterface::class);
-    $this->index->expects($this->any())
-      ->method('getDatasource')
-      ->with('entity:node')
-      ->willReturn($datasource);
+    $index = $this->index = $this->createStub(IndexInterface::class);
+    $this->index->method('getDatasource')
+      ->willReturnMap([['entity:node', $datasource]]);
 
     // Create the tested processor and set the mocked indexer.
     $this->processor = new AddURL([], 'add_url', []);
@@ -79,11 +77,9 @@ class AddURLTest extends UnitTestCase {
   /**
    * Tests whether the "URI" field is correctly filled by the processor.
    */
-  public function testAddFieldValues() {
+  public function testAddFieldValues(): void {
     /** @var \Drupal\node\Entity\Node $node */
-    $node = $this->getMockBuilder('Drupal\node\Entity\Node')
-      ->disableOriginalConstructor()
-      ->getMock();
+    $node = $this->createStub('Drupal\node\Entity\Node');
 
     $body_value = ['Some text value'];
     $fields = [
@@ -127,7 +123,7 @@ class AddURLTest extends UnitTestCase {
    *
    * @see \Drupal\search_api\Plugin\search_api\processor\AddURL::alterPropertyDefinitions()
    */
-  public function testAlterPropertyDefinitions() {
+  public function testAlterPropertyDefinitions(): void {
     // Check for added properties when no datasource is given.
     $properties = $this->processor->getPropertyDefinitions(NULL);
     $this->assertArrayHasKey('search_api_url', $properties);
@@ -137,7 +133,7 @@ class AddURLTest extends UnitTestCase {
     $this->assertEquals('A URI where the item can be accessed', $properties['search_api_url']->getDescription(), 'Correct description set in the data definition.');
 
     // Verify that there are no properties if a datasource is given.
-    $datasource = $this->createMock(DatasourceInterface::class);
+    $datasource = $this->createStub(DatasourceInterface::class);
     $properties = $this->processor->getPropertyDefinitions($datasource);
     $this->assertEmpty($properties, 'Datasource-specific properties did not get changed.');
   }

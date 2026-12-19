@@ -3,13 +3,17 @@
 namespace Drupal\Tests\search_api\Kernel\Processor;
 
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
-use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use Drupal\node\Entity\NodeType;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Plugin\search_api\processor\AddHierarchy;
 use Drupal\search_api\Query\Query;
+use Drupal\taxonomy\VocabularyInterface;
+use Drupal\Tests\field\Traits\EntityReferenceFieldCreationTrait;
 use Drupal\Tests\node\Traits\NodeCreationTrait;
 use Drupal\Tests\search_api\Kernel\ResultsTrait;
 use Drupal\Tests\taxonomy\Traits\TaxonomyTestTrait;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -18,10 +22,11 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @see \Drupal\search_api\Plugin\search_api\processor\AddHierarchy
  *
  * @group search_api
- *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\AddHierarchy
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversMethod(AddHierarchy::class, 'preprocessIndexItems')]
+#[CoversMethod(AddHierarchy::class, 'addHierarchyValues')]
 class AddHierarchyTest extends ProcessorTestBase {
 
   use NodeCreationTrait;
@@ -42,7 +47,7 @@ class AddHierarchyTest extends ProcessorTestBase {
    *
    * @var string[][]
    */
-  protected static $hierarchy = [
+  protected static array $hierarchy = [
     'fruit' => [
       'apple',
       'pear',
@@ -58,7 +63,7 @@ class AddHierarchyTest extends ProcessorTestBase {
    *
    * @var \Drupal\node\NodeInterface[]
    */
-  protected $nodes = [];
+  protected array $nodes = [];
 
   /**
    * Hierarchical taxonomy terms.
@@ -67,14 +72,12 @@ class AddHierarchyTest extends ProcessorTestBase {
    *
    * @var \Drupal\taxonomy\TermInterface[]
    */
-  protected $terms = [];
+  protected array $terms = [];
 
   /**
    * Vocabulary to test with when using taxonomy for the hierarchy.
-   *
-   * @var \Drupal\taxonomy\Entity\Vocabulary
    */
-  protected $vocabulary;
+  protected VocabularyInterface $vocabulary;
 
   /**
    * {@inheritdoc}
@@ -158,7 +161,7 @@ class AddHierarchyTest extends ProcessorTestBase {
   /**
    * Helper function to create the hierarchy with taxonomy terms.
    */
-  protected function createTaxonomyHierarchy() {
+  protected function createTaxonomyHierarchy(): void {
     $this->vocabulary = $this->createVocabulary();
 
     foreach (static::$hierarchy as $type => $items) {
@@ -177,10 +180,8 @@ class AddHierarchyTest extends ProcessorTestBase {
 
   /**
    * Tests taxonomy-based hierarchy indexing.
-   *
-   * @covers ::preprocessIndexItems
    */
-  public function testPreprocessIndexItemsTaxonomy() {
+  public function testPreprocessIndexItemsTaxonomy(): void {
     // Add hierarchical terms to 3 nodes.
     foreach (['vegetable.turnip', 'vegetable', 'fruit.pear'] as $i => $term) {
       $this->nodes[$i] = $this->createNode([
@@ -258,10 +259,8 @@ class AddHierarchyTest extends ProcessorTestBase {
    * Tests adding values to Fulltext fields.
    *
    * @see https://www.drupal.org/node/3059312
-   *
-   * @covers ::preprocessIndexItems
    */
-  public function testRegression3059312() {
+  public function testRegression3059312(): void {
     // Add hierarchical terms to 3 nodes.
     foreach (['vegetable.turnip', 'vegetable', 'fruit.pear'] as $i => $term) {
       $this->nodes[$i] = $this->createNode([
@@ -305,11 +304,8 @@ class AddHierarchyTest extends ProcessorTestBase {
 
   /**
    * Tests non-taxonomy-based hierarchy.
-   *
-   * @covers ::preprocessIndexItems
-   * @covers ::addHierarchyValues
    */
-  public function testPreprocessIndexItems() {
+  public function testPreprocessIndexItems(): void {
     // Setup the nodes to follow the hierarchy.
     foreach (static::$hierarchy as $type => $items) {
       $this->nodes[] = $type_node = $this->createNode([

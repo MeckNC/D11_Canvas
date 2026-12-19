@@ -4,21 +4,22 @@ namespace Drupal\acquia_purge\Plugin\Purge\DiagnosticCheck;
 
 use Drupal\acquia_purge\AcquiaCloud\PlatformInfoInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\purge\Attribute\PurgeDiagnosticCheck;
 use Drupal\purge\Plugin\Purge\DiagnosticCheck\DiagnosticCheckBase;
 use Drupal\purge\Plugin\Purge\DiagnosticCheck\DiagnosticCheckInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Acquia Purge.
- *
- * @PurgeDiagnosticCheck(
- *   id = "acquia_purge_cloud_check",
- *   title = @Translation("Acquia Cloud"),
- *   description = @Translation("Validates the Acquia Cloud configuration."),
- *   dependent_queue_plugins = {},
- *   dependent_purger_plugins = {"acquia_purge"}
- * )
  */
+#[PurgeDiagnosticCheck(
+  id: 'acquia_purge_cloud_check',
+  title: new TranslatableMarkup('Acquia Cloud'),
+  description: new TranslatableMarkup('Validates the Acquia Cloud configuration.'),
+  dependent_queue_plugins: [],
+  dependent_purger_plugins: ['acquia_purge'],
+)]
 class AcquiaCloudCheck extends DiagnosticCheckBase implements DiagnosticCheckInterface {
 
   /**
@@ -57,6 +58,9 @@ class AcquiaCloudCheck extends DiagnosticCheckBase implements DiagnosticCheckInt
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -70,6 +74,9 @@ class AcquiaCloudCheck extends DiagnosticCheckBase implements DiagnosticCheckInt
 
   /**
    * {@inheritdoc}
+   *
+   * @return int
+   *   One of the DiagnosticCheckInterface::SEVERITY_* constants.
    */
   public function run() {
     // Use get_object_vars() to avoid the following Phpstan error:

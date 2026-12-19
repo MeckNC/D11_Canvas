@@ -13,6 +13,8 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Utility\TrackingHelper;
 use Drupal\Tests\search_api\Kernel\PostRequestIndexingTrait;
 use Drupal\Tests\search_api\Kernel\TestLogger;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -21,6 +23,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ReferencedEntitiesReindexingTest extends KernelTestBase {
 
   use PostRequestIndexingTrait;
@@ -134,7 +137,8 @@ class ReferencedEntitiesReindexingTest extends KernelTestBase {
    *
    * @dataProvider referencedEntityChangedDataProvider
    */
-  public function testReferencedEntityChanged(array $child_map, array $updates, array $expected) {
+  #[DataProvider('referencedEntityChangedDataProvider')]
+  public function testReferencedEntityChanged(array $child_map, array $updates, array $expected): void {
     $child_map += [
       'second_child' => [
         'title' => 'Second child',
@@ -326,7 +330,7 @@ class ReferencedEntitiesReindexingTest extends KernelTestBase {
    *
    * @see https://www.drupal.org/node/3178941
    */
-  public function testUnrelatedDatasourceUnaffected() {
+  public function testUnrelatedDatasourceUnaffected(): void {
     // First, check whether the tracking helper correctly includes "datasource"
     // keys with all foreign relationship entries.
     $tracking_helper = \Drupal::getContainer()
@@ -391,7 +395,7 @@ class ReferencedEntitiesReindexingTest extends KernelTestBase {
   /**
    * Tests that the tracking of changes in referenced entities can be disabled.
    */
-  public function testDisableOption() {
+  public function testDisableOption(): void {
     $this->index->setOption('track_changes_in_references', FALSE);
     $this->index->save();
 
@@ -437,7 +441,7 @@ class ReferencedEntitiesReindexingTest extends KernelTestBase {
   /**
    * Tests that tracking also works for entities with langcode "und" or "zxx".
    */
-  public function testParentEntityWithoutLanguage() {
+  public function testParentEntityWithoutLanguage(): void {
     $child_map = [
       'child' => [
         'title' => 'Child',

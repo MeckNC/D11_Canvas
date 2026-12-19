@@ -8,6 +8,7 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\Processor\ProcessorInterface;
 use Drupal\search_api_test\MethodOverrides;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ConfigOverrideKernelTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -105,7 +107,7 @@ class ConfigOverrideKernelTest extends KernelTestBase {
   /**
    * Checks whether saving an index with overrides works correctly.
    */
-  public function testIndexSave() {
+  public function testIndexSave(): void {
     $this->server->save();
 
     // Even though no processors are set on the index, saving it should trigger
@@ -155,7 +157,7 @@ class ConfigOverrideKernelTest extends KernelTestBase {
   /**
    * Checks whether saving a server with overrides works correctly.
    */
-  public function testServerSave() {
+  public function testServerSave(): void {
     // Verify that in postInsert() the backend overrides are already applied.
     $override = [MethodOverrides::class, 'genericMethod'];
     $this->setMethodOverride('backend', 'postInsert', $override);

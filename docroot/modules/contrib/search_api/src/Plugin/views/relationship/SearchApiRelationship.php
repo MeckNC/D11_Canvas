@@ -2,9 +2,9 @@
 
 namespace Drupal\search_api\Plugin\views\relationship;
 
-use Drupal\views\Attribute\ViewsRelationship;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsRelationship;
 use Drupal\views\Plugin\views\relationship\RelationshipPluginBase;
 
 /**

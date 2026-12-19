@@ -1,5 +1,4 @@
 admin:
-  version: VERSION
   css:
     theme:
       css/jsonapi_extras.admin.css: {}
@@ -11,7 +10,6 @@ admin:
     - core/once
 
 expandable_rows_table:
-  version: VERSION
   css:
     theme:
       css/jsonapi_extras.expandable_rows_table.css: {}

@@ -3,3 +3,7 @@
 # dummy schema here.
 search_api.index.*.third_party.search_api_solr:
   type: ignore
+
+# Same for the BoostMoreRecent processor.
+plugin.plugin_configuration.search_api_processor.solr_boost_more_recent:
+  type: ignore

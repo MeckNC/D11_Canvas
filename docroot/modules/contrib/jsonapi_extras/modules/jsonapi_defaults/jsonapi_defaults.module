@@ -5,6 +5,8 @@
  * Contains module related hooks.
  */
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\jsonapi_defaults\Hook\JsonapiDefaultsHooks;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\jsonapi\Query\OffsetPage;
 use Drupal\jsonapi_extras\Entity\JsonapiResourceConfig;
@@ -12,15 +14,17 @@ use Drupal\jsonapi_extras\Entity\JsonapiResourceConfig;
 /**
  * Implements hook_form_FORM_ID_alter().
  */
+#[LegacyHook]
 function jsonapi_defaults_form_jsonapi_resource_config_add_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  _jsonapi_defaults_form_alter($form, $form_state);
+  \Drupal::service(JsonapiDefaultsHooks::class)->formJsonapiResourceConfigAddFormAlter($form, $form_state, $form_id);
 }
 
 /**
  * Implements hook_form_FORM_ID_alter().
  */
+#[LegacyHook]
 function jsonapi_defaults_form_jsonapi_resource_config_edit_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  _jsonapi_defaults_form_alter($form, $form_state);
+  \Drupal::service(JsonapiDefaultsHooks::class)->formJsonapiResourceConfigEditFormAlter($form, $form_state, $form_id);
 }
 
 /**

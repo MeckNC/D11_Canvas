@@ -33,9 +33,7 @@ class EntityCloneParagraphTest extends NodeTestBase {
    *
    * @var bool
    */
-  // @codingStandardsIgnoreStart
   protected $strictConfigSchema = FALSE;
-  // @codingStandardsIgnoreEnd
 
   /**
    * Profile to install.

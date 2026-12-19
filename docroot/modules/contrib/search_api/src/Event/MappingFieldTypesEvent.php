@@ -6,15 +6,10 @@ use Drupal\Component\EventDispatcher\Event;
 
 /**
  * Wraps a field types mapped event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::MAPPING_FIELD_TYPES
  */
 final class MappingFieldTypesEvent extends Event {
-
-  /**
-   * Reference to the field type mapping.
-   *
-   * @var array<string, string|false>
-   */
-  protected $fieldTypeMapping;
 
   /**
    * Constructs a new class instance.
@@ -22,8 +17,7 @@ final class MappingFieldTypesEvent extends Event {
    * @param array<string, string|false> $fieldTypeMapping
    *   Reference to the field type mapping.
    */
-  public function __construct(array &$fieldTypeMapping) {
-    $this->fieldTypeMapping = &$fieldTypeMapping;
+  public function __construct(protected array &$fieldTypeMapping) {
   }
 
   /**

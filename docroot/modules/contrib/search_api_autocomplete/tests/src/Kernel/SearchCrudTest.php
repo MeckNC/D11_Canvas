@@ -10,6 +10,7 @@ use Drupal\search_api_autocomplete\SearchInterface;
 use Drupal\search_api_test\MethodOverrides;
 use Drupal\search_api_test\PluginTestTrait;
 use Drupal\user\Entity\Role;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -17,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * @group search_api_autocomplete
  */
+#[Group('search_api_autocomplete')]
 #[RunTestsInSeparateProcesses]
 class SearchCrudTest extends KernelTestBase {
 

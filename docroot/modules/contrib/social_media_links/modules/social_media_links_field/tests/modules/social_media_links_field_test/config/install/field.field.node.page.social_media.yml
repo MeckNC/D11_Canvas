@@ -111,4 +111,12 @@ settings:
       description: ''
       weight: -11
       enabled: false
+    threads:
+      description: ''
+      weight: -11
+      enabled: false
+    bluesky:
+      description: ''
+      weight: -11
+      enabled: false
 field_type: social_media_links_field

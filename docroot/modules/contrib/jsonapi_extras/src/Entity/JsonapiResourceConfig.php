@@ -33,7 +33,7 @@ use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
  *     },
  *   },
  *   config_prefix = "jsonapi_resource_config",
- *   admin_permission = "administer site configuration",
+ *   admin_permission = "administer json api extra configuration",
  *   static_cache = TRUE,
  *   entity_keys = {
  *     "id" = "id",
@@ -62,6 +62,17 @@ class JsonapiResourceConfig extends ConfigEntityBase {
    * @var string
    */
   protected $id;
+
+  /**
+   * {@inheritdoc}
+   *
+   * This entity has no label key or stored label (see #3265286), so a label is
+   * computed at runtime from the resource type name or the ID.
+   */
+  public function label() {
+    $label = $this->get('resourceType') ?: $this->id();
+    return $label !== NULL ? (string) $label : '';
+  }
 
   /**
    * {@inheritdoc}

@@ -13,14 +13,20 @@ use Drupal\search_api\Plugin\search_api\processor\Stemmer;
 use Drupal\search_api\Query\Condition;
 use Drupal\search_api\Query\QueryInterface;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Stemmer" processor.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\processor\Stemmer
- *
  * @group search_api
  */
+#[Group('search_api')]
+#[CoversMethod(Stemmer::class, 'supportsIndex')]
+#[CoversMethod(Stemmer::class, 'preprocessIndexItems')]
+#[CoversMethod(Stemmer::class, 'preprocessSearchQuery')]
+#[CoversMethod(Stemmer::class, 'process')]
 class StemmerTest extends UnitTestCase {
 
   use ProcessorTestTrait;
@@ -35,7 +41,7 @@ class StemmerTest extends UnitTestCase {
     $this->setUpMockContainer();
 
     $this->processor = new Stemmer([], 'string', []);
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
     $language_manager->method('getLanguages')->willReturn([
       'de' => 'de',
       'en' => 'en',
@@ -48,20 +54,18 @@ class StemmerTest extends UnitTestCase {
 
   /**
    * Tests the supportsIndex() method.
-   *
-   * @covers ::supportsIndex
    */
-  public function testSupportsIndex() {
-    $index = $this->createMock(IndexInterface::class);
+  public function testSupportsIndex(): void {
+    $index = $this->createStub(IndexInterface::class);
 
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
     $this->container->set('language_manager', $language_manager);
     $language_manager->method('getLanguages')->willReturn([
       new Language(['id' => LanguageInterface::LANGCODE_NOT_SPECIFIED]),
     ]);
     $this->assertFalse(Stemmer::supportsIndex($index));
 
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
     $this->container->set('language_manager', $language_manager);
     $language_manager->method('getLanguages')->willReturn([
       new Language(['id' => 'de']),
@@ -70,7 +74,7 @@ class StemmerTest extends UnitTestCase {
     ]);
     $this->assertFalse(Stemmer::supportsIndex($index));
 
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
     $this->container->set('language_manager', $language_manager);
     $language_manager->method('getLanguages')->willReturn([
       new Language(['id' => 'en']),
@@ -79,7 +83,7 @@ class StemmerTest extends UnitTestCase {
     ]);
     $this->assertTrue(Stemmer::supportsIndex($index));
 
-    $language_manager = $this->createMock(LanguageManagerInterface::class);
+    $language_manager = $this->createStub(LanguageManagerInterface::class);
     $this->container->set('language_manager', $language_manager);
     $language_manager->method('getLanguages')->willReturn([
       new Language(['id' => 'fr']),
@@ -91,15 +95,11 @@ class StemmerTest extends UnitTestCase {
 
   /**
    * Tests the preprocessIndexItems() method.
-   *
-   * @covers ::preprocessIndexItems
    */
-  public function testPreprocessIndexItems() {
-    $index = $this->createMock(IndexInterface::class);
+  public function testPreprocessIndexItems(): void {
+    $index = $this->createStub(IndexInterface::class);
 
-    $item_en = $this->getMockBuilder(ItemInterface::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $item_en = $this->createStub(ItemInterface::class);
     $item_en->method('getLanguage')->willReturn('en');
     $field_en = new Field($index, 'foo');
     $field_en->setType('text');
@@ -108,9 +108,7 @@ class StemmerTest extends UnitTestCase {
     ]);
     $item_en->method('getFields')->willReturn(['foo' => $field_en]);
 
-    $item_en_gb = $this->getMockBuilder(ItemInterface::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $item_en_gb = $this->createStub(ItemInterface::class);
     $item_en_gb->method('getLanguage')->willReturn('en-GB');
     $field_en_gb = new Field($index, 'foo');
     $field_en_gb->setType('text');
@@ -119,9 +117,7 @@ class StemmerTest extends UnitTestCase {
     ]);
     $item_en_gb->method('getFields')->willReturn(['foo' => $field_en_gb]);
 
-    $item_de = $this->getMockBuilder(ItemInterface::class)
-      ->disableOriginalConstructor()
-      ->getMock();
+    $item_de = $this->createStub(ItemInterface::class);
     $item_de->method('getLanguage')->willReturn('de');
     $field_de = new Field($index, 'foo');
     $field_de->setType('text');
@@ -150,13 +146,12 @@ class StemmerTest extends UnitTestCase {
    * @param bool $should_process
    *   Whether keys are expected to be processed by the processor or not.
    *
-   * @covers ::preprocessSearchQuery
-   *
    * @dataProvider preprocessSearchQueryDataProvider
    */
+  #[DataProvider('preprocessSearchQueryDataProvider')]
   public function testPreprocessSearchQuery(?array $languages, bool $should_process): void {
-    /** @var \Drupal\search_api\Query\QueryInterface|\PHPUnit\Framework\MockObject\MockObject $query */
-    $query = $this->createMock(QueryInterface::class);
+    /** @var \Drupal\search_api\Query\QueryInterface|\PHPUnit\Framework\MockObject\Stub $query */
+    $query = $this->createStub(QueryInterface::class);
     $query->method('getLanguages')->willReturn($languages);
     // Unfortunately, returning a reference (as getKeys() has to do for
     // processing to work) doesn't seem to be possible with a mock object. But
@@ -199,11 +194,10 @@ class StemmerTest extends UnitTestCase {
    * @param string $expected_value
    *   The expected processed value.
    *
-   * @covers ::process
-   *
    * @dataProvider processDataProvider
    */
-  public function testProcess(string $passed_value, string $expected_value) {
+  #[DataProvider('processDataProvider')]
+  public function testProcess(string $passed_value, string $expected_value): void {
     $this->invokeMethod('process', [&$passed_value]);
     $this->assertEquals($passed_value, $expected_value);
   }
@@ -314,8 +308,8 @@ class StemmerTest extends UnitTestCase {
    *
    * @see https://www.drupal.org/project/search_api/issues/3212925
    */
-  public function testIsNullConditions() {
-    $index = $this->createMock(IndexInterface::class);
+  public function testIsNullConditions(): void {
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getFields')->willReturn([
       'field' => (new Field($index, 'field'))->setType('string'),
     ]);

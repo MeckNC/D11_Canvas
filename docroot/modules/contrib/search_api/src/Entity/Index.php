@@ -1675,7 +1675,7 @@ class Index extends ConfigEntityBase implements IndexInterface {
 
       // Do not try to track items when config is syncing.
       if (
-        !\Drupal::service('config.installer')->isSyncing()
+        !\Drupal::getContainer()->get('config.installer')->isSyncing()
         && !$index_task_manager->isTrackingComplete($this)
       ) {
         // Give tests and site admins the possibility to disable the use of a
@@ -1876,7 +1876,7 @@ class Index extends ConfigEntityBase implements IndexInterface {
     }
 
     /** @var \Drupal\Core\TempStore\SharedTempStore $temp_store */
-    $temp_store = \Drupal::service('tempstore.shared')->get('search_api_index');
+    $temp_store = \Drupal::getContainer()->get('tempstore.shared')->get('search_api_index');
     foreach ($entities as $entity) {
       try {
         $temp_store->delete($entity->id());

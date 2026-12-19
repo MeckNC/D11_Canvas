@@ -12,15 +12,15 @@ use Drupal\entity_test\Entity\EntityTestMul;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\linkit\Controller\AutocompleteController;
 use Drupal\linkit\Entity\Profile;
-use Symfony\Component\HttpFoundation\Request;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Tests the linkit autocomplete functionality.
- *
- * @group linkit
  */
 #[RunTestsInSeparateProcesses]
+#[Group('linkit')]
 class LinkitAutocompleteTest extends LinkitKernelTestBase {
 
   /**

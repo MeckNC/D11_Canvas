@@ -4,8 +4,9 @@ namespace Drupal\Tests\search_api\Kernel\Index;
 
 use Drupal\Core\Config\Entity\ConfigEntityStorage;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\search_api\IndexInterface;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\search_api\IndexInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class IndexStorageTest extends KernelTestBase {
 
   /**
@@ -43,7 +45,7 @@ class IndexStorageTest extends KernelTestBase {
   /**
    * Tests all CRUD operations as a queue of operations.
    */
-  public function testIndexCrud() {
+  public function testIndexCrud(): void {
     $this->assertInstanceOf(ConfigEntityStorage::class, $this->entityTypeManager->getStorage('search_api_index'), 'The Search API Index storage controller is loaded.');
 
     $index = $this->indexCreate();

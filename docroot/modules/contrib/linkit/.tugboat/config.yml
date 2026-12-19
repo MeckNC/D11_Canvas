@@ -1,7 +1,7 @@
 # @see: https://www.drupal.org/docs/develop/git/using-git-to-contribute-to-drupal/using-live-previews-on-drupal-core-and-contrib-merge-requests#s-adding-live-previews-to-a-contributed-module
 services:
   php:
-    image: q0rban/tugboat-drupal:10
+    image: q0rban/tugboat-drupal:11
     default: true
     http: false
     depends: mysql

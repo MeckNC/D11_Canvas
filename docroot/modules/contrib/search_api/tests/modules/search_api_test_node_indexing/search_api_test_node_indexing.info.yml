@@ -6,7 +6,7 @@ dependencies:
   - search_api:search_api_db
 hidden: true
 
-# Information added by Drupal.org packaging script on 2026-10-28
-version: '8.x-1.43'
+# Information added by Drupal.org packaging script on 2026-12-08
+version: '8.x-1.44'
 project: 'search_api'
-datestamp: 1793178923
+datestamp: 1796753482

@@ -3,6 +3,8 @@
 namespace Drupal\Tests\search_api\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -11,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class LocalTasksTest extends KernelTestBase {
 
   /**
@@ -26,6 +29,7 @@ class LocalTasksTest extends KernelTestBase {
    *
    * @dataProvider getPageRoutesServer
    */
+  #[DataProvider('getPageRoutesServer')]
   public function testLocalTasksServer(string $route): void {
     $tasks = [
       0 => [
@@ -58,6 +62,7 @@ class LocalTasksTest extends KernelTestBase {
    *
    * @dataProvider getPageRoutesIndex
    */
+  #[DataProvider('getPageRoutesIndex')]
   public function testLocalTasksIndex(string $route): void {
     $tasks = [
       0 => [

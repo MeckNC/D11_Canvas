@@ -3,10 +3,12 @@
 namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\block\Entity\Block;
+use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Url;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\ServerInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -15,6 +17,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class OverviewPageTest extends SearchApiBrowserTestBase {
 
   /**
@@ -47,7 +50,7 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
    *
    * Uses a single method to save time.
    */
-  public function testOverviewPage() {
+  public function testOverviewPage(): void {
     $this->checkServerAndIndexCreation();
     $this->checkServerAndIndexStatusChanges();
     $this->checkOperations();
@@ -90,7 +93,13 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
     $this->assertSession()->pageTextContains($server_name);
     $this->assertSession()->responseContains($server->get('description'));
     $server_class = Html::cleanCssIdentifier($server->getEntityTypeId() . '-' . $server->id());
-    $servers = $this->xpath('//tr[contains(@class,"' . $server_class . '") and contains(@class, "search-api-list-enabled")]');
+    $xpath = '//tr[contains(@class,"' . $server_class . '") and contains(@class, "search-api-list-enabled")]';
+    $servers = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($servers, 'Server is in proper table');
 
     // Test whether a newly created index appears on the overview page.
@@ -101,7 +110,13 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
     $this->assertSession()->pageTextContains($index_name);
     $this->assertSession()->responseContains($index->get('description'));
     $index_class = Html::cleanCssIdentifier($index->getEntityTypeId() . '-' . $index->id());
-    $fields = $this->xpath('//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-enabled")]');
+    $xpath = '//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-enabled")]';
+    $fields = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($fields, 'Index is in proper table');
     $this->assertSession()->linkNotExists('Execute pending tasks', 'No pending tasks to execute.');
 
@@ -132,16 +147,34 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
     $this->drupalGet($this->overviewPageUrl);
     $server_class = Html::cleanCssIdentifier($server->getEntityTypeId() . '-' . $server->id());
     $index_class = Html::cleanCssIdentifier($index->getEntityTypeId() . '-' . $index->id());
-    $servers = $this->xpath('//tr[contains(@class,"' . $server_class . '") and contains(@class, "search-api-list-disabled")]');
+    $xpath = '//tr[contains(@class,"' . $server_class . '") and contains(@class, "search-api-list-disabled")]';
+    $servers = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($servers, 'The server has been disabled.');
-    $indexes = $this->xpath('//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-disabled")]');
+    $xpath = '//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-disabled")]';
+    $indexes = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($indexes, 'The index has been disabled.');
 
     // Test that an index can't be enabled if its server is disabled.
     // @todo A non-working "Enable" link should not be displayed at all.
     $this->clickLink('Enable', 1);
     $this->drupalGet($this->overviewPageUrl);
-    $indexes = $this->xpath('//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-disabled")]');
+    $xpath = '//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-disabled")]';
+    $indexes = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($indexes, 'The index could not be enabled.');
 
     // Enable the server and try again.
@@ -152,7 +185,13 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
     // index.
     $this->clickLink('Enable');
     $this->drupalGet($this->overviewPageUrl);
-    $indexes = $this->xpath('//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-enabled")]');
+    $xpath = '//tr[contains(@class,"' . $index_class . '") and contains(@class, "search-api-list-enabled")]';
+    $indexes = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($indexes, 'The index has been enabled.');
 
     // Create a new index without a server assigned and test that it can't be
@@ -181,7 +220,13 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
   protected function assertEntityStatusChange($entity) {
     $this->drupalGet($this->overviewPageUrl);
     $row_class = Html::cleanCssIdentifier($entity->getEntityTypeId() . '-' . $entity->id());
-    $rows = $this->xpath('//tr[contains(@class,"' . $row_class . '") and contains(@class, "search-api-list-enabled")]');
+    $xpath = '//tr[contains(@class,"' . $row_class . '") and contains(@class, "search-api-list-enabled")]';
+    $rows = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($rows, 'The newly created entity is enabled by default.');
 
     // The first "Disable" link on the page belongs to our server, the second
@@ -190,13 +235,25 @@ class OverviewPageTest extends SearchApiBrowserTestBase {
 
     // Submit the confirmation form and test that the entity has been disabled.
     $this->submitForm([], 'Disable');
-    $rows = $this->xpath('//tr[contains(@class,"' . $row_class . '") and contains(@class, "search-api-list-disabled")]');
+    $xpath = '//tr[contains(@class,"' . $row_class . '") and contains(@class, "search-api-list-disabled")]';
+    $rows = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($rows, 'The entity has been disabled.');
 
     // Now enable the entity and verify that the operation succeeded.
     $this->clickLink('Enable');
     $this->drupalGet($this->overviewPageUrl);
-    $rows = $this->xpath('//tr[contains(@class,"' . $row_class . '") and contains(@class, "search-api-list-enabled")]');
+    $xpath = '//tr[contains(@class,"' . $row_class . '") and contains(@class, "search-api-list-enabled")]';
+    $rows = DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '12.0.0',
+      fn () => $this->getNodeElementsByXpath($xpath),
+      fn () => $this->xpath($xpath),
+    );
     $this->assertNotEmpty($rows, 'The entity has been enabled.');
   }
 

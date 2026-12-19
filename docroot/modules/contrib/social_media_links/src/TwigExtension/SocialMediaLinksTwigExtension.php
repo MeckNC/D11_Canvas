@@ -12,6 +12,9 @@ class SocialMediaLinksTwigExtension extends AbstractExtension {
 
   /**
    * Generates a list of all Twig filters that this extension defines.
+   *
+   * @return \Twig\TwigFilter[]
+   *   The Twig filters.
    */
   public function getFilters() {
     return [
@@ -41,8 +44,12 @@ class SocialMediaLinksTwigExtension extends AbstractExtension {
     // Re-encode the query parameters.
     $safe_query = http_build_query($query_array);
 
-    // Rebuild the URL.
-    $safe_url = $url_parts['scheme'] . '://' . $url_parts['host'] . $url_parts['path'] . '?' . $safe_query;
+    // Rebuild the URL. Everything in front of the query string is kept as it
+    // was entered: not every URL has a scheme, a host and a path (for example
+    // "mailto:user@example.com?subject=Hi", "/contact?page=1" or
+    // "https://example.com?page=1"), and the port and user information must
+    // not be lost either.
+    $safe_url = substr($url, 0, strpos($url, '?')) . '?' . $safe_query;
 
     if (isset($url_parts['fragment'])) {
       // Encode the fragment.

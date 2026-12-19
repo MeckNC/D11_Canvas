@@ -1,0 +1,44 @@
+services:
+  logger.channel.linkit_convert:
+    parent: logger.channel_base
+    arguments: ['linkit_convert']
+
+  linkit_convert.link_resolver:
+    class: Drupal\linkit_convert\LinkResolver
+    arguments:
+      - '@entity_type.manager'
+      - '@path.validator'
+      - '@request_stack'
+      - '@module_handler'
+      - '@file_url_generator'
+      - '@language_manager'
+      - '@config.factory'
+      - '@?path_alias.manager'
+      - '@?redirect.repository'
+  Drupal\linkit_convert\LinkResolverInterface: '@linkit_convert.link_resolver'
+
+  linkit_convert.link_converter:
+    class: Drupal\linkit_convert\LinkConverter
+    arguments:
+      - '@linkit_convert.link_resolver'
+      - '@entity_type.manager'
+      - '@entity_field.manager'
+      - '@datetime.time'
+      - '@current_user'
+      - '@module_handler'
+      - '@config.factory'
+      - '@logger.channel.linkit_convert'
+  Drupal\linkit_convert\LinkConverterInterface: '@linkit_convert.link_converter'
+
+  linkit_convert.runner:
+    class: Drupal\linkit_convert\ConvertLinksRunner
+    arguments:
+      - '@linkit_convert.link_converter'
+      - '@request_stack'
+      - '@module_handler'
+      - '@config.factory'
+  Drupal\linkit_convert\ConvertLinksRunner: '@linkit_convert.runner'
+
+  Drupal\linkit_convert\Hook\LinkitConvertHooks:
+    class: Drupal\linkit_convert\Hook\LinkitConvertHooks
+    autowire: true

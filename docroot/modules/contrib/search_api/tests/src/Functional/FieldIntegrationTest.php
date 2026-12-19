@@ -4,6 +4,7 @@ namespace Drupal\Tests\search_api\Functional;
 
 use Drupal\Component\Serialization\Yaml;
 use Drupal\search_api\Entity\Index;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class FieldIntegrationTest extends SearchApiBrowserTestBase {
 
   /**
@@ -25,7 +27,7 @@ class FieldIntegrationTest extends SearchApiBrowserTestBase {
   /**
    * Tests that all fields are added to the index, as expected.
    */
-  public function testFields() {
+  public function testFields(): void {
     // Load the index defined in the config.
     $index = Index::load('database_search_index');
     $fields = $index->getFields();

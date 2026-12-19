@@ -85,7 +85,7 @@ class Stemmer extends FieldsProcessorPluginBase {
    *   The language manager.
    */
   public function getLanguageManager(): LanguageManagerInterface {
-    return $this->languageManager ?: \Drupal::service('language_manager');
+    return $this->languageManager ?: \Drupal::getContainer()->get('language_manager');
   }
 
   /**

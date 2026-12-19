@@ -5,6 +5,7 @@
  * Adds autocomplete capabilities for Search API searches.
  */
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Form\FormStateInterface;
@@ -41,7 +42,7 @@ function search_api_autocomplete_theme() {
 /**
  * Implements hook_entity_operation().
  */
-function search_api_autocomplete_entity_operation(EntityInterface $entity) {
+function search_api_autocomplete_entity_operation(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
   if ($entity->getEntityTypeId() != 'search_api_index') {
     return [];
   }

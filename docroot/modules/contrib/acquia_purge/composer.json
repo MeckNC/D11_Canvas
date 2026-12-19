@@ -1,8 +1,8 @@
 {
     "name": "drupal/acquia_purge",
-    "type": "drupal-module",
     "description": "Top-notch cache invalidation on Acquia Cloud!",
     "license": "GPL-2.0-or-later",
+    "type": "drupal-module",
     "authors": [
         {
             "name": "Acquia",
@@ -10,7 +10,7 @@
         }
     ],
     "require": {
-        "drupal/purge": "^3.4"
+        "drupal/purge": "^3.8"
     },
     "extra": {
         "branch-alias": {

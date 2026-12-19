@@ -7,14 +7,17 @@ use Drupal\search_api\Item\Field;
 use Drupal\search_api\Plugin\search_api\processor\IgnoreCharacters;
 use Drupal\search_api\Query\Condition;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests the "Ignore characters" processor.
  *
- * @group search_api
- *
  * @see \Drupal\search_api\Plugin\search_api\processor\IgnoreCharacter
+ *
+ * @group search_api
  */
+#[Group('search_api')]
 class IgnoreCharacterTest extends UnitTestCase {
 
   use ProcessorTestTrait;
@@ -40,7 +43,8 @@ class IgnoreCharacterTest extends UnitTestCase {
    *
    * @dataProvider ignoreCharacterSetsDataProvider
    */
-  public function testIgnoreCharacterSets($passed_value, $expected_value, array $character_classes) {
+  #[DataProvider('ignoreCharacterSetsDataProvider')]
+  public function testIgnoreCharacterSets($passed_value, $expected_value, array $character_classes): void {
     $this->processor->setConfiguration(['ignorable_classes' => $character_classes]);
     $this->invokeMethod('process', [&$passed_value, 'text']);
     $this->assertEquals($expected_value, $passed_value);
@@ -121,7 +125,8 @@ class IgnoreCharacterTest extends UnitTestCase {
    *
    * @dataProvider ignorableCharactersDataProvider
    */
-  public function testIgnorableCharacters($passed_value, $expected_value, $ignorable) {
+  #[DataProvider('ignorableCharactersDataProvider')]
+  public function testIgnorableCharacters($passed_value, $expected_value, $ignorable): void {
     $this->processor->setConfiguration(['ignorable' => $ignorable, 'ignorable_classes' => []]);
     $this->invokeMethod('process', [&$passed_value, 'text']);
     $this->assertSame($expected_value, $passed_value);
@@ -148,9 +153,9 @@ class IgnoreCharacterTest extends UnitTestCase {
    *
    * @see https://www.drupal.org/project/search_api/issues/3212925
    */
-  public function testIsNullConditions() {
+  public function testIsNullConditions(): void {
     $this->setUpMockContainer();
-    $index = $this->createMock(IndexInterface::class);
+    $index = $this->createStub(IndexInterface::class);
     $index->method('getFields')->willReturn([
       'field' => (new Field($index, 'field'))->setType('string'),
     ]);

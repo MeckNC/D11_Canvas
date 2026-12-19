@@ -1,0 +1,5 @@
+{
+    "method": "GET",
+    "uri": "https://search-ai-us.searchstax.com/api/v1/123/answer/json/?q=What%20is%20foobar%3F&model=test1&language=en",
+    "auth_header": "Token 12345abcde"
+}

@@ -195,6 +195,14 @@ class ContentEntityCloneFormBase implements EntityHandlerInterface, EntityCloneF
         ];
       }
       else {
+        // Only offer referenced entities the user may view in every language.
+        // Entities owned by their parent, such as paragraphs, follow the
+        // parent. An entity the user cannot view is shown as restricted and
+        // never cloned, the clone references the original instead.
+        $is_owned = (bool) $referenced_entity->getEntityType()->get('entity_revision_parent_id_field');
+        $is_viewable = $is_owned || _entity_clone_view_access($referenced_entity)->isAllowed();
+        $default_value = $is_viewable && $is_cloneable && $this->entityCloneSettingsManager->getDefaultValue($referenced_entity->getEntityTypeId(), $referenced_entity->bundle());
+
         $form_element[$field_definition->id()]['references'][$referenced_entity->id()]['clone'] = [
           '#type' => 'checkbox',
           '#title' => $this->translationManager->translate('Clone entity <strong>ID:</strong> <em>@entity_id</em>, <strong>Type:</strong> <em>@entity_type - @bundle</em>, <strong>Label:</strong> <em>@entity_label</em>', [
@@ -203,8 +211,13 @@ class ContentEntityCloneFormBase implements EntityHandlerInterface, EntityCloneF
             '@bundle' => $referenced_entity->bundle(),
             '@entity_label' => $referenced_entity->label(),
           ]),
-          '#default_value' => $is_cloneable && $this->entityCloneSettingsManager->getDefaultValue($referenced_entity->getEntityTypeId(), $referenced_entity->bundle()),
-          '#access' => $referenced_entity->access('view label'),
+          '#default_value' => $default_value,
+          '#access' => $is_viewable,
+        ];
+        $form_element[$field_definition->id()]['references'][$referenced_entity->id()]['restricted'] = [
+          '#type' => 'item',
+          '#markup' => $this->translationManager->translate('Restricted access: the clone references the original entity.'),
+          '#access' => !$is_viewable,
         ];
 
         if ($this->entityCloneSettingsManager->getDisableValue($referenced_entity->getEntityTypeId(), $referenced_entity->bundle())) {
@@ -223,7 +236,7 @@ class ContentEntityCloneFormBase implements EntityHandlerInterface, EntityCloneF
           '#type' => 'hidden',
           '#value' => $referenced_entity->bundle(),
         ];
-        if ($referenced_entity instanceof ContentEntityInterface) {
+        if ($is_viewable && $referenced_entity instanceof ContentEntityInterface) {
           $form_element[$field_definition->id()]['references'][$referenced_entity->id()]['children'] = $this->getChildren($referenced_entity, $discovered_entities);
         }
       }

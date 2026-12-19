@@ -8,27 +8,30 @@ use Drupal\entity_test\Entity\EntityTestMulRevChanged;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\search_api\Entity\Index;
+use Drupal\search_api\IndexInterface;
+use Drupal\search_api\Plugin\search_api\datasource\ContentEntity;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests correct functionality of the content entity datasource.
  *
- * @coversDefaultClass \Drupal\search_api\Plugin\search_api\datasource\ContentEntity
- *
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
+#[CoversClass(ContentEntity::class)]
 class ContentEntityDatasourceTest extends KernelTestBase {
 
   use ExampleContentTrait;
 
   /**
    * The entity type used in the test.
-   *
-   * @var string
    */
-  protected $testEntityTypeId = 'entity_test_mulrev_changed';
+  protected string $testEntityTypeId = 'entity_test_mulrev_changed';
 
   /**
    * {@inheritdoc}
@@ -43,24 +46,20 @@ class ContentEntityDatasourceTest extends KernelTestBase {
 
   /**
    * The search index used for testing.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * The datasource used for testing.
-   *
-   * @var \Drupal\search_api\Plugin\search_api\datasource\ContentEntity
    */
-  protected $datasource;
+  protected ContentEntity $datasource;
 
   /**
    * The item IDs of all items that can be part of the datasource.
    *
    * @var string[]
    */
-  protected $allItemIds;
+  protected array $allItemIds;
 
   /**
    * {@inheritdoc}
@@ -116,10 +115,8 @@ class ContentEntityDatasourceTest extends KernelTestBase {
 
   /**
    * Tests entity loading.
-   *
-   * @covers ::loadMultiple
    */
-  public function testEntityLoading() {
+  public function testEntityLoading(): void {
     $loaded_items = $this->datasource->loadMultiple($this->allItemIds);
     $this->assertCorrectItems($this->allItemIds, $loaded_items);
 
@@ -158,7 +155,7 @@ class ContentEntityDatasourceTest extends KernelTestBase {
    * @param \Drupal\Core\TypedData\ComplexDataInterface[] $loaded_items
    *   The loaded items.
    */
-  protected function assertCorrectItems(array $expected_ids, array $loaded_items) {
+  protected function assertCorrectItems(array $expected_ids, array $loaded_items): void {
     $loaded_ids = array_keys($loaded_items);
     sort($loaded_ids);
     $this->assertEquals($expected_ids, $loaded_ids);
@@ -175,11 +172,8 @@ class ContentEntityDatasourceTest extends KernelTestBase {
 
   /**
    * Tests viewing of items.
-   *
-   * @covers ::viewItem
-   * @covers ::viewMultipleItems
    */
-  public function testItemViewing() {
+  public function testItemViewing(): void {
     $loaded_items = $this->datasource->loadMultiple($this->allItemIds);
     /** @var \Drupal\Core\Entity\EntityViewBuilder $builder */
     $builder = \Drupal::entityTypeManager()
@@ -252,10 +246,8 @@ class ContentEntityDatasourceTest extends KernelTestBase {
 
   /**
    * Verifies that paged item discovery works correctly.
-   *
-   * @covers ::getPartialItemIds
    */
-  public function testItemDiscovery() {
+  public function testItemDiscovery(): void {
     // Set page size to 1 to also test paging.
     \Drupal::configFactory()
       ->getEditable('search_api.settings')
@@ -263,43 +255,43 @@ class ContentEntityDatasourceTest extends KernelTestBase {
       ->save();
 
     // Test item discovery with various bundle/language combinations.
-    $discovered_ids = $this->getItemIds();
+    $discovered_ids = $this->getAllItemIds();
     $this->assertEquals($this->allItemIds, $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(['item']);
+    $discovered_ids = $this->getAllItemIds(['item']);
     $this->assertEquals(['1:l0', '1:l1'], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(['item'], []);
+    $discovered_ids = $this->getAllItemIds(['item'], []);
     $this->assertEquals(['1:l0', '1:l1'], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(NULL, ['l0']);
+    $discovered_ids = $this->getAllItemIds(NULL, ['l0']);
     $this->assertEquals(['1:l0', '2:l0'], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds([], ['l0']);
+    $discovered_ids = $this->getAllItemIds([], ['l0']);
     $this->assertEquals(['1:l0', '2:l0'], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(['item'], ['l0']);
+    $discovered_ids = $this->getAllItemIds(['item'], ['l0']);
     $this->assertEquals(['1:l0', '1:l1', '2:l0'], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(['item', 'article'], ['l0']);
+    $discovered_ids = $this->getAllItemIds(['item', 'article'], ['l0']);
     $this->assertEquals($this->allItemIds, $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(['item'], ['l0', 'l1']);
+    $discovered_ids = $this->getAllItemIds(['item'], ['l0', 'l1']);
     $this->assertEquals($this->allItemIds, $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(['item', 'article'], []);
+    $discovered_ids = $this->getAllItemIds(['item', 'article'], []);
     $this->assertEquals($this->allItemIds, $discovered_ids);
 
-    $discovered_ids = $this->getItemIds([], ['l0', 'l1']);
+    $discovered_ids = $this->getAllItemIds([], ['l0', 'l1']);
     $this->assertEquals($this->allItemIds, $discovered_ids);
 
-    $discovered_ids = $this->getItemIds([], []);
+    $discovered_ids = $this->getAllItemIds([], []);
     $this->assertEquals([], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds([], NULL);
+    $discovered_ids = $this->getAllItemIds([], NULL);
     $this->assertEquals([], $discovered_ids);
 
-    $discovered_ids = $this->getItemIds(NULL, []);
+    $discovered_ids = $this->getAllItemIds(NULL, []);
     $this->assertEquals([], $discovered_ids);
   }
 
@@ -320,9 +312,9 @@ class ContentEntityDatasourceTest extends KernelTestBase {
    * @return string[]
    *   All discovered item IDs.
    *
-   * @see \Drupal\search_api\Plugin\search_api\datasource\ContentEntity::getPartialItemIds()
+   * @see ContentEntity::getPartialItemIds()
    */
-  protected function getItemIds(?array $bundles = NULL, ?array $languages = NULL) {
+  protected function getAllItemIds(?array $bundles = NULL, ?array $languages = NULL): array {
     $discovered_ids = [];
     for ($page = 0;; ++$page) {
       $new_ids = $this->datasource->getPartialItemIds($page, $bundles, $languages);
@@ -343,11 +335,10 @@ class ContentEntityDatasourceTest extends KernelTestBase {
    * @param string[] $expected
    *   The expected returned language codes.
    *
-   * @covers ::getLanguages
-   *
    * @dataProvider getLanguagesDataProvider
    */
-  public function testGetLanguages(array $language_config, array $expected) {
+  #[DataProvider('getLanguagesDataProvider')]
+  public function testGetLanguages(array $language_config, array $expected): void {
     $this->datasource->setConfiguration([
       'languages' => $language_config,
     ]);

@@ -2,18 +2,19 @@
 
 namespace Drupal\social_media_links\Plugin\SocialMediaLinks\Platform;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\social_media_links\Attribute\Platform;
 use Drupal\social_media_links\PlatformBase;
 
 /**
  * Provides 'contact' platform.
- *
- * @Platform(
- *   id = "contact",
- *   name = @Translation("Contact"),
- *   iconName = "email",
- * )
  */
+#[Platform(
+  id: 'contact',
+  name: new TranslatableMarkup('Contact'),
+  iconName: 'email',
+)]
 class Contact extends PlatformBase {
 
   /**
@@ -31,7 +32,7 @@ class Contact extends PlatformBase {
   public function getUrl() {
     // Generate the internal url based on the user input.
     // See Url::fromUserInput() for more information.
-    return Url::fromUserInput('/' . $this->getValue() . $this->getUrlSuffix());
+    return Url::fromUserInput('/' . ($this->value ?? '') . $this->getUrlSuffix());
   }
 
 }

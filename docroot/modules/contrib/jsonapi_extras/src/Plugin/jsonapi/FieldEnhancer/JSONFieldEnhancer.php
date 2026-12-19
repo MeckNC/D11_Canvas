@@ -23,7 +23,7 @@ class JSONFieldEnhancer extends ResourceFieldEnhancerBase implements ContainerFa
   /**
    * The serialization json.
    *
-   * @var Drupal\Component\serialization\Json
+   * @var \Drupal\Component\Serialization\Json
    */
   protected $encoder;
 

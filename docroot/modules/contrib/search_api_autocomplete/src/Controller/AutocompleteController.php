@@ -2,7 +2,7 @@
 
 namespace Drupal\search_api_autocomplete\Controller;
 
-use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\Component\Transliteration\TransliterationInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Render\RendererInterface;
@@ -14,7 +14,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Drupal\Component\Transliteration\TransliterationInterface;
 
 /**
  * Provides a controller for autocompletion.
@@ -44,7 +43,7 @@ class AutocompleteController extends ControllerBase implements ContainerInjectio
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     /** @var \Psr\Log\LoggerInterface $logger */
     $logger = $container->get('logger.channel.search_api_autocomplete');
     return new static(
@@ -66,7 +65,7 @@ class AutocompleteController extends ControllerBase implements ContainerInjectio
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    *   The autocompletion response.
    */
-  public function autocomplete(SearchInterface $search_api_autocomplete_search, Request $request) {
+  public function autocomplete(SearchInterface $search_api_autocomplete_search, Request $request): JsonResponse {
     $matches = [];
     $search = $search_api_autocomplete_search;
 
@@ -157,12 +156,7 @@ class AutocompleteController extends ControllerBase implements ContainerInjectio
         if ($build) {
           // Render the label.
           try {
-            $label = DeprecationHelper::backwardsCompatibleCall(
-              \Drupal::VERSION,
-              '10.3.0',
-              fn () => $this->renderer->renderInIsolation($build),
-              fn () => $this->renderer->renderPlain($build),
-            );
+            $label = $this->renderer->renderInIsolation($build);
           }
           catch (\Exception $e) {
             Error::logException($this->logger, $e, '%type while rendering an autocomplete suggestion: @message in %function (line %line of %file).');

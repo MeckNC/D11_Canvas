@@ -210,7 +210,7 @@
     if (!url) {
       var rootUrl = imce.getConf('root_url');
       if (rootUrl) {
-        var path = encodeURIComponent(this.getPath()).replace(/%2F/g, '/');
+        var path = encodeURIComponent(this.getPath()).replace(/%2F/g, '/').replace(/'/g, '%27');
         url = imce.joinPaths(rootUrl, path);
       }
     }

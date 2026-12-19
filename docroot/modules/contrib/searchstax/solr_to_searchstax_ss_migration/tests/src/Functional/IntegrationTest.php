@@ -13,6 +13,7 @@ use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\search_api\Functional\ExampleContentTrait;
 use Drupal\Tests\searchstax\Functional\TestAssertionsTrait;
 use Drupal\views\Entity\View;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 // cspell:ignore wrongpassword firstapp
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class IntegrationTest extends BrowserTestBase {
 
   use ExampleContentTrait;
@@ -42,6 +44,16 @@ class IntegrationTest extends BrowserTestBase {
   ];
 
   /**
+   * {@inheritdoc}
+   */
+  protected static $configSchemaCheckerExclusions = [
+    'field.field.entity_test_mulrev_changed.article.body',
+    'field.field.entity_test_mulrev_changed.entity_test_mulrev_changed.body',
+    'field.field.entity_test_mulrev_changed.item.body',
+    'field.storage.entity_test_mulrev_changed.body',
+  ];
+
+  /**
    * The path prefix of the current test site.
    */
   protected string $pathPrefix;
@@ -56,8 +68,7 @@ class IntegrationTest extends BrowserTestBase {
     $this->setUpExampleStructure();
     $this->insertExampleContent();
 
-    \Drupal::keyValue('searchstax_test_mock_http')
-      ->set('data_dir', __DIR__ . '/../../data');
+    $this->setDataDirectory(__DIR__ . '/../../data');
   }
 
   /**
@@ -88,7 +99,7 @@ class IntegrationTest extends BrowserTestBase {
     $this->drupalGet('test-search-view');
     $assert_session->pageTextContains('Please enter search keywords to view results.');
     $element = $assert_session->elementExists('css', 'form.views-exposed-form input[name="search_api_fulltext"]');
-    $this->assertEquals('acquia_test_view', $element->getAttribute('data-search-api-autocomplete-search'));
+    $this->assertEquals('solr_test_view', $element->getAttribute('data-search-api-autocomplete-search'));
 
     $this->drupalGet('admin/config/search');
     $assert_session->statusCodeEquals(200);
@@ -98,19 +109,19 @@ class IntegrationTest extends BrowserTestBase {
 
     $expected_table_cells = [
       [
-        '<a href="/admin/config/search/search-api/server/acquia_search_server">Acquia Search API Solr server</a>',
+        '<a href="/admin/config/search/search-api/server/solr_search_server">Solr search server</a>',
         'Ready to be migrated.',
-        '<a href="/admin/config/search/solr-to-searchstax-ss-migration/migrate-server/acquia_search_server">Migrate</a>',
+        '<a href="/admin/config/search/solr-to-searchstax-ss-migration/migrate-server/solr_search_server">Migrate</a>',
       ],
       [
-        '<a href="/admin/config/search/search-api/index/acquia_index">Acquia test index</a>',
-        '<a href="/admin/config/search/search-api/server/acquia_search_server">Acquia Search API Solr server</a>',
+        '<a href="/admin/config/search/search-api/index/solr_index">Solr test index</a>',
+        '<a href="/admin/config/search/search-api/server/solr_search_server">Solr search server</a>',
         'The associated server has not been migrated yet.',
         '',
       ],
       [
-        'Acquia Test view',
-        '<a href="/admin/config/search/search-api/index/acquia_index">Acquia test index</a>',
+        'Solr Test view',
+        '<a href="/admin/config/search/search-api/index/solr_index">Solr test index</a>',
         'This Solr index has not been copied yet.',
         '',
       ],
@@ -178,12 +189,12 @@ class IntegrationTest extends BrowserTestBase {
     $assert_session->responseContains('value="Migrate server now"');
 
     $this->assertHttpRequests([
-      'acquia/get-file-list',
-      'acquia/get-schema',
-      'acquia/get-schema_extra_fields',
-      'acquia/get-schema_extra_types',
       'searchstax/get-all-languages',
       'searchstax/get-apps-without-token-support',
+      'solr/get-file-list',
+      'solr/get-schema',
+      'solr/get-schema_extra_fields',
+      'solr/get-schema_extra_types',
     ]);
 
     $this->submitForm([
@@ -221,7 +232,7 @@ class IntegrationTest extends BrowserTestBase {
     $this->submitForm([
       'searchstax_account' => 'AccountWithTokenSupport',
       'searchstax_app' => '100',
-      'search_view' => 'acquia_test_view:page_1',
+      'search_view' => 'solr_test_view:page_1',
       'languages[list][text_en]' => TRUE,
       'languages[list][text_de]' => TRUE,
       'languages[list][text_fr]' => FALSE,
@@ -251,14 +262,10 @@ class IntegrationTest extends BrowserTestBase {
     $expected_table_cells[0][1] = 'Migrated to server <a href="/admin/config/search/search-api/server/searchstax_server">SearchStax server (app FirstApp)</a>.';
     $expected_table_cells[0][2] = '';
     $expected_table_cells[1][2] = 'Ready to be copied.';
-    $expected_table_cells[1][3] = '<input type="submit" name="acquia_index" value="Create copy">';
+    $expected_table_cells[1][3] = '<input type="submit" name="solr_index" value="Create copy">';
     $this->assertTableCells($expected_table_cells);
 
     $this->assertHttpRequests([
-      'acquia/get-stopwords-de',
-      'acquia/get-stopwords-en',
-      'acquia/get-synonyms-de',
-      'acquia/get-synonyms-en',
       'searchstax/core-info',
       'searchstax/enable-sort-select-de',
       'searchstax/enable-sort-select-en',
@@ -269,6 +276,10 @@ class IntegrationTest extends BrowserTestBase {
       'searchstax/publish-config-en',
       'searchstax/publish-model-de',
       'searchstax/publish-model-en',
+      'searchstax/publish-rankings-de',
+      'searchstax/publish-rankings-en',
+      'searchstax/save-rankings-de',
+      'searchstax/save-rankings-en',
       'searchstax/set-languages',
       'searchstax/set-result-fields-de',
       'searchstax/set-result-fields-en',
@@ -281,6 +292,10 @@ class IntegrationTest extends BrowserTestBase {
       'searchstax/set-synonyms-de',
       'searchstax/set-synonyms-en',
       'searchstax/solr-ping',
+      'solr/get-stopwords-de',
+      'solr/get-stopwords-en',
+      'solr/get-synonyms-de',
+      'solr/get-synonyms-en',
     ]);
 
     // Make sure the connection details are correct.
@@ -294,7 +309,7 @@ class IntegrationTest extends BrowserTestBase {
     $this->assertEquals('1234', $config['connector_config']['context']);
     $this->assertEquals('firstapp-100', $config['connector_config']['core']);
     // Make sure the rest of the Solr config got copied correctly.
-    $old_config = Server::load('acquia_search_server')->getBackendConfig();
+    $old_config = Server::load('solr_search_server')->getBackendConfig();
     unset(
       $config['connector'],
       $config['connector_config'],
@@ -316,11 +331,11 @@ class IntegrationTest extends BrowserTestBase {
       . '<li>Ready to be switched to index <a href="/admin/config/search/search-api/index/searchstax_index">SearchStax index</a>.</li>'
       . '<li>Warning: 5 of 5 items remain to be indexed on the target index. It is advised to finish indexing before switching a view to use this index.</li>'
       . '</ul>';
-    $expected_table_cells[2][3] = '<input type="submit" name="acquia_test_view" value="Switch to copy">';
+    $expected_table_cells[2][3] = '<input type="submit" name="solr_test_view" value="Switch to copy">';
     $this->assertTableCells($expected_table_cells);
 
-    Index::load('acquia_index')->save();
-    $acquia_index = Index::load('acquia_index');
+    Index::load('solr_index')->save();
+    $solr_index = Index::load('solr_index');
     $searchstax_index = Index::load('searchstax_index');
     $ignored = array_flip([
       '_core',
@@ -333,15 +348,15 @@ class IntegrationTest extends BrowserTestBase {
       'uuid',
     ]);
     $this->assertEquals(
-      array_diff_key($acquia_index->toArray(), $ignored),
+      array_diff_key($solr_index->toArray(), $ignored),
       array_diff_key($searchstax_index->toArray(), $ignored),
     );
     $this->assertEquals(
-      $acquia_index->getThirdPartySettings('search_api_solr'),
+      $solr_index->getThirdPartySettings('search_api_solr'),
       $searchstax_index->getThirdPartySettings('search_api_solr'),
     );
     // Mark all items as indexed.
-    $tracker = $acquia_index->getTrackerInstance();
+    $tracker = $solr_index->getTrackerInstance();
     $tracker->trackItemsIndexed($tracker->getRemainingItems());
     $tracker = $searchstax_index->getTrackerInstance();
     $tracker->trackItemsIndexed($tracker->getRemainingItems());
@@ -354,21 +369,21 @@ class IntegrationTest extends BrowserTestBase {
     $this->assertTableCells($expected_table_cells);
 
     $this->submitForm([], 'Switch to copy');
-    $assert_session->pageTextContains('The index of the Acquia Test view search view was successfully switched.');
+    $assert_session->pageTextContains('The index of the Solr Test view search view was successfully switched.');
     $assert_session->pageTextContains('Nothing left to migrate.');
     $this->assertPageTextDoesNotContain('error');
     $this->assertPageTextDoesNotContain('Exception');
 
     $expected_table_cells[2][1] = '<a href="/admin/config/search/search-api/index/searchstax_index">SearchStax index</a>';
-    $expected_table_cells[2][2] = 'Can be rolled back to use index <a href="/admin/config/search/search-api/index/acquia_index">Acquia test index</a> in case of problems.';
-    $expected_table_cells[2][3] = '<input type="submit" name="acquia_test_view" value="Roll back change">';
+    $expected_table_cells[2][2] = 'Can be rolled back to use index <a href="/admin/config/search/search-api/index/solr_index">Solr test index</a> in case of problems.';
+    $expected_table_cells[2][3] = '<input type="submit" name="solr_test_view" value="Roll back change">';
     $this->assertTableCells($expected_table_cells);
 
-    $yaml_file = __DIR__ . '/../../modules/searchstax_migration_test/config/install/views.view.acquia_test_view.yml';
+    $yaml_file = __DIR__ . '/../../modules/searchstax_migration_test/config/install/views.view.solr_test_view.yml';
     $file_contents = file_get_contents($yaml_file);
-    $file_contents = str_replace('acquia_index', 'searchstax_index', $file_contents);
+    $file_contents = str_replace('solr_index', 'searchstax_index', $file_contents);
     $expected = Yaml::decode($file_contents);
-    $view = View::load('acquia_test_view');
+    $view = View::load('solr_test_view');
     $this->assertEquals($expected, array_intersect_key($expected, $view->toArray()));
 
     // Uninstall the migration module and make sure it does not delete any of
@@ -377,20 +392,20 @@ class IntegrationTest extends BrowserTestBase {
     $this->submitForm([
       'uninstall[solr_to_searchstax_ss_migration]' => TRUE,
     ], 'Uninstall');
-    $this->assertPageTextDoesNotContain('Acquia Search API Solr server');
+    $this->assertPageTextDoesNotContain('Solr search server');
     $this->assertPageTextDoesNotContain('SearchStax server');
-    $this->assertPageTextDoesNotContain('Acquia test index');
+    $this->assertPageTextDoesNotContain('Solr test index');
     $this->assertPageTextDoesNotContain('SearchStax index');
-    $this->assertPageTextDoesNotContain('Acquia Test view');
+    $this->assertPageTextDoesNotContain('Solr Test view');
     $this->submitForm([], 'Uninstall');
 
-    $acquia_server = Server::load('acquia_search_server');
-    $this->assertNotEmpty($acquia_server);
+    $solr_server = Server::load('solr_search_server');
+    $this->assertNotEmpty($solr_server);
     $this->assertNotEmpty(Server::load('searchstax_server'));
-    $acquia_index = Index::load('acquia_index');
-    $this->assertNotEmpty($acquia_index);
+    $solr_index = Index::load('solr_index');
+    $this->assertNotEmpty($solr_index);
     $this->assertNotEmpty(Index::load('searchstax_index'));
-    $this->assertNotEmpty(View::load('acquia_test_view'));
+    $this->assertNotEmpty(View::load('solr_test_view'));
 
     // Make sure that visiting the status reports page does not lead to a fatal
     // error.
@@ -400,14 +415,14 @@ class IntegrationTest extends BrowserTestBase {
     // Delete the original index and server to make sure that this does not
     // affect any other configuration anymore.
     // Set the index to read-only first to avoid the Solr delete request.
-    $acquia_index->set('read_only', TRUE)->save();
-    $acquia_index->delete();
-    $acquia_server->delete();
-    $this->assertEmpty(Server::load('acquia_search_server'));
-    $this->assertEmpty(Index::load('acquia_index'));
+    $solr_index->set('read_only', TRUE)->save();
+    $solr_index->delete();
+    $solr_server->delete();
+    $this->assertEmpty(Server::load('solr_search_server'));
+    $this->assertEmpty(Index::load('solr_index'));
     $this->assertNotEmpty(Server::load('searchstax_server'));
     $this->assertNotEmpty(Index::load('searchstax_index'));
-    $this->assertNotEmpty(View::load('acquia_test_view'));
+    $this->assertNotEmpty(View::load('solr_test_view'));
     $this->assertNotEmpty(Facet::load('type'));
 
     // Lastly, check the search view again to make sure it looks correct and
@@ -415,7 +430,7 @@ class IntegrationTest extends BrowserTestBase {
     $this->drupalGet('test-search-view');
     $assert_session->pageTextContains('Please enter search keywords to view results.');
     $element = $assert_session->elementExists('css', 'form.views-exposed-form input[name="search_api_fulltext"]');
-    $this->assertEquals('acquia_test_view', $element->getAttribute('data-search-api-autocomplete-search'));
+    $this->assertEquals('solr_test_view', $element->getAttribute('data-search-api-autocomplete-search'));
   }
 
   /**

@@ -31,9 +31,10 @@ variables:
   OPT_IN_TEST_PREVIOUS_MAJOR: 1
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
-  OPT_IN_TEST_NEXT_MAJOR: 0
+  OPT_IN_TEST_NEXT_MAJOR: 1
   OPT_IN_TEST_DRUPAL_CMS: 1
   # Uncomment to automatically run various optional tests:
+#  _AUTORUN_CURRENT: none
 #  _AUTORUN_PREVIOUS_MINOR: all
 #  _AUTORUN_NEXT_MINOR: all
 #  _AUTORUN_PREVIOUS_MAJOR: all
@@ -41,31 +42,134 @@ variables:
 #  _AUTORUN_MAX_PHP: all
 #  _AUTORUN_DRUPAL_CMS: all
 
-phpunit:
-  variables:
-    SYMFONY_DEPRECATIONS_HELPER: "ignoreFile=$CI_PROJECT_DIR/.ignored-deprecations.txt"
-
 # Add support for running tests against Drupal 8.
 .opt-in-drupal8-rule: &opt-in-drupal8-rule
   if: '$OPT_IN_TEST_DRUPAL8 != "1"'
   when: never
+
+.composer-base:
+  after_script:
+    # It seems the $INSTALLED_DRUPAL_VERSION variable set in "script" does not
+    # survive to "after_script", so set it here again.
+    - export INSTALLED_DRUPAL_VERSION=$(php -r "include '$CI_PROJECT_DIR/vendor/autoload.php'; echo \Drupal::VERSION;")
+    # Just to spite every contrib module developer trying to stay up to date,
+    # the "next minor" Drupal 11.5 system identifies as "11.4-dev". Fix that
+    # with prejudice.
+    - |
+      if [ $INSTALLED_DRUPAL_VERSION = '11.4-dev' ] ; then
+        export INSTALLED_DRUPAL_VERSION=11.5-dev
+        sed -i 's/11\.4-dev/11.5-dev/g' "$CI_PROJECT_DIR/$_WEB_ROOT/core/lib/Drupal.php"
+      fi
+    # For newer versions of Drupal (11.5+), require "drupal/text_with_summary".
+    - |
+      if [[ $INSTALLED_DRUPAL_VERSION =~ ^(11\.[5-9]|12\.|13\.) ]]; then
+        composer require --dev 'drupal/text_with_summary' '1.0.x-dev || 2.0.x-dev'
+      fi
+    # On Drupal 12, test against latest dev version of the Search API module.
+    # @todo Remove once latest release of "search_api" supports Drupal 12.
+    - |
+      if [[ $INSTALLED_DRUPAL_VERSION =~ ^(12\.|13\.) ]]; then
+        composer require drupal/search_api:1.x-dev
+        # Fake a stable version module so "search_api_autocomplete" will not
+        # complain when running updates/checking requirements.
+        cd "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/search_api"
+        if ! grep -q '^version:' search_api.info.yml ; then
+          echo 'version: 8.x-1.42' >> search_api.info.yml
+        fi
+      fi
 
 composer (drupal 8):
   extends: .composer-base
   rules:
     - *opt-in-drupal8-rule
     - when: always
+  after_script:
+    # Add the "http-interop/http-factory-guzzle" package that is needed for our
+    # mock SolrConnector classes.
+    - composer require 'http-interop/http-factory-guzzle:^1.0'
   variables:
     PHP_VERSION: 7.4
     DRUPAL_CORE: ^8.8
     _TARGET_PHP_IMAGE_VARIANT: "apache"
 
-composer (previous major):
-  after_script:
-    # Acquia Search 3.1.11 is not actually compatible with the current 4.x-dev
-    # version of Search API Solr. To make tests pass against Drupal 10, we need
-    # to manually update that module.
-    - composer require --dev drupal/acquia_search:3.1.14
+# Temporary fix for Drupal 12 tests: Declare Drupal 12 compatibility for all
+# currently incompatible dependencies.
+# @todo Remove/Adapt when more modules become available for Drupal 12.
+composer (next major):
+  variables:
+    _LENIENT_ALLOW_LIST: 'facets, key, search_api_attachments, search_api_page'
+
+# Do not run PHPStan for previous Drupal versions.
+phpstan (previous major):
+  rules:
+    - when: never
+
+# Report deprecations for the current Drupal version and the newest supported
+# PHP version but not when testing other versions of Drupal.
+phpunit:
+  before_script:
+    # Merge Core's deprecation ignore file into the module's own file.
+    # Make sure the Core file exists (for older Drupal versions)
+    - |
+      CORE_FILE="$CI_PROJECT_DIR/$_WEB_ROOT/core/.deprecation-ignore.txt"
+      touch "$CORE_FILE"
+      cat "$CORE_FILE" >> "$DRUPAL_PROJECT_FOLDER/.ignored-deprecations.txt"
+      echo "Added `wc -l $CORE_FILE` lines to $DRUPAL_PROJECT_FOLDER/.ignored-deprecations.txt."
+    # Apply a fix to the Solr "Terms" suggester since it is currently
+    # incompatible with the latest Autocomplete module version and thus causes a
+    # fatal error.
+    # @todo Remove this once search_api_solr#3636939 gets fixed.
+    - |
+      cd "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/search_api_solr"
+      # The file does not exist for Drupal 8, so do not fail on that.
+      sed -i 's/^\( *public function getAutocompleteSuggestions(.*)\) {/\1: array {/g' \
+        modules/search_api_solr_autocomplete/src/Plugin/search_api_autocomplete/suggester/Terms.php || true
+  variables:
+    _RUNTESTS_EXTRA: ''
+    # Setup the deprecation helper for Drupal 11.5+.
+    DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.ignored-deprecations.txt", "enableDebugClassLoader":false}'
+    # Setup the deprecation helper for older Drupal versions.
+    # @todo Remove once "current version" is Drupal 11.5+.
+    SYMFONY_DEPRECATIONS_HELPER: "ignoreFile=$CI_PROJECT_DIR/.ignored-deprecations.txt"
+phpunit (previous major):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+    # Legacy way of disabling deprecation warnings.
+    # @todo Remove once "previous major" is Drupal 11.5+.
+    SYMFONY_DEPRECATIONS_HELPER: "disabled"
+phpunit (previous minor):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+    # Legacy way of disabling deprecation warnings.
+    # @todo Remove once "previous minor" is Drupal 11.5+.
+    SYMFONY_DEPRECATIONS_HELPER: "disabled"
+phpunit (next minor):
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
+phpunit (next major):
+  before_script:
+    # Temporarily remove the CookieConsentTest since eu_cookie_compliance is
+    # not completely compatible with Drupal 12 yet.
+    # @todo Remove this once "eu_cookie_compliance" is fully compatible.
+    - |
+      cd "$DRUPAL_PROJECT_FOLDER"
+      rm tests/src/FunctionalJavascript/CookieConsentTest.php
+    # Apply Drupal 12 compatibility fixes to the Facets module.
+    # @todo Remove this once the Facets module is fully compatible.
+    - |
+      cd "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/facets"
+      curl 'https://git.drupalcode.org/-/project/54418/uploads/2549ff0cd32a2a8acf0f0ba9f307084b/facets-3598087--support-drupal-12--1.patch' \
+        | patch -p1
+    # Apply a fix to the Solr "Terms" suggester since it is currently
+    # incompatible with the latest Autocomplete module version and thus causes a
+    # fatal error.
+    # @todo Remove this once search_api_solr#3636939 gets fixed.
+    - |
+      cd "$CI_PROJECT_DIR/$_WEB_ROOT/modules/contrib/search_api_solr"
+      sed -i 's/^\( *public function getAutocompleteSuggestions(.*)\) {/\1: array {/g' \
+        modules/search_api_solr_autocomplete/src/Plugin/search_api_autocomplete/suggester/Terms.php
+  variables:
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
 
 phpunit (drupal 8):
   extends: phpunit
@@ -81,5 +185,8 @@ phpunit (drupal 8):
     - "composer (drupal 8)"
   variables:
     MINK_DRIVER_ARGS_WEBDRIVER: $MINK_DRIVER_ARGS_WEBDRIVER_LEGACY
+    _RUNTESTS_EXTRA: '--suppress-deprecations'
     SYMFONY_DEPRECATIONS_HELPER: "disabled"
+    # Currently this does not work with Drupal 8.
+    _PHPUNIT_CONCURRENT: 0
     _TARGET_PHP_IMAGE_VARIANT: "apache"

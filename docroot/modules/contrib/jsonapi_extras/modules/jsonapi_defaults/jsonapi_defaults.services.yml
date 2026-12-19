@@ -1,3 +1,12 @@
 services:
   jsonapi_defaults_includes:
     class: Drupal\jsonapi_defaults\JsonapiDefaults
+  jsonapi_defaults.default_include_subscriber:
+    class: Drupal\jsonapi_defaults\EventSubscriber\DefaultIncludeSubscriber
+    arguments: ['@jsonapi_defaults_includes']
+    tags:
+      - { name: event_subscriber }
+
+  Drupal\jsonapi_defaults\Hook\JsonapiDefaultsHooks:
+    class: Drupal\jsonapi_defaults\Hook\JsonapiDefaultsHooks
+    autowire: true

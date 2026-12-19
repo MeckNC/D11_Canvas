@@ -24,8 +24,17 @@ variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
-  _CSPELL_WORDS: 'clonable, nodepageconfig, demofield, nodeparagraphed'
+  _CSPELL_WORDS: 'clonable, nodepageconfig, demofield, nodeparagraphed, fieldto'
+  _RUNTESTS_EXTRA: '--suppress-deprecations'
 
 composer (next major):
   variables:
     _LENIENT_ALLOW_LIST: "entity_browser, entity_usage, paragraphs"
+
+# The phpunit jobs suppress deprecations. This job shows them, and may fail so
+# that they only show as a warning.
+phpunit (deprecations):
+  extends: phpunit
+  allow_failure: true
+  variables:
+    _RUNTESTS_EXTRA: ''

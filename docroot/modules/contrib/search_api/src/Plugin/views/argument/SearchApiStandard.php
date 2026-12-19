@@ -2,8 +2,8 @@
 
 namespace Drupal\search_api\Plugin\views\argument;
 
-use Drupal\views\Attribute\ViewsArgument;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\views\Attribute\ViewsArgument;
 use Drupal\views\Plugin\views\argument\ArgumentPluginBase;
 
 /**

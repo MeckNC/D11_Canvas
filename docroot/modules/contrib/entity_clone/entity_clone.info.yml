@@ -11,7 +11,7 @@ test_dependencies:
   - paragraphs:paragraphs
   - search_api:search_api
 
-# Information added by Drupal.org packaging script on 2026-05-21
-version: '2.2.0-beta1'
+# Information added by Drupal.org packaging script on 2026-12-14
+version: '2.2.0-beta2'
 project: 'entity_clone'
-datestamp: 1779357307
+datestamp: 1797269351

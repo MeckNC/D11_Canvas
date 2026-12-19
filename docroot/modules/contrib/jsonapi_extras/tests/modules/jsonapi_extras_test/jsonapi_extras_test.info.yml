@@ -1,0 +1,11 @@
+name: 'JSON:API Extras test'
+type: module
+description: 'Provides test helpers (stub enhancers) for JSON:API Extras tests.'
+package: Testing
+dependencies:
+  - jsonapi_extras:jsonapi_extras
+
+# Information added by Drupal.org packaging script on 2026-12-19
+version: '8.x-3.30'
+project: 'jsonapi_extras'
+datestamp: 1797692224

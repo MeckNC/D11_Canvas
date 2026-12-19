@@ -15,7 +15,7 @@ trait DebuggerAwareTrait {
    *
    * @var null|\Drupal\acquia_purge\Plugin\Purge\Purger\DebuggerInterface
    */
-  private $debuggerInstance = NULL;
+  protected $debuggerInstance = NULL;
 
   /**
    * {@inheritdoc}

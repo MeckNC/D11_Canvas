@@ -6,6 +6,8 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Site\Settings;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\purge\Attribute\PurgeDiagnosticCheck;
 use Drupal\purge\Plugin\Purge\DiagnosticCheck\DiagnosticCheckBase;
 use Drupal\purge\Plugin\Purge\DiagnosticCheck\DiagnosticCheckInterface;
 use Drupal\purge\Plugin\Purge\Processor\ProcessorsServiceInterface;
@@ -15,15 +17,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Acquia Purge Recommendations.
- *
- * @PurgeDiagnosticCheck(
- *   id = "acquia_purge_recommendations_check",
- *   title = @Translation("Acquia Purge Recommendations"),
- *   description = @Translation(""),
- *   dependent_queue_plugins = {},
- *   dependent_purger_plugins = {}
- * )
  */
+#[PurgeDiagnosticCheck(
+  id: 'acquia_purge_recommendations_check',
+  title: new TranslatableMarkup('Acquia Purge Recommendations'),
+  dependent_queue_plugins: [],
+  dependent_purger_plugins: [],
+)]
 class RecommendationsCheck extends DiagnosticCheckBase implements DiagnosticCheckInterface {
 
   /**
@@ -122,6 +122,9 @@ class RecommendationsCheck extends DiagnosticCheckBase implements DiagnosticChec
 
   /**
    * {@inheritdoc}
+   *
+   * @return static
+   *   A new instance of the plugin.
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     return new static(
@@ -202,6 +205,9 @@ class RecommendationsCheck extends DiagnosticCheckBase implements DiagnosticChec
 
   /**
    * {@inheritdoc}
+   *
+   * @return int
+   *   One of the DiagnosticCheckInterface::SEVERITY_* constants.
    */
   public function run() {
 
@@ -223,16 +229,28 @@ class RecommendationsCheck extends DiagnosticCheckBase implements DiagnosticChec
       return self::SEVERITY_WARNING;
     }
 
-    // Test for the existence of the lateruntime and cron processors.
-    if ((!$this->purgeProcessors->get('lateruntime')) || (!$this->purgeProcessors->get('cron'))) {
-      $this->recommendation = $this->t("For an optimal experience, you're recommended to enable the cron processor and the late runtime processors simultaneously. These two processors will complement each other and assure that the queue is processed as fast as possible.");
+    // The cron processor is the baseline: without it, nothing drains the queue
+    // reliably in the background and invalidations pile up.
+    if (!$this->purgeProcessors->get('cron')) {
+      $this->recommendation = $this->t("For an optimal experience, you're recommended to enable the cron processor. It processes the queue every time cron runs and is the recommended baseline for every Acquia Cloud site.");
       return self::SEVERITY_WARNING;
     }
 
-    // Test for the existence of the tags queuer, to ensure we're queuing tags!
+    // Test for the existence of the tags queuer, to ensure we're queueing tags!
     if (!$this->purgeQueuers->get('coretags')) {
       $this->recommendation = $this->t("For an optimal experience, you're recommended to enable the coretags queuer as this queues cache tags for Acquia Purge to process.");
       return self::SEVERITY_WARNING;
+    }
+
+    // The late runtime processor is optional. It drains the queue at the end
+    // of every request so invalidations reach Acquia Cloud almost immediately,
+    // instead of waiting for the next cron run. On busy sites with a lot of
+    // authenticated traffic or editorial activity that extra work per request
+    // can add load, so leaving it disabled is a legitimate choice there.
+    if (!$this->purgeProcessors->get('lateruntime')) {
+      $this->value = $this->t("Late runtime processor disabled");
+      $this->recommendation = $this->t("The late runtime processor is not enabled, so invalidations wait for the next cron run before they reach Acquia Cloud. Enable it if you want changes to be purged almost immediately after they are made; leave it disabled on busy sites where the extra work on every request is a concern.");
+      return self::SEVERITY_INFO;
     }
 
     // All okay!

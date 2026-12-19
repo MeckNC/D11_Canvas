@@ -26,3 +26,15 @@ variables:
   _ALL_VALIDATE_ALLOW_FAILURE: 0
   # Ignore paths.
   _CSPELL_IGNORE_PATHS: 'ui/dist/bundle.js, tests/mocks/mockScanResult.json, tests/awg_auth_test/fixtures/*'
+
+# The templates pin the previous major to its minimum PHP version (8.1), whose
+# images can no longer install packages. Test Drupal 10 on PHP 8.3 instead.
+composer (previous major):
+  variables:
+    PHP_VERSION: '8.3'
+
+# Drupal 10 has no hook or PHPUnit attribute classes and no RequirementSeverity,
+# so PHPStan reports the code that supports Drupal 11 and 12 as unknown there.
+phpstan (previous major):
+  variables:
+    _PHPSTAN_ALLOW_FAILURE: '1'

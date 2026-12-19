@@ -6,6 +6,7 @@
  */
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -29,7 +30,7 @@ function entity_clone_extras_help($route_name, RouteMatchInterface $route_match)
 /**
  * Implements hook_entity_operation_alter().
  */
-function entity_clone_extras_entity_operation_alter(array &$operations, EntityInterface $entity) {
+function entity_clone_extras_entity_operation_alter(array &$operations, EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
   // Check if entity type supports cloning:
   if ($entity->hasLinkTemplate('clone-form')) {
     // If it does, get the current user.

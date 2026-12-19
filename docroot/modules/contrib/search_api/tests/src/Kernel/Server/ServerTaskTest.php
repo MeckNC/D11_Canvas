@@ -9,6 +9,7 @@ use Drupal\search_api\Entity\Server;
 use Drupal\search_api\IndexInterface;
 use Drupal\search_api\SearchApiException;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -17,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ServerTaskTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -113,7 +115,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Tests task system integration for the server's addIndex() method.
    */
-  public function testAddIndex() {
+  public function testAddIndex(): void {
     // Since we want to add the index, we should first remove it (even though it
     // shouldn't matter – just for logic consistency).
     $this->index->setServer(NULL);
@@ -160,7 +162,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Tests task system integration for the server's updateIndex() method.
    */
-  public function testUpdateIndex() {
+  public function testUpdateIndex(): void {
     // Set exception for updateIndex().
     $this->setError('backend', 'updateIndex');
 
@@ -206,7 +208,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Tests task system integration for the server's removeIndex() method.
    */
-  public function testRemoveIndex() {
+  public function testRemoveIndex(): void {
     // Set exception for updateIndex() and removeIndex().
     $this->setError('backend', 'updateIndex');
     $this->setError('backend', 'removeIndex');
@@ -250,7 +252,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Tests task system integration for the server's deleteItems() method.
    */
-  public function testDeleteItems() {
+  public function testDeleteItems(): void {
     // Set exception for deleteItems().
     $this->setError('backend', 'deleteItems');
 
@@ -290,7 +292,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Tests task system integration for the deleteAllIndexItems() method.
    */
-  public function testDeleteAllIndexItems() {
+  public function testDeleteAllIndexItems(): void {
     // Set exception for deleteAllIndexItems().
     $this->setError('backend', 'deleteAllIndexItems');
 
@@ -336,7 +338,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Verifies that no more than 100 items will be executed at once.
    */
-  public function testTaskCountLimit() {
+  public function testTaskCountLimit(): void {
     // Create 101 tasks.
     for ($i = 0; $i < 101; ++$i) {
       $this->taskManager->addTask('deleteItems', $this->server, $this->index, [$i]);
@@ -357,7 +359,7 @@ class ServerTaskTest extends KernelTestBase {
   /**
    * Tests the correct automatic removal of tasks upon certain operations.
    */
-  public function testAutomaticTaskRemoval() {
+  public function testAutomaticTaskRemoval(): void {
     // Create a second server and index and add tasks for them.
     $server2 = Server::create([
       'name' => 'Test Server 2',

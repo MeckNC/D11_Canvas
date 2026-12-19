@@ -2,35 +2,29 @@
 
 namespace Drupal\search_api\Event;
 
-use Drupal\search_api\Query\ResultSetInterface;
 use Drupal\Component\EventDispatcher\Event;
+use Drupal\search_api\Query\ResultSetInterface;
 
 /**
  * Wraps a processing results event.
+ *
+ * @see \Drupal\search_api\Event\SearchApiEvents::PROCESSING_RESULTS
  */
 final class ProcessingResultsEvent extends Event {
 
   /**
-   * The search results.
-   *
-   * @var \Drupal\search_api\Query\ResultSetInterface
-   */
-  protected $results;
-
-  /**
    * Constructs a new class instance.
    *
-   * @param \Drupal\search_api\Query\ResultSetInterface $results
+   * @param ResultSetInterface $results
    *   The search results.
    */
-  public function __construct(ResultSetInterface $results) {
-    $this->results = $results;
+  public function __construct(protected ResultSetInterface $results) {
   }
 
   /**
    * Retrieves the search results.
    *
-   * @return \Drupal\search_api\Query\ResultSetInterface
+   * @return ResultSetInterface
    *   The search results to alter.
    */
   public function getResults(): ResultSetInterface {
@@ -49,10 +43,10 @@ final class ProcessingResultsEvent extends Event {
    * side effects (in case of modules that assume the results object will stay
    * unchanged).
    *
-   * @param \Drupal\search_api\Query\ResultSetInterface $results
+   * @param ResultSetInterface $results
    *   The new search results.
    */
-  public function setResults(ResultSetInterface $results) {
+  public function setResults(ResultSetInterface $results): void {
     $this->results = $results;
   }
 

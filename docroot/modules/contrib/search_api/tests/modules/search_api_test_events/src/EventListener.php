@@ -3,14 +3,14 @@
 namespace Drupal\search_api_test_events;
 
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\search_api\Event\DeterminingServerFeaturesEvent;
 use Drupal\search_api\Event\GatheringPluginInfoEvent;
 use Drupal\search_api\Event\IndexingItemsEvent;
-use Drupal\search_api\Event\MappingFieldTypesEvent;
 use Drupal\search_api\Event\ItemsIndexedEvent;
+use Drupal\search_api\Event\MappingFieldTypesEvent;
+use Drupal\search_api\Event\ProcessingResultsEvent;
 use Drupal\search_api\Event\QueryPreExecuteEvent;
 use Drupal\search_api\Event\ReindexScheduledEvent;
-use Drupal\search_api\Event\ProcessingResultsEvent;
-use Drupal\search_api\Event\DeterminingServerFeaturesEvent;
 use Drupal\search_api\Event\SearchApiEvents;
 use Drupal\search_api\Utility\Utility;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;

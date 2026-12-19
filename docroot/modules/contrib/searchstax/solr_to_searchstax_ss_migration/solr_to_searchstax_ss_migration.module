@@ -5,28 +5,30 @@
  * Hook implementations for the Solr to SearchStax Site Search Migration module.
  */
 
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\solr_to_searchstax_ss_migration\Hook\EntityCrudHooks;
 use Drupal\Core\Entity\EntityInterface;
 
 /**
  * Implements hook_ENTITY_TYPE_delete() for type "search_api_server".
  */
+#[LegacyHook]
 function solr_to_searchstax_ss_migration_search_api_server_delete(EntityInterface $entity): void {
-  \Drupal::getContainer()->get('solr_to_searchstax_ss_migration.utility')
-    ->onServerDelete($entity);
+  \Drupal::service(EntityCrudHooks::class)->searchApiServerDelete($entity);
 }
 
 /**
  * Implements hook_ENTITY_TYPE_delete() for type "search_api_index".
  */
+#[LegacyHook]
 function solr_to_searchstax_ss_migration_search_api_index_delete(EntityInterface $entity): void {
-  \Drupal::getContainer()->get('solr_to_searchstax_ss_migration.utility')
-    ->onIndexDelete($entity);
+  \Drupal::service(EntityCrudHooks::class)->searchApiIndexDelete($entity);
 }
 
 /**
  * Implements hook_ENTITY_TYPE_delete() for type "view".
  */
+#[LegacyHook]
 function solr_to_searchstax_ss_migration_view_delete(EntityInterface $entity): void {
-  \Drupal::getContainer()->get('solr_to_searchstax_ss_migration.utility')
-    ->onViewDelete($entity);
+  \Drupal::service(EntityCrudHooks::class)->viewDelete($entity);
 }

@@ -1,0 +1,19 @@
+{
+    "response": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+            {
+                "search_term": "foo",
+                "related_search": "bar",
+                "related_score": 1
+            },
+            {
+                "search_term": "foo",
+                "related_search": "baz",
+                "related_score": 1
+            }
+        ]
+    }
+}

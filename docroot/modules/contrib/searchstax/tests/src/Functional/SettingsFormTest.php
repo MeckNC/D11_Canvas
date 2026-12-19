@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\searchstax\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group searchstax
  */
 #[RunTestsInSeparateProcesses]
+#[Group('searchstax')]
 class SettingsFormTest extends BrowserTestBase {
 
   /**
@@ -71,7 +73,7 @@ class SettingsFormTest extends BrowserTestBase {
     $this->assertEquals(['highlight', 'keys', 'spellcheck'], $config->get('discard_parameters'));
 
     // Simulate enabling the Key module.
-    \Drupal::service('module_installer')->install(['key']);
+    \Drupal::getContainer()->get('module_installer')->install(['key']);
     $this->rebuildContainer();
 
     // Verify that the configuration was not migrated to a key.

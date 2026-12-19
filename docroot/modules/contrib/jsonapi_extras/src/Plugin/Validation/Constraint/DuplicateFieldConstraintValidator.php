@@ -28,7 +28,7 @@ class DuplicateFieldConstraintValidator extends ConstraintValidator {
   /**
    * {@inheritdoc}
    */
-  public function validate($entity_data, Constraint $constraint) {
+  public function validate(mixed $entity_data, Constraint $constraint): void {
     $resourceFields = $entity_data['resourceFields'];
     $overrides = [];
 

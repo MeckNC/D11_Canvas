@@ -6,7 +6,10 @@ use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
+use Drupal\search_api\IndexInterface;
 use Drupal\search_api\Item\Field;
+use Drupal\search_api\Item\ItemInterface;
+use Drupal\search_api\ServerInterface;
 use Drupal\search_api\Utility\Utility;
 use Drupal\Tests\search_api\Kernel\TestLogger;
 
@@ -40,17 +43,13 @@ abstract class ProcessorTestBase extends KernelTestBase {
 
   /**
    * The search index used for this test.
-   *
-   * @var \Drupal\search_api\IndexInterface
    */
-  protected $index;
+  protected IndexInterface $index;
 
   /**
    * The search server used for this test.
-   *
-   * @var \Drupal\search_api\ServerInterface
    */
-  protected $server;
+  protected ServerInterface $server;
 
   /**
    * The test logger.
@@ -67,7 +66,7 @@ abstract class ProcessorTestBase extends KernelTestBase {
    *   (optional) The plugin ID of the processor that should be set up for
    *   testing.
    */
-  public function setUp($processor = NULL): void {
+  public function setUp(?string $processor = NULL): void {
     parent::setUp();
 
     $this->installSchema('node', ['node_access']);
@@ -159,7 +158,7 @@ abstract class ProcessorTestBase extends KernelTestBase {
    * @return \Drupal\search_api\Item\ItemInterface[]
    *   The generated test items.
    */
-  protected function generateItems(array $items) {
+  protected function generateItems(array $items): array {
     /** @var \Drupal\search_api\Item\ItemInterface[] $extracted_items */
     $extracted_items = [];
     foreach ($items as $values) {
@@ -181,10 +180,10 @@ abstract class ProcessorTestBase extends KernelTestBase {
    *   - *: Any other keys will be treated as property paths, and their values
    *     as a single value for a field with that property path.
    *
-   * @return \Drupal\search_api\Item\Item|\Drupal\search_api\Item\ItemInterface
+   * @return ItemInterface
    *   The generated test item.
    */
-  protected function generateItem(array $values) {
+  protected function generateItem(array $values): ItemInterface {
     $id = Utility::createCombinedId($values['datasource'], $values['item_id']);
     $item = \Drupal::getContainer()
       ->get('search_api.fields_helper')
@@ -208,7 +207,7 @@ abstract class ProcessorTestBase extends KernelTestBase {
    * @return int
    *   The number of successfully indexed items.
    */
-  protected function indexItems() {
+  protected function indexItems(): int {
     return $this->index->indexItems();
   }
 

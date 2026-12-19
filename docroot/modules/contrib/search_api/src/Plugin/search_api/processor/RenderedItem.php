@@ -91,7 +91,7 @@ class RenderedItem extends ProcessorPluginBase {
    *   The account switcher service.
    */
   public function getAccountSwitcher() {
-    return $this->accountSwitcher ?: \Drupal::service('account_switcher');
+    return $this->accountSwitcher ?: \Drupal::getContainer()->get('account_switcher');
   }
 
   /**
@@ -114,7 +114,7 @@ class RenderedItem extends ProcessorPluginBase {
    *   The renderer.
    */
   public function getRenderer() {
-    return $this->renderer ?: \Drupal::service('renderer');
+    return $this->renderer ?: \Drupal::getContainer()->get('renderer');
   }
 
   /**
@@ -137,7 +137,7 @@ class RenderedItem extends ProcessorPluginBase {
    *   The theme switcher.
    */
   public function getThemeSwitcher(): ThemeSwitcherInterface {
-    return $this->themeSwitcher ?: \Drupal::service('search_api.theme_switcher');
+    return $this->themeSwitcher ?: \Drupal::getContainer()->get('search_api.theme_switcher');
   }
 
   /**
@@ -160,7 +160,7 @@ class RenderedItem extends ProcessorPluginBase {
    *   The post request indexing service.
    */
   public function getPostRequestIndexing(): PostRequestIndexingInterface {
-    return $this->postRequestIndexing ?? \Drupal::service('search_api.post_request_indexing');
+    return $this->postRequestIndexing ?? \Drupal::getContainer()->get('search_api.post_request_indexing');
   }
 
   /**

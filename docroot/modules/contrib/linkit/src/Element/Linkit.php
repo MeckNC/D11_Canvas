@@ -3,6 +3,7 @@
 namespace Drupal\linkit\Element;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Attribute\FormElement;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\Element\FormElementBase;
 use Drupal\Core\Render\Element\Textfield;
@@ -13,6 +14,7 @@ use Drupal\Core\Url;
  *
  * @FormElement("linkit")
  */
+#[FormElement('linkit')]
 class Linkit extends FormElementBase {
 
   /**

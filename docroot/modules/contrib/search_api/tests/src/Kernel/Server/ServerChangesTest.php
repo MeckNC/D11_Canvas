@@ -6,6 +6,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\search_api\Entity\Index;
 use Drupal\search_api\Entity\Server;
 use Drupal\search_api_test\PluginTestTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * @group search_api
  */
 #[RunTestsInSeparateProcesses]
+#[Group('search_api')]
 class ServerChangesTest extends KernelTestBase {
 
   use PluginTestTrait;
@@ -105,7 +107,7 @@ class ServerChangesTest extends KernelTestBase {
   /**
    * Tests adding and removing of indexes.
    */
-  public function testAddRemoveIndex() {
+  public function testAddRemoveIndex(): void {
     $this->index->save();
     $this->index->setServer(NULL)->save();
     $this->index->setServer($this->server)->enable()->save();
