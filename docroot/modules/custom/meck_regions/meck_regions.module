@@ -184,6 +184,12 @@ function meck_regions_form_node_form_alter(array &$form, \Drupal\Core\Form\FormS
   if (!isset($form['meck_breadcrumb_title'])) {
     return;
   }
+  // 1.0.23 (Dec. 19, 2026): Canvas's Page data form shows fields only at
+  // the top level (a field put inside a section is dropped), so there the
+  // field stays as it is, under URL alias, with its own label.
+  if (str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'canvas.')) {
+    return;
+  }
   $value = $form['meck_breadcrumb_title']['widget'][0]['value']['#default_value'] ?? '';
   $form['meck_breadcrumb'] = [
     '#type' => 'details',

@@ -389,6 +389,20 @@ function _meck_uswds_breadcrumb_trail(): array {
   $home = _meck_uswds_breadcrumb_home($cache);
   $links = [\Drupal\Core\Link::fromTextAndUrl($home !== '' ? $home : ($site !== '' ? $site : t('Home')), \Drupal\Core\Url::fromRoute('<front>'))];
   $path = \Drupal::service('path.current')->getPath();
+  // 1.0.179 (Dec. 19, 2026): Canvas renders its preview on /canvas/...
+  // addresses; build the trail from the page being edited, not from the
+  // editor's address (which added a "Canvas" crumb).
+  if (str_starts_with($path, '/canvas/')) {
+    $edited = NULL;
+    foreach (['entity', 'node'] as $param) {
+      $candidate = \Drupal::routeMatch()->getParameter($param);
+      if ($candidate instanceof \Drupal\Core\Entity\EntityInterface && !$candidate->isNew() && $candidate->hasLinkTemplate('canonical')) {
+        $edited = $candidate;
+        break;
+      }
+    }
+    $path = $edited ? '/' . $edited->toUrl()->getInternalPath() : '/';
+  }
   $alias = \Drupal::service('path_alias.manager')->getAliasByPath($path);
   $segments = array_values(array_filter(explode('/', trim($alias, '/')), 'strlen'));
   array_pop($segments);
