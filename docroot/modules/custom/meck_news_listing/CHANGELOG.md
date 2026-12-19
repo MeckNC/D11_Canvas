@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 – Dec. 19, 2026
+
+- When the search server fails (SearchStax down, or no token on the IDE), the
+  list shows this site's own published News and Meck News from the database
+  instead of nothing: newest Published Date first, in the current language
+  when translated, with the ticked News Categories, facilities and title
+  keywords. County News shared from other sites comes only through search,
+  so it is not in this list, and departments are not applied. The warning
+  "News listing view failed" is still logged.
+
 ## 1.5.5 – Dec. 17, 2026
 
 - Turning off "Show the View all link" is saved. Before, the box came back checked.
