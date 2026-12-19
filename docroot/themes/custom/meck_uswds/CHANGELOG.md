@@ -7,6 +7,8 @@
   Accessibility (native panel). The round language and accessibility icons
   in the navy bar are hidden on phones, since they are now in the menu.
   Closing either panel returns focus to the menu button.
+- The accessibility button's open ring is white like the language button's
+  (it was teal).
 
 ## 1.0.177 – Dec. 18, 2026
 

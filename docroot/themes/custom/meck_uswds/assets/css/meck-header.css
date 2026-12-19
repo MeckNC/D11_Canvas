@@ -1969,8 +1969,10 @@ div.reciteme-button:not([data-meck-recite]) {
   padding: 0;
   border-radius: 50%;
 }
+/* 1.0.178: the same white ring as the language button (it was teal). */
+.meck-tool--a11y-native:hover,
 .meck-tool--a11y-native[aria-expanded="true"] {
-  box-shadow: 0 0 0 3px #7fc7cc;
+  box-shadow: inset 0 0 0 2px #fff;
 }
 .meck-tool--a11y-native:focus-visible {
   outline: none;

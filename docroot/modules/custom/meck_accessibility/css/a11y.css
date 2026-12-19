@@ -760,3 +760,77 @@ html.a11y-skipbar body {
     outline: 2px solid Highlight;
   }
 }
+
+/* ------------------------------------------------- The panel's own theme */
+
+/* 0.1.2 (Mike, Dec. 18, 2026): Dark and High contrast repaint the panel
+   too, so it matches the page. The theme previews (Dark / High contrast
+   swatches) keep their own colors. Other effects still leave the panel
+   alone. */
+html.a11y-theme-dark .meck-a11y,
+html.a11y-theme-dark .meck-a11y-outline {
+  --meck-a11y-teal: #7fd6dc;
+  --meck-a11y-teal-light: #16393d;
+  --meck-a11y-navy: #f1f3f6;
+  --meck-a11y-line: #3d4656;
+  --meck-a11y-muted: #c3c8d0;
+  background: #1b2230;
+  color: #e8eaed;
+}
+html.a11y-theme-dark .meck-a11y::before { background: #1b2230; }
+html.a11y-theme-dark .meck-a11y :is(.meck-a11y__icon-btn, .meck-a11y__step) { background: #2a3343; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__icon-btn:hover { background: #364053; }
+html.a11y-theme-dark .meck-a11y :is(.meck-a11y__choice, .meck-a11y__tool, .meck-a11y__seg button:not([class*="swatch"])) { background: #1b2230; }
+html.a11y-theme-dark .meck-a11y :is(.meck-a11y__choice[aria-pressed="true"], .meck-a11y__seg button[aria-pressed="true"]:not([class*="swatch"])) { background: var(--meck-a11y-teal-light); }
+html.a11y-theme-dark .meck-a11y .meck-a11y__label { color: #c3c8d0; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__note { background: #222c3c; color: #e8eaed; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__radio { border-color: #8a919c; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__switch { background: #5f6670; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__foot { background: #161c27; border-color: #3d4656; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__done { background: var(--meck-a11y-teal); color: #0b1a1c; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__link:disabled { color: #8a919c; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__ratio--ok { color: #7ee2a8; }
+html.a11y-theme-dark .meck-a11y .meck-a11y__ratio--bad { color: #ff9b95; }
+html.a11y-theme-dark .meck-a11y :focus-visible { outline-color: #8ab4f8; }
+
+html.a11y-theme-high .meck-a11y,
+html.a11y-theme-high .meck-a11y-outline {
+  --meck-a11y-teal: #ffec5c;
+  --meck-a11y-teal-light: #000;
+  --meck-a11y-navy: #fff;
+  --meck-a11y-line: #fff;
+  --meck-a11y-muted: #fff;
+  background: #000;
+  color: #fff;
+  outline: 2px solid #fff;
+}
+html.a11y-theme-high .meck-a11y::before { background: #000; border: 2px solid #fff; border-width: 2px 0 0 2px; }
+html.a11y-theme-high .meck-a11y :is(.meck-a11y__icon-btn, .meck-a11y__step) { background: #000; border: 2px solid #fff; color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__icon-btn:hover { background: #333; }
+html.a11y-theme-high .meck-a11y :is(.meck-a11y__choice, .meck-a11y__tool, .meck-a11y__seg button:not([class*="swatch"])) { background: #000; color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__card { border: 2px solid #ffec5c; }
+html.a11y-theme-high .meck-a11y .meck-a11y__label { color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__note { background: #000; border: 1px solid #fff; color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__radio { border-color: #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__switch { background: #000; border: 2px solid #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__switch[aria-checked="true"] { background: #ffec5c; }
+html.a11y-theme-high .meck-a11y .meck-a11y__switch[aria-checked="true"]::after { background: #000; }
+html.a11y-theme-high .meck-a11y .meck-a11y__foot { background: #000; border-top: 2px solid #fff; }
+html.a11y-theme-high .meck-a11y .meck-a11y__done { background: #ffec5c; color: #000; }
+html.a11y-theme-high .meck-a11y .meck-a11y__link { color: #ffec5c; }
+html.a11y-theme-high .meck-a11y .meck-a11y__link:disabled { color: #aaa; }
+html.a11y-theme-high .meck-a11y .meck-a11y__ratio--ok { color: #7ee2a8; }
+html.a11y-theme-high .meck-a11y .meck-a11y__ratio--bad { color: #ff9b95; }
+html.a11y-theme-high .meck-a11y :focus-visible { outline-color: #ffec5c; }
+
+/* The theme's menu bars are drawn with a background: keep them visible when
+   a theme repaints backgrounds. */
+html:is(.a11y-theme-dark, .a11y-theme-high, .a11y-theme-light) .meck-tool__bars span {
+  background-color: currentColor !important;
+}
+/* Inside the header's round buttons, icons keep a clear background (themes
+   would otherwise paint a box behind each icon). */
+html:is(.a11y-theme-dark, .a11y-theme-high, .a11y-theme-light) :is(.meck-tool, .meck-mobile-tool, .meck-mobile-a11y) :where(*):not(.meck-tool__bars span) {
+  background-color: transparent !important;
+  border: 0 !important;
+}
