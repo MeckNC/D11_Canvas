@@ -29,14 +29,14 @@ git fetch -q origin main
 git worktree prune
 git worktree add -q -b "$branch" "$tmp/wt" origin/main
 cd "$tmp/wt"
-ai_before="$(sed -n "s/^version: '\(.*\)'/\1/p" docroot/modules/contrib/ai/ai.info.yml)"
+ai_before="$(sed -n "s/^version: '\(.*\)'/\1/p" docroot/modules/contrib/ai/ai.info.yml docroot/modules/contrib/ai_ckeditor/ai_ckeditor.info.yml | tr '\n' ' ')"
 
 echo "2/4 composer update $*..."
 COMPOSER_MEMORY_LIMIT=-1 composer update "$@" --with-dependencies --no-interaction --no-progress 2>&1 | grep -v "^  - Downloading" | tail -60
 
-ai_after="$(sed -n "s/^version: '\(.*\)'/\1/p" docroot/modules/contrib/ai/ai.info.yml)"
+ai_after="$(sed -n "s/^version: '\(.*\)'/\1/p" docroot/modules/contrib/ai/ai.info.yml docroot/modules/contrib/ai_ckeditor/ai_ckeditor.info.yml | tr '\n' ' ')"
 if [ "$ai_before" != "$ai_after" ]; then
-  echo "3/4 AI changed ($ai_before to $ai_after): rebuilding its JavaScript..."
+  echo "3/4 AI or AI CKEditor changed ($ai_before to $ai_after): rebuilding its JavaScript..."
   AI_ASSETS_TARGET="$tmp/wt" bash "$repo/scripts/build-ai-assets.sh"
 else
   echo "3/4 AI unchanged."
