@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 – Dec. 19, 2026
+
+- "Unpublished changes" lists only the page being edited, so Publish covers
+  only that page. Shared regions, templates and components still show. A
+  "Show all pages" link switches back to the whole site.
+
 ## 0.19.2 – Dec. 19, 2026
 
 - Translated pages can publish layout changes again: turns off "Hide non

@@ -47,3 +47,9 @@ site_menu:
       css/canvas-gin.css: {}
   js:
     js/site-menu.js: {}
+
+this_page_changes:
+  # "Unpublished changes" lists only the page being edited (0.20.0).
+  version: 0.20.0
+  js:
+    js/this-page-changes.js: {}
