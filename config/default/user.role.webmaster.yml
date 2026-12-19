@@ -100,7 +100,6 @@ dependencies:
     - smart_date_recur
     - system
     - taxonomy
-    - toolbar
     - update
     - workbench_email
 id: webmaster
@@ -124,7 +123,6 @@ permissions:
   - 'access site in maintenance mode'
   - 'access site reports'
   - 'access taxonomy overview'
-  - 'access toolbar'
   - 'access user profiles'
   - 'add section library templates'
   - 'administer acquia_dam'

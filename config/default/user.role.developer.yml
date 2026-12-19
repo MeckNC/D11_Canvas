@@ -162,7 +162,6 @@ dependencies:
     - smart_date_recur
     - system
     - taxonomy
-    - toolbar
     - tournament_bracket
     - update
     - views_ui
@@ -198,7 +197,6 @@ permissions:
   - 'access site reports'
   - 'access slab cachedump'
   - 'access taxonomy overview'
-  - 'access toolbar'
   - 'access unpublished polls'
   - 'add section library templates'
   - 'administer 404 feedback'
