@@ -9,6 +9,7 @@ use Drupal\canvas_translate\Service\TranslatableFieldGlue;
 use Drupal\canvas_translate\Service\TranslationDraftStore;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Render\BareHtmlPageRendererInterface;
@@ -57,18 +58,22 @@ final class PreviewController implements ContainerInjectionInterface {
   }
 
   /**
-   * Renders the page in a language with the pending draft applied.
+   * Renders the entity in a language with the pending draft applied.
    */
-  public function preview(ContentEntityInterface $canvas_page, string $langcode): Response {
+  public function preview(EntityInterface $entity, string $langcode): Response {
     if (!\array_key_exists($langcode, $this->languageManager->getLanguages())) {
       throw new NotFoundHttpException();
     }
-    if (!$canvas_page->access('update')) {
+    if (!$entity instanceof ContentEntityInterface || ($trees = $this->glue->treeFieldNames($entity)) === []) {
+      throw new NotFoundHttpException();
+    }
+    $entity_type_id = $entity->getEntityTypeId();
+    $stored = $this->entityTypeManager->getStorage($entity_type_id)->loadUnchanged($entity->id());
+    \assert($stored instanceof ContentEntityInterface);
+    // The preview shows the target translation, unpublished ones included.
+    if (!ApiTranslateController::canUpdateTarget($stored, $langcode)) {
       throw new AccessDeniedHttpException();
     }
-    $storage = $this->entityTypeManager->getStorage(Page::ENTITY_TYPE_ID);
-    $stored = $storage->loadUnchanged($canvas_page->id());
-    \assert($stored instanceof Page);
 
     $target = $stored->hasTranslation($langcode)
       ? $stored->getTranslation($langcode)
@@ -79,18 +84,21 @@ final class PreviewController implements ContainerInjectionInterface {
     // is written, onto the current structure — exactly as ::publish() does —
     // and the entity is never saved.
     $values = $this->draftStore->get(
-      TranslationDraftStore::key(TranslationDraftStore::contentSubject(Page::ENTITY_TYPE_ID, $stored->id()), $langcode),
+      TranslationDraftStore::key(TranslationDraftStore::contentSubject($entity_type_id, $stored->id()), $langcode),
     );
     if ($values !== NULL) {
-      foreach (self::SIMPLE_FIELDS as $field_name) {
+      // Plain string fields are translated here for pages only.
+      foreach ($entity_type_id === Page::ENTITY_TYPE_ID ? self::SIMPLE_FIELDS : [] as $field_name) {
         if (($values[$field_name] ?? '') !== '' && $target->hasField($field_name)) {
           $target->set($field_name, $values[$field_name]);
         }
       }
-      $this->glue->applyValuesToComponents($values, $target->get('components'));
+      foreach ($trees as $tree) {
+        $this->glue->applyValuesToComponents($values, $target->get($tree));
+      }
     }
 
-    $build = $this->entityTypeManager->getViewBuilder(Page::ENTITY_TYPE_ID)->view($target, 'full', $langcode);
+    $build = $this->entityTypeManager->getViewBuilder($entity_type_id)->view($target, 'full', $langcode);
     // The preview reflects unsaved draft state — never cache it.
     $build['#cache']['max-age'] = 0;
 

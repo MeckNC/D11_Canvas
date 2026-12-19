@@ -44,3 +44,15 @@ for page content only, not for config-entity layouts.
 
 - **WHEN** a user with the workspace permission but without update access to a page requests its preview
 - **THEN** the system MUST deny access
+
+### Requirement: Preview for any content entity with a component tree
+
+The preview MUST be offered for every content entity the workspace can
+translate, not only pages, rendering the entity's full view mode in the target
+language with the draft applied.
+
+#### Scenario: Previewing a node translation
+
+- **WHEN** the editor enables the preview while translating a node
+- **THEN** the system MUST render the node in the target language with the current draft applied
+- **AND** the node MUST NOT be modified

@@ -12,7 +12,7 @@ translation workspace.
 - **WHEN** an editor publishes a page's default-language content through the Canvas editor's publish workflow
 - **AND** that page has a pending translation draft in another language
 - **THEN** the translation draft MUST remain unpublished and intact
-- **AND** the published page's other-language translation MUST be unchanged
+- **AND** the draft's values MUST NOT be written to the page's other-language translation
 
 #### Scenario: Translation drafts are absent from Canvas's pending changes
 

@@ -28,4 +28,15 @@ final class ExtensionUrl {
     return Url::fromUri('base:' . $path);
   }
 
+  /**
+   * Any other content entity's overview, or its editor for one language.
+   */
+  public static function forContent(string $entity_type_id, int|string $id, ?string $langcode = NULL): Url {
+    $path = 'canvas/app/canvas_translate/content/' . $entity_type_id . '/' . $id;
+    if ($langcode !== NULL) {
+      $path .= '/' . $langcode;
+    }
+    return Url::fromUri('base:' . $path);
+  }
+
 }

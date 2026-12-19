@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Drupal\canvas_translate\Hook;
 
 use Drupal\canvas\Entity\ComponentTreeConfigEntityBase;
-use Drupal\canvas\Entity\Page;
+use Drupal\canvas_translate\Service\CanvasSyncStore;
+use Drupal\canvas_translate\Service\TranslatableFieldGlue;
 use Drupal\canvas_translate\Service\TranslationDraftStore;
 use Drupal\Core\Config\ConfigEvents;
 use Drupal\Core\Config\ConfigImporterEvent;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -18,7 +20,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  * Clears translation drafts when a translatable entity is deleted.
  *
  * Translation drafts live in this module's own store, keyed by the entity, so
- * we own their lifecycle: when a page or a config layout (content template /
+ * we own their lifecycle: when a content entity with a component tree (a page,
+ * or e.g. a node using Canvas Override) or a config layout (content template /
  * page region) is deleted, every language-scoped draft for it is removed —
  * including draft-only languages that were never published — so no orphaned
  * draft remains.
@@ -27,6 +30,8 @@ final class DraftCleanupHooks implements EventSubscriberInterface {
 
   public function __construct(
     private readonly TranslationDraftStore $draftStore,
+    private readonly TranslatableFieldGlue $glue,
+    private readonly CanvasSyncStore $syncStore,
   ) {}
 
   /**
@@ -51,12 +56,33 @@ final class DraftCleanupHooks implements EventSubscriberInterface {
       return;
     }
     $prefix = match (TRUE) {
-      $entity instanceof Page => TranslationDraftStore::contentSubject(Page::ENTITY_TYPE_ID, $entity->id()) . ':',
+      $entity instanceof ContentEntityInterface && $this->glue->treeFieldNames($entity) !== [] => TranslationDraftStore::contentSubject($entity->getEntityTypeId(), $entity->id()) . ':',
       $entity instanceof ComponentTreeConfigEntityBase => $entity->getConfigDependencyName() . ':',
       default => NULL,
     };
     if ($prefix !== NULL) {
       $this->deleteDrafts([$prefix]);
+    }
+    if ($prefix !== NULL && $entity instanceof ContentEntityInterface && CanvasSyncStore::applies($entity->getEntityTypeId())) {
+      $this->syncStore->delete(\array_map(
+        static fn (string $langcode): string => $prefix . $langcode,
+        \array_keys($entity->getTranslationLanguages(FALSE)),
+      ));
+    }
+  }
+
+  /**
+   * Implements hook_entity_translation_delete().
+   *
+   * Removes the translation's Canvas sync record, so a translation added again
+   * later starts untranslated. The draft stays: publishing it creates the
+   * translation again.
+   */
+  #[Hook('entity_translation_delete')]
+  public function entityTranslationDelete(EntityInterface $translation): void {
+    if ($translation instanceof ContentEntityInterface && CanvasSyncStore::applies($translation->getEntityTypeId()) && $this->glue->treeFieldNames($translation) !== []) {
+      $subject = TranslationDraftStore::contentSubject($translation->getEntityTypeId(), $translation->id());
+      $this->syncStore->delete([TranslationDraftStore::key($subject, $translation->language()->getId())]);
     }
   }
 

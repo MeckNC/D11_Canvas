@@ -4,9 +4,6 @@ export type DiffSeg = { text: string; type: 'same' | 'add' | 'del' };
  * Word-level diff of two strings via LCS, splitting on whitespace (runs of
  * spaces are kept as tokens so spacing survives). Returns segments tagged as
  * unchanged / added (in the new text) / removed (from the old text).
- *
- * ponytail: O(old × new) word LCS — fine for field-length strings; chunk if a
- * field ever holds many KB of prose.
  */
 export function wordDiff(oldStr: string, newStr: string): DiffSeg[] {
   const a = oldStr.split(/(\s+)/);

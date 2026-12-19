@@ -27,7 +27,7 @@ function NavigationBridge() {
 export default function App() {
   // Workspace-wide setup gate: while page translation cannot work at all
   // (dashboard payload `translationBlocked` — content translation not enabled
-  // for canvas_page), every translation surface is hidden and only the setup
+  // for any bundle with a component tree), every translation surface is hidden and only the setup
   // instructions render — a half-working workspace invites edits that can't
   // publish. Individually non-translatable fields do NOT block; that is
   // normal site configuration and they are silently excluded. On a fetch
@@ -36,7 +36,7 @@ export default function App() {
   const [checking, setChecking] = useState(true);
   const check = useCallback(() => {
     setChecking(true);
-    fetchItems()
+    fetchItems({ limit: 0 })
       .then((res) => setBlocked(res.translationBlocked ?? false))
       .catch(() => setBlocked(false))
       .finally(() => setChecking(false));
@@ -66,9 +66,12 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/review" element={<ReviewPanel />} />
           <Route path="/review/page/:id/:langcode" element={<ReviewDiff />} />
+          <Route path="/review/content/:entityType/:id/:langcode" element={<ReviewDiff />} />
           <Route path="/review/config/:type/:id/:langcode" element={<ReviewDiff />} />
           <Route path="/page/:id" element={<PageOverview />} />
           <Route path="/page/:id/:langcode" element={<PageEditor />} />
+          <Route path="/content/:entityType/:id" element={<PageOverview />} />
+          <Route path="/content/:entityType/:id/:langcode" element={<PageEditor />} />
           <Route path="/config/:type/:id/:langcode" element={<PageEditor />} />
         </Routes>
       </div>

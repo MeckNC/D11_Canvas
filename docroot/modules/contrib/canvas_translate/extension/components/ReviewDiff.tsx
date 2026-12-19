@@ -28,7 +28,7 @@ import { statusMeta } from '../theme.ts';
 import { PercentBar, StatusBadge } from './StatusBadge.tsx';
 import { SourceDiff } from './FieldRow.tsx';
 import { Banner } from './Banner.tsx';
-import { type DraftRow, draftRowKey, editorPath, flattenDrafts, reviewPath } from '../drafts.ts';
+import { type DraftRow, PAGE_TYPE, draftRowKey, editorPath, flattenDrafts, reviewPath } from '../drafts.ts';
 
 /** Per-field review state, derived from the row's source/target/diff data. */
 type FieldState = 'untranslated' | 'changed' | 'new' | 'translated';
@@ -131,11 +131,13 @@ function ReviewField({ row, sourceDir, targetDir }: { row: FieldRowData; sourceD
  * and approve / open-to-edit / discard. Reachable from "Review & publish".
  */
 export default function ReviewDiff() {
-  const params = useParams<{ id: string; langcode: string; type?: string }>();
+  const params = useParams<{ id: string; langcode: string; type?: string; entityType?: string }>();
   const isConfig = params.type !== undefined;
   const configType = (params.type ?? '') as ConfigType;
   const configId = params.id ?? '';
   const id = Number(params.id);
+  // Content items route as /page/:id (canvas_page) or /content/:entityType/:id.
+  const entityType = params.entityType ?? PAGE_TYPE;
   const langcode = params.langcode ?? '';
   const navigate = useNavigate();
 
@@ -149,19 +151,19 @@ export default function ReviewDiff() {
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const selfKey = draftRowKey({ kind: isConfig ? 'config' : 'content', id: isConfig ? configId : id, langcode });
+  const selfKey = draftRowKey({ kind: isConfig ? 'config' : 'content', type: isConfig ? configType : entityType, id: isConfig ? configId : id, langcode });
 
   // The doc to review. fetchItems backs prev/next; a failure there only disables
   // navigation, so don't surface it as a blocking error.
   useEffect(() => {
     let cancelled = false;
-    const request = isConfig ? fetchConfigTranslation(configType, configId, langcode) : fetchTranslation(id, langcode);
+    const request = isConfig ? fetchConfigTranslation(configType, configId, langcode) : fetchTranslation(entityType, id, langcode);
     request
       .then((res) => { if (!cancelled) { setDoc(res); setApproved(res.approved ?? false); setError(null); } })
       .catch((err: unknown) => { if (!cancelled) setError(err instanceof ApiError ? err.message : String(err)); });
-    fetchItems().then((res) => { if (!cancelled) setQueue(flattenDrafts(res)); }).catch(() => {});
+    fetchItems({ status: 'draft' }).then((res) => { if (!cancelled) setQueue(flattenDrafts(res).filter((r) => r.editable)); }).catch(() => {});
     return () => { cancelled = true; };
-  }, [isConfig, configType, configId, id, langcode]);
+  }, [isConfig, configType, configId, entityType, id, langcode]);
 
   const idx = useMemo(() => queue.findIndex((r) => draftRowKey(r) === selfKey), [queue, selfKey]);
 
@@ -181,7 +183,7 @@ export default function ReviewDiff() {
   // After discard the item leaves the queue, so re-fetch and step to whatever
   // now sits at this position (or the queue when none remain).
   const advanceAfterRemoval = useCallback(async () => {
-    const fresh = flattenDrafts(await fetchItems().catch(() => null));
+    const fresh = flattenDrafts(await fetchItems({ status: 'draft' }).catch(() => null)).filter((r) => r.editable);
     const next = fresh[Math.min(Math.max(idx, 0), fresh.length - 1)];
     navigate(next && fresh.length > 0 ? reviewPath(next) : '/review');
   }, [idx, navigate]);
@@ -191,42 +193,42 @@ export default function ReviewDiff() {
     setError(null);
     try {
       if (isConfig) await approveConfig(configType, configId, langcode);
-      else await approve(id, langcode);
+      else await approve(entityType, id, langcode);
       advanceNext();
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
       setBusy(null);
     }
-  }, [isConfig, configType, configId, id, langcode, advanceNext]);
+  }, [isConfig, configType, configId, entityType, id, langcode, advanceNext]);
 
   const onUnapprove = useCallback(async () => {
     setBusy('unapprove');
     setError(null);
     try {
       if (isConfig) await unapproveConfig(configType, configId, langcode);
-      else await unapprove(id, langcode);
+      else await unapprove(entityType, id, langcode);
       setApproved(false);
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
       setBusy(null);
     }
-  }, [isConfig, configType, configId, id, langcode]);
+  }, [isConfig, configType, configId, entityType, id, langcode]);
 
   const onDiscard = useCallback(async () => {
     setBusy('discard');
     setError(null);
     try {
       if (isConfig) await discardConfigTranslation(configType, configId, langcode);
-      else await discardDraft(id, langcode);
+      else await discardDraft(entityType, id, langcode);
       await advanceAfterRemoval();
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
       setBusy(null);
     }
-  }, [isConfig, configType, configId, id, langcode, advanceAfterRemoval]);
+  }, [isConfig, configType, configId, entityType, id, langcode, advanceAfterRemoval]);
 
   if (error && !doc) {
     return <Centered><Box style={{ maxWidth: 420 }}><Banner tone="error">{error}</Banner></Box></Centered>;
@@ -319,7 +321,7 @@ export default function ReviewDiff() {
                 Discard
               </Button>
             )}
-            <Button variant="soft" color="gray" onClick={() => navigate(editorPath({ kind: isConfig ? 'config' : 'content', type: configType, id: isConfig ? configId : id, langcode }))} disabled={busy !== null}>
+            <Button variant="soft" color="gray" onClick={() => navigate(editorPath({ kind: isConfig ? 'config' : 'content', type: isConfig ? configType : entityType, id: isConfig ? configId : id, langcode }))} disabled={busy !== null}>
               <Pencil1Icon />
               Edit
             </Button>

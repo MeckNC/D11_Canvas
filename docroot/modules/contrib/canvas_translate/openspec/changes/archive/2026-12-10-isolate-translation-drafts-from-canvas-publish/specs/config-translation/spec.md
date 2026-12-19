@@ -35,7 +35,7 @@ changes nor publishes them when the base config entity is published.
 
 #### Scenario: Publishing a config layout does not publish its translation draft
 
-- **WHEN** an editor publishes a content template or page region through the Canvas editor's publish workflow
+- **WHEN** an editor publishes a content template, page variant, or page region through the Canvas editor's publish workflow
 - **AND** that layout has a pending translation draft in another language
 - **THEN** the translation draft MUST remain unpublished and intact
-- **AND** the live language override for that language MUST be unchanged
+- **AND** the draft's values MUST NOT be written to the live language override for that language

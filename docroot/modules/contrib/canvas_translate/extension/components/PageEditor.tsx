@@ -16,7 +16,8 @@ import {
   saveConfigTranslation,
   saveDraft,
 } from '../api.ts';
-import { Box, Button, DropdownMenu, Flex, Heading, IconButton, Separator, Spinner, Text } from '@radix-ui/themes';
+import { PAGE_TYPE } from '../drafts.ts';
+import { Box, Button, Code, DropdownMenu, Flex, Heading, IconButton, Separator, Spinner, Text } from '@radix-ui/themes';
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
@@ -42,12 +43,14 @@ import { SetupRequired } from './SetupRequired.tsx';
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 export default function PageEditor() {
-  const params = useParams<{ id: string; langcode: string; type?: string }>();
-  // Config items route as /config/:type/:id; content items as /page/:id.
+  const params = useParams<{ id: string; langcode: string; type?: string; entityType?: string }>();
+  // Config items route as /config/:type/:id.
   const isConfig = params.type !== undefined;
   const configType = (params.type ?? '') as ConfigType;
   const configId = params.id ?? '';
   const id = Number(params.id);
+  // Content items route as /page/:id (canvas_page) or /content/:entityType/:id.
+  const entityType = params.entityType ?? PAGE_TYPE;
   const langcode = params.langcode ?? '';
   const navigate = useNavigate();
 
@@ -104,7 +107,7 @@ export default function PageEditor() {
     dirtyRef.current = false;
     const request = isConfig
       ? fetchConfigTranslation(configType, configId, langcode)
-      : fetchTranslation(id, langcode);
+      : fetchTranslation(entityType, id, langcode);
     return request
       .then((res) => {
         const seed: Record<string, string> = {};
@@ -137,7 +140,7 @@ export default function PageEditor() {
         }
         setError(String(err));
       });
-  }, [id, langcode, isConfig, configType, configId]);
+  }, [entityType, id, langcode, isConfig, configType, configId]);
 
   useEffect(() => {
     load();
@@ -151,7 +154,7 @@ export default function PageEditor() {
     let cancelled = false;
     const request = isConfig
       ? saveConfigTranslation(configType, configId, langcode, debouncedValues, sourceHashRef.current)
-      : saveDraft(id, langcode, debouncedValues, sourceHashRef.current);
+      : saveDraft(entityType, id, langcode, debouncedValues, sourceHashRef.current);
     request
       .then((res) => {
         if (cancelled) return;
@@ -173,7 +176,7 @@ export default function PageEditor() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedValues, id, langcode, isConfig, configType, configId]);
+  }, [debouncedValues, entityType, id, langcode, isConfig, configType, configId]);
 
   // Refresh the live preview in place when a draft saves. Reloading the existing
   // iframe (rather than remounting it) and restoring the reader's scroll keeps
@@ -220,13 +223,13 @@ export default function PageEditor() {
     setSaveState('saving');
     const res = isConfig
       ? await saveConfigTranslation(configType, configId, langcode, values, sourceHashRef.current)
-      : await saveDraft(id, langcode, values, sourceHashRef.current);
+      : await saveDraft(entityType, id, langcode, values, sourceHashRef.current);
     dirtyRef.current = false;
     setStatus(res.status);
     setSaveState('saved');
     if (res.sourceHash) sourceHashRef.current = res.sourceHash;
     if (res.sourceChanged) setSourceConflict(true);
-  }, [values, id, langcode, isConfig, configType, configId, debounceControl]);
+  }, [values, entityType, id, langcode, isConfig, configType, configId, debounceControl]);
 
   const rows = useMemo(() => doc?.groups.flatMap((g) => g.rows) ?? [], [doc]);
   // Completeness counts only fields with source content; empty-source optional
@@ -327,14 +330,14 @@ export default function PageEditor() {
     setError(null);
     try {
       if (isConfig) await markConfigReviewed(configType, configId, langcode);
-      else await markReviewed(id, langcode);
+      else await markReviewed(entityType, id, langcode);
       await load();
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
       setMarking(false);
     }
-  }, [isConfig, configType, configId, id, langcode, load]);
+  }, [isConfig, configType, configId, entityType, id, langcode, load]);
 
   const copyAllEmpty = useCallback(() => {
     dirtyRef.current = true;
@@ -362,7 +365,7 @@ export default function PageEditor() {
       try {
         const result = isConfig
           ? await aiTranslateConfig(configType, configId, langcode, items)
-          : await aiTranslate(id, langcode, items);
+          : await aiTranslate(entityType, id, langcode, items);
         dirtyRef.current = true;
         setSaveState('saving');
         setValues((prev) => ({ ...prev, ...result }));
@@ -372,7 +375,7 @@ export default function PageEditor() {
         setAiBusy(null);
       }
     },
-    [id, langcode, isConfig, configType, configId],
+    [entityType, id, langcode, isConfig, configType, configId],
   );
 
   const aiTranslateEmpty = useCallback(
@@ -403,13 +406,13 @@ export default function PageEditor() {
       if (isConfig) {
         await discardConfigTranslation(configType, configId, langcode);
       } else {
-        await discardDraft(id, langcode);
+        await discardDraft(entityType, id, langcode);
       }
       await load();
     } catch (err: unknown) {
       setError(err instanceof ApiError ? err.message : String(err));
     }
-  }, [id, langcode, load, isConfig, configType, configId]);
+  }, [entityType, id, langcode, load, isConfig, configType, configId]);
 
   if (setupRequired && !doc) {
     return (
@@ -595,6 +598,20 @@ export default function PageEditor() {
           </Flex>
         </Flex>
         {error && <Box mt="3"><Banner tone="error">{error}</Banner></Box>}
+        {(doc.targetPublished === null || doc.targetPublished === false) && (
+          <Box mt="3">
+            <Banner tone="info">
+              {doc.targetPublished === null
+                ? 'Publishing here adds this translation as unpublished: its title and other fields are still in the source language. '
+                : 'This translation is unpublished. Publishing here does not change that. '}
+              Translate the other fields and publish the translation from the Translate tab
+              {/* The extension iframe sandbox blocks popups and top navigation, and a plain link
+                  would open the admin page inside this frame. Show the path to copy instead, as
+                  SetupRequired does. */}
+              {doc.coreTranslateUrl ? <> at <Code>{doc.coreTranslateUrl}</Code></> : null}.
+            </Banner>
+          </Box>
+        )}
       </Box>
 
       <Flex flexGrow="1" overflow="hidden" ref={splitRef}>
@@ -697,7 +714,7 @@ export default function PageEditor() {
               <iframe
                 ref={previewRef}
                 title={`${langName(doc.targetLangcode)} preview`}
-                src={`${basePath()}canvas-translate/preview/canvas_page/${id}/${langcode}`}
+                src={`${basePath()}canvas-translate/preview/${entityType}/${id}/${langcode}`}
                 style={{ flex: 1, width: '100%', border: 'none' }}
               />
             </Flex>

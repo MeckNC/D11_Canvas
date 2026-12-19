@@ -9,6 +9,8 @@ use Drupal\canvas\Plugin\Field\FieldType\ComponentTreeItem;
 use Drupal\canvas\Tmgmt\ComponentInputsTranslatablesExtractor;
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Config\TypedConfigManagerInterface;
+use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Render\Element;
 
@@ -44,7 +46,78 @@ final class TranslatableFieldGlue {
   public function __construct(
     private readonly TypedConfigManagerInterface $typedConfigManager,
     private readonly ComponentInputsTranslatablesExtractor $componentInputsTranslatablesExtractor,
+    private readonly EntityFieldManagerInterface $entityFieldManager,
   ) {}
+
+  /**
+   * The names of an entity's component tree fields; empty when it has none.
+   *
+   * `components` for a canvas_page; e.g. `field_canvas_layout` for a node using
+   * Canvas Override, or one field per exposed slot of a content template. Each
+   * name prefixes its editor row keys (`{field}.{uuid}.…`), so a page's keys
+   * stay `components.…`.
+   *
+   * @return list<string>
+   *   Field names.
+   */
+  public function treeFieldNames(FieldableEntityInterface $entity): array {
+    return self::treeFields($entity->getFieldDefinitions());
+  }
+
+  /**
+   * The component_tree fields in a set of field definitions.
+   *
+   * @param array<string, \Drupal\Core\Field\FieldDefinitionInterface> $definitions
+   *   Field definitions keyed by field name.
+   *
+   * @return list<string>
+   *   Field names.
+   */
+  public static function treeFields(array $definitions): array {
+    return \array_keys(\array_filter(
+      $definitions,
+      static fn ($definition): bool => $definition->getType() === 'component_tree',
+    ));
+  }
+
+  /**
+   * The entity types and bundles that carry a component tree field.
+   *
+   * @return array<string, list<string>>
+   *   Bundles keyed by entity type ID.
+   */
+  public function treeBundles(): array {
+    $result = [];
+    foreach ($this->entityFieldManager->getFieldMapByFieldType('component_tree') as $entity_type_id => $fields) {
+      foreach ($fields as $field) {
+        foreach ($field['bundles'] as $bundle) {
+          $result[$entity_type_id][$bundle] = $bundle;
+        }
+      }
+      if (isset($result[$entity_type_id])) {
+        $result[$entity_type_id] = \array_values($result[$entity_type_id]);
+      }
+    }
+    return $result;
+  }
+
+  /**
+   * The editor's row key for one translatable string of a component.
+   *
+   * `{field}.{component uuid}.{path…}`. Keyed by UUID, not delta, so a draft
+   * still lands on its component after components are added, removed or
+   * moved before it is published.
+   *
+   * @param string $field_name
+   *   The component tree field.
+   * @param string $uuid
+   *   The component instance's UUID.
+   * @param list<string|int> $path
+   *   The string's path within the component's inputs.
+   */
+  public static function rowKey(string $field_name, string $uuid, array $path): string {
+    return \implode('.', [$field_name, $uuid, ...$path]);
+  }
 
   /**
    * Extracts translatable data for a component_tree field.
@@ -69,26 +142,37 @@ final class TranslatableFieldGlue {
   /**
    * Writes a flat draft values map's component strings onto a component field.
    *
-   * Translates the editor's dotted keys (`components.<delta>.<path…>`) into the
-   * TMGMT-shaped tree ::setTranslations() expects and applies it. Empty values
-   * are skipped (source fallback), and only translatable leaves are written —
-   * the structural tree of $field is left as-is, so applying a draft onto the
-   * current stored translation never regresses structure changed since the
-   * draft was saved.
+   * Translates the editor's dotted keys (`{field}.<uuid>.<path…>`, see
+   * ::rowKey()) into the TMGMT-shaped tree ::setTranslations() expects and
+   * applies it. A key whose component is no longer in the field is skipped.
+   * Empty values are skipped (source fallback), and only translatable leaves
+   * are written — the structural tree of $field is left as-is, so applying a
+   * draft onto the current stored translation never regresses structure
+   * changed since the draft was saved.
    *
    * @param array<string, string> $values
-   *   The editor's flat values map; only `components.*` keys are consumed.
+   *   The editor's flat values map; only keys prefixed with the field's name
+   *   are consumed.
    * @param \Drupal\Core\Field\FieldItemListInterface $field
-   *   The target translation's `components` field.
+   *   A component tree field of the target translation.
    */
   public function applyValuesToComponents(array $values, FieldItemListInterface $field): void {
+    $prefix = $field->getName() . '.';
+    $deltas = [];
+    foreach ($field as $delta => $item) {
+      \assert($item instanceof ComponentTreeItem);
+      $deltas[(string) $item->getUuid()] = $delta;
+    }
     $field_data = [];
     foreach ($values as $key => $text) {
-      if (!\str_starts_with($key, 'components.') || $text === '') {
+      if (!\str_starts_with($key, $prefix) || $text === '') {
         continue;
       }
-      $parts = \explode('.', \substr($key, \strlen('components.')));
-      $delta = (int) \array_shift($parts);
+      $parts = \explode('.', \substr($key, \strlen($prefix)));
+      $delta = $deltas[\array_shift($parts)] ?? NULL;
+      if ($delta === NULL) {
+        continue;
+      }
       NestedArray::setValue(
         $field_data,
         [$delta, ...$parts],

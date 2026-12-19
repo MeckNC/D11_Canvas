@@ -5,7 +5,7 @@
 - [x] 1.2 Add `optional_dependencies: [ai]` to parent `canvas_translate.info.yml` (discovery metadata)
 
 ## 2. Backend
-- [x] 2.1 `src/AiTranslator.php`: `isAvailable()` and `translate(items, sourceLangcode, targetLangcode)` via Drupal AI `translate_text` (default provider/model); skip empty sources; throw typed exception when no provider; `// ponytail: sequential per-string loop`
+- [x] 2.1 `src/AiTranslator.php`: `isAvailable()` and `translate(items, sourceLangcode, targetLangcode)` via Drupal AI `translate_text` (default provider/model); skip empty sources; throw typed exception when no provider
 - [x] 2.2 `src/Controller/AiTranslateController.php`: `translate()` (content) + `translateConfig()` (config); access checks mirroring `ApiTranslateController`; return `{ values }`; 422 on missing provider
 - [x] 2.3 `canvas_translate_ai.routing.yml`: POST `.../ai-translate` for content + config; permission `translate canvas content`
 - [x] 2.4 `canvas_translate_ai.services.yml`: register `AiTranslator`

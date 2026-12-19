@@ -105,6 +105,15 @@ final class AiTranslateControllerTest extends CanvasKernelTestBase {
   }
 
   /**
+   * Tests that entities without a component tree field are not found.
+   */
+  public function testRejectsEntityWithoutComponentTree(): void {
+    $controller = AiTranslateController::create($this->container);
+    $response = $controller->translate($this->createUser(), 'fr', self::itemsRequest([['key' => 't', 'source' => 'Hi']]));
+    self::assertSame(Response::HTTP_NOT_FOUND, $response->getStatusCode());
+  }
+
+  /**
    * Tests that a request with too many items is rejected.
    */
   public function testRejectsTooManyItems(): void {

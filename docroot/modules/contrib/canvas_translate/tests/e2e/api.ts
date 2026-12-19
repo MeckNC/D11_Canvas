@@ -46,10 +46,10 @@ export async function getRow(
   page: Page,
   id: number,
   langcode: string,
-  key: string,
+  key: string | RegExp,
 ): Promise<FieldRow> {
   const rows = await getTranslationRows(page, id, langcode);
-  const row = rows.find((r) => r.key === key);
+  const row = rows.find((r) => (typeof key === 'string' ? r.key === key : key.test(r.key)));
   if (!row) {
     throw new Error(
       `getRow: no row "${key}" (have: ${rows.map((r) => r.key).join(', ')})`,

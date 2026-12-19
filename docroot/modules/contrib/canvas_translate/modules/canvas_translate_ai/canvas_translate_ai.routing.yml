@@ -1,18 +1,19 @@
 # AI machine-translation endpoints. These return suggested target values for a
 # set of source strings supplied by the editor; they never mutate stored content.
 canvas_translate_ai.translate:
-  path: '/canvas-translate/api/items/canvas_page/{canvas_page}/{langcode}/ai-translate'
+  path: '/canvas-translate/api/items/{entity_type}/{entity}/{langcode}/ai-translate'
   defaults:
     _controller: '\Drupal\canvas_translate_ai\Controller\AiTranslateController::translate'
   requirements:
     _permission: 'translate canvas content'
     _csrf_request_header_token: 'TRUE'
-    canvas_page: \d+
+    entity_type: '[a-z0-9_]+'
+    entity: \d+
   methods: [POST]
   options:
     parameters:
-      canvas_page:
-        type: 'entity:canvas_page'
+      entity:
+        type: 'entity:{entity_type}'
     no_cache: TRUE
 
 canvas_translate_ai.translate_config:

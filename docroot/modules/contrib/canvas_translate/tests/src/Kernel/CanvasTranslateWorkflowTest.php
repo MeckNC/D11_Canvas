@@ -63,6 +63,11 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
   private const string UUID_B = '22222222-2222-4222-8222-222222222222';
 
   /**
+   * The row key of the heading's text.
+   */
+  private const string TEXT_KEY = 'components.' . self::UUID_A . '.text';
+
+  /**
    * {@inheritdoc}
    */
   protected static $modules = [
@@ -133,14 +138,14 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // 2. The field list exposes the source strings with empty targets.
     $doc = self::decode($controller->getTranslation($page, 'fr'));
     $rows = self::allRows($doc);
-    self::assertSame('Hello', $rows['components.0.text']['source']);
-    self::assertSame('', $rows['components.0.text']['target']);
+    self::assertSame('Hello', $rows[self::TEXT_KEY]['source']);
+    self::assertSame('', $rows[self::TEXT_KEY]['target']);
     self::assertSame('English title', $rows['title']['source']);
 
     // 3. Save a French draft.
     $save = self::decode($controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre français',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ])));
     self::assertNotNull($save['dataHash']);
     self::assertSame('draft', $save['status']);
@@ -152,7 +157,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // 4. The field list now reflects the draft target values.
     $doc = self::decode($controller->getTranslation($page, 'fr'));
     $rows = self::allRows($doc);
-    self::assertSame('Bonjour', $rows['components.0.text']['target']);
+    self::assertSame('Bonjour', $rows[self::TEXT_KEY]['target']);
     self::assertSame('Titre français', $rows['title']['target']);
 
     // 5. Publish the draft.
@@ -230,7 +235,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // Translate + publish French.
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     $controller->publish($storage->loadUnchanged($id), 'fr');
 
@@ -248,8 +253,8 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     self::assertSame(TranslationStatus::OUTDATED, $doc['status']);
     $rows = self::allRows($doc);
     // The changed heading carries the previous source text.
-    self::assertSame('Hello again', $rows['components.0.text']['source']);
-    self::assertSame('Hello', $rows['components.0.text']['sourceWas']);
+    self::assertSame('Hello again', $rows[self::TEXT_KEY]['source']);
+    self::assertSame('Hello', $rows[self::TEXT_KEY]['sourceWas']);
     // The unchanged title has no diff marker.
     self::assertArrayNotHasKey('sourceWas', $rows['title']);
   }
@@ -286,33 +291,33 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // No draft → no targetWas anywhere (nothing to diff against).
     $rows = self::allRows(self::decode($controller->getTranslation($page, 'fr')));
     self::assertArrayNotHasKey('targetWas', $rows['title']);
-    self::assertArrayNotHasKey('targetWas', $rows['components.0.text']);
+    self::assertArrayNotHasKey('targetWas', $rows[self::TEXT_KEY]);
 
     // Brand-new draft → every changed field is all-added (targetWas === '').
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     $rows = self::allRows(self::decode($controller->getTranslation($storage->loadUnchanged($id), 'fr')));
     self::assertSame('', $rows['title']['targetWas']);
     self::assertSame('Titre', $rows['title']['target']);
-    self::assertSame('', $rows['components.0.text']['targetWas']);
+    self::assertSame('', $rows[self::TEXT_KEY]['targetWas']);
 
     // Publish, then with no pending draft there is again nothing to diff.
     $controller->publish($storage->loadUnchanged($id), 'fr');
     $rows = self::allRows(self::decode($controller->getTranslation($storage->loadUnchanged($id), 'fr')));
     self::assertArrayNotHasKey('targetWas', $rows['title']);
-    self::assertArrayNotHasKey('targetWas', $rows['components.0.text']);
+    self::assertArrayNotHasKey('targetWas', $rows[self::TEXT_KEY]);
 
     // A new draft that changes ONLY the heading: the heading carries its prior
     // published value; the unchanged title carries no diff marker.
     $controller->saveDraft($storage->loadUnchanged($id), 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Salut',
+      self::TEXT_KEY => 'Salut',
     ]));
     $rows = self::allRows(self::decode($controller->getTranslation($storage->loadUnchanged($id), 'fr')));
-    self::assertSame('Bonjour', $rows['components.0.text']['targetWas']);
-    self::assertSame('Salut', $rows['components.0.text']['target']);
+    self::assertSame('Bonjour', $rows[self::TEXT_KEY]['targetWas']);
+    self::assertSame('Salut', $rows[self::TEXT_KEY]['target']);
     self::assertArrayNotHasKey('targetWas', $rows['title']);
   }
 
@@ -351,7 +356,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     );
 
     // Save a draft → not yet approved.
-    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', 'components.0.text' => 'Bonjour']));
+    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', self::TEXT_KEY => 'Bonjour']));
     self::assertFalse(self::decode($controller->getTranslation($storage->loadUnchanged($id), 'fr'))['approved']);
     self::assertFalse($this->dashboardState($controller, $id, 'fr')['approved']);
 
@@ -364,7 +369,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // Editing the draft invalidates the approval.
     $controller->saveDraft($storage->loadUnchanged($id), 'fr', self::patch([
       'title' => 'Titre 2',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     self::assertFalse($approvals->isApproved("canvas_page:$id:fr"));
 
@@ -376,7 +381,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // Re-create + approve, then publish → approval cleared on publish.
     $controller->saveDraft($storage->loadUnchanged($id), 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     $controller->approve($storage->loadUnchanged($id), 'fr');
     self::assertTrue($approvals->isApproved("canvas_page:$id:fr"));
@@ -416,7 +421,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // source).
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     $controller->publish($storage->loadUnchanged($id), 'fr');
 
@@ -522,7 +527,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
 
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     $controller->publish($storage->loadUnchanged($id), 'fr');
 
@@ -573,7 +578,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // Translate with values identical to the source (as "copy source" does).
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Brand Name',
-      'components.0.text' => 'Acme',
+      self::TEXT_KEY => 'Acme',
     ]));
     $controller->publish($storage->loadUnchanged($id), 'fr');
 
@@ -623,7 +628,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // ''.
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Centre d’aide',
-      'components.0.text' => '',
+      self::TEXT_KEY => '',
     ]));
     // Must not throw (the required heading text kept its source value).
     $controller->publish($storage->loadUnchanged($id), 'fr');
@@ -641,7 +646,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // translated title shows through.
     $doc = self::decode($controller->getTranslation($storage->loadUnchanged($id), 'fr'));
     $rows = self::allRows($doc);
-    self::assertSame('', $rows['components.0.text']['target']);
+    self::assertSame('', $rows[self::TEXT_KEY]['target']);
     self::assertSame('Centre d’aide', $rows['title']['target']);
   }
 
@@ -673,10 +678,10 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     $page->save();
     $id = (int) $page->id();
 
-    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', 'components.0.text' => 'Bonjour']));
+    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', self::TEXT_KEY => 'Bonjour']));
     $controller->saveDraft($storage->loadUnchanged($id), 'de', self::patch([
       'title' => 'Titel',
-      'components.0.text' => 'Hallo',
+      self::TEXT_KEY => 'Hallo',
     ]));
 
     $before = $this->revisionCount($storage, $id);
@@ -731,7 +736,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     $id = (int) $page->id();
 
     // Only French has a draft; German does not.
-    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', 'components.0.text' => 'Bonjour']));
+    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', self::TEXT_KEY => 'Bonjour']));
 
     $response = $controller->publishBatch(self::batchRequest([
       ['id' => $id, 'langcode' => 'fr'],
@@ -814,7 +819,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     $id = (int) $page->id();
 
     // A translator starts a French translation.
-    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', 'components.0.text' => 'Bonjour']));
+    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', self::TEXT_KEY => 'Bonjour']));
     self::assertTrue($draftStore->has("canvas_page:$id:fr"));
 
     // The draft is in neither Canvas's auto-save store nor its pending list.
@@ -867,7 +872,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     $id = (int) $page->id();
 
     // Translate the (only) heading.
-    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', 'components.0.text' => 'Bonjour']));
+    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', self::TEXT_KEY => 'Bonjour']));
 
     // The page structure changes after the draft: a second component is added.
     $edited = $storage->loadUnchanged($id);
@@ -920,7 +925,7 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     $id = (int) $page->id();
 
     // Save a French draft.
-    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', 'components.0.text' => 'Bonjour']));
+    $controller->saveDraft($page, 'fr', self::patch(['title' => 'Titre', self::TEXT_KEY => 'Bonjour']));
 
     // Unapprove when not yet approved is a no-op → returns approved: FALSE.
     self::assertFalse(self::decode($controller->unapprove($storage->loadUnchanged($id), 'fr'))['approved']);
@@ -992,15 +997,15 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // The heading's text is offered; none of the untranslatable component's
     // props is (extracting them used to trigger a WSOD).
     $rows = self::allRows(self::decode($controller->getTranslation($page, 'fr')));
-    self::assertSame('Hello', $rows['components.0.text']['source']);
+    self::assertSame('Hello', $rows[self::TEXT_KEY]['source']);
     foreach (['date', 'email', 'count', 'flag'] as $prop) {
-      self::assertArrayNotHasKey("components.1.$prop", $rows);
+      self::assertArrayNotHasKey('components.' . self::UUID_B . ".$prop", $rows);
     }
 
     // Translate only the heading, then publish.
     $controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
     $controller->publish($storage->loadUnchanged($id), 'fr');
 
@@ -1171,10 +1176,10 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     // A draft saved while translatability was still configured correctly.
     $save = self::decode($controller->saveDraft($page, 'fr', self::patch([
       'title' => 'Titre français',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ])));
 
-    $this->makeFieldsUntranslatable(ApiTranslateController::WRITTEN_FIELDS);
+    $this->makeFieldsUntranslatable(['title', 'description', 'components']);
 
     // The dashboard tells the SPA to hide the workspace.
     $items = self::decode($controller->items(Request::create('/canvas-translate/api/items')));
@@ -1248,13 +1253,13 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
     $rows = self::allRows($doc);
     self::assertArrayNotHasKey('description', $rows);
     self::assertArrayHasKey('title', $rows);
-    self::assertArrayHasKey('components.0.text', $rows);
+    self::assertArrayHasKey(self::TEXT_KEY, $rows);
 
     // A draft carrying a value for the excluded field has it stripped...
     $controller->saveDraft($storage->loadUnchanged($id), 'fr', self::patch([
       'title' => 'Titre français',
       'description' => 'Description française',
-      'components.0.text' => 'Bonjour',
+      self::TEXT_KEY => 'Bonjour',
     ]));
 
     // ...so publish writes the translatable fields and nothing else.
@@ -1362,11 +1367,11 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
   }
 
   /**
-   * Tests that the dashboard ignores a `limit` query param.
+   * The dashboard pages with `limit` / `offset`, and lists all without them.
    *
-   * Regression: it must return every item, as there is no pagination UI.
+   * `total` counts every match, so the dashboard's pager reaches them all.
    */
-  public function testDashboardIgnoresLimitParam(): void {
+  public function testDashboardPaging(): void {
     $controller = ApiTranslateController::create($this->container);
     foreach (['One', 'Two', 'Three'] as $title) {
       Page::create([
@@ -1383,10 +1388,17 @@ final class CanvasTranslateWorkflowTest extends CanvasKernelTestBase {
       ])->save();
     }
 
-    $response = self::decode($controller->items(Request::create('/canvas-translate/api/items?limit=1')));
-    $contentItems = \array_filter($response['items'], static fn(array $i): bool => $i['kind'] === 'content');
-    self::assertCount(3, $contentItems);
-    self::assertCount($response['total'], $response['items']);
+    $all = self::decode($controller->items(Request::create('/canvas-translate/api/items')));
+    self::assertCount($all['total'], $all['items']);
+    $labels = [];
+    for ($offset = 0; $offset < $all['total']; $offset++) {
+      $page = self::decode($controller->items(Request::create("/canvas-translate/api/items?limit=1&offset=$offset")));
+      self::assertSame($all['total'], $page['total']);
+      self::assertCount(1, $page['items']);
+      $labels[] = $page['items'][0]['label'];
+    }
+    // The pages walk the same items, in the same order, without overlap.
+    self::assertSame(\array_column($all['items'], 'label'), $labels);
   }
 
   /**

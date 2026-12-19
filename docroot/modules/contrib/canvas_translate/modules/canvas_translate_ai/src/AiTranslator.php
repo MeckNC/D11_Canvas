@@ -69,9 +69,6 @@ final class AiTranslator {
       throw new AiTranslatorUnavailableException('AI translation isn’t set up yet. Choose a default Translate Text or Chat provider in the Drupal AI settings to turn it on.');
     }
 
-    // ponytail: sequential per-string loop, N provider calls per page. Fine for
-    // the field counts a Canvas page has; chunk/parallelize if a page ever has
-    // hundreds of translatable strings.
     $result = [];
     foreach ($items as $item) {
       $source = (string) ($item['source'] ?? '');

@@ -5063,17 +5063,17 @@
         },
         {
             "name": "drupal/canvas_translate",
-            "version": "1.0.0-beta1",
+            "version": "1.0.0-beta2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/canvas_translate.git",
-                "reference": "1.0.0-beta1"
+                "reference": "1.0.0-beta2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/canvas_translate-1.0.0-beta1.zip",
-                "reference": "1.0.0-beta1",
-                "shasum": "e70b0798db75c145b0d0b2c4749baa3636387122"
+                "url": "https://ftp.drupal.org/files/projects/canvas_translate-1.0.0-beta2.zip",
+                "reference": "1.0.0-beta2",
+                "shasum": "e1f986864f75d81b2d0fb0cf20af5852d0299b34"
             },
             "require": {
                 "drupal/canvas": "^1.11.0",
@@ -5085,8 +5085,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.0.0-beta1",
-                    "datestamp": "1791360655",
+                    "version": "1.0.0-beta2",
+                    "datestamp": "1797701322",
                     "security-coverage": {
                         "status": "not-covered",
                         "message": "Beta releases are not covered by Drupal security advisories."
@@ -5104,7 +5104,7 @@
                 }
             ],
             "description": "World-class in-house translation of Drupal Canvas content, delivered as a Canvas page extension.",
-            "homepage": "https://www.drupal.org/project/canvas_translate",
+            "homepage": "https://classic.drupal.org/project/canvas_translate",
             "keywords": [
                 "Actively maintained",
                 "Multilingual"
@@ -5112,7 +5112,7 @@
             "support": {
                 "source": "https://git.drupalcode.org/project/canvas_translate"
             },
-            "published-time": "2026-10-07T07:49:01+00:00"
+            "published-time": "2026-12-19T17:28:20+00:00"
         },
         {
             "name": "drupal/captcha",

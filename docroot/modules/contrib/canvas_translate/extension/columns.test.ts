@@ -11,7 +11,7 @@ const FR: Language = { id: 'fr', name: 'French', direction: 'ltr', isDefault: fa
 const LANGUAGES = [EN, HU, FR];
 
 function item(sourceLangcode: string, label = 'Page'): DashboardItem {
-  return { kind: 'content', type: 'canvas_page', id: 1, label, sourceLangcode, translations: {} };
+  return { kind: 'content', type: 'canvas_page', id: 1, label, sourceLangcode, translations: {}, editable: true };
 }
 
 const ids = (langs: Language[]) => langs.map((l) => l.id);

@@ -37,6 +37,9 @@ variables:
   # and nothing here uses them: ESLint/Stylelint are skipped, Playwright runs
   # its own npm ci.
   _COMPOSER_YARN_INSTALL: '0'
+  # From core 11.5 the template no longer disables deprecations, so they fail
+  # the PHPUnit jobs. Ignore the ones dependencies trigger, keep our own.
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
 # Other overrides available, e.g.:
 #   OPT_IN_TEST_NEXT_MAJOR: '1'
 #   _CURL_TEMPLATES_REF: 'main'

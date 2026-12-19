@@ -7,7 +7,9 @@ without a third-party translation service.
 
 ## What it does
 
-- **Dashboard** of every Canvas page × language, with a status badge
+- **Dashboard** of every Canvas page × language — and of any other content
+  entity with its own layout (a `component_tree` field, e.g. a node using
+  Canvas Override) — with a status badge
   (not translated / draft / up to date / outdated) and a completeness
   percentage. Filter by language or status, or search.
 - **Side-by-side editor**: read-only source next to an editable target, grouped
@@ -47,6 +49,12 @@ as untranslated when its target still equals the source.
    translatable**. Canvas ships those base fields non-translatable by default, so
    this step is required — without it, saving a translation overwrites the
    source.
+
+   To translate per-node layouts (Canvas Override), also turn on content
+   translation for that content type and mark its `component_tree` field
+   (e.g. `field_canvas_layout`) translatable. Only the layout's component
+   strings are translated here; the node's title and other fields stay with
+   core's Translate tab.
 
 3. Open the editor at `/canvas/app/canvas_translate` (or the "Translate" entry in
    the Canvas sidebar).

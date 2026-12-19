@@ -74,29 +74,51 @@ async function readError(res: Response): Promise<ApiError> {
   return new ApiError(detail, res.status, body);
 }
 
-/** Stable per-session client id, used for Canvas auto-save conflict tracking. */
-export const clientInstanceId: string = crypto.randomUUID();
+/**
+ * Stable per-session client id, used for Canvas auto-save conflict tracking.
+ *
+ * Not crypto.randomUUID(): it only exists in secure contexts, so it would
+ * crash the whole app on a plain-http site.
+ */
+export const clientInstanceId: string =
+  Date.now().toString(36) + Math.random().toString(36).slice(2);
 
 export async function fetchItems(params: {
   search?: string;
   langcode?: string;
   status?: string;
-  /** A single page's id: only that page, no config items (per-page overview). */
+  /** A single entity's id: only that entity, no config items (per-page overview). */
   id?: number;
+  /** The entity type of `id`; the server defaults to canvas_page. */
+  type?: string;
+  /** Page size; omitted lists every match. 0 returns only `languages` and `translationBlocked`. */
+  limit?: number;
+  offset?: number;
 } = {}): Promise<DashboardResponse> {
   const qs = new URLSearchParams();
   if (params.search) qs.set('search', params.search);
   if (params.langcode) qs.set('langcode', params.langcode);
   if (params.status) qs.set('status', params.status);
   if (params.id) qs.set('id', String(params.id));
+  if (params.type) qs.set('type', params.type);
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.offset) qs.set('offset', String(params.offset));
   const res = await fetch(apiUrl(`canvas-translate/api/items?${qs}`), { credentials: 'same-origin' });
   if (!res.ok) throw await readError(res);
   return (await res.json()) as DashboardResponse;
 }
 
-export async function fetchTranslation(id: number, langcode: string): Promise<TranslationDoc> {
+/**
+ * A content item's API URL. Content is any entity with a component tree
+ * (canvas_page, or e.g. a node using Canvas Override).
+ */
+function itemUrl(entityType: string, id: number, langcode: string, suffix = ''): string {
+  return apiUrl(`canvas-translate/api/items/${entityType}/${id}/${encodeURIComponent(langcode)}${suffix}`);
+}
+
+export async function fetchTranslation(entityType: string, id: number, langcode: string): Promise<TranslationDoc> {
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}`),
+    itemUrl(entityType, id, langcode),
     { credentials: 'same-origin' },
   );
   if (!res.ok) throw await readError(res);
@@ -104,6 +126,7 @@ export async function fetchTranslation(id: number, langcode: string): Promise<Tr
 }
 
 export async function saveDraft(
+  entityType: string,
   id: number,
   langcode: string,
   values: Record<string, string>,
@@ -111,7 +134,7 @@ export async function saveDraft(
 ): Promise<SaveResult> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}`),
+    itemUrl(entityType, id, langcode),
     {
       method: 'PATCH',
       credentials: 'same-origin',
@@ -124,10 +147,10 @@ export async function saveDraft(
 }
 
 /** Clears a translation's outdated flag without rewriting its values. */
-export async function markReviewed(id: number, langcode: string): Promise<{ status: Status }> {
+export async function markReviewed(entityType: string, id: number, langcode: string): Promise<{ status: Status }> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}/mark-reviewed`),
+    itemUrl(entityType, id, langcode, '/mark-reviewed'),
     {
       method: 'POST',
       credentials: 'same-origin',
@@ -139,10 +162,10 @@ export async function markReviewed(id: number, langcode: string): Promise<{ stat
 }
 
 /** Marks a pending draft approved (review pipeline step before publishing). */
-export async function approve(id: number, langcode: string): Promise<{ approved: boolean; status: Status }> {
+export async function approve(entityType: string, id: number, langcode: string): Promise<{ approved: boolean; status: Status }> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}/approve`),
+    itemUrl(entityType, id, langcode, '/approve'),
     { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrfToken } },
   );
   if (!res.ok) throw await readError(res);
@@ -150,20 +173,20 @@ export async function approve(id: number, langcode: string): Promise<{ approved:
 }
 
 /** Withdraws approval for a pending draft. */
-export async function unapprove(id: number, langcode: string): Promise<{ approved: boolean; status: Status }> {
+export async function unapprove(entityType: string, id: number, langcode: string): Promise<{ approved: boolean; status: Status }> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}/unapprove`),
+    itemUrl(entityType, id, langcode, '/unapprove'),
     { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrfToken } },
   );
   if (!res.ok) throw await readError(res);
   return (await res.json()) as { approved: boolean; status: Status };
 }
 
-export async function discardDraft(id: number, langcode: string): Promise<{ status: Status }> {
+export async function discardDraft(entityType: string, id: number, langcode: string): Promise<{ status: Status }> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}`),
+    itemUrl(entityType, id, langcode),
     {
       method: 'DELETE',
       credentials: 'same-origin',
@@ -179,10 +202,10 @@ export async function discardDraft(id: number, langcode: string): Promise<{ stat
  * translation as a new revision, leaving the source and other translations
  * untouched, and clears the draft.
  */
-export async function publish(id: number, langcode: string): Promise<{ status: Status }> {
+export async function publish(entityType: string, id: number, langcode: string): Promise<{ status: Status }> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}/publish`),
+    itemUrl(entityType, id, langcode, '/publish'),
     {
       method: 'POST',
       credentials: 'same-origin',
@@ -195,6 +218,7 @@ export async function publish(id: number, langcode: string): Promise<{ status: S
 
 /** One published item in a batch publish result. */
 export interface BatchPublishItem {
+  type: string;
   id: number;
   langcode: string;
   status: Status;
@@ -205,7 +229,7 @@ export interface BatchPublishItem {
  * Mirrors Canvas's "publish all": if any draft is invalid, none are published.
  */
 export async function publishBatch(
-  items: Array<{ id: number; langcode: string }>,
+  items: Array<{ type?: string; id: number; langcode: string }>,
 ): Promise<{ published: number; items: BatchPublishItem[] }> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(apiUrl('canvas-translate/api/publish-batch'), {
@@ -346,13 +370,14 @@ export async function publishConfigTranslation(
 // manual edit — never published directly. Available only when doc.aiAvailable.
 
 export async function aiTranslate(
+  entityType: string,
   id: number,
   langcode: string,
   items: AiTranslateItem[],
 ): Promise<Record<string, string>> {
   const csrfToken = await getCsrfToken();
   const res = await fetch(
-    apiUrl(`canvas-translate/api/items/canvas_page/${id}/${encodeURIComponent(langcode)}/ai-translate`),
+    itemUrl(entityType, id, langcode, '/ai-translate'),
     {
       method: 'POST',
       credentials: 'same-origin',

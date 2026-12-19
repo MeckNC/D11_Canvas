@@ -22,7 +22,10 @@ export interface TranslationState {
   percent: number;
 }
 
-/** Whether an item is a content entity (canvas_page) or a config entity. */
+/**
+ * Whether an item is a content entity (canvas_page, or any other entity with a
+ * component tree, e.g. a node using Canvas Override) or a config entity.
+ */
 export type Kind = 'content' | 'config';
 
 /** Config entity sub-type, present only when kind === 'config'. */
@@ -30,22 +33,40 @@ export type ConfigType = 'content_template' | 'page_region' | 'page_variant';
 
 export interface DashboardItem {
   kind: Kind;
-  /** 'canvas_page' for content; a ConfigType for config. */
+  /** The entity type (e.g. 'canvas_page', 'node') for content; a ConfigType for config. */
   type: string;
-  /** Numeric for content pages; string config ID (e.g. node.article.full) for config. */
+  /** Content only: the bundle label (e.g. "Article"), shown as the item's type. */
+  typeLabel?: string;
+  /** Numeric for content; string config ID (e.g. node.article.full) for config. */
   id: number | string;
   label: string;
   sourceLangcode: string;
   translations: Record<string, TranslationState>;
+  /**
+   * Whether the user can translate the item. Content is listed by view access;
+   * rows the user cannot update are shown without a way into the editor.
+   */
+  editable: boolean;
+}
+
+/** Per-language counts over every matching item, not just the loaded page. */
+export interface LanguageSummary {
+  /** Items with this language as a target (excludes items sourced in it). */
+  total: number;
+  upToDate: number;
+  outdated: number;
+  draft: number;
 }
 
 export interface DashboardResponse {
   languages: Language[];
+  /** Every matching item; `items` is one page of them when paged. */
   total: number;
   items: DashboardItem[];
+  summary?: Record<string, LanguageSummary>;
   /**
-   * True when page translation cannot work at all (translation not enabled
-   * for canvas_page, or no writable field is translatable). The endpoints
+   * True when translation cannot work at all (translation not enabled, or no
+   * writable field translatable, for every bundle with a component tree). The endpoints
    * refuse with 409 code `translation_not_enabled` and the app hides the
    * whole workspace behind setup instructions. Individually non-translatable
    * fields are normal site configuration: silently excluded, never reported.
@@ -81,7 +102,6 @@ export interface FieldGroup {
 }
 
 export interface TranslationDoc {
-  /** Present for config docs; absent for content docs. */
   kind?: Kind;
   type?: string;
   id: number | string;
@@ -99,6 +119,14 @@ export interface TranslationDoc {
   sourceHash?: string;
   /** Whether the optional AI translation submodule is enabled. */
   aiAvailable?: boolean;
+  /**
+   * Content other than pages only: whether the target translation is
+   * published, NULL when it does not exist yet. Publishing here never
+   * changes it; a new translation starts unpublished.
+   */
+  targetPublished?: boolean | null;
+  /** Content other than pages only: core's Translate tab for the entity. */
+  coreTranslateUrl?: string;
   groups: FieldGroup[];
 }
 

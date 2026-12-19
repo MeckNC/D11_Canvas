@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDebounce } from 'use-debounce';
 import {
@@ -14,12 +14,16 @@ import {
 } from '@radix-ui/themes';
 import { ArrowRightIcon, ChevronRightIcon, GlobeIcon, MagnifyingGlassIcon, Pencil1Icon } from '@radix-ui/react-icons';
 import { ApiError, fetchItems } from '../api.ts';
+import { PAGE_TYPE, contentPath } from '../drafts.ts';
 import type { DashboardResponse, Status, TranslationState } from '../types.ts';
 import type { DashboardItem } from '../types.ts';
 import { statusMeta } from '../theme.ts';
 import { targetLanguages as computeTargetLanguages } from '../columns.ts';
 import { PercentBar, StatusBadge } from './StatusBadge.tsx';
 import { Banner } from './Banner.tsx';
+
+/** Items per dashboard page. */
+const PAGE_SIZE = 50;
 
 const STATUS_FILTERS: Array<{ value: 'all' | Status; label: string }> = [
   { value: 'all', label: 'All statuses' },
@@ -34,14 +38,14 @@ function typeLabel(item: DashboardItem): string {
   if (item.kind === 'config') {
     return { content_template: 'Template', page_variant: 'Page template' }[item.type] ?? 'Region';
   }
-  return 'Page';
+  return item.type === PAGE_TYPE ? 'Page' : (item.typeLabel ?? 'Content');
 }
 
 /** The editor route for an item, branching on content vs config. */
 function editorPath(item: DashboardItem, langcode: string): string {
   return item.kind === 'config'
     ? `/config/${item.type}/${encodeURIComponent(String(item.id))}/${langcode}`
-    : `/page/${item.id}/${langcode}`;
+    : `${contentPath(item.type, item.id)}/${langcode}`;
 }
 
 export default function Dashboard() {
@@ -55,6 +59,8 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [offset, setOffset] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
 
   // langcode only narrows the server result set when a status filter is active
   // (see ApiTranslateController::matchesStatusFilter). With no status filter the
@@ -63,6 +69,11 @@ export default function Dashboard() {
   // view client-side: instant, no refetch, no loading flicker.
   const serverLangcode = status === 'all' || langcode === 'all' ? undefined : langcode;
 
+  // A new filter starts from the first page.
+  useEffect(() => {
+    setOffset(0);
+  }, [debouncedSearch, serverLangcode, status]);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -70,6 +81,8 @@ export default function Dashboard() {
       search: debouncedSearch,
       langcode: serverLangcode,
       status: status === 'all' ? undefined : status,
+      limit: PAGE_SIZE,
+      offset,
     })
       .then((res) => {
         if (!cancelled) {
@@ -86,46 +99,37 @@ export default function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, serverLangcode, status]);
+  }, [debouncedSearch, serverLangcode, status, offset]);
+
+  // A new page (or filter result) starts at its first row, not where the
+  // previous page was scrolled to. On arrival, so old rows don't jump first.
+  useEffect(() => {
+    listRef.current?.scrollTo(0, 0);
+  }, [data]);
 
   const targetLanguages = useMemo(
     () => computeTargetLanguages(data?.languages, data?.items),
     [data?.languages, data?.items],
   );
 
-  // Per-language completion for the rail. Averages each item's percent; reflects
-  // the current search/status filter, which is what the visible list shows.
-  // ponytail: rough aggregate, fine for an at-a-glance rail.
+  // Per-language progress for the rail: the share of items up to date in that
+  // language. From the server's summary, so it covers every match of the
+  // current search/status filter, not just the loaded page.
+  const summary = data?.summary ?? {};
   const langStats = useMemo(() => {
-    const items = data?.items ?? [];
     const out: Record<string, { percent: number; total: number }> = {};
     for (const l of targetLanguages) {
-      const sum = items.reduce((n, it) => n + (it.translations[l.id]?.percent ?? 0), 0);
-      out[l.id] = { percent: items.length ? Math.round(sum / items.length) : 0, total: items.length };
+      const s = summary[l.id];
+      out[l.id] = { percent: s?.total ? Math.round((s.upToDate / s.total) * 100) : 0, total: s?.total ?? 0 };
     }
     return out;
-  }, [data?.items, targetLanguages]);
+  }, [summary, targetLanguages]);
 
-  // Pending drafts across all pages/languages — the Review & publish queue.
-  // Both content and config items can have draft cells.
-  const draftCount = useMemo(
-    () =>
-      (data?.items ?? []).reduce(
-        (n, item) => n + Object.values(item.translations).filter((s) => s.status === 'draft').length,
-        0,
-      ),
-    [data?.items],
-  );
-
-  // Outdated cells across the visible set — the "needs review" triage count.
-  const outdatedCount = useMemo(
-    () =>
-      (data?.items ?? []).reduce(
-        (n, item) => n + Object.values(item.translations).filter((s) => s.status === 'outdated').length,
-        0,
-      ),
-    [data?.items],
-  );
+  const sumOf = (key: 'draft' | 'outdated') => Object.values(summary).reduce((n, s) => n + s[key], 0);
+  // Pending drafts across all items/languages — the Review & publish queue.
+  const draftCount = sumOf('draft');
+  // Outdated cells across the matching set — the "needs review" triage count.
+  const outdatedCount = sumOf('outdated');
 
   const focused = langcode !== 'all';
   const focusedLang = targetLanguages.find((l) => l.id === langcode);
@@ -206,7 +210,7 @@ export default function Dashboard() {
           onChange={setLangcode}
         />
 
-        <Box flexGrow="1" overflow="auto">
+        <Box ref={listRef} flexGrow="1" overflow="auto">
           {error && <Box p="4"><Banner tone="error">{error}</Banner></Box>}
           {loading && !data && <SkeletonTable />}
 
@@ -236,6 +240,20 @@ export default function Dashboard() {
           )}
         </Box>
       </Flex>
+
+      {data && data.total > PAGE_SIZE && (
+        <Flex align="center" justify="end" gap="3" px="4" py="2" style={{ borderTop: '1px solid var(--gray-5)' }}>
+          <Text size="1" color="gray">
+            {offset + 1}–{Math.min(offset + PAGE_SIZE, data.total)} of {data.total}
+          </Text>
+          <Button size="1" variant="soft" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
+            Previous
+          </Button>
+          <Button size="1" variant="soft" disabled={offset + PAGE_SIZE >= data.total || loading} onClick={() => setOffset(offset + PAGE_SIZE)}>
+            Next
+          </Button>
+        </Flex>
+      )}
 
       <Legend />
     </Flex>
@@ -362,6 +380,18 @@ function OverviewGrid({
                   </Table.Cell>
                 );
               }
+              // Listed because the user can view it, but not translatable by
+              // them: the status without the edit affordance.
+              if (!item.editable) {
+                return (
+                  <Table.Cell key={l.id}>
+                    <Flex direction="column" gap="1" align="start" p="1" title={`You do not have permission to translate “${item.label}”`}>
+                      <StatusBadge status={st} draft={state?.hasDraft} changedStrings={state?.changedStrings} />
+                      <Box width="100%"><PercentBar percent={state?.percent ?? 0} color={statusMeta[st].color} /></Box>
+                    </Flex>
+                  </Table.Cell>
+                );
+              }
               return (
                 <Table.Cell key={l.id}>
                   <Flex
@@ -443,12 +473,14 @@ function FocusedList({
             const state = item.translations[langcode];
             const st = state?.status ?? 'not_translated';
             const isSource = st === 'source';
+            const openable = !isSource && item.editable;
             return (
               <Table.Row
                 key={`${item.kind}:${item.type}:${item.id}`}
                 align="center"
-                className={isSource ? undefined : 'ct-row'}
-                onClick={isSource ? undefined : () => onOpen(item)}
+                className={openable ? 'ct-row' : undefined}
+                onClick={openable ? () => onOpen(item) : undefined}
+                title={!isSource && !item.editable ? `You do not have permission to translate “${item.label}”` : undefined}
               >
                 <Table.RowHeaderCell>
                   <Flex align="center" gap="2">
@@ -466,7 +498,7 @@ function FocusedList({
                 </Table.Cell>
                 <Table.Cell width="120px">
                   {/* The row is the affordance; verb + chevron surface on hover. */}
-                  {!isSource && <Flex justify="end" align="center" gap="1">
+                  {openable && <Flex justify="end" align="center" gap="1">
                     <Text size="1" weight="medium" className="ct-go-label" style={{ color: 'var(--accent-11)' }}>
                       {st === 'not_translated' ? 'Translate' : 'Edit'}
                     </Text>
