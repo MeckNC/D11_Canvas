@@ -1,0 +1,29 @@
+uuid: 65971214-0d25-4dfa-ac80-61193b1eae92
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_historic_property_type
+    - node.type.meck_historic_property
+    - taxonomy.vocabulary.meck_historic_property_type
+id: node.meck_historic_property.field_historic_property_type
+field_name: field_historic_property_type
+entity_type: node
+bundle: meck_historic_property
+label: 'Property type'
+description: 'What the property is, for example House, Church or Cemetery.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_historic_property_type: meck_historic_property_type
+    sort:
+      field: name
+      direction: asc
+    auto_create: true
+    auto_create_bundle: ''
+field_type: entity_reference

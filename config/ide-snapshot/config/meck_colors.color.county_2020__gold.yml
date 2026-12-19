@@ -1,0 +1,20 @@
+uuid: a616499d-00e5-47a2-9791-3014d4dfdc74
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: wBOyoTbdcNJ7OmFkl_6Ei2fALxrEVmhRV2bEOMuvcb8
+id: county_2020__gold
+label: Gold
+group: county_2020
+color_key: gold
+hex: '#C1962E'
+weight: 5
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone 1245 C'

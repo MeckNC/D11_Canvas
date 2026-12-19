@@ -1,0 +1,36 @@
+uuid: c1ed859a-7c7a-40de-993c-97f93baab0c9
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: S_2F0ZBMKk0zTzW00AmuXDq3Y7CTi8sZNhXmu73iz8g
+id: table_header
+label: 'Table header'
+element: table_header
+font: roboto
+font_weight: 700
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.3'
+line_height_mobile: '1.3'
+color: '#211746'
+color_token: county_2020/purple
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: 0.63rem
+focus_outline: ''
+background: ''
+text_align: start
+weight: 270
+hidden: false
+note: 'meck theme table thead tr th: weight 700, line-height 1.3, color #211746, padding 0.63rem. Size 1.12rem from .usa-table (Lato 1.12rem / 1.5).'

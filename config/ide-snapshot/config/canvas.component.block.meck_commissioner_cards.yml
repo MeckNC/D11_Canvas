@@ -1,0 +1,34 @@
+uuid: 192bf1b5-ab0b-4b7c-a7a0-40b5f282735f
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_commissioner_cards
+active_version: e7cac7f51a7a3ca7
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_commissioner_cards
+        label: 'Commissioner cards'
+        label_display: '0'
+        provider: meck_commissioner_cards
+        title_intro:
+          heading: ''
+          heading_level: '2'
+          intro: ''
+        data:
+          columns: '3'
+          style: full
+          heading_level: '3'
+          heading_display: ''
+          button_text: 'View Biography'
+          chair_featured: false
+          cards: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Commissioner cards'
+id: block.meck_commissioner_cards
+provider: meck_commissioner_cards
+source: block
+source_local_id: meck_commissioner_cards

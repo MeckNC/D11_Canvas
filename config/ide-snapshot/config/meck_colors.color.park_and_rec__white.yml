@@ -1,0 +1,32 @@
+uuid: 79a1b63f-f2ed-4389-bdbf-d3a90ccd9c4e
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: 5MYKB2CREbtC7TQ7ikZS0UVzq9Zi4LoaH133f52ANBE
+id: park_and_rec__white
+label: White
+group: park_and_rec
+color_key: white
+hex: '#FFFFFF'
+weight: 12
+hidden: false
+shades:
+  dark:
+    - '#E6E6E6'
+    - '#CCCCCC'
+    - '#B3B3B3'
+    - '#999999'
+    - '#808080'
+    - '#666666'
+  light:
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+shade_source: generated
+note: 'Park Explorer: Grayscale/White'

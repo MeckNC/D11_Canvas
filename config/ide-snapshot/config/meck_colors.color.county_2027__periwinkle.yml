@@ -1,0 +1,32 @@
+uuid: 6c78d20e-a58b-406b-9bed-49ae64f25dfb
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: LR56iXP3b9K5iYzF_fZkGkM6AzpfBLhuLvJluF1EOXg
+id: county_2027__periwinkle
+label: Periwinkle
+group: county_2027
+color_key: periwinkle
+hex: '#C0CFE9'
+weight: 7
+hidden: false
+shades:
+  dark:
+    - '#ADBAD2'
+    - '#9AA6BA'
+    - '#8691A3'
+    - '#737C8C'
+    - '#606875'
+    - '#4D535D'
+  light:
+    - '#C6D4EB'
+    - '#CDD9ED'
+    - '#D3DDF0'
+    - '#D9E2F2'
+    - '#DFE7F4'
+    - '#E6ECF6'
+shade_source: figma
+note: 'Figma Secondary'

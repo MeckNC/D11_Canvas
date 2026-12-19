@@ -1,0 +1,32 @@
+uuid: 7a8d3270-9115-4d7e-9143-3cafc4a2d3eb
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: qqHz8UGWJgqBsrI8wNXkYPuL0EbtrwVLi8scwAGjTsg
+id: county_2027__gold
+label: Gold
+group: county_2027
+color_key: gold
+hex: '#B69542'
+weight: 6
+hidden: false
+shades:
+  dark:
+    - '#A4863B'
+    - '#927735'
+    - '#80682D'
+    - '#6D5928'
+    - '#5B4B22'
+    - '#493C1A'
+  light:
+    - '#BEA055'
+    - '#C5AA68'
+    - '#CCB57B'
+    - '#D3BF8E'
+    - '#DBCAA0'
+    - '#E2D5B3'
+shade_source: figma
+note: 'Figma Primary'

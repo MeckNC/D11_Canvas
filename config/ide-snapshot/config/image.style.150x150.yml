@@ -1,0 +1,17 @@
+uuid: f941c0b3-3120-4a94-8013-184f4a3fcb45
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 150x150
+label: 'Side by side cta (150x150)'
+effects:
+  fb8c52d6-13e0-442f-84b0-02495b9df3ea:
+    uuid: fb8c52d6-13e0-442f-84b0-02495b9df3ea
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 150
+      height: 150
+      crop_type: focal_point

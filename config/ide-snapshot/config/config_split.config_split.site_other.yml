@@ -1,0 +1,16 @@
+uuid: c951ac80-7cbb-4937-85e7-8f0beef74956
+langcode: en
+status: false
+dependencies: {  }
+id: site_other
+label: 'Site: Other'
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/sites/other
+module: {  }
+theme: {  }
+complete_list: {  }
+partial_list: {  }

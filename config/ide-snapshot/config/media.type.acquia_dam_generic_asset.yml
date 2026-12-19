@@ -1,0 +1,41 @@
+uuid: 68ef63e2-65aa-4806-828a-e472108b18e1
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+    - crop
+    - scheduler
+third_party_settings:
+  crop:
+    image_field: _none
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: false
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: false
+    unpublish_required: false
+    unpublish_revision: false
+_core:
+  default_config_hash: 1lrj-GLXZz9ulbSrITGwSSoBAFtDF94_e7uhoEAhgEg
+id: acquia_dam_generic_asset
+label: 'Acquia DAM: Generic'
+description: 'Media assets in the remote DAM service without any known type declared.'
+source: 'acquia_dam_asset:generic'
+queue_thumbnail_downloads: false
+new_revision: false
+source_configuration:
+  source_field: acquia_dam_asset_id
+  download_assets: false
+  preserve_filename_case: false
+  uri_scheme: public
+  file_extensions: ''
+field_map:
+  filename: name
+  title: name

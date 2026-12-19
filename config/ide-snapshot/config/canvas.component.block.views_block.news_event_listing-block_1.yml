@@ -1,0 +1,26 @@
+uuid: 69e735b1-9556-4b7c-a776-079ec7077162
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.news_event_listing
+  module:
+    - views
+active_version: 0ed09cff20ee1084
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:news_event_listing-block_1'
+        label: 'News event listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'News event listing'
+id: block.views_block.news_event_listing-block_1
+provider: views
+source: block
+source_local_id: 'views_block:news_event_listing-block_1'

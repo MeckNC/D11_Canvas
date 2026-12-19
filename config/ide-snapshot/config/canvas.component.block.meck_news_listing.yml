@@ -1,0 +1,71 @@
+uuid: a34a7277-cf19-45d7-b76c-eae8088ea316
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_news_listing
+active_version: 564dedf5f6abbcbd
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_news_listing
+        label: 'News listing'
+        label_display: '0'
+        provider: meck_news_listing
+        display_title: true
+        title: ''
+        title_tag: '2'
+        title_tag_style: '2'
+        layout: block_2
+        news_categories: {  }
+        facilities: {  }
+        departments: {  }
+        display_images: false
+        show_link: true
+        link_title: ''
+        link_url: ''
+        teaser_title_tag: '4'
+        teaser_title_tag_style: '4'
+        columns: 3
+        card_style: county_2027/white
+        show_search: false
+        per_page: 0
+        show_count: false
+        card_layout: grid
+    fallback_metadata:
+      slot_definitions: null
+  daeeaeb7cb094967:
+    settings:
+      default_settings:
+        id: meck_news_listing
+        label: 'Meck News Listing'
+        label_display: '0'
+        provider: meck_news_listing
+        display_title: true
+        title: ''
+        title_tag: '2'
+        title_tag_style: '2'
+        layout: block_2
+        news_categories: {  }
+        facilities: {  }
+        departments: {  }
+        display_images: false
+        show_link: true
+        link_title: ''
+        link_url: ''
+        teaser_title_tag: '4'
+        teaser_title_tag_style: '4'
+        columns: 3
+        card_style: county_2027/white
+        show_search: false
+        per_page: 0
+        show_count: false
+        card_layout: grid
+    fallback_metadata:
+      slot_definitions: null
+label: 'News listing'
+id: block.meck_news_listing
+provider: meck_news_listing
+source: block
+source_local_id: meck_news_listing

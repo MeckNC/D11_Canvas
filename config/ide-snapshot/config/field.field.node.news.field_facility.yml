@@ -1,0 +1,29 @@
+uuid: 8759019b-1456-4076-93ca-7f03188cb5a8
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility
+    - node.type.facility
+    - node.type.news
+id: node.news.field_facility
+field_name: field_facility
+entity_type: node
+bundle: news
+label: Facility
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      facility: facility
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

@@ -1,0 +1,17 @@
+uuid: 7d63c59d-1355-4cce-b5ba-e539b34bb2e3
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 444x296
+label: 'Image CTA (888x592)'
+effects:
+  3ea88451-00fa-4995-87fb-ab49a2cd4c10:
+    uuid: 3ea88451-00fa-4995-87fb-ab49a2cd4c10
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 888
+      height: 592
+      crop_type: focal_point

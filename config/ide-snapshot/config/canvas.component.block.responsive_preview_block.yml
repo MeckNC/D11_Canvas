@@ -1,0 +1,22 @@
+uuid: 7d83db7d-492d-409e-8495-9972011dd9fb
+langcode: en
+status: false
+dependencies:
+  module:
+    - responsive_preview
+active_version: 35806bd7f4689d39
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: responsive_preview_block
+        label: 'Responsive preview controls'
+        label_display: '0'
+        provider: responsive_preview
+    fallback_metadata:
+      slot_definitions: null
+label: 'Responsive preview controls'
+id: block.responsive_preview_block
+provider: responsive_preview
+source: block
+source_local_id: responsive_preview_block

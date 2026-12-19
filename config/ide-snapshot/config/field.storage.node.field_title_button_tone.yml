@@ -1,0 +1,22 @@
+uuid: 71c5f26d-4ec0-47bb-8848-aed1a9210f42
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_page_title_color
+    - node
+    - options
+id: node.field_title_button_tone
+field_name: field_title_button_tone
+entity_type: node
+type: list_string
+settings:
+  allowed_values: {  }
+  allowed_values_function: meck_page_title_color_button_tones
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

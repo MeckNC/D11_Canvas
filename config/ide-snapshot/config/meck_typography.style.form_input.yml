@@ -1,0 +1,36 @@
+uuid: 6192d003-aa4d-4c19-92ce-e16f3a9d7216
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: 9UuEpgkooBX-bdNTATut8k5oUBwV9XtX3-PdRCp9kKQ
+id: form_input
+label: 'Form input'
+element: form_input
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#5D594D'
+color_token: county_2020/dark_grey
+spacing_before: '0'
+spacing_after: '0'
+max_width: 20rem
+list_indent: ''
+list_marker: ''
+border: '1px solid #5D594D'
+padding: 0.5rem
+focus_outline: ''
+background: ''
+text_align: start
+weight: 310
+hidden: false
+note: 'meck theme .usa-input and related: Merriweather 1.1rem / 1.4, padding 0.5rem, max-width 20rem. Line height 1.4 will warn. Text and border use MeckNC Colors County 2020 Dark Grey #5D594D (7.00:1 on white, 1.0.10; the theme color #565c65 is not a palette color).'

@@ -1,0 +1,22 @@
+uuid: e130447d-2696-43a7-9d8c-7a51700f910a
+langcode: en
+status: true
+dependencies:
+  module:
+    - datetime
+    - taxonomy
+_core:
+  default_config_hash: 3v8caDsFj-BInR9TyusIsBjMi55_pIyA7boPVAtBbLE
+id: taxonomy_term.field_pr_end_date
+field_name: field_pr_end_date
+entity_type: taxonomy_term
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

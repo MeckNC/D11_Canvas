@@ -1,0 +1,17 @@
+uuid: f25cba7b-9e6b-42a3-a7bb-fe38bc8deb12
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: image_text_section
+label: 'Image text section (568x414)'
+effects:
+  7a3fd444-7fba-44a3-96ba-2869456ab4e0:
+    uuid: 7a3fd444-7fba-44a3-96ba-2869456ab4e0
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 568
+      height: 414
+      crop_type: focal_point

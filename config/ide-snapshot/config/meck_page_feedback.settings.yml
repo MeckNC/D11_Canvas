@@ -1,0 +1,34 @@
+_core:
+  default_config_hash: xJz_i3Hfi-SW_EXPejHVtwCTslz4limF1_uFS-55lpw
+auto_enabled: true
+node_types:
+  - event
+  - facility
+  - global
+  - news
+  - page
+  - service
+  - meck_page
+  - meck_service
+  - meck_news
+  - meck_facility
+  - meck_global
+  - meck_event
+exclude_paths: |-
+  /user/*
+  /search*
+  /admin/*
+question: 'Was this page helpful?'
+heading_level: '2'
+heading_display: ''
+heading_highlight: ''
+heading_center: false
+button_color: ''
+text_size: small
+contact_url: 'https://www.mecknc.gov/CharMeck311'
+threshold: 60
+min_responses: 5
+flood_limit: 20
+purge_days: 0
+digest_enabled: false
+digest_email: ''

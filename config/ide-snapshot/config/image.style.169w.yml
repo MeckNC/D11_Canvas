@@ -1,0 +1,15 @@
+uuid: f3649eab-4bae-4a42-827f-bf410d359245
+langcode: en
+status: true
+dependencies: {  }
+name: 169w
+label: 'Service result card (169w)'
+effects:
+  8bec645f-1cef-40ba-896c-714853c4d1d2:
+    uuid: 8bec645f-1cef-40ba-896c-714853c4d1d2
+    id: image_scale
+    weight: 1
+    data:
+      width: 169
+      height: null
+      upscale: false

@@ -1,0 +1,22 @@
+uuid: 6ff5d2f7-aafc-4d02-85aa-9c17b2f899e4
+langcode: en
+status: false
+dependencies:
+  module:
+    - social_media_links
+active_version: e8e157c78dc431b9
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: social_media_links_block
+        label: 'Social Media Links'
+        label_display: '0'
+        provider: social_media_links
+    fallback_metadata:
+      slot_definitions: null
+label: 'Social Media Links'
+id: block.social_media_links_block
+provider: social_media_links
+source: block
+source_local_id: social_media_links_block

@@ -1,0 +1,32 @@
+uuid: bca8b7a7-ed7e-4249-9016-7165cbfdcf9d
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: ZIcGaPYVX9VwmltWnB4_9haiIHvBbI02d5HNbF91JbU
+id: county_2027__county_blue
+label: 'County Blue'
+group: county_2027
+color_key: county_blue
+hex: '#283E79'
+weight: 10
+hidden: false
+shades:
+  dark:
+    - '#24386D'
+    - '#203261'
+    - '#1C2B55'
+    - '#182549'
+    - '#141F3D'
+    - '#101930'
+  light:
+    - '#3E5186'
+    - '#536594'
+    - '#6978A1'
+    - '#7E8BAF'
+    - '#939EBC'
+    - '#A9B2C9'
+shade_source: figma
+note: 'Figma Secondary. Park Explorer: Colors/Secondary/County Blue (/50 = base, /600 = light-6)'

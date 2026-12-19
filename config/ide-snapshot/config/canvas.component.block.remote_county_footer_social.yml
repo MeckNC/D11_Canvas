@@ -1,0 +1,22 @@
+uuid: 56dc3d89-770b-492f-980a-cf6148cb58ca
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_regions
+active_version: adc44b85c4f4dc15
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: remote_county_footer_social
+        label: 'County: Footer social links'
+        label_display: '0'
+        provider: meck_regions
+    fallback_metadata:
+      slot_definitions: null
+label: 'County: Footer social links'
+id: block.remote_county_footer_social
+provider: meck_regions
+source: block
+source_local_id: remote_county_footer_social

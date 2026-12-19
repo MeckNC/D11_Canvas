@@ -1,0 +1,171 @@
+uuid: 21ca0ed2-b718-5750-a45b-c979d46db884
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_service.canvas_slot_content
+    - field.field.node.meck_service.field_age_group
+    - field.field.node.meck_service.field_department
+    - field.field.node.meck_service.field_exclude_from_search
+    - field.field.node.meck_service.field_image
+    - field.field.node.meck_service.field_meck_locations
+    - field.field.node.meck_service.field_metatag
+    - field.field.node.meck_service.field_page_title_color
+    - field.field.node.meck_service.field_program_type
+    - field.field.node.meck_service.field_service_facility
+    - field.field.node.meck_service.field_service_type
+    - field.field.node.meck_service.field_summary
+    - field.field.node.meck_service.field_title_button_tone
+    - field.field.node.meck_service.field_title_buttons
+    - field.field.node.meck_service.field_user_type
+    - node.type.meck_service
+  module:
+    - layout_builder
+    - layout_builder_restrictions
+    - meck_service_locations
+    - metatag
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: false
+    allow_custom: false
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Lists (Views)':
+          - 'views_block:event_listing-block_2'
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - 'Content fields'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      allowlisted_blocks: null
+      denylisted_blocks: null
+_core:
+  default_config_hash: 16hh2KfUKyN-A3sfJqWzRmW6KJPylhlic4fkXRd6Q14
+id: node.meck_service.default
+targetEntityType: node
+bundle: meck_service
+mode: default
+content:
+  field_age_group:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_department:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_meck_locations:
+    type: meck_service_location_list
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 20
+    region: content
+  field_metatag:
+    type: metatag_empty_formatter
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 8
+    region: content
+  field_program_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  field_service_facility:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 9
+    region: column_one
+  field_service_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 10
+    region: column_one
+  field_summary:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_user_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 7
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  canvas_slot_content: true
+  content_moderation_control: true
+  field_exclude_from_search: true
+  field_page_title_color: true
+  field_title_button_tone: true
+  field_title_buttons: true
+  langcode: true
+  search_api_excerpt: true

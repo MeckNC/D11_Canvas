@@ -1,0 +1,32 @@
+uuid: bb0bbfc3-0c5c-4ff1-8cae-02ca2d5fd922
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: wOITc41yGPMl7UJMBsa4PFSkw8MkXhNteNS3517GMDQ
+id: county_2027__lime_green
+label: 'Lime Green'
+group: county_2027
+color_key: lime_green
+hex: '#B5CF55'
+weight: 5
+hidden: false
+shades:
+  dark:
+    - '#A3BB4D'
+    - '#91A645'
+    - '#7F913B'
+    - '#6D7C33'
+    - '#5B682B'
+    - '#485322'
+  light:
+    - '#BCD466'
+    - '#C4D976'
+    - '#CBDD88'
+    - '#D3E299'
+    - '#DAE7AB'
+    - '#E1ECBB'
+shade_source: figma
+note: 'Figma Primary'

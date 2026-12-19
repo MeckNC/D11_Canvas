@@ -1,0 +1,21 @@
+uuid: 093ce972-b0ce-4f62-8a01-b99a8aba6bd5
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.marker.page_content
+    - canvas.component.sdc.meck_canvas.news_header
+    - canvas.component.sdc.meck_canvas.news_story
+    - canvas.component.sdc.meck_canvas.page_content
+    - canvas.component.sdc.meck_canvas.page_part
+    - canvas.component.sdc.meck_canvas.page_title
+name: 'Page parts (set by the template)'
+configEntityTypeId: component
+weight: 6
+items:
+  - marker.page_content
+  - sdc.meck_canvas.news_header
+  - sdc.meck_canvas.news_story
+  - sdc.meck_canvas.page_content
+  - sdc.meck_canvas.page_part
+  - sdc.meck_canvas.page_title

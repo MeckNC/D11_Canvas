@@ -1,0 +1,31 @@
+uuid: 63f88cd2-ce00-5de4-852f-82a04c7a644b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility
+    - node.type.facility
+    - node.type.meck_news
+_core:
+  default_config_hash: 9JGTjwJwf_aJHaWq-snb5s_x3jqn5yMONm47_U8SSVA
+id: node.meck_news.field_facility
+field_name: field_facility
+entity_type: node
+bundle: meck_news
+label: Facility
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      facility: facility
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

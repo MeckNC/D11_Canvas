@@ -1,0 +1,20 @@
+uuid: 7154763e-9e8e-4aba-bd93-d50d6d166247
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_youtube_gallery
+_core:
+  default_config_hash: SW9kGyWy2imjhgDINL-dJBQQkRc5nVxICPA1_afD67E
+name: ryg_poster_640
+label: 'YouTube gallery poster 16:9 640'
+effects:
+  65275946-3351-5004-a2a2-693f7c8891ef:
+    uuid: 65275946-3351-5004-a2a2-693f7c8891ef
+    id: image_scale_and_crop
+    weight: 1
+    data:
+      width: 640
+      height: 360
+      anchor: center-center

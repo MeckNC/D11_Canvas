@@ -1,0 +1,58 @@
+uuid: b1892711-cb8b-47ba-be7e-d19bf772cb94
+langcode: en
+status: true
+dependencies:
+  module:
+    - fee_schedule
+active_version: 1fc668cb96c30c40
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: fee_schedule
+        label: 'Fee schedule'
+        label_display: '0'
+        provider: fee_schedule
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          effective: ''
+          reviewed: ''
+          reviewed_by: ''
+          effective_text: ''
+          source: block
+          data_file: ''
+          service_heading: ''
+          fee_heading: ''
+          print_org: ''
+          print_count: true
+          show_filter: true
+          filter_label: 'Filter fees'
+          filter_hint: 'Filters this table only. Try “permit” or “copy”.'
+          show_category: true
+          sortable: true
+          show_print: true
+          none_text: 'No fees match. Check the spelling or choose “All categories.”'
+          note: 'Fees may change. The adopted fee schedule is the official source.'
+          doc_text: 'Adopted fee schedule (PDF)'
+          doc_url: ''
+          contact_text: 'Contact the office about a fee'
+          contact_url: ''
+          button_color: ''
+          background: ''
+          bulk: ''
+          bulk_headings: true
+          bulk_mode: add
+          fees: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Fee schedule'
+id: block.fee_schedule
+provider: fee_schedule
+source: block
+source_local_id: fee_schedule

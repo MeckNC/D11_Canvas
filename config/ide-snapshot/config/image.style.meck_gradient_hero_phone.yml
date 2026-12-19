@@ -1,0 +1,20 @@
+uuid: e5e92bc7-bf75-4426-9ba8-da69b9ddbbab
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meck_gradient_hero
+_core:
+  default_config_hash: RQQgad90ermvSgeorUrME-1Cf5_y58tVftHw6HxNudk
+name: meck_gradient_hero_phone
+label: 'Gradient Hero, phone (960 wide)'
+effects:
+  8c1f4b27-3e5d-4a6b-b0c9-7d2e6f1a9b02:
+    uuid: 8c1f4b27-3e5d-4a6b-b0c9-7d2e6f1a9b02
+    id: image_scale
+    weight: 1
+    data:
+      width: 960
+      height: null
+      upscale: false

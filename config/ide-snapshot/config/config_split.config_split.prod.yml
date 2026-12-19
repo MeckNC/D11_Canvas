@@ -1,0 +1,25 @@
+uuid: 2ff58251-9992-4306-bdd4-5f068325c451
+langcode: en
+status: false
+dependencies: {  }
+id: prod
+label: Prod
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/envs/prod
+module:
+  acquia_connector: 0
+  dynamic_page_cache: 0
+theme: {  }
+complete_list:
+  - robotstxt.settings
+  - search_api.server.searchstax_studio_prod_server
+partial_list:
+  - search_api.server.searchstax_studio_dev_server
+  - search_api.index.content
+  - advagg.settings
+  - system.performance
+  - reroute_email.settings

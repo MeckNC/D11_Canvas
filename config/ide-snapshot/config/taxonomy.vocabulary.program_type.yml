@@ -1,0 +1,9 @@
+uuid: ba9b439f-3541-4503-8a6a-ad839b6ff4a0
+langcode: en
+status: true
+dependencies: {  }
+name: 'Program Type'
+vid: program_type
+description: 'Used to filter the services listing block'
+weight: 0
+new_revision: false

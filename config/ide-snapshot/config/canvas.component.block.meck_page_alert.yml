@@ -1,0 +1,45 @@
+uuid: 1ce605c7-afe5-4b79-a171-2ac65f540fca
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_page_alert
+active_version: e0043c40f19ffb83
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_page_alert
+        label: 'Page alert'
+        label_display: '0'
+        provider: meck_page_alert
+        type: info
+        heading: ''
+        heading_level: h3
+        heading_display: ''
+        text:
+          value: ''
+          format: simple
+    fallback_metadata:
+      slot_definitions: null
+  7c546f53b6ca3187:
+    settings:
+      default_settings:
+        id: meck_page_alert
+        label: 'Meck page alert'
+        label_display: '0'
+        provider: meck_page_alert
+        type: info
+        heading: ''
+        heading_level: h3
+        heading_display: ''
+        text:
+          value: ''
+          format: simple
+    fallback_metadata:
+      slot_definitions: null
+label: 'Page alert'
+id: block.meck_page_alert
+provider: meck_page_alert
+source: block
+source_local_id: meck_page_alert

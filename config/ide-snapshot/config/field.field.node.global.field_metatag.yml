@@ -1,0 +1,21 @@
+uuid: 87581e89-8eb4-4b0f-8592-7b08967a19d6
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_metatag
+    - node.type.global
+  module:
+    - metatag
+id: node.global.field_metatag
+field_name: field_metatag
+entity_type: node
+bundle: global
+label: Metatag
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: metatag

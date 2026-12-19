@@ -1,0 +1,31 @@
+uuid: ee6fe45c-ade7-4fcb-b790-d182b40600be
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_park_region
+    - node.type.meck_park
+    - taxonomy.vocabulary.meck_park_region
+_core:
+  default_config_hash: 3oi6kkgJf93hZdwWjiyIQoKmflwq4vfgXDz_xF3ILi8
+id: node.meck_park.field_park_region
+field_name: field_park_region
+entity_type: node
+bundle: meck_park
+label: Region
+description: 'Part of the county (the Region filter on Park Search).'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_park_region: meck_park_region
+    sort:
+      field: weight
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

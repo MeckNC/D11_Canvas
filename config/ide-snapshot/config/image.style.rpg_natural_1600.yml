@@ -1,0 +1,20 @@
+uuid: 24d58d33-14b3-43b7-82a8-998d8cda5493
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+_core:
+  default_config_hash: 4U64qZepVzVMhtvx1VJBtFYz0bU1PQGiEfUbSKS0CWo
+name: rpg_natural_1600
+label: 'Photo gallery: natural 1600 wide (lightbox)'
+effects:
+  b8c42ee8-9ed7-51da-8579-664dd1a8256e:
+    uuid: b8c42ee8-9ed7-51da-8579-664dd1a8256e
+    id: image_scale
+    weight: 1
+    data:
+      width: 1600
+      height: 1600
+      upscale: false

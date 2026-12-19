@@ -1,0 +1,20 @@
+uuid: 67d107d8-0692-4325-95fe-821a14ad8b1b
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: OHEsAAZibImsmm4uvqhVEyuFAwmSPxozfccvdTSe01E
+id: county_2020__cool_grey
+label: 'Cool Grey'
+group: county_2020
+color_key: cool_grey
+hex: '#A1A1A4'
+weight: 4
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone Cool Grey 8 C'

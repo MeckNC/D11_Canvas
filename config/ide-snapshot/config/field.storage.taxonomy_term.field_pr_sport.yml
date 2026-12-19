@@ -1,0 +1,19 @@
+uuid: 53ab5d40-a1b0-45a4-ad5b-aa4986760fa4
+langcode: en
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: taxonomy_term.field_pr_sport
+field_name: field_pr_sport
+entity_type: taxonomy_term
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: -1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

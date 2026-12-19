@@ -1,0 +1,30 @@
+uuid: 430223a4-bcf3-423c-ad79-f2159714f860
+langcode: en
+status: true
+dependencies:
+  config:
+    - image.style.1024x500
+    - image.style.1408x500
+    - image.style.376x500
+  theme:
+    - meck_uswds
+id: hero_with_textbox
+label: 'Hero with textbox'
+image_style_mappings:
+  -
+    image_mapping_type: image_style
+    image_mapping: 1408x500
+    breakpoint_id: meck_uswds.desktop
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 1024x500
+    breakpoint_id: meck_uswds.mobile-sm
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 376x500
+    breakpoint_id: meck_uswds.mobile
+    multiplier: 1x
+breakpoint_group: meck_uswds
+fallback_image_style: 376x500

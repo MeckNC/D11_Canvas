@@ -1,0 +1,19 @@
+uuid: c0df9330-c509-4a04-ba0b-0b09522769be
+langcode: en
+status: true
+dependencies:
+  module:
+    - link
+    - node
+id: node.field_news_buttons
+field_name: field_news_buttons
+entity_type: node
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 3
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

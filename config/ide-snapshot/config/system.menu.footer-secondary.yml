@@ -1,0 +1,8 @@
+uuid: 1311da8f-fc84-4c76-b7e1-3afd9809ce6d
+langcode: en
+status: true
+dependencies: {  }
+id: footer-secondary
+label: 'Footer secondary'
+description: ''
+locked: false

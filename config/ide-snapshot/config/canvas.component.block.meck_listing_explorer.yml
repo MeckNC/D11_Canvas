@@ -1,0 +1,65 @@
+uuid: 85c81c07-0d08-4cb6-b2dd-247619bc4ba3
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_listing_filter
+active_version: f3ef6b19be0b3351
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_listing_explorer
+        label: 'Listing explorer'
+        label_display: '0'
+        provider: meck_listing_filter
+        source: ''
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        target: ''
+        groups: {  }
+        button: Apply
+        popular: true
+        popular_heading: ''
+        popular_heading_level: '3'
+        popular_heading_display: ''
+        popular_count: 9
+        popular_columns: 3
+        popular_days: 30
+        popular_override: false
+        popular_items: {  }
+        tone: navy
+    fallback_metadata:
+      slot_definitions: null
+  a84f69d232df6664:
+    settings:
+      default_settings:
+        id: meck_listing_explorer
+        label: 'Meck Listing Explorer'
+        label_display: '0'
+        provider: meck_listing_filter
+        source: ''
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        target: ''
+        groups: {  }
+        button: Apply
+        popular: true
+        popular_heading: ''
+        popular_heading_level: '3'
+        popular_heading_display: ''
+        popular_count: 9
+        popular_columns: 3
+        popular_days: 30
+        popular_override: false
+        popular_items: {  }
+        tone: navy
+    fallback_metadata:
+      slot_definitions: null
+label: 'Listing explorer'
+id: block.meck_listing_explorer
+provider: meck_listing_filter
+source: block
+source_local_id: meck_listing_explorer

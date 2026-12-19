@@ -1,0 +1,22 @@
+uuid: d858b735-3f9f-4070-8a79-2cf4b9433c55
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+_core:
+  default_config_hash: WR33b3e7h4FfvYRF2A_ofhN6wehYwguW4X36UJuD2sw
+id: node.field_park_region
+field_name: field_park_region
+entity_type: node
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

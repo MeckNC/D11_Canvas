@@ -1,0 +1,18 @@
+uuid: ed97a54e-7196-473e-9a6a-eed1b5977555
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+active_version: 8fe3be948e0194e1
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Page title'
+id: sdc.meck_canvas.page_title
+provider: meck_canvas
+source: sdc
+source_local_id: 'meck_canvas:page_title'

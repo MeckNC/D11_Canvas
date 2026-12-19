@@ -1,0 +1,41 @@
+uuid: 15e2998a-cbd5-4db4-81b4-4b91748ab005
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.hero
+    - canvas.component.sdc.meck_layouts.meck_full_width
+  module:
+    - link
+    - options
+id: meck_hero_buttons
+label: 'Hero banner with buttons'
+component_tree:
+  '0:7468c60d-6a6f-4c2a-8f51-837c9250aea3':
+    uuid: 7468c60d-6a6f-4c2a-8f51-837c9250aea3
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:fc68dec4-8ad4-4f38-9ea0-3ab6dbfa7b60':
+    parent_uuid: 7468c60d-6a6f-4c2a-8f51-837c9250aea3
+    slot: column_one
+    uuid: fc68dec4-8ad4-4f38-9ea0-3ab6dbfa7b60
+    component_id: sdc.meck_canvas.hero
+    component_version: 6c4260ad444ee995
+    inputs:
+      title: 'Page or program name'
+      heading_level: '1'
+      heading_display: '2'
+      text: 'One or two sentences that say what visitors can do here.'
+      gradient: default
+      photo_layout: background
+      primary_text: 'Main action'
+      primary_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }
+      secondary_text: 'Second action'
+      secondary_url:
+        uri: 'https://www.mecknc.gov/'
+        options: {  }

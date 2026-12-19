@@ -1,0 +1,47 @@
+uuid: 070ce662-be11-44a3-945f-c2e31004ceac
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.color_block
+    - canvas.component.block.data_stat_cards
+    - canvas.component.block.faq_list
+    - canvas.component.block.language_access_notice
+    - canvas.component.block.meck_page_alert
+    - canvas.component.block.meck_tabs
+    - canvas.component.block.pdf_alternative
+    - canvas.component.block.plain_language_summary
+    - canvas.component.block.preparedness_checklist
+    - canvas.component.block.responsive_table_builder
+    - canvas.component.block.step_by_step_guide
+    - canvas.component.sdc.meck_canvas.accordion
+    - canvas.component.sdc.meck_canvas.accordion_panel
+    - canvas.component.sdc.meck_canvas.buttons
+    - canvas.component.sdc.meck_canvas.extra_link
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_canvas.quick_link
+    - canvas.component.sdc.meck_canvas.quick_links
+    - canvas.component.sdc.meck_canvas.text
+name: 'Text and content'
+configEntityTypeId: component
+weight: 1
+items:
+  - block.color_block
+  - block.data_stat_cards
+  - block.faq_list
+  - block.language_access_notice
+  - block.meck_page_alert
+  - block.meck_tabs
+  - block.pdf_alternative
+  - block.plain_language_summary
+  - block.preparedness_checklist
+  - block.responsive_table_builder
+  - block.step_by_step_guide
+  - sdc.meck_canvas.accordion
+  - sdc.meck_canvas.accordion_panel
+  - sdc.meck_canvas.buttons
+  - sdc.meck_canvas.extra_link
+  - sdc.meck_canvas.heading
+  - sdc.meck_canvas.quick_link
+  - sdc.meck_canvas.quick_links
+  - sdc.meck_canvas.text

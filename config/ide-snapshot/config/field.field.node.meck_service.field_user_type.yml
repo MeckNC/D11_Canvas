@@ -1,0 +1,31 @@
+uuid: 2b0eaa32-8d91-50e6-af65-88e1c12b2801
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_user_type
+    - node.type.meck_service
+    - taxonomy.vocabulary.meck_audience
+_core:
+  default_config_hash: iivW5bFBQVuCx3cMQoW_tfo_q3HGGdFj36q8r2j5Wqw
+id: node.meck_service.field_user_type
+field_name: field_user_type
+entity_type: node
+bundle: meck_service
+label: 'User Type'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_audience: meck_audience
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

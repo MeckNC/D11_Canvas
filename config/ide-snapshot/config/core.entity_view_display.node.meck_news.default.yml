@@ -1,0 +1,180 @@
+uuid: ddb90222-4694-5f1f-ac8c-7a3d96b598f6
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_news.field_departments
+    - field.field.node.meck_news.field_details
+    - field.field.node.meck_news.field_exclude_from_search
+    - field.field.node.meck_news.field_facility
+    - field.field.node.meck_news.field_image
+    - field.field.node.meck_news.field_image_caption
+    - field.field.node.meck_news.field_image_title
+    - field.field.node.meck_news.field_metatag
+    - field.field.node.meck_news.field_news_buttons
+    - field.field.node.meck_news.field_news_category
+    - field.field.node.meck_news.field_news_gallery
+    - field.field.node.meck_news.field_page_title_color
+    - field.field.node.meck_news.field_published_date
+    - field.field.node.meck_news.field_summary
+    - node.type.meck_news
+  module:
+    - datetime
+    - layout_builder
+    - layout_builder_restrictions
+    - meck_layouts
+    - meck_news_page
+    - text
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: false
+    allow_custom: false
+  layout_builder_restrictions:
+    allowed_block_categories:
+      - Accessibility
+      - 'Chaos Tools'
+      - 'Content fields'
+      - 'Datum Components'
+      - Devel
+      - 'Dynamic components'
+      - Facets
+      - Forms
+      - 'Lists (Views)'
+      - 'Meck Remote Person'
+      - 'Meck Listings'
+      - 'Mecklenburg Components'
+      - 'Mecklenburg regions'
+      - Menus
+      - 'Moderation Dashboard'
+      - 'Purge UI'
+      - 'Responsive Preview'
+      - 'Social Media Links Block'
+      - System
+      - User
+      - Views
+      - Webform
+      - core
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Content fields':
+          - 'field_block:node:meck_news:field_details'
+          - 'field_block:node:meck_news:field_image'
+        'Lists (Views)':
+          - 'views_block:news_event_listing-block_1'
+          - 'views_block:news_listing-block_1'
+          - 'views_block:news_listing-block_2'
+          - 'views_block:news_listing-block_3'
+        'Meck Listings':
+          - latest_news_views_block
+          - news_views_block
+        'Mecklenburg Components':
+          - responsive_table_builder
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - 'Meck Remote Person'
+        - Menus
+        - 'Moderation Dashboard'
+        - 'Purge UI'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      allowlisted_blocks: null
+      denylisted_blocks: null
+_core:
+  default_config_hash: KfCY3Q_F5wvbrGao3nYnmq5YcBD2_AnXA95hjUBhfF8
+id: node.meck_news.default
+targetEntityType: node
+bundle: meck_news
+mode: default
+content:
+  field_details:
+    type: text_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_facility:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_news_category:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 7
+    region: column_one
+  field_published_date:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  field_summary:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  content_moderation_control: true
+  field_departments: true
+  field_exclude_from_search: true
+  field_image_caption: true
+  field_image_title: true
+  field_metatag: true
+  field_news_buttons: true
+  field_news_gallery: true
+  field_page_title_color: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

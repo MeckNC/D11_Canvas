@@ -1,0 +1,29 @@
+uuid: 6e61bddb-8a1c-4cec-b239-fe3b0e9e1bb4
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility_category
+    - node.type.meck_historic_property
+    - taxonomy.vocabulary.facility_category
+id: node.meck_historic_property.field_facility_category
+field_name: field_facility_category
+entity_type: node
+bundle: meck_historic_property
+label: 'Facility Category'
+description: 'The category from hl.mecknc.gov (kept for reference). Use Area and Property type instead.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      facility_category: facility_category
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

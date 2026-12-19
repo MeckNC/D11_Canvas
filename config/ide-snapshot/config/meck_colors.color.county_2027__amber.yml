@@ -1,0 +1,32 @@
+uuid: 5199a85e-2675-4b99-9e0f-ac8d8d2c56c1
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: g_XuHyoiC8KnJcQx7uozQf10a15Xh7VMB7XhVNj8hPI
+id: county_2027__amber
+label: Amber
+group: county_2027
+color_key: amber
+hex: '#ECAB3B'
+weight: 12
+hidden: false
+shades:
+  dark:
+    - '#D49A35'
+    - '#BD892F'
+    - '#A57829'
+    - '#8E6723'
+    - '#76561E'
+    - '#5E4418'
+  light:
+    - '#EEB34F'
+    - '#F0BC62'
+    - '#F2C476'
+    - '#F4CD89'
+    - '#F5D59D'
+    - '#F7DDB1'
+shade_source: figma
+note: 'Figma Secondary'

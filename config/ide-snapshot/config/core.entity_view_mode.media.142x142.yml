@@ -1,0 +1,11 @@
+uuid: a13eda53-c261-4e47-9201-9b9db9956637
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.142x142
+label: 142x142
+description: ''
+targetEntityType: media
+cache: true

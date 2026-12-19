@@ -1,0 +1,9 @@
+uuid: ca90246a-696e-4977-94ef-2e3648944c65
+langcode: en
+status: true
+dependencies: {  }
+id: prs
+label: دری
+direction: rtl
+weight: 8
+locked: false

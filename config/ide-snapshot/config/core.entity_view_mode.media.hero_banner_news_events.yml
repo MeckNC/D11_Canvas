@@ -1,0 +1,11 @@
+uuid: 54394158-1fa4-4b1a-a81d-295d41369103
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.hero_banner_news_events
+label: 'Hero Banner - News & Events'
+description: ''
+targetEntityType: media
+cache: true

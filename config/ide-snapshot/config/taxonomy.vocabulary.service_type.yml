@@ -1,0 +1,9 @@
+uuid: 7097040d-bce7-459e-8f62-6dad6e69c333
+langcode: en
+status: true
+dependencies: {  }
+name: 'Service type'
+vid: service_type
+description: 'Used to filter the services listing block'
+weight: 0
+new_revision: false

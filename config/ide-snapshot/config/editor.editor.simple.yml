@@ -1,0 +1,38 @@
+uuid: 1f81f11c-5faf-4db9-9a81-356276c2bb4d
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.simple
+  module:
+    - ckeditor5
+format: simple
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - bold
+      - italic
+      - underline
+      - '|'
+      - insertTable
+      - link
+      - '|'
+      - bulletedList
+      - numberedList
+      - sourceEditing
+  plugins:
+    ckeditor5_list:
+      properties:
+        reversed: false
+        startIndex: false
+        styles: false
+      multiBlock: true
+    ckeditor5_sourceEditing:
+      allowed_tags:
+        - '<a hreflang target title>'
+    linkit_extension:
+      linkit_enabled: true
+      linkit_profile: default
+image_upload:
+  status: false

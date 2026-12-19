@@ -1,0 +1,17 @@
+uuid: a8c3349c-8c3f-4977-a22d-91bbed75a964
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 344x306
+label: 'CTA w image - mobile (344x306)'
+effects:
+  97407dee-edb7-4db0-9da1-a48f8f4b0e25:
+    uuid: 97407dee-edb7-4db0-9da1-a48f8f4b0e25
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 344
+      height: 306
+      crop_type: focal_point

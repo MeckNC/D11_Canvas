@@ -1,0 +1,11 @@
+uuid: 733a3771-c1b6-4144-b007-e647ae43632c
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: 7pmtkbE66dg978QyaVVh9YEtJVL1qp4nj-7ifc1055k
+name: 'Athletics seasons'
+vid: pr_season
+description: 'Seasons, such as Fall 2026, with optional start and end dates. Unpublish to retire.'
+weight: 2
+new_revision: false

@@ -1,0 +1,32 @@
+uuid: 4c2144a7-cc1c-4b91-916a-0693156d836b
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: fVy8M-akcXmdZs9MvX0FLg4rBD0dyKv2yykdhNRteJ0
+id: county_2027__green
+label: Green
+group: county_2027
+color_key: green
+hex: '#357320'
+weight: 16
+hidden: false
+shades:
+  dark:
+    - '#30681D'
+    - '#2A5C1A'
+    - '#255116'
+    - '#204513'
+    - '#1B3A10'
+    - '#152E0D'
+  light:
+    - '#498136'
+    - '#5D8F4D'
+    - '#729D63'
+    - '#86AB79'
+    - '#9AB98F'
+    - '#AEC7A6'
+shade_source: figma
+note: 'Figma Tertiary (dark-5 #1B3A10 is the Park and Rec dark green)'

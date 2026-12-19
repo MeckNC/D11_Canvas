@@ -1,0 +1,29 @@
+uuid: 2ee6c6fa-bb10-48b3-aaf3-a1fa4ef7c042
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_aq_data_widgets
+active_version: bb98fb2854dc03eb
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: maq_camera
+        label: 'Visibility camera'
+        label_display: '0'
+        provider: meck_aq_data_widgets
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        display_style: bar
+        intro: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Visibility camera'
+id: block.maq_camera
+provider: meck_aq_data_widgets
+source: block
+source_local_id: maq_camera

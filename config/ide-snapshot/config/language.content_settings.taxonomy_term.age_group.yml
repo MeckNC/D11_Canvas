@@ -1,0 +1,11 @@
+uuid: 284ffbfd-b9a5-4255-be9d-1e9983608d43
+langcode: en
+status: true
+dependencies:
+  config:
+    - taxonomy.vocabulary.age_group
+id: taxonomy_term.age_group
+target_entity_type_id: taxonomy_term
+target_bundle: age_group
+default_langcode: site_default
+language_alterable: false

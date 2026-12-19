@@ -1,0 +1,29 @@
+uuid: c71135ac-ba0b-4190-a185-1aeab947218e
+langcode: en
+status: true
+dependencies:
+  module:
+    - scheduler
+third_party_settings:
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: true
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: true
+    unpublish_required: false
+    unpublish_revision: false
+_core:
+  default_config_hash: 8SiJC011mGvwOz0NRacsRH9RZg_8l5g7gyHe7F71eI4
+name: 'Meck Ordinance'
+type: ordinance
+description: 'One County ordinance as accessible HTML: articles, sections and subsections with deep links. Only HTML-converted ordinances are published; no PDFs.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

@@ -1,0 +1,11 @@
+uuid: fccb704c-732b-4300-9d68-884e08235ea0
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.views_block.tmgmt_local_task_items-block_1
+name: 'Lists (Views)'
+configEntityTypeId: component
+weight: 0
+items:
+  - block.views_block.tmgmt_local_task_items-block_1

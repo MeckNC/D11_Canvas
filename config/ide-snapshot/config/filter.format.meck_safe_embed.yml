@@ -1,0 +1,46 @@
+uuid: 68c3631d-425a-5767-b18c-72775fccea86
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_text
+_core:
+  default_config_hash: 3S-GWxgj_LklUMdX3KJw5eqOg7QCxK7j7sxsW9gpvQY
+name: 'Safe embed'
+format: meck_safe_embed
+weight: 20
+filters:
+  filter_align:
+    id: filter_align
+    provider: filter
+    status: true
+    weight: 8
+    settings: {  }
+  filter_html:
+    id: filter_html
+    provider: filter
+    status: true
+    weight: -10
+    settings:
+      allowed_html: '<a hreflang title href> <blockquote cite> <br> <caption> <cite> <em> <h2 id class="text-align-left text-align-center text-align-right"> <h3 id class="text-align-left text-align-center text-align-right"> <h4 id class="text-align-left text-align-center text-align-right"> <h5 id class="text-align-left text-align-center text-align-right"> <h6 id class="text-align-left text-align-center text-align-right"> <iframe src title width height allow allowfullscreen> <li> <ol start> <p class="text-align-left text-align-center text-align-right"> <s> <strong> <sub> <sup> <table> <tbody> <td rowspan colspan> <tfoot> <th rowspan colspan> <thead> <tr> <u> <ul>'
+      filter_html_help: true
+      filter_html_nofollow: false
+  filter_htmlcorrector:
+    id: filter_htmlcorrector
+    provider: filter
+    status: true
+    weight: 10
+    settings: {  }
+  filter_url:
+    id: filter_url
+    provider: filter
+    status: true
+    weight: 0
+    settings:
+      filter_url_length: 72
+  meck_text_safe_embed:
+    id: meck_text_safe_embed
+    provider: meck_text
+    status: true
+    weight: 20
+    settings: {  }

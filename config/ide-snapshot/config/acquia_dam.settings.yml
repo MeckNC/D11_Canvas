@@ -1,0 +1,51 @@
+_core:
+  default_config_hash: rP1MdgbTK4QpVH7YaLs3iEmZKD8gv2RqLE7DUB-JHaY
+domain: mecknc.widencollective.com
+auth_type: api_token
+allowed_image_styles:
+  1024x180: 1024x180
+  1024x306: 1024x306
+  1024x500: 1024x500
+  1024x555: 1024x555
+  1024x620: 1024x620
+  1048x360: 1048x360
+  1168x436: 1168x436
+  1168x532: 1168x532
+  1408x500: 1408x500
+  142x142: 142x142
+  150x150: 150x150
+  277x177: 277x177
+  328x184: 328x184
+  344x192: 344x192
+  344x306: 344x306
+  350x179: 350x179
+  376x500: 376x500
+  376x620: 376x620
+  400x400: 400x400
+  444x296: 444x296
+  552x305: 552x305
+  568x414: 568x414
+  banner: banner
+  coh_medium: coh_medium
+  coh_medium_landscape: coh_medium_landscape
+  image_text_section: image_text_section
+  media_library: media_library
+  mobile_banner: mobile_banner
+allowed_metadata:
+  image: 'Asset Type'
+  title: Title
+  description: Description
+  altText: 'Alt Text'
+asset_file_directory_path: 'dam/[media:acquia_dam_asset_id:external_id]'
+single_site_auth_enabled: true
+single_site_auth_roles:
+  administrator: administrator
+  webmaster: webmaster
+  developer: developer
+  content_admin: content_admin
+  public_information_officer: public_information_officer
+  budget_editor: budget_editor
+  content_contributor: content_contributor
+  department_services_contributor: department_services_contributor
+  facilities_contributor: facilities_contributor
+  pages_contributor: pages_contributor

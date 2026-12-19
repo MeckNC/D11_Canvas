@@ -1,0 +1,31 @@
+uuid: f52c4ecf-9b97-5489-8c2e-7957ed38e1b8
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_program_type
+    - node.type.meck_service
+    - taxonomy.vocabulary.program_type
+_core:
+  default_config_hash: zF8QzCb-rtIU82Eswg--QJyq5s6pKXe9FgnfDVoGjQY
+id: node.meck_service.field_program_type
+field_name: field_program_type
+entity_type: node
+bundle: meck_service
+label: 'Program Type'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      program_type: program_type
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

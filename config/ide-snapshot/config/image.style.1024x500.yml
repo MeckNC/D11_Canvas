@@ -1,0 +1,17 @@
+uuid: e8002b4c-a517-4a8b-a19d-5640c6a1366c
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1024x500
+label: 'Hero w textbox - tablet (1024x500)'
+effects:
+  e5f82622-4586-4935-a91c-59461bec13db:
+    uuid: e5f82622-4586-4935-a91c-59461bec13db
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1024
+      height: 500
+      crop_type: focal_point

@@ -1,0 +1,27 @@
+uuid: b42ed9e3-6935-4a06-8fa1-179dcb41436b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.canvas_slot_content
+    - node.type.meck_service
+  module:
+    - canvas
+    - content_translation
+third_party_settings:
+  content_translation:
+    translation_sync:
+      inputs: inputs
+      tree: '0'
+id: node.meck_service.canvas_slot_content
+field_name: canvas_slot_content
+entity_type: node
+bundle: meck_service
+label: 'Page content'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: component_tree

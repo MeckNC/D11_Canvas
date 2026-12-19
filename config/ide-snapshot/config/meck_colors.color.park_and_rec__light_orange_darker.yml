@@ -1,0 +1,32 @@
+uuid: 6160df81-9017-45b9-a6ac-75f8e7ea12e5
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: 6wOiunb4LhTlX1C79AJoouF_5UgMgJ5t4iYv60Xhnzk
+id: park_and_rec__light_orange_darker
+label: 'Light Orange Darker'
+group: park_and_rec
+color_key: light_orange_darker
+hex: '#BF472D'
+weight: 6
+hidden: false
+shades:
+  dark:
+    - '#AC4029'
+    - '#993924'
+    - '#863220'
+    - '#732B1B'
+    - '#602417'
+    - '#4C1C12'
+  light:
+    - '#C55942'
+    - '#CC6C57'
+    - '#D27E6C'
+    - '#D99181'
+    - '#DFA396'
+    - '#E5B5AB'
+shade_source: generated
+note: 'Park Explorer: Colors/Primary/Light Orange/Darke (name cut off in the file)'

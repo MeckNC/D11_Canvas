@@ -1,0 +1,22 @@
+uuid: 51be0d47-f092-4a5f-871e-97413462a013
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+  enforced:
+    module:
+      - responsive_photo_gallery
+_core:
+  default_config_hash: 6Jkn_byV9TogXXzfNrQH9cwLweqtjtWZ2SIxpqmwEOI
+name: rpg_landscape_960
+label: 'Photo gallery: 4:3 960'
+effects:
+  be25065c-f54e-4fe7-aebe-d35df32dbb30:
+    uuid: be25065c-f54e-4fe7-aebe-d35df32dbb30
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 960
+      height: 720
+      crop_type: focal_point

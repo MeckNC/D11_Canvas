@@ -1,0 +1,21 @@
+uuid: 6e44d51d-94d5-4b38-ba3c-86732429b90b
+langcode: en
+status: false
+dependencies:
+  theme:
+    - meck_uswds
+active_version: 5c316c87328ec464
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions: {  }
+    fallback_metadata:
+      slot_definitions:
+        links:
+          title: Links
+          description: 'Optional. The secondary footer links, shown after the copyright line.'
+label: 'Footer secondary'
+id: sdc.meck_uswds.meck_footer_secondary
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_footer_secondary'

@@ -1,0 +1,11 @@
+uuid: be5fbc5d-5554-452d-bc35-842cd01361cf
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.350x179
+label: 350x179
+description: ''
+targetEntityType: media
+cache: true

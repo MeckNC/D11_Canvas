@@ -1,0 +1,11 @@
+uuid: 5aab68bf-e105-4a4c-88cb-9822e29e0bce
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.cta_with_image
+label: 'CTA with Image'
+description: ''
+targetEntityType: media
+cache: true

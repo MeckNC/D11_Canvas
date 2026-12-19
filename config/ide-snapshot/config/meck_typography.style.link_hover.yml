@@ -1,0 +1,36 @@
+uuid: eda8aabd-1e21-4d00-8b0a-7600210ace7f
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: M1bQTd8rWVSl8dBd9IRS9FbBftLFUbg7du1JshZfVuc
+id: link_hover
+label: 'Link (hover)'
+element: link_hover
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: underline
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#211746'
+color_token: county_2020/purple
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 140
+hidden: false
+note: 'meck theme .usa-link:hover,:active uses $meckco-primary-color-purple (#211746).'

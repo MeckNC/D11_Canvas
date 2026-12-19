@@ -1,0 +1,45 @@
+uuid: 36d59861-9e0e-41df-973a-dcbc16465622
+langcode: en
+status: true
+dependencies:
+  module:
+    - faq_list
+active_version: 9852e1b3ca364792
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: faq_list
+        label: 'FAQ list (all answers visible)'
+        label_display: '0'
+        provider: faq_list
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          reviewed: ''
+          show_filter: true
+          filter_label: 'Filter questions'
+          filter_hint: 'Shows only questions or answers that contain your words. Filters this list only.'
+          none_text: 'No questions match. Try a different word.'
+          show_topics: true
+          show_top: true
+          deep_links: true
+          help_text: 'Didn’t find your answer?'
+          help_link_text: 'Contact us'
+          help_link_url: ''
+          jsonld: false
+          button_color: ''
+          background: ''
+          questions: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'FAQ list (all answers visible)'
+id: block.faq_list
+provider: faq_list
+source: block
+source_local_id: faq_list

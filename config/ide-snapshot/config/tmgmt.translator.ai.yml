@@ -1,0 +1,14 @@
+uuid: b370ff54-a6dd-4b61-8fbf-e94054358079
+langcode: en
+status: true
+dependencies:
+  module:
+    - ai_tmgmt
+name: ai
+label: AI
+description: 'AI Translator service.'
+auto_accept: null
+weight: null
+plugin: ai
+settings: {  }
+remote_languages_mappings: {  }

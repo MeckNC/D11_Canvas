@@ -1,0 +1,116 @@
+uuid: e1bc40f9-a726-4788-b247-c87212f173f0
+langcode: en
+status: true
+dependencies:
+  module:
+    - system
+  enforced:
+    module:
+      - meck_reciteme
+    theme:
+      - meck_uswds
+_core:
+  default_config_hash: 1O3G00GsPtM71SUw7YoCT7tKOTYwtU5GdBJzckRZE5E
+id: meck_reciteme
+label: 'Meck Recite Me'
+code: |
+  (function (Drupal, drupalSettings, once) {
+    'use strict';
+
+    const serviceUrl = 'https://api.reciteme.com/asset/js?key=';
+    const options = {};
+    let loading = false;
+    let ready = false;
+
+    function loadScript(url, onLoad, onError) {
+      const script = document.createElement('script');
+      script.src = url;
+      script.onload = onLoad;
+      script.onerror = () => {
+        script.remove();
+        onError();
+      };
+      document.head.appendChild(script);
+    }
+
+    function _rc(name) {
+      const prefix = name + '=';
+      const cookie = document.cookie.split(';').map((value) => value.trimStart())
+        .find((value) => value.startsWith(prefix));
+      return cookie ? cookie.slice(prefix.length) : null;
+    }
+
+    function loadService() {
+      const key = drupalSettings.meckReciteMe?.key;
+      if (!key || loading) return;
+
+      loading = true;
+      const start = () => {
+        const recite = window.Recite;
+        if (!recite?.load || !recite.Event?.subscribe || !recite.enable) {
+          loading = false;
+          return;
+        }
+        recite.Event.subscribe('Recite:load', () => {
+          ready = true;
+          loading = false;
+          recite.enable();
+        });
+        recite.load(options);
+      };
+
+      if (window.Recite) {
+        start();
+      }
+      else {
+        loadScript(serviceUrl + encodeURIComponent(key), start, () => { loading = false; });
+      }
+    }
+
+    function open() {
+      if (!drupalSettings.meckReciteMe?.key) return;
+      if (ready) {
+        window.Recite.enable();
+      }
+      else {
+        loadService();
+      }
+    }
+
+    window.mecknc = window.mecknc || {};
+    window.mecknc.reciteMe = { open };
+
+    Drupal.behaviors.meckReciteMe = {
+      attach(context) {
+        once('meck-reciteme', '[data-meck-recite]', context).forEach((button) => {
+          button.addEventListener('click', open);
+        });
+      },
+    };
+
+    if (_rc('Recite.Persist') === 'true') open();
+
+    function enableFromFragment() {
+      if (window.location.hash === drupalSettings.meckReciteMe?.enableFragment) open();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', enableFromFragment, { once: true });
+    }
+    else {
+      enableFromFragment();
+    }
+  })(Drupal, drupalSettings, once);
+noscript: ''
+noscriptRegion: {  }
+jquery: false
+header: false
+preprocess: true
+conditions:
+  current_theme:
+    id: current_theme
+    negate: false
+    context_mapping: {  }
+    theme: meck_uswds
+contexts: {  }
+conditions_require_all: true

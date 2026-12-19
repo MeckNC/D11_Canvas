@@ -1,0 +1,22 @@
+uuid: 2543073b-27d3-425e-93a9-099644146d84
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.facility
+id: node.facility.status
+field_name: status
+entity_type: node
+bundle: facility
+label: Published
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

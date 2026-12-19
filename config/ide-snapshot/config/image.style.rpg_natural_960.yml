@@ -1,0 +1,20 @@
+uuid: bfe1bb8e-ae7f-4dc0-8a79-146f193fbbc7
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - responsive_photo_gallery
+_core:
+  default_config_hash: iZEv4V1By6CLTAQVbznALo-xHfSSb741PszNuj0QjZA
+name: rpg_natural_960
+label: 'Photo gallery: natural 960 wide'
+effects:
+  d3695065-6fa5-58b0-9b59-2e3bdff8d9e9:
+    uuid: d3695065-6fa5-58b0-9b59-2e3bdff8d9e9
+    id: image_scale
+    weight: 1
+    data:
+      width: 960
+      height: null
+      upscale: false

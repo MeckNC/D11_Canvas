@@ -1,0 +1,36 @@
+uuid: b8b5e55d-0990-4732-8bd4-7f57af33dfbc
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.media_library
+    - media.type.acquia_dam_audio_asset
+  module:
+    - acquia_dam
+_core:
+  default_config_hash: cZ-bueAq3RSycI3IPvZCl0I5uvI0NT3uK9glSrOdL4k
+id: media.acquia_dam_audio_asset.media_library
+targetEntityType: media
+bundle: acquia_dam_audio_asset
+mode: media_library
+content:
+  acquia_dam_asset_id:
+    type: acquia_dam_embed_code
+    label: hidden
+    settings:
+      embed_style: remotely_referenced_thumbnail_image
+      thumbnail_width: 300
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  acquia_dam_managed_file: true
+  availability_publishing_status_comparison: true
+  created: true
+  langcode: true
+  name: true
+  search_api_excerpt: true
+  thumbnail: true
+  uid: true

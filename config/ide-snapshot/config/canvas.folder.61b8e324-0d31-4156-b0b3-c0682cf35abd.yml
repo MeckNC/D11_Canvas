@@ -1,0 +1,37 @@
+uuid: 61b8e324-0d31-4156-b0b3-c0682cf35abd
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.image_long_description
+    - canvas.component.block.interactive_timeline
+    - canvas.component.block.meck_hero_dept
+    - canvas.component.block.meck_hero_search
+    - canvas.component.block.meck_services_hero
+    - canvas.component.block.rammer_jammer_panorammer
+    - canvas.component.block.ravnur_live_stream
+    - canvas.component.block.responsive_google_map
+    - canvas.component.block.responsive_photo_collection_grid
+    - canvas.component.block.responsive_photo_gallery
+    - canvas.component.block.responsive_youtube
+    - canvas.component.block.responsive_youtube_gallery
+    - canvas.component.sdc.meck_canvas.gradient_hero
+    - canvas.component.sdc.meck_canvas.hero
+name: 'Photos and video'
+configEntityTypeId: component
+weight: 3
+items:
+  - block.image_long_description
+  - block.interactive_timeline
+  - block.meck_hero_dept
+  - block.meck_hero_search
+  - block.meck_services_hero
+  - block.rammer_jammer_panorammer
+  - block.ravnur_live_stream
+  - block.responsive_google_map
+  - block.responsive_photo_collection_grid
+  - block.responsive_photo_gallery
+  - block.responsive_youtube
+  - block.responsive_youtube_gallery
+  - sdc.meck_canvas.gradient_hero
+  - sdc.meck_canvas.hero

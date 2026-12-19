@@ -1,0 +1,121 @@
+uuid: e2030b58-9778-4c6b-b02a-792626775991
+langcode: en
+status: true
+dependencies:
+  module:
+    - responsive_youtube_gallery
+active_version: 186429c87c32bd8a
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: responsive_youtube_gallery
+        label: 'YouTube gallery'
+        label_display: '0'
+        provider: responsive_youtube_gallery
+        videos: {  }
+        source: videos
+        playlist:
+          id: ''
+          max: 12
+          refresh: 21600
+          videos: {  }
+        gallery_key: ''
+        gallery:
+          layout: grid
+          columns_narrow: 1
+          columns_medium: 2
+          columns_wide: 3
+          player: dialog
+          per_view_narrow: 1
+          per_view_medium: 2
+          per_view_wide: 2
+          loop: false
+          picker: true
+          show_descriptions: true
+          show_tags: false
+          tags_max: 6
+          show_length: true
+          show_cc: true
+          heading_level: h3
+          captions: true
+          caption_lang: ''
+          theme: primary-color-purple
+          button_style: secondary
+          button_color: ''
+          button_style_carousel: secondary
+          button_color_carousel: ''
+          button_style_stop: secondary
+          button_color_stop: ''
+          button_style_player: secondary_dark_bg
+          button_color_player: ''
+          button_color_play: ''
+          corners: rounded
+          extra_classes: ''
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+    fallback_metadata:
+      slot_definitions: null
+  4ddb3b91da66a1a3:
+    settings:
+      default_settings:
+        id: responsive_youtube_gallery
+        label: 'Responsive YouTube gallery'
+        label_display: '0'
+        provider: responsive_youtube_gallery
+        videos: {  }
+        source: videos
+        playlist:
+          id: ''
+          max: 12
+          refresh: 21600
+          videos: {  }
+        gallery_key: ''
+        gallery:
+          layout: grid
+          columns_narrow: 1
+          columns_medium: 2
+          columns_wide: 3
+          player: dialog
+          per_view_narrow: 1
+          per_view_medium: 2
+          per_view_wide: 2
+          loop: false
+          picker: true
+          show_descriptions: true
+          show_tags: false
+          tags_max: 6
+          show_length: true
+          show_cc: true
+          heading_level: h3
+          captions: true
+          caption_lang: ''
+          theme: primary-color-purple
+          button_style: secondary
+          button_color: ''
+          button_style_carousel: secondary
+          button_color_carousel: ''
+          button_style_stop: secondary
+          button_color_stop: ''
+          button_style_player: secondary_dark_bg
+          button_color_player: ''
+          button_color_play: ''
+          corners: rounded
+          extra_classes: ''
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'YouTube gallery'
+id: block.responsive_youtube_gallery
+provider: responsive_youtube_gallery
+source: block
+source_local_id: responsive_youtube_gallery

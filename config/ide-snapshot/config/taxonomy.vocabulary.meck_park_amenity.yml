@@ -1,0 +1,11 @@
+uuid: 62b45be9-a74d-47cf-a768-11b19013462a
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: pc8kPZswwU0Q_FXOAMX5EmCZE8JqqV_a9QGpn6HwaIA
+name: 'Park amenities'
+vid: meck_park_amenity
+description: 'What a park has (Playground, Dog Park, Splash Pad…), each with a Font Awesome icon. Used for the park icons, the All Amenities list and the Amenities filter.'
+weight: 0
+new_revision: false

@@ -1,0 +1,9 @@
+uuid: a422ca87-b389-4b91-b19b-5678e04c472e
+langcode: en
+status: true
+dependencies: {  }
+id: ht
+label: 'Kreyòl ayisyen'
+direction: ltr
+weight: 13
+locked: false

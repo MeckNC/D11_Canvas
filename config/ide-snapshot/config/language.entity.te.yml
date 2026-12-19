@@ -1,0 +1,9 @@
+uuid: b3822095-d419-446b-8380-d698aad3bb75
+langcode: en
+status: true
+dependencies: {  }
+id: te
+label: తెలుగు
+direction: ltr
+weight: 2
+locked: false

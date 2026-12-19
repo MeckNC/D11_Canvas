@@ -1,0 +1,24 @@
+_core:
+  default_config_hash: jEiSc2n6EO6OyBz1kYIT5Co8LVSIE9tHBbgDGGDdx44
+comments_enabled: true
+show_path: true
+retention_days: 180
+ignore_patterns: |-
+  /wp-admin*
+  /wp-login.php
+  *.php
+  /.env
+  /xmlrpc.php
+  /favicon.ico
+  /wp-content/*
+  /wp-includes/*
+  /.git*
+  /.well-known/*
+  /apple-touch-icon*
+skip_bots: true
+internal_domains: |-
+  mecknc.gov
+  *.mecknc.gov
+contact_url: 'https://www.mecknc.gov/CharMeck311'
+flood_limit: 60
+digest_email: ''

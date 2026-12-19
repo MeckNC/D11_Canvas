@@ -1,0 +1,20 @@
+uuid: 80a019ef-b273-404d-9ce2-3a2a4b380531
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: ub31JiNsJqoZfLmnSu-3mLN_L1JG5zZ1c02eLtcopBU
+id: county_2020__poppy_red
+label: 'Poppy Red'
+group: county_2020
+color_key: poppy_red
+hex: '#EF3E3D'
+weight: 1
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone Warm Red C'

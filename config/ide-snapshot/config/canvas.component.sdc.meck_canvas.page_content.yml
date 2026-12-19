@@ -1,0 +1,21 @@
+uuid: affc3e41-12bb-46b4-8947-f6234ac6e164
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+active_version: fe7850f438aa245b
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions: {  }
+    fallback_metadata:
+      slot_definitions:
+        content:
+          title: 'Page content'
+          description: 'Sections, such as Meck full width and Meck one column.'
+label: 'Page content area'
+id: sdc.meck_canvas.page_content
+provider: meck_canvas
+source: sdc
+source_local_id: 'meck_canvas:page_content'

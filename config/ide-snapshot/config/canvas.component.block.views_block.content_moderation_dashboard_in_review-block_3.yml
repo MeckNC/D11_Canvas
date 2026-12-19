@@ -1,0 +1,26 @@
+uuid: 5acab44e-bfd8-4997-8d61-0a16138137bc
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.content_moderation_dashboard_in_review
+  module:
+    - views
+active_version: 7f29876d8af79af4
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:content_moderation_dashboard_in_review-block_3'
+        label: 'Moderation Dashboard In Review: Your drafts'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Moderation Dashboard In Review: Your drafts'
+id: block.views_block.content_moderation_dashboard_in_review-block_3
+provider: views
+source: block
+source_local_id: 'views_block:content_moderation_dashboard_in_review-block_3'

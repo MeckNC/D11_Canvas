@@ -1,0 +1,32 @@
+uuid: cfe7fef3-fe61-4120-90e1-bbf2dc555068
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: HzIhQdUYQCCW_L3o5Bgv4wzwQiN11G6b9x5VI7pDfEQ
+id: county_2027__navy
+label: Navy
+group: county_2027
+color_key: navy
+hex: '#001E62'
+weight: 0
+hidden: false
+shades:
+  dark:
+    - '#001B58'
+    - '#00184E'
+    - '#001545'
+    - '#00123B'
+    - '#000F31'
+    - '#000C27'
+  light:
+    - '#1A3572'
+    - '#334B81'
+    - '#4D6291'
+    - '#6678A1'
+    - '#808FB1'
+    - '#99A5C0'
+shade_source: generated
+note: 'Primary navy (3/23 new blues). Shades generated: not labeled in Figma.'

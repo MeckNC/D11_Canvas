@@ -1,0 +1,260 @@
+uuid: 5748ad2b-232f-56f1-81f3-805d41152d48
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_news.field_departments
+    - field.field.node.meck_news.field_details
+    - field.field.node.meck_news.field_exclude_from_search
+    - field.field.node.meck_news.field_facility
+    - field.field.node.meck_news.field_image
+    - field.field.node.meck_news.field_image_caption
+    - field.field.node.meck_news.field_image_title
+    - field.field.node.meck_news.field_metatag
+    - field.field.node.meck_news.field_news_buttons
+    - field.field.node.meck_news.field_news_category
+    - field.field.node.meck_news.field_news_gallery
+    - field.field.node.meck_news.field_page_title_color
+    - field.field.node.meck_news.field_published_date
+    - field.field.node.meck_news.field_summary
+    - node.type.meck_news
+    - workflows.workflow.editorial
+  module:
+    - content_moderation
+    - datetime
+    - link
+    - meck_page_title_color
+    - media_library
+    - metatag
+    - path
+    - scheduler
+    - scheduler_content_moderation_integration
+    - search_api_exclude_entity
+    - text
+    - text_with_summary
+_core:
+  default_config_hash: k2ZjyHNPWhqkTFo6aYeVBUkReDqMd8c8NYKS1TdZvzg
+id: node.meck_news.default
+targetEntityType: node
+bundle: meck_news
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 7
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_departments:
+    type: options_select
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_details:
+    type: text_textarea_with_summary
+    weight: 3
+    region: content
+    settings:
+      rows: 9
+      summary_rows: 3
+      placeholder: ''
+      show_summary: false
+    third_party_settings: {  }
+  field_exclude_from_search:
+    type: search_api_exclude_entity_widget
+    weight: 19
+    region: content
+    settings:
+      field_label: 'Yes, exclude this entity from the search indexes.'
+      use_details_container: true
+    third_party_settings: {  }
+  field_facility:
+    type: entity_reference_autocomplete
+    weight: 5
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_image:
+    type: media_library_widget
+    weight: 2
+    region: content
+    settings:
+      media_types:
+        acquia_dam_image: acquia_dam_image
+    third_party_settings: {  }
+  field_image_caption:
+    type: string_textarea
+    weight: 5
+    region: content
+    settings:
+      rows: 2
+      placeholder: ''
+    third_party_settings: {  }
+  field_image_title:
+    type: string_textfield
+    weight: 4
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_metatag:
+    type: metatag_firehose
+    weight: 18
+    region: content
+    settings:
+      sidebar: true
+      use_details: true
+    third_party_settings: {  }
+  field_news_buttons:
+    type: link_default
+    weight: 3
+    region: content
+    settings:
+      placeholder_url: 'https://'
+      placeholder_title: 'Sign Up'
+    third_party_settings: {  }
+  field_news_category:
+    type: entity_reference_autocomplete
+    weight: 26
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_news_gallery:
+    type: media_library_widget
+    weight: 6
+    region: content
+    settings:
+      media_types:
+        acquia_dam_image: acquia_dam_image
+        image: image
+    third_party_settings: {  }
+  field_page_title_color:
+    type: meck_page_title_color
+    weight: 56
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_published_date:
+    type: datetime_default
+    weight: 4
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_summary:
+    type: text_textarea
+    weight: 1
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  meck_breadcrumb_title:
+    type: string_textfield
+    weight: 35
+    region: content
+    settings:
+      size: 40
+      placeholder: ''
+    third_party_settings: {  }
+  moderation_state:
+    type: moderation_state_default
+    weight: 16
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 14
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  promote:
+    type: boolean_checkbox
+    weight: 8
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  publish_on:
+    type: datetime_timestamp_no_default
+    weight: 52
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  publish_state:
+    type: scheduler_moderation
+    weight: 53
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  scheduler_settings:
+    weight: 50
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 17
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  sticky:
+    type: boolean_checkbox
+    weight: 9
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 6
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  unpublish_on:
+    type: datetime_timestamp_no_default
+    weight: 54
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  unpublish_state:
+    type: scheduler_moderation
+    weight: 55
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  url_redirects:
+    weight: 15
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  langcode: true

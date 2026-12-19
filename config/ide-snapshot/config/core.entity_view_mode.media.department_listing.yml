@@ -1,0 +1,11 @@
+uuid: 7e56c493-92a0-46d3-b429-11cb226d7e6b
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.department_listing
+label: 'Department listing'
+description: ''
+targetEntityType: media
+cache: true

@@ -1,0 +1,21 @@
+uuid: 3bbabba0-0595-442b-9b12-f6bfd688675c
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_page_title_color
+    - node.type.news
+  module:
+    - meck_page_title_color
+id: node.news.field_page_title_color
+field_name: field_page_title_color
+entity_type: node
+bundle: news
+label: 'Page title color'
+description: 'Choose a color for the page title. Default uses the site’s usual title color.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: meck_page_title_color

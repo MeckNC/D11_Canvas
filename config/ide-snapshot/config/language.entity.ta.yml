@@ -1,0 +1,9 @@
+uuid: 1a36b91d-4490-4318-8475-1f42483b935a
+langcode: en
+status: true
+dependencies: {  }
+id: ta
+label: தமிழ்
+direction: ltr
+weight: 20
+locked: false

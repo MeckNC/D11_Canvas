@@ -1,0 +1,49 @@
+uuid: c6f6a6a1-c092-4369-a3fc-807654417c39
+langcode: en
+status: true
+dependencies:
+  module:
+    - responsive_google_map
+active_version: 44f161fea6f58845
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: responsive_google_map
+        label: 'Google map'
+        label_display: '0'
+        provider: responsive_google_map
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        map: {  }
+        width: full
+        info_position: below
+    fallback_metadata:
+      slot_definitions: null
+  c971e176220108ae:
+    settings:
+      default_settings:
+        id: responsive_google_map
+        label: 'Responsive Google Map'
+        label_display: '0'
+        provider: responsive_google_map
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: false
+        map: {  }
+        width: full
+        info_position: below
+    fallback_metadata:
+      slot_definitions: null
+label: 'Google map'
+id: block.responsive_google_map
+provider: responsive_google_map
+source: block
+source_local_id: responsive_google_map

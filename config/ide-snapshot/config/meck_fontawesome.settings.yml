@@ -1,0 +1,5 @@
+_core:
+  default_config_hash: iBUNuvaUQm6hT3bu4VvgE8mOaDwpGidf8KUCo6nS5Jc
+source_url: 'https://www.mecknc.gov'
+source_hosts: {  }
+cache_ttl: 600

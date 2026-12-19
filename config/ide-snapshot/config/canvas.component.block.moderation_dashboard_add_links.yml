@@ -1,0 +1,22 @@
+uuid: e452c282-17e7-4706-afd1-aff08c764863
+langcode: en
+status: false
+dependencies:
+  module:
+    - moderation_dashboard
+active_version: 5aa4ba38187c7b8c
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: moderation_dashboard_add_links
+        label: 'Moderation Dashboard Add Links'
+        label_display: '0'
+        provider: moderation_dashboard
+    fallback_metadata:
+      slot_definitions: null
+label: 'Moderation Dashboard Add Links'
+id: block.moderation_dashboard_add_links
+provider: moderation_dashboard
+source: block
+source_local_id: moderation_dashboard_add_links

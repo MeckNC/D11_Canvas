@@ -1,0 +1,29 @@
+uuid: e7ef3b77-3b62-439e-b84c-93c61088ef17
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_historic_area
+    - node.type.meck_historic_property
+    - taxonomy.vocabulary.meck_historic_area
+id: node.meck_historic_property.field_historic_area
+field_name: field_historic_area
+entity_type: node
+bundle: meck_historic_property
+label: Region
+description: 'The larger area the property is in, as hl.mecknc.gov groups landmarks (for example South Inner, Uptown or Davidson). Historic Property Cards group and filter by it; Neighborhood is the finer grouping.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_historic_area: meck_historic_area
+    sort:
+      field: name
+      direction: asc
+    auto_create: true
+    auto_create_bundle: ''
+field_type: entity_reference

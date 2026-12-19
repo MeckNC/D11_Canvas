@@ -1,0 +1,17 @@
+uuid: c48e16a4-b1d4-4c76-b122-1c1e0a1bb6f9
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1048x360
+label: 'Services listing (1048x360)'
+effects:
+  4631d9f6-f1fc-4e0b-b141-9553d3099cc2:
+    uuid: 4631d9f6-f1fc-4e0b-b141-9553d3099cc2
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1048
+      height: 360
+      crop_type: focal_point

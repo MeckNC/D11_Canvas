@@ -1,0 +1,17 @@
+uuid: bec4b7b8-abb1-4f35-85f5-30ffc21efcf2
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1168x532
+label: 'Image w textbox - desktop (1168x532)'
+effects:
+  89956eb4-4c45-41e8-8daa-fa49fbca50aa:
+    uuid: 89956eb4-4c45-41e8-8daa-fa49fbca50aa
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1168
+      height: 532
+      crop_type: focal_point

@@ -1,0 +1,89 @@
+uuid: e423f977-f7b3-4a03-b238-2ddf78fbeae2
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_services_cards
+active_version: 69600605550b06d4
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_services_cards
+        label: 'Services listing'
+        label_display: '0'
+        provider: meck_services_cards
+        title: ''
+        title_tag: '2'
+        title_tag_style: ''
+        card_title_tag: '3'
+        card_title_tag_style: ''
+        layout: list
+        columns: 3
+        limit: 6
+        display_images: false
+        default_image: ''
+        accent: county_2027/county_blue
+        service_types: {  }
+        program_types: {  }
+        age_groups: {  }
+        facilities: {  }
+        locations: {  }
+        departments: {  }
+        group_by: none
+        group_title_tag: '2'
+        group_title_tag_style: ''
+        show_department_description: false
+        show_department_image: false
+        department_colors: {  }
+        summary: short
+        show_facilities: false
+        link_title: ''
+        link_url: ''
+        source: filters
+        rows: {  }
+    fallback_metadata:
+      slot_definitions: null
+  eabcde427663bb92:
+    settings:
+      default_settings:
+        id: meck_services_cards
+        label: 'Meck Services Listing'
+        label_display: '0'
+        provider: meck_services_cards
+        title: ''
+        title_tag: '2'
+        title_tag_style: ''
+        card_title_tag: '3'
+        card_title_tag_style: ''
+        layout: list
+        columns: 3
+        limit: 6
+        display_images: false
+        default_image: ''
+        accent: county_2027/county_blue
+        service_types: {  }
+        program_types: {  }
+        age_groups: {  }
+        facilities: {  }
+        locations: {  }
+        departments: {  }
+        group_by: none
+        group_title_tag: '2'
+        group_title_tag_style: ''
+        show_department_description: false
+        show_department_image: false
+        department_colors: {  }
+        summary: short
+        show_facilities: false
+        link_title: ''
+        link_url: ''
+        source: filters
+        rows: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Services listing'
+id: block.meck_services_cards
+provider: meck_services_cards
+source: block
+source_local_id: meck_services_cards

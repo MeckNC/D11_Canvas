@@ -1,0 +1,19 @@
+uuid: c0ccbb55-0f4a-4ebe-a00b-5531329f00a9
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_image_title
+    - node.type.meck_news
+id: node.meck_news.field_image_title
+field_name: field_image_title
+entity_type: node
+bundle: meck_news
+label: 'Featured image title'
+description: 'Optional. Shown under the featured image.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

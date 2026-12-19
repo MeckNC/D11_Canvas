@@ -1,0 +1,18 @@
+uuid: e9665dc5-8e6a-4ade-9d8d-b1efe54ba0ef
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - acquia_cms_document
+_core:
+  default_config_hash: yaMWAgwo6RCpHyxJlv7y_Asb1g0AHe7GHbR98zRu2Ns
+id: document
+label: Document
+description: 'Locally hosted documents.'
+source: file
+queue_thumbnail_downloads: false
+new_revision: true
+source_configuration:
+  source_field: field_media_file
+field_map: {  }

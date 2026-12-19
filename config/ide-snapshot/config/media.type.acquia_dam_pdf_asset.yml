@@ -1,0 +1,40 @@
+uuid: 82871113-a2e6-4b46-85f8-c7205bc6a812
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+    - crop
+    - scheduler
+third_party_settings:
+  crop:
+    image_field: _none
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: false
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: false
+    unpublish_required: false
+    unpublish_revision: false
+_core:
+  default_config_hash: kPtEATtND1YeQzqBedY2kG7eUiIjEEhY9aYUD1k-J4E
+id: acquia_dam_pdf_asset
+label: 'Acquia DAM: PDF'
+description: 'Media assets type of PDF file in the remote DAM service.'
+source: 'acquia_dam_asset:pdf'
+queue_thumbnail_downloads: false
+new_revision: false
+source_configuration:
+  source_field: acquia_dam_asset_id
+  download_assets: false
+  preserve_filename_case: false
+  uri_scheme: public
+  file_extensions: ''
+field_map:
+  filename: name

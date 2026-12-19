@@ -1,0 +1,49 @@
+uuid: 04856647-2975-4a52-9971-7f3cecdf6fc3
+langcode: en
+status: true
+dependencies:
+  module:
+    - budget_at_a_glance
+active_version: 06dcbb1c6c0cb3ba
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: budget_at_a_glance
+        label: 'Budget at a glance'
+        label_display: '0'
+        provider: budget_at_a_glance
+        data:
+          bar_color: primary-color-teal
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          fiscal_year: ''
+          units: '1000000'
+          total: ''
+          total_label: 'Total budget'
+          format: short
+          chart_heading: 'Spending by service area'
+          column_label: 'Service area'
+          summary: ''
+          sort: desc
+          table: closed
+          full_text: 'Read the full budget'
+          full_url: ''
+          csv: none
+          csv_url: ''
+          csv_text: 'Download the data (CSV)'
+          button_color: ''
+          background: ''
+          categories: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Budget at a glance'
+id: block.budget_at_a_glance
+provider: budget_at_a_glance
+source: block
+source_local_id: budget_at_a_glance

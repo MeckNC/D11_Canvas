@@ -1,0 +1,17 @@
+uuid: 596937a1-a777-42a3-ae13-cf06b53e034b
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 552x305
+label: 'Two column cards (552x305)'
+effects:
+  07785d16-0ea4-424e-8041-e06f9a637729:
+    uuid: 07785d16-0ea4-424e-8041-e06f9a637729
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 552
+      height: 305
+      crop_type: focal_point

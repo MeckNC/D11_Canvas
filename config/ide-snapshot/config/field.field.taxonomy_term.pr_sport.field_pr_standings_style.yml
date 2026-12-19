@@ -1,0 +1,25 @@
+uuid: 70cd6b9b-8dbd-48ea-84a4-e38a4293b475
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_standings_style
+    - taxonomy.vocabulary.pr_sport
+  module:
+    - options
+_core:
+  default_config_hash: d3za0WmosCAj6G8n3792UVvfRL0IF75qXEH39dyo3iw
+id: taxonomy_term.pr_sport.field_pr_standings_style
+field_name: field_pr_standings_style
+entity_type: taxonomy_term
+bundle: pr_sport
+label: 'Standings style'
+description: 'How league standings rank teams: by games back (win percentage) or by standings points.'
+required: true
+translatable: true
+default_value:
+  -
+    value: games_back
+default_value_callback: ''
+settings: {  }
+field_type: list_string

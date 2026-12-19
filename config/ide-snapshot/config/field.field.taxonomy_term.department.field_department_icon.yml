@@ -1,0 +1,19 @@
+uuid: b51d4eb8-6456-4565-bf00-dd26f6ed817f
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_department_icon
+    - taxonomy.vocabulary.department
+id: taxonomy_term.department.field_department_icon
+field_name: field_department_icon
+entity_type: taxonomy_term
+bundle: department
+label: Icon
+description: "The icon on this department's card in the Department Listing."
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

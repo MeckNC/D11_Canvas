@@ -1,0 +1,31 @@
+uuid: 38054701-cc91-4f4a-97a5-7932540dcf34
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_services_listing
+active_version: 4ace304a5c241e1f
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: services_views_block
+        label: 'Services listing (older)'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+  26c64a952c934ea0:
+    settings:
+      default_settings:
+        id: services_views_block
+        label: 'Services listing'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+label: 'Services listing (older)'
+id: block.services_views_block
+provider: meck_services_listing
+source: block
+source_local_id: services_views_block

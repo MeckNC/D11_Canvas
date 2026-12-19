@@ -1,0 +1,34 @@
+uuid: 9db373c5-48ff-46ed-9455-05a67ab40dcf
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_banner_cta
+active_version: 2404c278d0bce4e3
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_banner_cta
+        label: 'Banner CTA'
+        label_display: '0'
+        provider: meck_banner_cta
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: '1'
+          subheading: ''
+          button_text: ''
+          link: ''
+          button_style: solid
+          button_tone: navy
+          bg_color: 'county_2027/periwinkle:light-6'
+          heading_color: ''
+          subheading_color: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Banner CTA'
+id: block.meck_banner_cta
+provider: meck_banner_cta
+source: block
+source_local_id: meck_banner_cta

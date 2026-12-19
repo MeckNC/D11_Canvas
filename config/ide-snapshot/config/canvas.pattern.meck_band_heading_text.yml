@@ -1,0 +1,51 @@
+uuid: c2586e65-8617-4e18-9d7d-7658b2c9ced7
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_canvas.text
+    - canvas.component.sdc.meck_layouts.meck_one_column
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - options
+    - text
+id: meck_band_heading_text
+label: 'Colored band: heading and text'
+component_tree:
+  '0:c22d059d-f9d2-42b4-9c99-019217a6fc74':
+    uuid: c22d059d-f9d2-42b4-9c99-019217a6fc74
+    component_id: sdc.meck_layouts.meck_one_column
+    component_version: a4dada4111bfaf90
+    inputs:
+      bg_color: county_2020/overlay_gray
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:593a3a3f-3f84-4a1c-b805-d526bea48510':
+    parent_uuid: c22d059d-f9d2-42b4-9c99-019217a6fc74
+    slot: column_one
+    uuid: 593a3a3f-3f84-4a1c-b805-d526bea48510
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Section heading'
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:ff117e5f-9941-488a-926d-054586745144':
+    parent_uuid: c22d059d-f9d2-42b4-9c99-019217a6fc74
+    slot: column_one
+    uuid: ff117e5f-9941-488a-926d-054586745144
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>A short paragraph that stands out from the rest of the page.</p>'
+        format: filtered_html
+      width: '100'
+      align: left

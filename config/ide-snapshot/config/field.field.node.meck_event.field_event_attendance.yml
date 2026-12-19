@@ -1,0 +1,21 @@
+uuid: 6ca132a0-e6f5-4a4a-a95e-6f3cfa1cd8b3
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_event_attendance
+    - node.type.meck_event
+  module:
+    - options
+id: node.meck_event.field_event_attendance
+field_name: field_event_attendance
+entity_type: node
+bundle: meck_event
+label: Attendance
+description: 'How people attend. Shown in the band at the top of event cards.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

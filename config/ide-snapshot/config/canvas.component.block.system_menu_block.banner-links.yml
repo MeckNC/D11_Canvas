@@ -1,0 +1,27 @@
+uuid: fef6e804-a352-4aff-90ba-c3b6fcde4cdb
+langcode: en
+status: false
+dependencies:
+  config:
+    - system.menu.banner-links
+  module:
+    - system
+active_version: c5f572272482b856
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:banner-links'
+        label: 'Banner links'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'Banner links'
+id: block.system_menu_block.banner-links
+provider: system
+source: block
+source_local_id: 'system_menu_block:banner-links'

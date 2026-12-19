@@ -1,0 +1,25 @@
+uuid: 6117acd3-48a4-461b-83c1-ef531f32cc3a
+langcode: en
+status: false
+dependencies: {  }
+id: local
+label: Local
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/envs/local
+module:
+  dblog: 0
+  devel: 0
+  field_ui: 0
+  views_ui: 0
+theme: {  }
+complete_list:
+  - robotstxt.settings
+  - search_api.server.local_solr_server
+partial_list:
+  - search_api.server.searchstax_studio_dev_server
+  - meck_regions.settings
+  - system.performance

@@ -1,0 +1,10 @@
+_core:
+  default_config_hash: nmuKg_8c8Vr3ROyrYth2zdFvDIMQ2x5mgy6L-R9U9AE
+site_role: department
+url: 'https://county.test-mecklenburgacsf.acsitefactory.com'
+county_base_url: ''
+menu_mode: inherit
+footer_mode: inherit
+social_mode: inherit
+utility_mode: inherit
+county_title: 'Mecklenburg County Government'

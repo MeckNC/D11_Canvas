@@ -1,0 +1,9 @@
+uuid: a2b50c3a-8ea7-4146-96f2-b2be74108a36
+langcode: en
+status: true
+dependencies: {  }
+id: ne
+label: नेपाली
+direction: ltr
+weight: 17
+locked: false

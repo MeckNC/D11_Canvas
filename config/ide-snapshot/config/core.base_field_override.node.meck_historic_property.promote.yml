@@ -1,0 +1,22 @@
+uuid: 609a9338-f671-4489-8a45-b041e46c9856
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_historic_property
+id: node.meck_historic_property.promote
+field_name: promote
+entity_type: node
+bundle: meck_historic_property
+label: 'Promoted to front page'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

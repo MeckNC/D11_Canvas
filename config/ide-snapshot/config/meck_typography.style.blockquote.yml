@@ -1,0 +1,36 @@
+uuid: 198f32c6-d7c7-45bf-9a5c-45fac6a460fd
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.merriweather
+_core:
+  default_config_hash: eIUR2PmmEVFRpl5xOo7h_n15FxL2r9ff0o-tv3kYq0E
+id: blockquote
+label: Blockquote
+element: blockquote
+font: merriweather
+font_weight: 400
+font_style: italic
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: 1em
+spacing_after: 1em
+max_width: 100%
+list_indent: ''
+list_marker: ''
+border: '0.25rem solid #211746'
+padding: '0 0 0 1rem'
+focus_outline: ''
+background: ''
+text_align: start
+weight: 170
+hidden: false
+note: 'PLACEHOLDER: the compiled meck theme and typography SCSS on the box had no blockquote rule. Seeded as Merriweather italic at paragraph size, with a heading-color bar, padding, and 70ch max-width, as a WCAG-friendly default.'

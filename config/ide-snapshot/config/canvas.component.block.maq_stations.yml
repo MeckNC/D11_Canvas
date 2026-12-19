@@ -1,0 +1,29 @@
+uuid: 4619382a-d584-4152-9062-5b0f166f037b
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_aq_data_widgets
+active_version: d93abd2aada70e32
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: maq_stations
+        label: 'Monitoring-site AQI'
+        label_display: '0'
+        provider: meck_aq_data_widgets
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        display_style: bar
+        intro: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Monitoring-site AQI'
+id: block.maq_stations
+provider: meck_aq_data_widgets
+source: block
+source_local_id: maq_stations

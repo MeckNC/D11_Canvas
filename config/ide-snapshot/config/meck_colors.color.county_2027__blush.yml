@@ -1,0 +1,32 @@
+uuid: 14fb004f-70d0-41fa-b125-1ec15629ea2c
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: wGp3AAtNnn1xAEzZiHos17qkMfkZZPxoKPUfyl3jKIs
+id: county_2027__blush
+label: Blush
+group: county_2027
+color_key: blush
+hex: '#F1C0B4'
+weight: 15
+hidden: false
+shades:
+  dark:
+    - '#D9ADA2'
+    - '#C19A90'
+    - '#A9867E'
+    - '#91736C'
+    - '#79605A'
+    - '#604D48'
+  light:
+    - '#F2C6BB'
+    - '#F4CDC3'
+    - '#F5D3CB'
+    - '#F7D9D2'
+    - '#F8DFD9'
+    - '#F9E6E1'
+shade_source: figma
+note: 'Figma Tertiary'

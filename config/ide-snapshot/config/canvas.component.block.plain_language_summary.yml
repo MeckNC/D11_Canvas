@@ -1,0 +1,47 @@
+uuid: aa535bdb-96a6-43fe-ad30-6a2d57d7e7a9
+langcode: en
+status: true
+dependencies:
+  module:
+    - plain_language
+active_version: 4eccf89dc0a9b292
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: plain_language_summary
+        label: 'Plain language summary'
+        label_display: '0'
+        provider: plain_language
+        data:
+          bar_color: primary-color-poppy-red-adjusted
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          tag: ''
+          intro: ''
+          plain_heading: 'In plain words'
+          plain_body:
+            value: ''
+            format: null
+          link_text: 'Read the full text'
+          link_url: ''
+          disclaimer: 'This summary is for help only. The full text is the official version.'
+          full_heading: 'Full text'
+          full_body:
+            value: ''
+            format: null
+          full_collapsed: false
+          full_style: serif
+          note: ''
+          background: color-faded-purple
+    fallback_metadata:
+      slot_definitions: null
+label: 'Plain language summary'
+id: block.plain_language_summary
+provider: plain_language
+source: block
+source_local_id: plain_language_summary

@@ -1,0 +1,24 @@
+uuid: 839e7464-5670-49ac-b04c-bbba7580e8af
+langcode: en
+status: false
+dependencies:
+  config:
+    - facets.facet.content_type
+  module:
+    - facets
+active_version: 8272d67641b327d9
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'facet_block:content_type'
+        label: 'Content type'
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+label: 'Content type'
+id: block.facet_block.content_type
+provider: facets
+source: block
+source_local_id: 'facet_block:content_type'

@@ -1,0 +1,97 @@
+uuid: aa8e8194-f95b-4887-aee3-4db2b488b621
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_footer_blocks
+active_version: 9f845bf99b695197
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_office_location
+        label: 'Office location'
+        label_display: '0'
+        provider: meck_footer_blocks
+        title: 'Contact Us'
+        heading_level: '2'
+        heading_display: ''
+        locations:
+          -
+            label: 'Charlotte-Mecklenburg Government Center'
+            address1: '600 E. Fourth St.'
+            address2: ''
+            city: Charlotte
+            state: NC
+            zipcode: '28202'
+            url: ''
+          -
+            label: 'Human Resources'
+            address1: 'Judge Clifton E. Johnson Building'
+            address2: '700 E. Fourth St., Suite 220'
+            city: Charlotte
+            state: NC
+            zipcode: '28202'
+            url: 'https://hr.mecknc.gov'
+          -
+            label: ''
+            address1: ''
+            address2: ''
+            city: ''
+            state: ''
+            zipcode: ''
+            url: ''
+        hours_label: 'Business Hours'
+        hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+        contact_label: 'Contact Info'
+        phone: ''
+        email: ''
+    fallback_metadata:
+      slot_definitions: null
+  85f71075861d3ae1:
+    settings:
+      default_settings:
+        id: meck_office_location
+        label: 'Meck office location'
+        label_display: '0'
+        provider: meck_footer_blocks
+        title: 'Contact Us'
+        heading_level: '2'
+        heading_display: ''
+        locations:
+          -
+            label: 'Charlotte-Mecklenburg Government Center'
+            address1: '600 E. Fourth St.'
+            address2: ''
+            city: Charlotte
+            state: NC
+            zipcode: '28202'
+            url: ''
+          -
+            label: 'Human Resources'
+            address1: 'Judge Clifton E. Johnson Building'
+            address2: '700 E. Fourth St., Suite 220'
+            city: Charlotte
+            state: NC
+            zipcode: '28202'
+            url: 'https://hr.mecknc.gov'
+          -
+            label: ''
+            address1: ''
+            address2: ''
+            city: ''
+            state: ''
+            zipcode: ''
+            url: ''
+        hours_label: 'Business Hours'
+        hours: 'Monday-Friday, 8 a.m.-5 p.m.'
+        contact_label: 'Contact Info'
+        phone: ''
+        email: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Office location'
+id: block.meck_office_location
+provider: meck_footer_blocks
+source: block
+source_local_id: meck_office_location

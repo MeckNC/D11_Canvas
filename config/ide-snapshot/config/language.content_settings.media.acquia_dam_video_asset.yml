@@ -1,0 +1,11 @@
+uuid: fceecdd8-b474-46fd-b963-f8f8c332b695
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.acquia_dam_video_asset
+id: media.acquia_dam_video_asset
+target_entity_type_id: media
+target_bundle: acquia_dam_video_asset
+default_langcode: site_default
+language_alterable: false

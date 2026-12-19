@@ -1,0 +1,22 @@
+uuid: 3ed1c215-6157-4bd1-af91-305f8cd77b74
+langcode: en
+status: true
+dependencies:
+  module:
+    - poll
+active_version: 1011ffceb374a513
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: poll_recent_block
+        label: 'Most recent poll'
+        label_display: '0'
+        provider: poll
+    fallback_metadata:
+      slot_definitions: null
+label: 'Most recent poll'
+id: block.poll_recent_block
+provider: poll
+source: block
+source_local_id: poll_recent_block

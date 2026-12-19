@@ -1,0 +1,38 @@
+uuid: ca8b8bfe-f6d5-435d-86c5-40742f522abe
+langcode: en
+status: true
+dependencies:
+  module:
+    - options
+    - taxonomy
+_core:
+  default_config_hash: X_UddNozOEpDfQqhWqlvc-R2F0x2MCVx2iK4lQEJUhE
+id: taxonomy_term.field_pr_tiebreak
+field_name: field_pr_tiebreak
+entity_type: taxonomy_term
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: head_to_head
+      label: 'Head-to-head result'
+    -
+      value: point_differential
+      label: 'Point (or goal) differential'
+    -
+      value: points_allowed
+      label: 'Fewest points (or goals) allowed'
+    -
+      value: points_scored
+      label: 'Most points (or goals) scored'
+    -
+      value: coin_flip
+      label: 'Coin flip'
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

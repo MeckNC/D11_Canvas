@@ -1,0 +1,22 @@
+uuid: 83c4db4d-c309-429b-8c92-99cad25f62ff
+langcode: en
+status: false
+dependencies:
+  module:
+    - system
+active_version: 86a25cdac9ce0ae8
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: system_breadcrumb_block
+        label: Breadcrumbs
+        label_display: '0'
+        provider: system
+    fallback_metadata:
+      slot_definitions: null
+label: Breadcrumbs
+id: block.system_breadcrumb_block
+provider: system
+source: block
+source_local_id: system_breadcrumb_block

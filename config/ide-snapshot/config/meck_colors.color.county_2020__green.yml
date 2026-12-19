@@ -1,0 +1,20 @@
+uuid: 63e9ffe9-b3ca-4e8d-ad4d-fb8f0fb3a985
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: lmTyI6pndPyUuiNLhqKePxfz9cyzWrb_hFKYe3siKd8
+id: county_2020__green
+label: Green
+group: county_2020
+color_key: green
+hex: '#B0D239'
+weight: 7
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone 2290 C'

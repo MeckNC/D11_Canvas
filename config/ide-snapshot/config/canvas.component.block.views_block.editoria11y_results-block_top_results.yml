@@ -1,0 +1,26 @@
+uuid: b7d341b4-d9e0-45a5-9631-294262648d57
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.editoria11y_results
+  module:
+    - views
+active_version: 234cb5eda9b18f94
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:editoria11y_results-block_top_results'
+        label: 'Editoria11y - Pages with the most alerts'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'Editoria11y - Pages with the most alerts'
+id: block.views_block.editoria11y_results-block_top_results
+provider: views
+source: block
+source_local_id: 'views_block:editoria11y_results-block_top_results'

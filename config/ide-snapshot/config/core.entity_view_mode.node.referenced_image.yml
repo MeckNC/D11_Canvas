@@ -1,0 +1,11 @@
+uuid: 03403f23-e6a9-40d3-8591-3079f75e1433
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: node.referenced_image
+label: 'Referenced Image'
+description: ''
+targetEntityType: node
+cache: true

@@ -1,0 +1,31 @@
+uuid: bf202e3f-c5b4-4631-b797-5608a47ff771
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_services_listing
+active_version: 32901f6f110f2ed8
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: event_components_views_block
+        label: 'Events component (older)'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+  f7ada9cc1ecb71fe:
+    settings:
+      default_settings:
+        id: event_components_views_block
+        label: 'Events component'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+label: 'Events component (older)'
+id: block.event_components_views_block
+provider: meck_services_listing
+source: block
+source_local_id: event_components_views_block

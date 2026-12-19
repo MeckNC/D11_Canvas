@@ -1,0 +1,36 @@
+uuid: a6ac507c-cc49-4090-bcf9-7470772be3c2
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: s9hZgcXlHT7m6puwaWpkSuFOJLIG5mKQycrS9JOqjYc
+id: link_focus
+label: 'Link (focus)'
+element: link_focus
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: underline
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#1B3B3B'
+color_token: county_2027/dark_teal
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: '0.25rem solid #2058CA'
+background: ''
+text_align: start
+weight: 160
+hidden: false
+note: 'Round 1: text Dark Teal #1B3B3B like links; focus ring 0.25rem solid MeckNC Colors Bright Blue #2058CA, the closest palette color to the old #2491FF that passes 3:1 on white (6.34:1) and every surface-alt (5.35, 4.34, 5.47:1). #2491FF was 2.69:1 on County 2027 surface-alt.'

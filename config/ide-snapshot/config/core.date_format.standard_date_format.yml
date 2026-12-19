@@ -1,0 +1,10 @@
+uuid: c3237ff0-e9ae-41e3-8b9d-7a03ce48b22b
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: JHrc5DE8x3uLcW1JiKzPNums7O81pFzANABnqVjObJA
+id: standard_date_format
+label: 'Standard date format'
+locked: false
+pattern: 'F j, Y'

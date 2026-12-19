@@ -1,0 +1,17 @@
+uuid: b64457fc-a849-40de-b38b-c5f83bd5924e
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: mobile_banner
+label: 'Hero banner - mobile'
+effects:
+  673aa904-39ab-4bf0-82a6-91f8202f8e86:
+    uuid: 673aa904-39ab-4bf0-82a6-91f8202f8e86
+    id: focal_point_scale_and_crop
+    weight: 2
+    data:
+      width: 752
+      height: 1110
+      crop_type: focal_point

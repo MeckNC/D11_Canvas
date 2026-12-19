@@ -1,0 +1,31 @@
+uuid: 20aa7eab-458a-5c1e-a1e8-d32fa32e9dcc
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_image
+    - media.type.acquia_dam_image
+    - node.type.meck_news
+_core:
+  default_config_hash: XZNhhxHqXBAsH86DOg7xjXsWus0HCX-OpnQ9GzKZER0
+id: node.meck_news.field_image
+field_name: field_image
+entity_type: node
+bundle: meck_news
+label: Image
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:media'
+  handler_settings:
+    target_bundles:
+      acquia_dam_image: acquia_dam_image
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: acquia_dam_image
+field_type: entity_reference

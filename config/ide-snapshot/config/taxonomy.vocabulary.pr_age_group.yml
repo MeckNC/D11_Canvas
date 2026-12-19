@@ -1,0 +1,11 @@
+uuid: a526ed16-4853-4eb7-a050-d375a4bf9eb6
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: DiNQoKANJWeVS4c4Q4hGv4uzqCDa5BUYNbauf2ESjyI
+name: 'Athletics age groups'
+vid: pr_age_group
+description: "Age groups and divisions, such as 10U or Adult Men's B. Unpublish to retire."
+weight: 1
+new_revision: false

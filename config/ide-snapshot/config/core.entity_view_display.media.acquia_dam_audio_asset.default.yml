@@ -1,0 +1,32 @@
+uuid: defc2320-c9dc-4100-8da8-a370c00fc8b0
+langcode: en
+status: true
+dependencies:
+  config:
+    - media.type.acquia_dam_audio_asset
+  module:
+    - acquia_dam
+_core:
+  default_config_hash: kHJgmaIwGv8gBkA_OJVhPN0CgJcS8KzgrQSgn4DQPd4
+id: media.acquia_dam_audio_asset.default
+targetEntityType: media
+bundle: acquia_dam_audio_asset
+mode: default
+content:
+  acquia_dam_asset_id:
+    type: acquia_dam_embed_code
+    label: hidden
+    settings:
+      embed_style: remote_streaming
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  acquia_dam_managed_file: true
+  availability_publishing_status_comparison: true
+  created: true
+  langcode: true
+  name: true
+  search_api_excerpt: true
+  thumbnail: true
+  uid: true

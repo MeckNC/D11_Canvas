@@ -1,0 +1,25 @@
+uuid: 0a9b1ea1-1dc5-4228-abda-de2073854237
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.meck_alert
+  module:
+    - ckeditor5
+_core:
+  default_config_hash: 0xUlW9iEKO6E--shIO4orGLY0ymsL-8ESQwAgaEyOOI
+format: meck_alert
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - bold
+      - italic
+      - '|'
+      - link
+  plugins:
+    linkit_extension:
+      linkit_enabled: true
+      linkit_profile: default
+image_upload:
+  status: false

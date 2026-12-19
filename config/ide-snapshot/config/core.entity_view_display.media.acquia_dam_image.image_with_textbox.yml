@@ -1,0 +1,47 @@
+uuid: 38dd82fd-0b86-4419-bd1a-13ec67ecd95c
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.image_with_textbox
+    - field.field.media.acquia_dam_image.field_acquiadam_asset_descrip
+    - field.field.media.acquia_dam_image.field_acquiadam_asset_image
+    - media.type.acquia_dam_image
+  module:
+    - acquia_dam
+    - layout_builder
+  enforced:
+    module:
+      - acquia_cms_image
+third_party_settings:
+  layout_builder:
+    enabled: false
+    allow_custom: false
+_core:
+  default_config_hash: wZgqNLml1Y0AzCdelPJPgLVso_GbRLldQyoJxpJfgUw
+id: media.acquia_dam_image.image_with_textbox
+targetEntityType: media
+bundle: acquia_dam_image
+mode: image_with_textbox
+content:
+  acquia_dam_asset_id:
+    type: acquia_dam_responsive_image
+    label: hidden
+    settings:
+      responsive_image_style: image_with_textbox
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  acquia_dam_managed_image: true
+  availability_publishing_status_comparison: true
+  created: true
+  field_acquiadam_asset_descrip: true
+  field_acquiadam_asset_image: true
+  field_categories: true
+  field_tags: true
+  langcode: true
+  name: true
+  search_api_excerpt: true
+  thumbnail: true
+  uid: true

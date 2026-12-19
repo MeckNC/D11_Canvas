@@ -1,0 +1,155 @@
+uuid: 62c012d5-88cd-475a-a438-62c4ed6aa472
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.service.field_age_group
+    - field.field.node.service.field_department
+    - field.field.node.service.field_exclude_from_search
+    - field.field.node.service.field_image
+    - field.field.node.service.field_metatag
+    - field.field.node.service.field_page_title_color
+    - field.field.node.service.field_program_type
+    - field.field.node.service.field_service_facility
+    - field.field.node.service.field_service_type
+    - field.field.node.service.field_summary
+    - field.field.node.service.field_user_type
+    - field.field.node.service.layout_builder__layout
+    - node.type.service
+  module:
+    - layout_builder
+    - layout_builder_restrictions
+    - metatag
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: true
+    sections:
+      -
+        layout_id: layout_builder_blank
+        layout_settings:
+          label: ''
+        components: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts: {  }
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Lists (Views)':
+          - 'views_block:event_listing-block_2'
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - 'Content fields'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts: {  }
+      allowlisted_blocks: null
+      denylisted_blocks: null
+id: node.service.default
+targetEntityType: node
+bundle: service
+mode: default
+content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
+  field_age_group:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_department:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_metatag:
+    type: metatag_empty_formatter
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 8
+    region: content
+  field_program_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  field_service_facility:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 9
+    region: column_one
+  field_service_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 10
+    region: column_one
+  field_summary:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_user_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 7
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_exclude_from_search: true
+  field_page_title_color: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

@@ -1,0 +1,24 @@
+uuid: 95301550-3c7a-419e-9b2b-f1e0120b1c43
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_park
+active_version: 36bf43e14f738d58
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_park_contact
+        label: 'Park contact'
+        label_display: '0'
+        provider: meck_park
+        heading_level: '2'
+        heading_display: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Park contact'
+id: block.meck_park_contact
+provider: meck_park
+source: block
+source_local_id: meck_park_contact

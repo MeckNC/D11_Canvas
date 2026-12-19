@@ -1,0 +1,48 @@
+uuid: 9d8b2b0e-15cd-4049-ac47-a60a0c0ae8c2
+langcode: en
+status: true
+dependencies:
+  module:
+    - image_long_description
+active_version: 1f63c518c3ff5180
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: image_long_description
+        label: 'Image with long description'
+        label_display: '0'
+        provider: image_long_description
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          tag: ''
+          summary:
+            value: ''
+            format: null
+          image: ''
+          figure_title: ''
+          alt_mode: media
+          alt: ''
+          caption: ''
+          desc_label: 'Text description of this image'
+          description:
+            value: ''
+            format: null
+          open: false
+          table_caption: ''
+          table_data: ''
+          note: ''
+          background: ''
+          accent: primary-color-purple
+    fallback_metadata:
+      slot_definitions: null
+label: 'Image with long description'
+id: block.image_long_description
+provider: image_long_description
+source: block
+source_local_id: image_long_description

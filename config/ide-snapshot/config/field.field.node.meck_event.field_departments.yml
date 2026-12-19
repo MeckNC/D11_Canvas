@@ -1,0 +1,28 @@
+uuid: 56a899a4-9c4a-4de3-907b-1bdb38904fb3
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_departments
+    - node.type.meck_event
+    - taxonomy.vocabulary.department
+id: node.meck_event.field_departments
+field_name: field_departments
+entity_type: node
+bundle: meck_event
+label: Departments
+description: "The departments, or their programs, this belongs to (one or more). A department's news and event listings show everything tagged with it, with or without its programs. New items start with this site's department."
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      department: department
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+field_type: entity_reference

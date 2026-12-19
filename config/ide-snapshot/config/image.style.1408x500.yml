@@ -1,0 +1,17 @@
+uuid: 7d070a6c-7f8e-47c5-811a-baae17e89760
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1408x500
+label: 'Hero w textbox - desktop (1408x500)'
+effects:
+  32452fdb-9f82-46e7-aa53-ba0c5e2640a8:
+    uuid: 32452fdb-9f82-46e7-aa53-ba0c5e2640a8
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1408
+      height: 500
+      crop_type: focal_point

@@ -1,0 +1,17 @@
+uuid: 1888d114-0de5-4de1-a4bf-ff27c81be8ae
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1024x555
+label: 'Hero (1024x555)'
+effects:
+  51f901f0-c749-48f6-b1c7-dae4ecaa5529:
+    uuid: 51f901f0-c749-48f6-b1c7-dae4ecaa5529
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1024
+      height: 555
+      crop_type: focal_point

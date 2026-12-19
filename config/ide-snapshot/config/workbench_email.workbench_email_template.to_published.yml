@@ -1,0 +1,43 @@
+uuid: 53d69bec-80e6-48ad-b1bb-de155ca97e52
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.webmaster
+    - workflows.workflow.editorial
+  module:
+    - acquia_cms_common
+third_party_settings:
+  acquia_cms_common:
+    workflow_id: editorial
+    workflow_transitions:
+      - publish
+      - archived_published
+_core:
+  default_config_hash: 8roT6bcqwz-9a4sSEW8OHR7yGpmhNILnukbCJ9Ytcd8
+id: to_published
+label: Published
+format: plain_text
+subject: '[node:title] State Changed Published'
+recipient_types:
+  last_revision_author:
+    id: last_revision_author
+    provider: workbench_email
+    status: true
+    settings: {  }
+  role:
+    id: role
+    provider: workbench_email
+    status: true
+    settings:
+      roles:
+        webmaster: webmaster
+bundles: {  }
+body:
+  value: '<p>[node:title] has been published.</p>'
+  format: plain_text
+replyTo: ''
+transitions:
+  editorial:
+    publish: publish
+    archived_published: archived_published

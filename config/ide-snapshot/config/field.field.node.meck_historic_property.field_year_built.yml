@@ -1,0 +1,19 @@
+uuid: 640c819c-e5bf-4f10-a485-0d626c1ed541
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_year_built
+    - node.type.meck_historic_property
+id: node.meck_historic_property.field_year_built
+field_name: field_year_built
+entity_type: node
+bundle: meck_historic_property
+label: 'Year built'
+description: 'For example 1890, ca. 1890 or 1888–1891.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

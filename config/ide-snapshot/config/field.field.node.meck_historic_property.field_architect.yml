@@ -1,0 +1,19 @@
+uuid: 9f2c3d5b-45f5-4cc1-b3bd-0d4ab3ddc36d
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_architect
+    - node.type.meck_historic_property
+id: node.meck_historic_property.field_architect
+field_name: field_architect
+entity_type: node
+bundle: meck_historic_property
+label: 'Architect or builder'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

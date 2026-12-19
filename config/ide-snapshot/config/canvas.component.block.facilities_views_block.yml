@@ -1,0 +1,31 @@
+uuid: 269577bf-78e6-480f-ba08-16a6a4541965
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_services_listing
+active_version: e10385c1c3f6ce08
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: facilities_views_block
+        label: 'Facilities listing (older)'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+  965b5efee6d664d3:
+    settings:
+      default_settings:
+        id: facilities_views_block
+        label: 'Facilities listing'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+label: 'Facilities listing (older)'
+id: block.facilities_views_block
+provider: meck_services_listing
+source: block
+source_local_id: facilities_views_block

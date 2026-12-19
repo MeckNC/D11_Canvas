@@ -1,0 +1,342 @@
+uuid: fcd10540-4d54-5058-a695-fb20a08454bc
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_event.canvas_slot_content
+    - field.field.node.meck_event.field_age_group
+    - field.field.node.meck_event.field_date_time
+    - field.field.node.meck_event.field_date_time_description
+    - field.field.node.meck_event.field_dates
+    - field.field.node.meck_event.field_departments
+    - field.field.node.meck_event.field_details
+    - field.field.node.meck_event.field_event_address
+    - field.field.node.meck_event.field_event_attendance
+    - field.field.node.meck_event.field_event_category
+    - field.field.node.meck_event.field_event_contacts
+    - field.field.node.meck_event.field_event_dates
+    - field.field.node.meck_event.field_event_datetime
+    - field.field.node.meck_event.field_event_series
+    - field.field.node.meck_event.field_exclude_from_search
+    - field.field.node.meck_event.field_facility
+    - field.field.node.meck_event.field_image
+    - field.field.node.meck_event.field_info_message
+    - field.field.node.meck_event.field_join_online
+    - field.field.node.meck_event.field_metatag
+    - field.field.node.meck_event.field_page_title_color
+    - field.field.node.meck_event.field_program_type
+    - field.field.node.meck_event.field_public_notice
+    - field.field.node.meck_event.field_summary
+    - field.field.node.meck_event.layout_builder__layout
+    - node.type.meck_event
+    - workflows.workflow.editorial
+  module:
+    - address
+    - content_moderation
+    - field_group
+    - link
+    - meck_event_page
+    - meck_page_title_color
+    - media_library
+    - metatag
+    - path
+    - scheduler
+    - scheduler_content_moderation_integration
+    - search_api_exclude_entity
+    - text
+    - text_with_summary
+third_party_settings:
+  field_group:
+    group_date_and_time:
+      children:
+        - field_event_datetime
+        - field_date_time_description
+      label: 'Date and Time'
+      region: content
+      parent_name: ''
+      weight: 7
+      format_type: fieldset
+      format_settings:
+        classes: ''
+        show_empty_fields: false
+        id: ''
+        description: ''
+        required_fields: true
+    group_location:
+      children:
+        - field_event_attendance
+        - field_event_address
+        - field_facility
+      label: Location
+      region: content
+      parent_name: ''
+      weight: 8
+      format_type: fieldset
+      format_settings:
+        classes: ''
+        show_empty_fields: false
+        id: ''
+        description: ''
+        required_fields: true
+_core:
+  default_config_hash: rbqhN7iRhxW7wy6yDu_7ouKR4x7csfW4itRJtVYs4Gw
+id: node.meck_event.default
+targetEntityType: node
+bundle: meck_event
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_age_group:
+    type: entity_reference_autocomplete
+    weight: 2
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_date_time_description:
+    type: string_textarea
+    weight: 11
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_departments:
+    type: options_select
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_details:
+    type: text_textarea_with_summary
+    weight: 6
+    region: content
+    settings:
+      rows: 9
+      summary_rows: 3
+      placeholder: ''
+      show_summary: false
+    third_party_settings: {  }
+  field_event_address:
+    type: address_default
+    weight: 9
+    region: content
+    settings:
+      wrapper_type: details
+    third_party_settings: {  }
+  field_event_category:
+    type: options_select
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_event_contacts:
+    type: meck_event_contact
+    weight: 5
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_event_dates:
+    type: meck_event_date
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_event_series:
+    type: entity_reference_autocomplete
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_exclude_from_search:
+    type: search_api_exclude_entity_widget
+    weight: 23
+    region: content
+    settings:
+      field_label: 'Yes, exclude this entity from the search indexes.'
+      use_details_container: true
+    third_party_settings: {  }
+  field_facility:
+    type: entity_reference_autocomplete
+    weight: 9
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_image:
+    type: media_library_widget
+    weight: 5
+    region: content
+    settings:
+      media_types:
+        acquia_dam_image: acquia_dam_image
+    third_party_settings: {  }
+  field_info_message:
+    type: text_textarea
+    weight: 4
+    region: content
+    settings:
+      rows: 3
+    third_party_settings: {  }
+  field_join_online:
+    type: link_default
+    weight: 3
+    region: content
+    settings:
+      placeholder_url: 'https://'
+    third_party_settings: {  }
+  field_metatag:
+    type: metatag_firehose
+    weight: 22
+    region: content
+    settings:
+      sidebar: true
+      use_details: true
+    third_party_settings: {  }
+  field_page_title_color:
+    type: meck_page_title_color
+    weight: 56
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_program_type:
+    type: entity_reference_autocomplete
+    weight: 3
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_summary:
+    type: text_textarea
+    weight: 4
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  meck_breadcrumb_title:
+    type: string_textfield
+    weight: 35
+    region: content
+    settings:
+      size: 40
+      placeholder: ''
+    third_party_settings: {  }
+  moderation_state:
+    type: moderation_state_default
+    weight: 20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 18
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  promote:
+    type: boolean_checkbox
+    weight: 11
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  publish_on:
+    type: datetime_timestamp_no_default
+    weight: 52
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  publish_state:
+    type: scheduler_moderation
+    weight: 53
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  scheduler_settings:
+    weight: 50
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 12
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 21
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  sticky:
+    type: boolean_checkbox
+    weight: 13
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 9
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  unpublish_on:
+    type: datetime_timestamp_no_default
+    weight: 54
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  unpublish_state:
+    type: scheduler_moderation
+    weight: 55
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  url_redirects:
+    weight: 19
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  canvas_slot_content: true
+  field_date_time: true
+  field_dates: true
+  field_event_attendance: true
+  field_event_datetime: true
+  field_event_end: true
+  field_event_image: true
+  field_event_place: true
+  field_event_start: true
+  field_event_type: true
+  field_public_notice: true
+  langcode: true
+  layout_builder__layout: true

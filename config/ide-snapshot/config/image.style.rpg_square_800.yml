@@ -1,0 +1,22 @@
+uuid: 1427d48a-695a-4918-9da0-bd11d5505643
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+  enforced:
+    module:
+      - responsive_photo_gallery
+_core:
+  default_config_hash: 56aZ7Tb1e-6gWiObbjBj57Igp12YgcTaQcHR1UQI78s
+name: rpg_square_800
+label: 'Photo gallery: square 800'
+effects:
+  e14afdbd-6902-4aa3-8d0f-5503dc6d559e:
+    uuid: e14afdbd-6902-4aa3-8d0f-5503dc6d559e
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 800
+      height: 800
+      crop_type: focal_point

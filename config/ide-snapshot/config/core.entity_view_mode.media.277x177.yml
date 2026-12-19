@@ -1,0 +1,11 @@
+uuid: d20a02f8-dbef-43e8-b53b-2e21da1c120f
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.277x177
+label: 277x177
+description: ''
+targetEntityType: media
+cache: true

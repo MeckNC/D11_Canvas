@@ -1,0 +1,13 @@
+uuid: 28e89f13-a703-4ec6-9784-c89494a5a6d1
+langcode: en
+status: true
+dependencies:
+  module:
+    - poll
+_core:
+  default_config_hash: KBJ_x1GRUQhqBleLQhbHwJ2zA2uVjhL9m6TO17_Knmg
+id: poll.teaser
+label: Teaser
+description: ''
+targetEntityType: poll
+cache: true

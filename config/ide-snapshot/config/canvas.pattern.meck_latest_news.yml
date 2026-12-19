@@ -1,0 +1,61 @@
+uuid: 89c1f27d-86d5-4a30-9fcf-7a55d49873a2
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.meck_news_listing
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_layouts.meck_full_width
+  module:
+    - options
+id: meck_latest_news
+label: 'Latest news'
+component_tree:
+  '0:77a7f274-24e0-4bca-9c32-bd2ef229936d':
+    uuid: 77a7f274-24e0-4bca-9c32-bd2ef229936d
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:af8bd921-4dc8-496f-9d41-d77128369a2b':
+    parent_uuid: 77a7f274-24e0-4bca-9c32-bd2ef229936d
+    slot: column_one
+    uuid: af8bd921-4dc8-496f-9d41-d77128369a2b
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: 'Latest news'
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:18603d26-aa85-4010-98b2-1eba77fbf67d':
+    parent_uuid: 77a7f274-24e0-4bca-9c32-bd2ef229936d
+    slot: column_one
+    uuid: 18603d26-aa85-4010-98b2-1eba77fbf67d
+    component_id: block.meck_news_listing
+    component_version: 564dedf5f6abbcbd
+    inputs:
+      label: ''
+      label_display: '0'
+      display_title: true
+      title: ''
+      title_tag: '2'
+      title_tag_style: '2'
+      layout: block_2
+      news_categories: {  }
+      facilities: {  }
+      departments: {  }
+      display_images: false
+      show_link: true
+      link_title: ''
+      link_url: ''
+      teaser_title_tag: '4'
+      teaser_title_tag_style: '4'
+      columns: 3
+      card_style: county_2027/white
+      show_search: false
+      per_page: 0
+      show_count: false
+      card_layout: grid

@@ -1,0 +1,18 @@
+uuid: 74b61385-418c-4f19-9f4f-14cf0707b952
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+id: county_2020__black
+label: Black
+group: county_2020
+color_key: black
+hex: '#333333'
+weight: 10
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Current meck theme text color (text-color-black / text-color-cool-black).'

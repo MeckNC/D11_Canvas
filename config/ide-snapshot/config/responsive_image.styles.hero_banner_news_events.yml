@@ -1,0 +1,16 @@
+uuid: 5d2b1561-70c2-4131-b4dd-3fa9becf4730
+langcode: en
+status: true
+dependencies:
+  config:
+    - image.style.1168x436
+id: hero_banner_news_events
+label: 'Hero Banner - News & Events'
+image_style_mappings:
+  -
+    image_mapping_type: image_style
+    image_mapping: 1168x436
+    breakpoint_id: responsive_image.viewport_sizing
+    multiplier: 1x
+breakpoint_group: responsive_image
+fallback_image_style: 1168x436

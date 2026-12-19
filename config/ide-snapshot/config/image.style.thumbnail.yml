@@ -1,0 +1,17 @@
+uuid: cdee7485-2955-4bb4-b9d5-b47b4194f02e
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: cCiWdBHgLwj5omG35lsKc4LkW4MBdmcctkVop4ol5x0
+name: thumbnail
+label: 'Core Drupal Videos & Media (100×100)'
+effects:
+  f09878c3-609b-483e-b0bd-2d84ae872861:
+    uuid: f09878c3-609b-483e-b0bd-2d84ae872861
+    id: image_scale
+    weight: 1
+    data:
+      width: 220
+      height: 220
+      upscale: false

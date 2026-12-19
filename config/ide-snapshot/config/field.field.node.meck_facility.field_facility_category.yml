@@ -1,0 +1,31 @@
+uuid: 02c6b15b-b7c8-58e1-8aa9-f0587637e289
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility_category
+    - node.type.meck_facility
+    - taxonomy.vocabulary.facility_category
+_core:
+  default_config_hash: AVe0FYGYjK_klS5QQ-J7UNvrOwrRq_AW2zHiGoXgEC8
+id: node.meck_facility.field_facility_category
+field_name: field_facility_category
+entity_type: node
+bundle: meck_facility
+label: 'Facility Category'
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      facility_category: facility_category
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

@@ -1,0 +1,37 @@
+uuid: 3f323714-4ae0-473c-add7-aeef71be9fcf
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_footer_blocks
+active_version: 7081ab2b02498ba1
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_contact_info
+        label: 'Contact info'
+        label_display: '0'
+        provider: meck_footer_blocks
+        name: 'Mecklenburg County'
+        phone: 980-314-2900
+        email: clerk@mecknc.gov
+    fallback_metadata:
+      slot_definitions: null
+  eb64da1814e00e12:
+    settings:
+      default_settings:
+        id: meck_contact_info
+        label: 'Meck contact info'
+        label_display: '0'
+        provider: meck_footer_blocks
+        name: 'Mecklenburg County'
+        phone: 980-314-2900
+        email: clerk@mecknc.gov
+    fallback_metadata:
+      slot_definitions: null
+label: 'Contact info'
+id: block.meck_contact_info
+provider: meck_footer_blocks
+source: block
+source_local_id: meck_contact_info

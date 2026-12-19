@@ -1,0 +1,21 @@
+uuid: 9554de49-55f5-49ed-9629-21e3c0752498
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_ordinance
+    - node
+_core:
+  default_config_hash: DaJ3HL_WnmXIt3XlF8-x3wf99FU2AbGYye1E75JVT6Y
+id: node.field_ord_sections
+field_name: field_ord_sections
+entity_type: node
+type: meck_ordinance_section
+settings: {  }
+module: meck_ordinance
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,42 @@
+uuid: 9fccd69c-fbda-4e6d-acee-e902ee414be7
+langcode: en
+status: false
+dependencies:
+  theme:
+    - meck_uswds
+active_version: 8e189f5f4b3ee038
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        start:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: '14:30'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        end:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: '16:00'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Meck content / AP time range'
+id: sdc.meck_uswds.meck_ap_time_range
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_ap_time_range'

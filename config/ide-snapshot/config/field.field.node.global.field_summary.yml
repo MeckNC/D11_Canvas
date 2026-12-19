@@ -1,0 +1,21 @@
+uuid: 20c017e5-0bfa-4a8b-ad78-460720df5c24
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_summary
+    - node.type.global
+  module:
+    - text
+id: node.global.field_summary
+field_name: field_summary
+entity_type: node
+bundle: global
+label: Summary
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

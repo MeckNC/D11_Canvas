@@ -1,0 +1,41 @@
+uuid: 64fba3a9-42ab-4819-a976-89ec04762e7d
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+    - crop
+    - scheduler
+third_party_settings:
+  crop:
+    image_field: _none
+  scheduler:
+    expand_fieldset: when_required
+    fields_display_mode: vertical_tab
+    publish_enable: false
+    publish_past_date: error
+    publish_past_date_created: false
+    publish_required: false
+    publish_revision: false
+    publish_touch: false
+    show_message_after_update: true
+    unpublish_enable: false
+    unpublish_required: false
+    unpublish_revision: false
+_core:
+  default_config_hash: EOUaPWJSZUYDVLG_vwWN4eV7laeKUqZutpKen94D9GI
+id: acquia_dam_document
+label: 'Acquia DAM Document'
+description: 'A document hosted on Acquia DAM.'
+source: 'acquia_dam_asset:documents'
+queue_thumbnail_downloads: false
+new_revision: false
+source_configuration:
+  source_field: acquia_dam_asset_id
+  download_assets: false
+  preserve_filename_case: false
+  uri_scheme: public
+  file_extensions: 'txt pdf doc docx xls csv ppt pptx xlsx'
+field_map:
+  description: field_acquiadam_asset_descrip
+  filename: name

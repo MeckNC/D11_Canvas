@@ -1,0 +1,30 @@
+uuid: e64e405b-9eea-43b0-b334-fe29fde32acb
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility_amenities
+    - node.type.meck_facility
+    - taxonomy.vocabulary.meck_facility_amenity
+    - taxonomy.vocabulary.meck_park_amenity
+id: node.meck_facility.field_facility_amenities
+field_name: field_facility_amenities
+entity_type: node
+bundle: meck_facility
+label: Amenities
+description: "What visitors find here. Tick all that apply. Shared options come from www and are the same on every county site; Park amenities are this site's own."
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      meck_facility_amenity: meck_facility_amenity
+      meck_park_amenity: meck_park_amenity
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+field_type: entity_reference

@@ -1,0 +1,11 @@
+uuid: b4f13e29-0c06-4a82-ab9d-266cfabfbf1c
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: ygSAKLZ1ruKpy7vx4dIrAVBUJUibCLt-Md1Q97Dtf7I
+name: 'Meck Service Category'
+vid: meck_service_category
+description: 'Shared service categories (Appearance > Meck Service Categories, managed on www). Do not edit terms here.'
+weight: 0
+new_revision: false

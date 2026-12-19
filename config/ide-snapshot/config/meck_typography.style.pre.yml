@@ -1,0 +1,36 @@
+uuid: 7030f5ea-3185-4078-acd7-26ee3698e5d5
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto_mono
+_core:
+  default_config_hash: aPpyFi9vKOY_4XYzcDkb6n8kdYdIRncYWOOE-HfOAUI
+id: pre
+label: Preformatted
+element: pre
+font: roboto_mono
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 0.875rem
+size_mobile: 0.875rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: '0'
+spacing_after: '0'
+max_width: 100%
+list_indent: ''
+list_marker: ''
+border: ''
+padding: 1rem
+focus_outline: ''
+background: '#F0F0F0'
+text_align: start
+weight: 230
+hidden: false
+note: 'meck theme pre { font-family: monospace; font-size: 1em }. Seeded slightly smaller than body so a 80-character line fits a 70ch measure more comfortably; see questions for Mike if this should stay 1rem.'

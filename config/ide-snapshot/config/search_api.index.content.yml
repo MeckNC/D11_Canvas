@@ -1,0 +1,900 @@
+uuid: b99936d3-c5d2-47c2-81f6-e7d72b7f3189
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.search_index
+    - field.storage.media.field_acquiadam_asset_image
+    - field.storage.node.field_address
+    - field.storage.node.field_age_group
+    - field.storage.node.field_dates
+    - field.storage.node.field_department
+    - field.storage.node.field_details
+    - field.storage.node.field_event_address
+    - field.storage.node.field_event_attendance
+    - field.storage.node.field_event_category
+    - field.storage.node.field_event_datetime
+    - field.storage.node.field_facility
+    - field.storage.node.field_facility_category
+    - field.storage.node.field_image
+    - field.storage.node.field_location
+    - field.storage.node.field_news_category
+    - field.storage.node.field_program_type
+    - field.storage.node.field_public_notice
+    - field.storage.node.field_published_date
+    - field.storage.node.field_service_facility
+    - field.storage.node.field_service_type
+    - field.storage.node.field_summary
+    - field.storage.taxonomy_term.field_department_url
+    - field.storage.taxonomy_term.field_image
+    - search_api.server.searchstax_studio_stage_server
+  module:
+    - file
+    - meck_search
+    - media
+    - node
+    - search_api_exclude_entity
+    - search_api_solr
+    - taxonomy
+third_party_settings:
+  search_api_solr:
+    finalize: false
+    commit_before_finalize: false
+    commit_after_finalize: false
+    debug_finalize: false
+    highlighter:
+      maxAnalyzedChars: 51200
+      fragmenter: gap
+      usePhraseHighlighter: true
+      highlightMultiTerm: true
+      preserveMulti: false
+      regex:
+        slop: 0.5
+        pattern: blank
+        maxAnalyzedChars: 10000
+      highlight:
+        mergeContiguous: false
+        requireFieldMatch: false
+        snippets: 3
+        fragsize: 0
+    mlt:
+      mintf: 1
+      mindf: 1
+      maxdf: 0
+      maxdfpct: 0
+      minwl: 0
+      maxwl: 0
+      maxqt: 100
+      maxntp: 2000
+      boost: false
+      interestingTerms: none
+    term_modifiers:
+      slop: 3
+      fuzzy: 1
+      fuzzy_analyzer: true
+    advanced:
+      index_prefix: ''
+      collection: ''
+      timezone: ''
+    multilingual:
+      limit_to_content_language: false
+      include_language_independent: true
+      use_language_undefined_as_fallback_language: false
+      specific_languages:
+        en: '0'
+      use_universal_collation: false
+_core:
+  default_config_hash: ExfVmspVtVpuJ6R3Kb_YzHcs47K5mzHLKT7krY5Sy7Y
+id: content
+name: Content
+description: 'An index of all content in your site.'
+read_only: true
+field_settings:
+  aggregated_date:
+    label: 'Aggregated date'
+    property_path: aggregated_field
+    type: date
+    configuration:
+      type: max
+      fields:
+        - 'entity:node/field_published_date'
+        - event_date
+  changed:
+    label: Changed
+    datasource_id: 'entity:node'
+    property_path: changed
+    type: date
+    dependencies:
+      module:
+        - node
+  created:
+    label: 'Created time'
+    datasource_id: 'entity:node'
+    property_path: created
+    type: date
+    dependencies:
+      module:
+        - node
+  department__image_style__department_fid__1048x360:
+    label: 'Department Image Style 1048x360'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:field_image:entity:field_acquiadam_asset_image:entity:uri:url'
+    type: string
+    dependencies:
+      config:
+        - field.storage.media.field_acquiadam_asset_image
+        - field.storage.node.field_department
+        - field.storage.taxonomy_term.field_image
+      module:
+        - file
+        - media
+        - taxonomy
+  department_fid:
+    label: 'Department Image fid'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:field_image:entity:field_acquiadam_asset_image:entity:fid'
+    type: integer
+    dependencies:
+      config:
+        - field.storage.media.field_acquiadam_asset_image
+        - field.storage.node.field_department
+        - field.storage.taxonomy_term.field_image
+      module:
+        - file
+        - media
+        - taxonomy
+  department_name:
+    label: 'Department name'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_department
+      module:
+        - taxonomy
+  description:
+    label: Description
+    property_path: aggregated_field
+    type: text
+    configuration:
+      type: first
+      fields:
+        - 'entity:node/field_summary'
+        - 'entity:node/field_details:summary_processed'
+        - 'entity:taxonomy_term/description:processed'
+  end_value:
+    label: 'Event datetime » End timestamp value'
+    datasource_id: 'entity:node'
+    property_path: 'field_event_datetime:end_value'
+    type: date
+    dependencies:
+      config:
+        - field.storage.node.field_event_datetime
+  event_date:
+    label: 'Meck event date'
+    property_path: event_date
+    type: date
+  fieild_details_processed:
+    label: 'Details » Processed text'
+    datasource_id: 'entity:node'
+    property_path: 'field_details:processed'
+    type: text
+    dependencies:
+      config:
+        - field.storage.node.field_details
+  fieild_details_summary_processed:
+    label: 'Details » Processed summary'
+    datasource_id: 'entity:node'
+    property_path: 'field_details:summary_processed'
+    type: text
+    dependencies:
+      config:
+        - field.storage.node.field_details
+  field_address:
+    label: Address
+    datasource_id: 'entity:node'
+    property_path: field_address
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_address
+  field_age_group:
+    label: 'Age Group'
+    datasource_id: 'entity:node'
+    property_path: field_age_group
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_age_group
+  field_age_group_name:
+    label: 'Age Group » Taxonomy term » Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_age_group:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_age_group
+      module:
+        - taxonomy
+  field_dates:
+    label: Dates
+    datasource_id: 'entity:node'
+    property_path: field_dates
+    type: date
+    dependencies:
+      config:
+        - field.storage.node.field_dates
+  field_department:
+    label: Department
+    datasource_id: 'entity:node'
+    property_path: field_department
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_department
+  field_department_image_url_name:
+    label: 'Department » Taxonomy term » Image » Media » Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:field_image:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_department
+        - field.storage.taxonomy_term.field_image
+      module:
+        - media
+        - taxonomy
+  field_department_url:
+    label: 'Department URL'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:field_department_url'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_department
+        - field.storage.taxonomy_term.field_department_url
+      module:
+        - taxonomy
+  field_department_url_1:
+    label: 'Department URL'
+    datasource_id: 'entity:taxonomy_term'
+    property_path: field_department_url
+    type: string
+    dependencies:
+      config:
+        - field.storage.taxonomy_term.field_department_url
+  field_details:
+    label: Details
+    datasource_id: 'entity:node'
+    property_path: field_details
+    type: text
+    dependencies:
+      config:
+        - field.storage.node.field_details
+  field_event_address:
+    label: 'Event Address'
+    datasource_id: 'entity:node'
+    property_path: field_event_address
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_event_address
+  field_event_attendance:
+    label: Attendance
+    datasource_id: 'entity:node'
+    property_path: field_event_attendance
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_event_attendance
+  field_event_category:
+    label: Category
+    datasource_id: 'entity:node'
+    property_path: field_event_category
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_event_category
+  field_event_category_name:
+    label: 'Event category name'
+    datasource_id: 'entity:node'
+    property_path: 'field_event_category:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_event_category
+      module:
+        - taxonomy
+  field_facility:
+    label: Facility
+    datasource_id: 'entity:node'
+    property_path: field_facility
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_facility
+  field_facility_category:
+    label: 'Facility Category'
+    datasource_id: 'entity:node'
+    property_path: field_facility_category
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_facility_category
+  field_facility_title:
+    label: 'Facility » Content » Title'
+    datasource_id: 'entity:node'
+    property_path: 'field_facility:entity:title'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_facility
+      module:
+        - node
+  field_image:
+    label: Image
+    datasource_id: 'entity:node'
+    property_path: field_image
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_image
+  field_image_url_name:
+    label: 'Image » Media » Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_image:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_image
+      module:
+        - media
+  field_location:
+    label: Location
+    datasource_id: 'entity:node'
+    property_path: field_location
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_location
+  field_news_category:
+    label: 'News Category'
+    datasource_id: 'entity:node'
+    property_path: field_news_category
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_news_category
+  field_program_type:
+    label: 'Program Type'
+    datasource_id: 'entity:node'
+    property_path: field_program_type
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_program_type
+  field_program_type_name:
+    label: 'Program Type » Taxonomy term » Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_program_type:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_program_type
+      module:
+        - taxonomy
+  field_public_notice:
+    label: 'Public Notice'
+    datasource_id: 'entity:node'
+    property_path: field_public_notice
+    type: boolean
+    dependencies:
+      config:
+        - field.storage.node.field_public_notice
+  field_published_date:
+    label: 'Published Date'
+    datasource_id: 'entity:node'
+    property_path: field_published_date
+    type: date
+    dependencies:
+      config:
+        - field.storage.node.field_published_date
+  field_service_facility_absolute_url:
+    label: 'Service Facility » Content » Absolute URL'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_facility:entity:absolute_url'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_service_facility
+      module:
+        - null
+        - node
+  field_service_facility_title:
+    label: 'Service Facility » Content » Title'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_facility:entity:title'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_service_facility
+      module:
+        - node
+  field_service_type:
+    label: 'Service type'
+    datasource_id: 'entity:node'
+    property_path: field_service_type
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_service_type
+  field_service_type_name:
+    label: 'Service type name'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_type:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_service_type
+      module:
+        - taxonomy
+  field_summary:
+    label: Summary
+    datasource_id: 'entity:node'
+    property_path: field_summary
+    type: text
+    boost: 3.0
+    dependencies:
+      config:
+        - field.storage.node.field_summary
+  mid:
+    label: 'Image » Media » ID'
+    datasource_id: 'entity:node'
+    property_path: 'field_image:entity:mid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_image
+      module:
+        - media
+  mid_1:
+    label: 'Department » Taxonomy term » Image » Media » ID'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:field_image:entity:mid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_department
+        - field.storage.taxonomy_term.field_image
+      module:
+        - media
+        - taxonomy
+  name:
+    label: Name
+    datasource_id: 'entity:taxonomy_term'
+    property_path: name
+    type: string
+    dependencies:
+      module:
+        - taxonomy
+  name_1:
+    label: 'Facility Category » Taxonomy term » Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_facility_category:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_facility_category
+      module:
+        - taxonomy
+  news_category_name:
+    label: 'News Category » Taxonomy term » Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_news_category:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_news_category
+      module:
+        - taxonomy
+  nid:
+    label: 'Service Facility » Content » ID'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_facility:entity:nid'
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_service_facility
+      module:
+        - node
+  node__image_style__node_fid__277x177:
+    label: 'Node Image Style 277x177'
+    datasource_id: 'entity:node'
+    property_path: 'field_image:entity:field_acquiadam_asset_image:entity:uri:url'
+    type: string
+    dependencies:
+      config:
+        - field.storage.media.field_acquiadam_asset_image
+        - field.storage.node.field_image
+      module:
+        - file
+        - media
+  node_fid:
+    label: 'Node Image fid'
+    datasource_id: 'entity:node'
+    property_path: 'field_image:entity:field_acquiadam_asset_image:entity:fid'
+    type: integer
+    dependencies:
+      config:
+        - field.storage.media.field_acquiadam_asset_image
+        - field.storage.node.field_image
+      module:
+        - file
+        - media
+  node_grants:
+    label: 'Node access information'
+    property_path: search_api_node_grants
+    type: string
+    indexed_locked: true
+    type_locked: true
+    hidden: true
+  parent_name:
+    label: 'Facility Category » Taxonomy term » Parent Name'
+    datasource_id: 'entity:node'
+    property_path: 'field_facility_category:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_facility_category
+      module:
+        - taxonomy
+  parent_uuid:
+    label: 'Facility Category » Taxonomy term » Parent UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_facility_category:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_facility_category
+      module:
+        - taxonomy
+  processed:
+    label: 'Department description'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:description:processed'
+    type: text
+    dependencies:
+      config:
+        - field.storage.node.field_department
+      module:
+        - taxonomy
+  processed_1:
+    label: Description
+    datasource_id: 'entity:taxonomy_term'
+    property_path: 'description:processed'
+    type: text
+    dependencies:
+      module:
+        - taxonomy
+  published:
+    label: Published
+    datasource_id: 'entity:node'
+    property_path: status
+    type: boolean
+    indexed_locked: true
+    type_locked: true
+    dependencies:
+      module:
+        - node
+  rendered_item:
+    label: 'Rendered HTML output'
+    property_path: rendered_item
+    type: text
+    boost: 0.0
+    configuration:
+      roles:
+        - anonymous
+      view_mode:
+        'entity:node':
+          ':default': default
+          blog: search_index
+          facility: search_index
+          global: search_index
+          news: search_index
+          page: search_index
+          service: search_index
+        'entity:taxonomy_term':
+          ':default': default
+          department: default
+        solr_document:
+          ':default': ''
+          solr_document: ''
+  site:
+    label: Site
+    datasource_id: solr_document
+    property_path: site
+    type: string
+  ss_type:
+    label: 'SS type'
+    datasource_id: solr_document
+    property_path: ss_type
+    type: string
+  sticky:
+    label: 'Sticky at top of lists'
+    datasource_id: 'entity:node'
+    property_path: sticky
+    type: boolean
+    dependencies:
+      module:
+        - node
+  title:
+    label: Title
+    datasource_id: 'entity:node'
+    property_path: title
+    type: text
+    boost: 8.0
+    dependencies:
+      module:
+        - node
+  type:
+    label: 'Content type'
+    datasource_id: 'entity:node'
+    property_path: type
+    type: string
+    dependencies:
+      module:
+        - node
+  uid:
+    label: uid
+    datasource_id: 'entity:node'
+    property_path: uid
+    type: integer
+    indexed_locked: true
+    type_locked: true
+    dependencies:
+      module:
+        - node
+  url:
+    label: URI
+    property_path: search_api_url
+    type: string
+    configuration:
+      absolute: true
+  uuid:
+    label: UUID
+    datasource_id: 'entity:node'
+    property_path: uuid
+    type: string
+    dependencies:
+      module:
+        - node
+  uuid_1:
+    label: 'Service Facility » Content » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_facility:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_service_facility
+      module:
+        - node
+  uuid_2:
+    label: 'Facility » Content » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_facility:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_facility
+      module:
+        - node
+  uuid_3:
+    label: 'Age Group » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_age_group:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_age_group
+      module:
+        - taxonomy
+  uuid_4:
+    label: 'Department » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_department
+      module:
+        - taxonomy
+  uuid_5:
+    label: 'Facility Category » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_facility_category:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_facility_category
+      module:
+        - taxonomy
+  uuid_6:
+    label: 'News Category » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_news_category:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_news_category
+      module:
+        - taxonomy
+  uuid_7:
+    label: 'Program Type » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_program_type:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_program_type
+      module:
+        - taxonomy
+  uuid_8:
+    label: 'Service type » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_service_type:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_service_type
+      module:
+        - taxonomy
+  uuid_9:
+    label: 'Category » Taxonomy term » UUID'
+    datasource_id: 'entity:node'
+    property_path: 'field_event_category:entity:uuid'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_event_category
+      module:
+        - taxonomy
+  vid:
+    label: Vocabulary
+    datasource_id: 'entity:taxonomy_term'
+    property_path: vid
+    type: string
+    dependencies:
+      module:
+        - taxonomy
+datasource_settings:
+  'entity:node':
+    bundles:
+      default: true
+      selected: {  }
+    languages:
+      default: true
+      selected: {  }
+  'entity:taxonomy_term':
+    bundles:
+      default: false
+      selected:
+        - department
+    languages:
+      default: true
+      selected: {  }
+  solr_document:
+    id_field: id
+    request_handler: ''
+    default_query: '*:*'
+    label_field: ''
+    language_field: ''
+    url_field: ''
+processor_settings:
+  add_url: {  }
+  aggregated_field: {  }
+  auto_aggregated_fulltext_field: {  }
+  content_access:
+    weights:
+      preprocess_query: -10
+  custom_value: {  }
+  entity_type: {  }
+  event_date: {  }
+  html_filter:
+    weights:
+      preprocess_index: -10
+      preprocess_query: -9
+    all_fields: false
+    fields: {  }
+    title: true
+    alt: true
+    tags:
+      b: 2.0
+      h1: 5.0
+      h2: 3.0
+      h3: 2.0
+      strong: 2.0
+  language_with_fallback: {  }
+  rendered_item: {  }
+  search_api_exclude_entity_processor:
+    fields:
+      node:
+        - field_exclude_from_search
+      taxonomy_term: {  }
+      0: {  }
+  solr_date_range:
+    weights:
+      preprocess_index: 0
+  stopwords:
+    all_fields: false
+    fields:
+      - rendered_item
+    stopwords:
+      - a
+      - an
+      - and
+      - are
+      - as
+      - at
+      - be
+      - but
+      - by
+      - for
+      - if
+      - in
+      - into
+      - is
+      - it
+      - 'no'
+      - not
+      - of
+      - 'on'
+      - or
+      - s
+      - such
+      - t
+      - that
+      - the
+      - their
+      - then
+      - there
+      - these
+      - they
+      - this
+      - to
+      - was
+      - will
+      - with
+  tokenizer:
+    all_fields: false
+    fields:
+      - rendered_item
+    spaces: ''
+    ignored: ._-
+    overlap_cjk: 1
+    minimum_word_size: '3'
+  transliteration:
+    all_fields: false
+    fields:
+      - rendered_item
+  type_boost:
+    weights:
+      preprocess_index: 0
+    boosts:
+      'entity:node':
+        datasource_boost: 1.0
+        bundle_boosts:
+          service: 21.0
+      'entity:taxonomy_term':
+        datasource_boost: 1.0
+      solr_document:
+        datasource_boost: 1.0
+tracker_settings:
+  default:
+    indexing_order: fifo
+options:
+  cron_limit: 50
+  delete_on_fail: false
+  index_directly: true
+  track_changes_in_references: true
+server: searchstax_studio_stage_server

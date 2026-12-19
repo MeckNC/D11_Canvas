@@ -1,0 +1,17 @@
+uuid: 6ee1649b-be2d-4b83-9829-40597fca570c
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 328x184
+label: 'Image text card (656×368)'
+effects:
+  78b75c19-ff40-4819-ab51-1968bb5e1901:
+    uuid: 78b75c19-ff40-4819-ab51-1968bb5e1901
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 656
+      height: 368
+      crop_type: focal_point

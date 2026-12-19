@@ -1,0 +1,42 @@
+uuid: c234a13d-451c-4b66-9ba6-35c2f999d143
+langcode: en
+status: true
+dependencies:
+  module:
+    - contact_router
+active_version: 58ca2d0af53dc891
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: contact_router
+        label: 'Contact us router'
+        label_display: '0'
+        provider: contact_router
+        data:
+          bar_color: primary-color-purple
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: 'Pick the topic closest to your question to see who can help. This does not send a message.'
+          legend: 'What do you need help with?'
+          empty_heading: 'Who to contact'
+          empty_prompt: 'Pick a topic to see the department, phone, email and hours.'
+          access_show: true
+          interpreter_text: 'Need help in another language? Call [phone] and ask for an interpreter.'
+          interpreter_phone: ''
+          relay_text: 'Deaf, hard of hearing or speech disabled? Dial [phone].'
+          tty_number: '711'
+          button_color: ''
+          background: ''
+          topics: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Contact us router'
+id: block.contact_router
+provider: contact_router
+source: block
+source_local_id: contact_router

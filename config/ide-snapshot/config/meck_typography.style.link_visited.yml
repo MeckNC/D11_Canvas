@@ -1,0 +1,36 @@
+uuid: f103dc5c-8f58-4e82-b1f0-7eb5e5035ee9
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: Vdr424cNDQon9k8X6Da6sDCJbHmv1Wq-44TqruscP1s
+id: link_visited
+label: 'Link (visited)'
+element: link_visited
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: underline
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#54278F'
+color_token: ''
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 150
+hidden: false
+note: 'Round 1 (Mike): keep the visited link color #54278F (Mike override; not a MeckNC Colors palette color, so no color token). 10.18:1 on white, 6.96:1 on Park and Rec #B8DCE1.'

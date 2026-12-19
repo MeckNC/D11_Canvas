@@ -1,0 +1,27 @@
+uuid: 43bafee9-7b65-4c04-810a-db94e5f24584
+langcode: en
+status: false
+dependencies:
+  config:
+    - system.menu.site-navigation
+  module:
+    - system
+active_version: e2135395ef3bf2dc
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:site-navigation'
+        label: 'Site navigation'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'Site navigation'
+id: block.system_menu_block.site-navigation
+provider: system
+source: block
+source_local_id: 'system_menu_block:site-navigation'

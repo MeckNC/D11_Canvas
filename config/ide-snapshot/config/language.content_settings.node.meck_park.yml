@@ -1,0 +1,16 @@
+uuid: aa8202b3-6a5e-4a49-98fd-61601582039c
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_park
+  module:
+    - content_translation
+third_party_settings:
+  content_translation:
+    enabled: true
+id: node.meck_park
+target_entity_type_id: node
+target_bundle: meck_park
+default_langcode: site_default
+language_alterable: true

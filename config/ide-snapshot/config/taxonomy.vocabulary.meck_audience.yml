@@ -1,0 +1,11 @@
+uuid: d767752b-8d32-4c8f-ac89-443a5dc0fd23
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: txzq_rFSRHKy3gFBNRG8UD-raA6SMzyperJsogE9KhM
+name: 'Meck Audience'
+vid: meck_audience
+description: 'Shared audiences: who a service is for (Appearance > Meck Service Categories, managed on www). Do not edit terms here.'
+weight: 0
+new_revision: false

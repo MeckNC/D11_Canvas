@@ -1,0 +1,26 @@
+uuid: 5010acb3-5dcf-4ded-b1b4-903e8692086d
+langcode: en
+status: false
+dependencies: {  }
+id: stage
+label: Stage
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/envs/stage
+module:
+  acquia_connector: 0
+  dblog: 0
+  dynamic_page_cache: 0
+  field_ui: 0
+theme: {  }
+complete_list:
+  - search_api.server.searchstax_studio_stage_server
+partial_list:
+  - search_api.server.searchstax_studio_dev_server
+  - search_api.index.content
+  - meck_regions.settings
+  - advagg.settings
+  - system.performance

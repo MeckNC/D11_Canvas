@@ -1,0 +1,11 @@
+uuid: f74bf673-a327-46b5-aa4e-745213485ee2
+langcode: en
+status: true
+dependencies:
+  module:
+    - acquia_dam
+id: asset_download_action
+label: 'Download asset'
+type: media
+plugin: asset_download_action
+configuration: {  }

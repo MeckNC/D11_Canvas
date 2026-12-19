@@ -1,0 +1,17 @@
+uuid: 5e69685a-a5c8-442e-be29-cb4cdef24e43
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 1024x306
+label: 'CTA w image - tablet (1024x306)'
+effects:
+  9a85fe10-e5f1-4f00-b57c-718ca8adf968:
+    uuid: 9a85fe10-e5f1-4f00-b57c-718ca8adf968
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 1024
+      height: 306
+      crop_type: focal_point

@@ -1,0 +1,9 @@
+uuid: c930e6c5-8d25-4638-ae7f-e63bd8f09451
+langcode: en
+status: true
+dependencies: {  }
+name: 'Facility Category'
+vid: facility_category
+description: null
+weight: 0
+new_revision: false

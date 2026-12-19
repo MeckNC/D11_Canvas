@@ -1,0 +1,22 @@
+uuid: ed11118d-cf4a-4cca-bce2-ae1b9d3d8dcf
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: eY37Aqq3StK0tNco0NPzr8kSA4WLE5Hj-8YhnptKr34
+id: roboto
+label: Roboto
+family: Roboto
+stack: 'Roboto, "Helvetica Neue", Arial, sans-serif'
+source: google
+google_family: Roboto
+font_weights:
+  - 400
+  - 600
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 0
+hidden: false
+note: 'Park Explorer Figma vwZsh9hNkuvWzp70kXMIfX, node 1:4114 (H1, H6, Paragraph, Paragraph SemiBold).'

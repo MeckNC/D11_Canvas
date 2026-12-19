@@ -1,0 +1,11 @@
+uuid: ddc00481-deb2-49a8-a8f3-019fdc5c4961
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.344x192
+label: 344x192
+description: ''
+targetEntityType: media
+cache: true

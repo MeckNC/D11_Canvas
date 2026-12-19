@@ -1,0 +1,50 @@
+uuid: 9a307f59-4f45-418c-9f6a-79ae82ec1d99
+langcode: en
+status: true
+dependencies:
+  module:
+    - staff_directory
+active_version: e4496ee08cddcc11
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: staff_directory
+        label: 'Staff directory'
+        label_display: '0'
+        provider: staff_directory
+        data:
+          bar_color: primary-color-purple
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          intro: ''
+          organize: name
+          show_org: true
+          show_az: true
+          show_filter: true
+          filter_label: 'Filter people'
+          filter_hint: 'Type part of a name, job title or division. Matching people are suggested as you type.'
+          match_contact: false
+          show_division: true
+          no_match: 'No people match. Try fewer letters, or clear the filter.'
+          display: cards
+          background: ''
+          more_text: ''
+          more_url: ''
+          button_style: secondary
+          button_color: ''
+          bulk: ''
+          bulk_headings: true
+          bulk_mode: add
+          people: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Staff directory'
+id: block.staff_directory
+provider: staff_directory
+source: block
+source_local_id: staff_directory

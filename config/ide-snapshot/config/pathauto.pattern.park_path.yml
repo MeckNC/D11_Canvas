@@ -1,0 +1,25 @@
+uuid: a5f35c2e-fe3b-4674-9a5e-17fdaeba6b71
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_park
+  module:
+    - node
+_core:
+  default_config_hash: MfQfTe5uH71K9SZCdVRaz0BT55uDu4Xn2yZ69uZg4Yw
+id: park_path
+label: 'Meck Park path'
+type: 'canonical_entities:node'
+pattern: '/parks/[node:title]'
+selection_criteria:
+  2c4e7b0d-8a5f-4d63-9b1e-5f0a7c3d9e10:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      meck_park: meck_park
+selection_logic: and
+weight: -5
+relationships: {  }

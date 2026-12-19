@@ -1,0 +1,22 @@
+uuid: 144c9153-3fca-4ff5-816d-13c1b2d048e1
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_regions
+active_version: c66213a359f013b6
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: remote_county_alerts
+        label: 'County: Alerts'
+        label_display: '0'
+        provider: meck_regions
+    fallback_metadata:
+      slot_definitions: null
+label: 'County: Alerts'
+id: block.remote_county_alerts
+provider: meck_regions
+source: block
+source_local_id: remote_county_alerts

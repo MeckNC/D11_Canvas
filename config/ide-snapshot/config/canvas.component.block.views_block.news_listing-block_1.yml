@@ -1,0 +1,26 @@
+uuid: 1fffe407-67df-4415-adfe-db9e7e4b001e
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.news_listing
+  module:
+    - views
+active_version: 72f6ba37867a2337
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_block:news_listing-block_1'
+        label: 'News listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+label: 'News listing'
+id: block.views_block.news_listing-block_1
+provider: views
+source: block
+source_local_id: 'views_block:news_listing-block_1'

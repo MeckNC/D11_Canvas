@@ -1,0 +1,24 @@
+uuid: 88e40b92-8d5a-440d-8606-32870e5106d6
+langcode: en
+status: true
+dependencies:
+  config:
+    - image.style.1024x180
+    - image.style.1048x360
+  theme:
+    - meck_uswds
+id: department_listing
+label: 'Department listing'
+image_style_mappings:
+  -
+    image_mapping_type: image_style
+    image_mapping: 1048x360
+    breakpoint_id: meck_uswds.desktop
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 1024x180
+    breakpoint_id: meck_uswds.mobile
+    multiplier: 1x
+breakpoint_group: meck_uswds
+fallback_image_style: 1048x360

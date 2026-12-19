@@ -1,0 +1,31 @@
+uuid: 169bf2d0-1b13-424e-9947-f8c7d25a6204
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_services_listing
+active_version: 9bc1f6ffba9a4c48
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: latest_news_views_block
+        label: 'Latest news listing (older)'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+  9603c202790ab6d1:
+    settings:
+      default_settings:
+        id: latest_news_views_block
+        label: 'Latest News listing'
+        label_display: '0'
+        provider: meck_services_listing
+    fallback_metadata:
+      slot_definitions: null
+label: 'Latest news listing (older)'
+id: block.latest_news_views_block
+provider: meck_services_listing
+source: block
+source_local_id: latest_news_views_block

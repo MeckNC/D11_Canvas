@@ -1,0 +1,22 @@
+uuid: 60dbb9c6-86d6-4b0e-b354-c1bc8605f72b
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_regions
+active_version: 659d5fb8a50367f5
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: footer_secondary
+        label: 'Footer secondary - layout'
+        label_display: '0'
+        provider: meck_regions
+    fallback_metadata:
+      slot_definitions: null
+label: 'Footer secondary - layout'
+id: block.footer_secondary
+provider: meck_regions
+source: block
+source_local_id: footer_secondary

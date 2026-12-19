@@ -1,0 +1,21 @@
+uuid: 456ea256-76b2-49f0-9608-a71ba342c6e8
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_open_to_public
+    - node.type.meck_historic_property
+id: node.meck_historic_property.field_open_to_public
+field_name: field_open_to_public
+entity_type: node
+bundle: meck_historic_property
+label: 'Open to the public'
+description: 'Tick only when visitors can go inside. Many landmarks are private homes.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Open to the public'
+  off_label: 'Private property'
+field_type: boolean

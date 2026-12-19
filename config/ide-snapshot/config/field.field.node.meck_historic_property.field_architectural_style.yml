@@ -1,0 +1,19 @@
+uuid: e77963ab-cc41-4d40-bcdb-1f5999763aa8
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_architectural_style
+    - node.type.meck_historic_property
+id: node.meck_historic_property.field_architectural_style
+field_name: field_architectural_style
+entity_type: node
+bundle: meck_historic_property
+label: 'Architectural style'
+description: 'For example Queen Anne or Neoclassical Revival.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

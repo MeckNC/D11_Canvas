@@ -1,0 +1,32 @@
+uuid: 0972528f-7e33-4bc4-bd47-60dc1e28f600
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: aSF0-anPzkuEeV9PIhp98FVFch_hEEcZtJo0QblzFSo
+id: park_and_rec__dark_gray_400
+label: 'Dark Gray 400'
+group: park_and_rec
+color_key: dark_gray_400
+hex: '#333333'
+weight: 10
+hidden: false
+shades:
+  dark:
+    - '#2E2E2E'
+    - '#292929'
+    - '#242424'
+    - '#1F1F1F'
+    - '#1A1A1A'
+    - '#141414'
+  light:
+    - '#474747'
+    - '#5C5C5C'
+    - '#707070'
+    - '#858585'
+    - '#999999'
+    - '#ADADAD'
+shade_source: generated
+note: 'Park Explorer: Colors/Dark Gray/400'

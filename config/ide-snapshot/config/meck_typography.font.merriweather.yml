@@ -1,0 +1,22 @@
+uuid: 9442efa5-afff-4499-9319-c1ccb4d97787
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: '-EEC9b5V9jcD1V9SAXeBtsmP3px5LO99cBjmoGZ6c5o'
+id: merriweather
+label: Merriweather
+family: Merriweather
+stack: 'Merriweather, Georgia, Cambria, "Times New Roman", Times, serif'
+source: google
+google_family: Merriweather
+font_weights:
+  - 300
+  - 400
+  - 700
+font_styles:
+  - normal
+  - italic
+weight: 20
+hidden: true
+note: 'meck theme heading / lead serif ($theme-header-font-family). Compiled CSS: Merriweather Web, Georgia, Cambria, Times New Roman, Times, serif.'

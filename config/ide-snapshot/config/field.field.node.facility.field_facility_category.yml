@@ -1,0 +1,29 @@
+uuid: 1b44f187-ba93-41a6-9723-b419c861e29b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility_category
+    - node.type.facility
+    - taxonomy.vocabulary.facility_category
+id: node.facility.field_facility_category
+field_name: field_facility_category
+entity_type: node
+bundle: facility
+label: 'Facility Category'
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      facility_category: facility_category
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

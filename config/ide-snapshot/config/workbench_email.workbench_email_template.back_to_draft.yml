@@ -1,0 +1,48 @@
+uuid: 2a7865bc-6bdd-492b-961f-34ae29044fa9
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.webmaster
+    - workflows.workflow.editorial
+  module:
+    - acquia_cms_common
+third_party_settings:
+  acquia_cms_common:
+    workflow_id: editorial
+    workflow_transitions:
+      - create_new_draft
+_core:
+  default_config_hash: Kx5HbQ134GOra0WA1ifauZSHIB7FliU5j3c720ZRs9s
+id: back_to_draft
+label: 'Back to Draft'
+format: plain_text
+subject: '[node:title] State Changed - Draft'
+recipient_types:
+  entity_reference_user:
+    id: entity_reference_user
+    provider: workbench_email
+    status: true
+    settings:
+      fields:
+        - 'node:revision_uid'
+  last_revision_author:
+    id: last_revision_author
+    provider: workbench_email
+    status: true
+    settings: {  }
+  role:
+    id: role
+    provider: workbench_email
+    status: true
+    settings:
+      roles:
+        webmaster: webmaster
+bundles: {  }
+body:
+  value: '<p>[node:title] was moved back to draft, Please check.</p>'
+  format: plain_text
+replyTo: ''
+transitions:
+  editorial:
+    send_back: send_back

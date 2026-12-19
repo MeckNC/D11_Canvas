@@ -1,0 +1,22 @@
+uuid: 2cf13183-7c5c-4ecb-85f6-f47e8843e0b8
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_news
+id: node.meck_news.promote
+field_name: promote
+entity_type: node
+bundle: meck_news
+label: 'Promoted to front page'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

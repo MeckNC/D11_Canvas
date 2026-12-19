@@ -1,0 +1,32 @@
+uuid: 3e4be007-44eb-4491-9ebf-a231b63940c8
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: 3A_nvhIk3EpPqZYaJGHlptOltXtyq9m0D3M4yLmwUKs
+id: county_2027__white
+label: White
+group: county_2027
+color_key: white
+hex: '#FFFFFF'
+weight: 18
+hidden: false
+shades:
+  dark:
+    - '#E5E5E5'
+    - '#CCCCCC'
+    - '#B2B2B2'
+    - '#999999'
+    - '#808080'
+    - '#666666'
+  light:
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+    - '#FFFFFF'
+shade_source: figma
+note: 'Figma Grey Scale. Park Explorer: Grayscale/White'

@@ -1,0 +1,38 @@
+uuid: f2ca0dfa-9d56-448e-ae93-9c4c74416ffa
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_not_found_feedback
+active_version: 4bfed6d3c390cae7
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_not_found_feedback
+        label: 'Page not found (404 feedback)'
+        label_display: '0'
+        provider: meck_not_found_feedback
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: primary-color-teal
+          heading_center: false
+          button_color: ''
+          intro: ''
+          only_404: true
+          search_enabled: true
+          search_label: ''
+          search_path: /search
+          search_param: keyword
+          links_heading: ''
+          links: {  }
+          contact_url: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Page not found (404 feedback)'
+id: block.meck_not_found_feedback
+provider: meck_not_found_feedback
+source: block
+source_local_id: meck_not_found_feedback

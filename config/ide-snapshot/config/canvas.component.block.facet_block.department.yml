@@ -1,0 +1,24 @@
+uuid: a8461db1-717f-4db7-9349-c0648e8e4c14
+langcode: en
+status: false
+dependencies:
+  config:
+    - facets.facet.department
+  module:
+    - facets
+active_version: 1e7443b766e90d44
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'facet_block:department'
+        label: Department
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+label: Department
+id: block.facet_block.department
+provider: facets
+source: block
+source_local_id: 'facet_block:department'

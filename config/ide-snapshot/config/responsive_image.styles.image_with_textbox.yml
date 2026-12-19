@@ -1,0 +1,30 @@
+uuid: cb6d4cb2-3d28-4eea-8f0f-a03bf6e5cd8c
+langcode: en
+status: true
+dependencies:
+  config:
+    - image.style.1024x620
+    - image.style.1168x532
+    - image.style.376x620
+  theme:
+    - meck_uswds
+id: image_with_textbox
+label: 'Image with textbox'
+image_style_mappings:
+  -
+    image_mapping_type: image_style
+    image_mapping: 1168x532
+    breakpoint_id: meck_uswds.desktop
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 1024x620
+    breakpoint_id: meck_uswds.mobile-sm
+    multiplier: 1x
+  -
+    image_mapping_type: image_style
+    image_mapping: 376x620
+    breakpoint_id: meck_uswds.mobile
+    multiplier: 1x
+breakpoint_group: meck_uswds
+fallback_image_style: 376x620

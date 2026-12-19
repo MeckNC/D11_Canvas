@@ -1,0 +1,54 @@
+uuid: 23e1d58b-01dd-403d-85cc-e1a64822bb89
+langcode: en
+status: true
+dependencies:
+  module:
+    - project_status_tracker
+active_version: 11358b0eddadb611
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: project_status_tracker
+        label: 'Project status tracker'
+        label_display: '0'
+        provider: project_status_tracker
+        data:
+          bar_color: primary-color-poppy-red-adjusted
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          tag: ''
+          summary:
+            value: ''
+            format: null
+          show_badge: true
+          last_updated: ''
+          note: ''
+          image: ''
+          image_alt: media
+          image_alt_text: ''
+          image_caption: ''
+          image_link_text: ''
+          image_link_url: ''
+          phases_heading: 'Project phases'
+          updates_heading: 'Latest updates'
+          updates_limit: ''
+          docs_heading: 'Related documents'
+          docs_hide_dates: false
+          docs_initial: open
+          facts_heading: 'Key facts'
+          background: ''
+          phases: {  }
+          updates: {  }
+          documents: {  }
+          facts: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Project status tracker'
+id: block.project_status_tracker
+provider: project_status_tracker
+source: block
+source_local_id: project_status_tracker

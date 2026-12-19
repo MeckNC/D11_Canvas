@@ -1,0 +1,22 @@
+uuid: 71cb0513-0405-4bdf-ad97-0f4ee6c8d63f
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_service
+id: node.meck_service.promote
+field_name: promote
+entity_type: node
+bundle: meck_service
+label: 'Promoted to front page'
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

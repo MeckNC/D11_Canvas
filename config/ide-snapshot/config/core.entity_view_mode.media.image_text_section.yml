@@ -1,0 +1,11 @@
+uuid: b5bedae1-7063-496d-b105-04f074719afb
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.image_text_section
+label: 'Image text section'
+description: ''
+targetEntityType: media
+cache: true

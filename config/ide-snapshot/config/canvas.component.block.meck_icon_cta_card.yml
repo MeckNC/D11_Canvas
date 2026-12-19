@@ -1,0 +1,35 @@
+uuid: d2b2583e-e299-42f8-910b-4a3c58d58071
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_icon_cta
+active_version: facb68e1f1cb2aae
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_icon_cta_card
+        label: 'Icon CTA'
+        label_display: '0'
+        provider: meck_icon_cta
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          style: square
+          no_link: false
+          icon_size: l
+          icon_background: light
+          columns: '4'
+          phone_columns: '1'
+          color: county_2027/bright_blue
+          tone: blue
+          cards: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Icon CTA'
+id: block.meck_icon_cta_card
+provider: meck_icon_cta
+source: block
+source_local_id: meck_icon_cta_card

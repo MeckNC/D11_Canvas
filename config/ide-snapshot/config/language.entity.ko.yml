@@ -1,0 +1,9 @@
+uuid: 699af941-f709-4d74-b557-8b05439d26ef
+langcode: en
+status: true
+dependencies: {  }
+id: ko
+label: 한국어
+direction: ltr
+weight: 16
+locked: false

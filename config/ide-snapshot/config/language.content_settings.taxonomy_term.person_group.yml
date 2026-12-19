@@ -1,0 +1,11 @@
+uuid: f40a7bc9-7867-4171-8b71-4b5c83770d3f
+langcode: en
+status: true
+dependencies:
+  config:
+    - taxonomy.vocabulary.person_group
+id: taxonomy_term.person_group
+target_entity_type_id: taxonomy_term
+target_bundle: person_group
+default_langcode: site_default
+language_alterable: false

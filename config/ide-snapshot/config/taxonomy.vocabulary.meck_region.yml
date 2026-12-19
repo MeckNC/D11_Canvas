@@ -1,0 +1,9 @@
+uuid: fabad698-8bcf-478d-845f-ac72579ad7eb
+langcode: en
+status: true
+dependencies: {  }
+name: 'Meck Region'
+vid: meck_region
+description: 'Shared regions (Appearance > Meck Service Categories, managed on www). Do not edit terms here.'
+weight: 0
+new_revision: false

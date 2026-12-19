@@ -1,0 +1,54 @@
+uuid: e9d762f7-ae47-48a2-892a-2f2f5ee15934
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.meck_page_alert
+    - canvas.component.sdc.meck_canvas.text
+    - canvas.component.sdc.meck_layouts.meck_one_column
+    - filter.format.canvas_html_block
+    - filter.format.filtered_html
+    - filter.format.full_html
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+  module:
+    - options
+    - text
+id: meck_alert_text
+label: 'Alert above text'
+component_tree:
+  '0:63685f9d-af20-4e1b-98ad-499c2bc2ec8a':
+    uuid: 63685f9d-af20-4e1b-98ad-499c2bc2ec8a
+    component_id: sdc.meck_layouts.meck_one_column
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:0ecf4c70-9aca-4b1c-a64e-98aa6d8386a7':
+    parent_uuid: 63685f9d-af20-4e1b-98ad-499c2bc2ec8a
+    slot: column_one
+    uuid: 0ecf4c70-9aca-4b1c-a64e-98aa6d8386a7
+    component_id: block.meck_page_alert
+    component_version: e0043c40f19ffb83
+    inputs:
+      label: ''
+      label_display: '0'
+      type: info
+      heading: 'Something visitors should know'
+      heading_level: h3
+      heading_display: ''
+      text:
+        value: '<p>Closures, deadlines or changes.</p>'
+        format: simple
+  '0:column_one:1:1d96fc57-2f8d-4c3c-b20e-8a27b84fb72d':
+    parent_uuid: 63685f9d-af20-4e1b-98ad-499c2bc2ec8a
+    slot: column_one
+    uuid: 1d96fc57-2f8d-4c3c-b20e-8a27b84fb72d
+    component_id: sdc.meck_canvas.text
+    component_version: c6c7cf1da0fb9606
+    inputs:
+      text:
+        value: '<p>The rest of the section.</p>'
+        format: filtered_html
+      width: '100'
+      align: left

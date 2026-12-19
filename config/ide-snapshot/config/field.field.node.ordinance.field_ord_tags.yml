@@ -1,0 +1,31 @@
+uuid: 684e6b98-ff1f-4a26-9445-f85a4f4acbe6
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_tags
+    - node.type.ordinance
+    - taxonomy.vocabulary.ordinance_topics
+_core:
+  default_config_hash: lghhMOXq916j_aSY_4EDVZz_RzgP-mhDnwcDgKAsg-A
+id: node.ordinance.field_ord_tags
+field_name: field_ord_tags
+entity_type: node
+bundle: ordinance
+label: Tags
+description: 'Ordinance topics. Used by the ordinance list filter.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      ordinance_topics: ordinance_topics
+    sort:
+      field: name
+      direction: asc
+    auto_create: true
+    auto_create_bundle: ''
+field_type: entity_reference

@@ -1,0 +1,32 @@
+uuid: 0d2ea167-c117-42ed-8a67-68c88010e7c1
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_budget_book
+active_version: db9daf94f35cb7bf
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_budget_book
+        label: 'Budget book part (one chapter, table or agency)'
+        label_display: '0'
+        provider: meck_budget_book
+        page: landing
+        part: all
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        heading_none: true
+        year: ''
+        picker: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'Budget book part (one chapter, table or agency)'
+id: block.meck_budget_book
+provider: meck_budget_book
+source: block
+source_local_id: meck_budget_book

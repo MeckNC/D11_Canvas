@@ -1,0 +1,67 @@
+uuid: ffb4631c-0008-4bee-88d9-7b682e663bea
+langcode: en
+status: false
+dependencies:
+  module:
+    - link
+  theme:
+    - meck_uswds
+active_version: 92dd5e1cc48ac0b7
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        link_title:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: 'County services'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        href:
+          required: false
+          field_type: link
+          field_storage_settings: {  }
+          field_instance_settings:
+            title: 0
+            link_type: 17
+          field_widget: link_default
+          default_value:
+            -
+              uri: /
+              options: {  }
+          expression: ℹ︎link␟url
+          derived_schema_metadata:
+            string_shape:
+              format: uri-reference
+        classes:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        current_page:
+          required: false
+          field_type: boolean
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: boolean_checkbox
+          default_value: null
+          expression: ℹ︎boolean␟value
+          derived_schema_metadata: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Mega links'
+id: sdc.meck_uswds.meck_mega_links
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_mega_links'

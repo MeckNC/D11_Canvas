@@ -1,0 +1,23 @@
+uuid: a9a3772a-b5aa-4411-ab11-478af447798d
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_historic_property
+  module:
+    - node
+id: historic_property_path
+label: 'Meck Historic Property path'
+type: 'canonical_entities:node'
+pattern: '/historic-properties/[node:title]'
+selection_criteria:
+  ff59e730-c7de-4786-bd52-0f0d30d9c479:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      meck_historic_property: meck_historic_property
+selection_logic: and
+weight: -5
+relationships: {  }

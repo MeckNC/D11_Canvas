@@ -1,0 +1,22 @@
+uuid: b63f8283-5c9d-43fd-becc-aebb28ac9fa9
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_regions
+active_version: b3989a87771ad865
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: remote_county_footer_secondary
+        label: 'County: Footer secondary'
+        label_display: '0'
+        provider: meck_regions
+    fallback_metadata:
+      slot_definitions: null
+label: 'County: Footer secondary'
+id: block.remote_county_footer_secondary
+provider: meck_regions
+source: block
+source_local_id: remote_county_footer_secondary

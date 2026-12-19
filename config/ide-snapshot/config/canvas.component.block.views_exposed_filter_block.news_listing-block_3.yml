@@ -1,0 +1,25 @@
+uuid: 70d94939-9f24-4577-81d3-bff7201b430a
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.news_listing
+  module:
+    - views
+active_version: 426f35d17d13d015
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_exposed_filter_block:news_listing-block_3'
+        label: 'Exposed form: news_listing-block_3'
+        label_display: '0'
+        provider: views
+        views_label: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Exposed form: news_listing-block_3'
+id: block.views_exposed_filter_block.news_listing-block_3
+provider: views
+source: block
+source_local_id: 'views_exposed_filter_block:news_listing-block_3'

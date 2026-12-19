@@ -1,0 +1,53 @@
+uuid: 7280642e-4aeb-4641-b569-50a28f2a74cc
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: JXW6FX418xdJTwMagK3Ev35X9V0vxbVISUGZY16UMAM
+id: county_2020
+label: 'County 2020'
+description: 'Brand guide (mecknc.widen.net). Solid colors only: Visual Guidelines 2.2.4 allow tints only in illustrations, charts and graphs.'
+weight: 2
+sites: {  }
+shades: false
+hidden: false
+semantic:
+  primary: purple
+  primary-dark: purple
+  primary-light: cool_grey
+  on-primary: 'auto:primary'
+  secondary: teal
+  on-secondary: 'auto:secondary'
+  accent: gold
+  on-accent: 'auto:accent'
+  text: '#1B1B1B'
+  text-muted: dark_grey
+  text-inverse: '#FFFFFF'
+  heading: purple
+  heading-highlight: gold
+  heading-highlight-text: 'auto:heading-highlight'
+  link: teal
+  link-hover: purple
+  focus: poppy_red
+  border: cool_grey
+  border-strong: dark_grey
+  surface: '#FFFFFF'
+  surface-alt: '#EFEEED'
+  surface-dark: purple
+  button-bg: purple
+  button-bg-hover: teal
+  button-text: 'auto:button-bg'
+  button-alt-bg: teal
+  button-alt-text: 'auto:button-alt-bg'
+  header-bg: purple
+  header-text: '#FFFFFF'
+  footer-bg: purple
+  footer-text: '#FFFFFF'
+  success: green
+  on-success: 'auto:success'
+  warning: gold
+  on-warning: 'auto:warning'
+  error: poppy_red
+  on-error: 'auto:error'
+  info: blue
+  on-info: 'auto:info'

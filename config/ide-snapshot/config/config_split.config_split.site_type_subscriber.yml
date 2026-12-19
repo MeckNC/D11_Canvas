@@ -1,0 +1,19 @@
+uuid: 841d28f3-7aa6-4556-b80a-4ca190b35bad
+langcode: en
+status: false
+dependencies: {  }
+id: site_type_subscriber
+label: 'Site Type: Content Hub Subscriber'
+description: ''
+weight: 1
+stackable: false
+no_patching: false
+storage: folder
+folder: ../config/site_type/subscriber
+module:
+  acquia_contenthub_moderation: 0
+  acquia_contenthub_site_health: 0
+  acquia_contenthub_subscriber: 0
+theme: {  }
+complete_list: {  }
+partial_list: {  }

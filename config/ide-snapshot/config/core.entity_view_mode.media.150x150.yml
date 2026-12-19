@@ -1,0 +1,11 @@
+uuid: c30fefed-7efb-4a63-8bb4-d3525343136b
+langcode: en
+status: true
+dependencies:
+  module:
+    - media
+id: media.150x150
+label: 150x150
+description: ''
+targetEntityType: media
+cache: true

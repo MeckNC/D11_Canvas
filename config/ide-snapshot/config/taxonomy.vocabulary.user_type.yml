@@ -1,0 +1,9 @@
+uuid: 4bd1bdc9-b767-4622-9f78-541f060b207a
+langcode: en
+status: true
+dependencies: {  }
+name: 'User Type'
+vid: user_type
+description: null
+weight: 0
+new_revision: false

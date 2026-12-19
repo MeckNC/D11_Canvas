@@ -1,0 +1,39 @@
+uuid: bc345f25-7cf2-469e-b3c5-e4be60a9e6eb
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_waste_search
+active_version: d74e8094f153b00e
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_waste_search
+        label: 'Waste search (CheckMeck)'
+        label_display: '0'
+        provider: meck_waste_search
+        heading: 'Search for an item'
+        heading_level: '2'
+        heading_display: ''
+        intro: "Type the name of an item and we'll tell you how to recycle or dispose of it."
+    fallback_metadata:
+      slot_definitions: null
+  fd1b472638837a06:
+    settings:
+      default_settings:
+        id: meck_waste_search
+        label: 'CheckMeck Waste Search'
+        label_display: '0'
+        provider: meck_waste_search
+        heading: 'Search for an item'
+        heading_level: '2'
+        heading_display: ''
+        intro: "Type the name of an item and we'll tell you how to recycle or dispose of it."
+    fallback_metadata:
+      slot_definitions: null
+label: 'Waste search (CheckMeck)'
+id: block.meck_waste_search
+provider: meck_waste_search
+source: block
+source_local_id: meck_waste_search

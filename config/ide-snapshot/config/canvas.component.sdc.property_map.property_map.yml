@@ -1,0 +1,28 @@
+uuid: 5a11ac66-57a4-4876-a801-279ac6537f42
+langcode: en
+status: false
+dependencies:
+  module:
+    - property_map
+active_version: e75744d75574cff9
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        directory:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value: null
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Property map'
+id: sdc.property_map.property_map
+provider: property_map
+source: sdc
+source_local_id: 'property_map:property_map'

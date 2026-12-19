@@ -1,0 +1,29 @@
+uuid: 7dac93a5-2f69-4fa8-8c8a-e2a75093da18
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_region
+    - taxonomy.vocabulary.pr_facility
+    - taxonomy.vocabulary.pr_region
+id: taxonomy_term.pr_facility.field_pr_region
+field_name: field_pr_region
+entity_type: taxonomy_term
+bundle: pr_facility
+label: Region
+description: 'Set this on the facility, not on its courts. Leagues played here show this region.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      pr_region: pr_region
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

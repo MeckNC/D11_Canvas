@@ -1,0 +1,19 @@
+uuid: 55f858bb-3d50-4848-8832-9611b81b18c2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_image_caption
+    - node.type.meck_news
+id: node.meck_news.field_image_caption
+field_name: field_image_caption
+entity_type: node
+bundle: meck_news
+label: 'Featured image caption'
+description: 'Optional. Shown under the featured image title.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

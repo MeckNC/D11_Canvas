@@ -1,0 +1,23 @@
+uuid: 918d6a24-e006-4818-b454-2c519752e065
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_pr_score_label
+    - taxonomy.vocabulary.pr_sport
+_core:
+  default_config_hash: wYG69Fh6bz-pSTtARZSVUe6TEvADe19UGOGRDi-rLp4
+id: taxonomy_term.pr_sport.field_pr_score_label
+field_name: field_pr_score_label
+entity_type: taxonomy_term
+bundle: pr_sport
+label: 'Score label'
+description: 'What a score counts, shown next to score boxes. For example: Points, Goals, Runs, Sets.'
+required: true
+translatable: true
+default_value:
+  -
+    value: Points
+default_value_callback: ''
+settings: {  }
+field_type: string

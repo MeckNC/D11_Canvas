@@ -1,0 +1,40 @@
+uuid: fdbe03f5-35a9-4efd-b3b4-b4c82e1815a3
+langcode: en
+status: true
+dependencies:
+  module:
+    - linkit
+name: Simple
+format: simple
+weight: -8
+filters:
+  filter_html:
+    id: filter_html
+    provider: filter
+    status: true
+    weight: -10
+    settings:
+      allowed_html: '<a hreflang target title href data-entity-type data-entity-uuid data-entity-substitution> <br> <caption> <em> <li> <ol> <p> <strong> <table> <tbody> <td rowspan colspan> <tfoot> <th rowspan colspan> <thead> <tr> <u> <ul>'
+      filter_html_help: false
+      filter_html_nofollow: false
+  filter_htmlcorrector:
+    id: filter_htmlcorrector
+    provider: filter
+    status: true
+    weight: 10
+    settings: {  }
+  filter_url:
+    id: filter_url
+    provider: filter
+    status: true
+    weight: 0
+    settings:
+      filter_url_length: 72
+  linkit:
+    id: linkit
+    provider: linkit
+    status: true
+    weight: 0
+    settings:
+      title: true
+      media_substitution: metadata

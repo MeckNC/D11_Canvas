@@ -1,0 +1,55 @@
+uuid: adc85282-7d31-4829-a79c-74b7d854c0ae
+langcode: en
+status: true
+dependencies:
+  module:
+    - job_listings
+active_version: 8414650ddce35f04
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: job_listings
+        label: 'Job openings'
+        label_display: '0'
+        provider: job_listings
+        data:
+          heading: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_center: false
+          heading_none: false
+          tag: ''
+          summary:
+            value: ''
+            format: null
+          source: feed
+          department_only: ''
+          limit: '100'
+          sort: closes
+          hide_closed: true
+          show_filters: true
+          filter_heading: 'Filter jobs'
+          dept_label: Department
+          all_label: 'All departments'
+          keyword_label: Keyword
+          keyword_hint: 'For example: analyst, nurse'
+          button: 'Show jobs'
+          view_text: 'View job'
+          no_match: 'No jobs match your filters. Try another department or keyword.'
+          empty_text: 'There are no job openings right now. Please check back soon.'
+          error: 'Job openings cannot be shown right now. Please try again later.'
+          all_text: 'See all openings on the jobs site'
+          all_url: ''
+          note: ''
+          background: color-faded-purple
+          accent: primary-color-purple
+          jobs: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Job openings'
+id: block.job_listings
+provider: job_listings
+source: block
+source_local_id: job_listings

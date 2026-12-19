@@ -1,0 +1,27 @@
+uuid: 6e085fb3-b7a3-4db5-8fbe-9a7a5b5086b1
+langcode: en
+status: false
+dependencies:
+  config:
+    - system.menu.footer-secondary
+  module:
+    - system
+active_version: 0337b0e7f40ba0a4
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'system_menu_block:footer-secondary'
+        label: 'Footer secondary'
+        label_display: '0'
+        provider: system
+        level: 1
+        depth: null
+        expand_all_items: false
+    fallback_metadata:
+      slot_definitions: null
+label: 'Footer secondary'
+id: block.system_menu_block.footer-secondary
+provider: system
+source: block
+source_local_id: 'system_menu_block:footer-secondary'

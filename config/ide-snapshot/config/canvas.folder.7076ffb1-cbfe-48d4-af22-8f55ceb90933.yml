@@ -1,0 +1,69 @@
+uuid: 7076ffb1-cbfe-48d4-af22-8f55ceb90933
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.board_vacancies
+    - canvas.component.block.budget_at_a_glance
+    - canvas.component.block.document_list
+    - canvas.component.block.due_date_reminder
+    - canvas.component.block.fee_schedule
+    - canvas.component.block.holiday_schedule
+    - canvas.component.block.job_listings
+    - canvas.component.block.league_schedule_block
+    - canvas.component.block.meck_air_quality
+    - canvas.component.block.meck_budget_book
+    - canvas.component.block.meck_budget_book_department
+    - canvas.component.block.meck_budget_book_page
+    - canvas.component.block.meck_department_listing
+    - canvas.component.block.meck_events_listing
+    - canvas.component.block.meck_facility_cards
+    - canvas.component.block.meck_historic_property_cards
+    - canvas.component.block.meck_listing_explorer
+    - canvas.component.block.meck_listing_filter
+    - canvas.component.block.meck_news_listing
+    - canvas.component.block.meck_ordinance_list
+    - canvas.component.block.meck_ordinance_listing
+    - canvas.component.block.meck_services_cards
+    - canvas.component.block.meck_waste_search
+    - canvas.component.block.poll_recent_block
+    - canvas.component.block.project_status_tracker
+    - canvas.component.block.property_map
+    - canvas.component.block.road_closures
+    - canvas.component.block.staff_directory
+    - canvas.component.block.tournament_bracket
+    - canvas.component.block.volunteer_opportunities
+name: Listings
+configEntityTypeId: component
+weight: 4
+items:
+  - block.board_vacancies
+  - block.budget_at_a_glance
+  - block.document_list
+  - block.due_date_reminder
+  - block.fee_schedule
+  - block.holiday_schedule
+  - block.job_listings
+  - block.league_schedule_block
+  - block.meck_air_quality
+  - block.meck_budget_book
+  - block.meck_budget_book_department
+  - block.meck_budget_book_page
+  - block.meck_department_listing
+  - block.meck_events_listing
+  - block.meck_facility_cards
+  - block.meck_historic_property_cards
+  - block.meck_listing_explorer
+  - block.meck_listing_filter
+  - block.meck_news_listing
+  - block.meck_ordinance_list
+  - block.meck_ordinance_listing
+  - block.meck_services_cards
+  - block.meck_waste_search
+  - block.poll_recent_block
+  - block.project_status_tracker
+  - block.property_map
+  - block.road_closures
+  - block.staff_directory
+  - block.tournament_bracket
+  - block.volunteer_opportunities

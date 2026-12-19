@@ -1,0 +1,27 @@
+uuid: a6075c5b-8eaf-4036-80b2-98e63a1c92d9
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.webmaster
+    - workflows.workflow.editorial
+id: draft_created
+label: 'Draft Created'
+format: plain_text
+subject: '[node:title]: draft created'
+recipient_types:
+  role:
+    id: role
+    provider: workbench_email
+    status: true
+    settings:
+      roles:
+        webmaster: webmaster
+bundles: {  }
+body:
+  value: '<p>A draft of [node:title] has been created.</p><p>Last edited: [node:changed]</p><p>Open the page:<br>[node:edit-url]</p><p>Nothing is published yet. The editor submits the page for publishing when it is ready.</p>'
+  format: plain_text
+replyTo: ''
+transitions:
+  editorial:
+    create_new_draft: create_new_draft

@@ -1,0 +1,27 @@
+uuid: d9485040-a2c0-46db-9219-84b11c3911b6
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.webmaster
+    - workflows.workflow.editorial
+id: submit_for_publishing
+label: 'Submit for Publishing'
+format: plain_text
+subject: '[node:title]: ready to publish'
+recipient_types:
+  role:
+    id: role
+    provider: workbench_email
+    status: true
+    settings:
+      roles:
+        webmaster: webmaster
+bundles: {  }
+body:
+  value: '<p>[node:title] has been submitted for publishing and is waiting for your review.</p><p>Last edited: [node:changed]</p><p>Open the page:<br>[node:edit-url]</p><p>If it is ready, change its state to Published. If it needs more work, change it back to Draft; the editor gets an email.</p>'
+  format: plain_text
+replyTo: ''
+transitions:
+  editorial:
+    submit_for_publishing: submit_for_publishing

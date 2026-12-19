@@ -1,0 +1,9 @@
+uuid: 45c2c318-01e9-4e33-8568-b9d8852b5f37
+langcode: en
+status: true
+dependencies: {  }
+id: zh-hant
+label: 繁體中文
+direction: ltr
+weight: 7
+locked: false

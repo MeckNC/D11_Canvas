@@ -1,0 +1,20 @@
+uuid: e6c47f8f-c24c-4ee2-96ec-642fee151528
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: NYt-gZfeAFtg7AJ83t1AjxZIJPLn1pnD-YXmU67Scxc
+id: county_2020__teal
+label: Teal
+group: county_2020
+color_key: teal
+hex: '#00768A'
+weight: 0
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone 3145 C'

@@ -1,0 +1,36 @@
+uuid: fcd14f3c-4262-42c4-bb07-2b5ffde4e2e9
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: Jl0WFSF8t2s6OruhZr4qwVms-R9qJSXDzCUT7Vgwjo8
+id: lead
+label: 'Lead / intro paragraph'
+element: lead
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.556'
+line_height_mobile: '1.5'
+color: '#213F7D'
+color_token: county_2027/county_dark_blue
+spacing_before: '0'
+spacing_after: 2em
+max_width: 100%
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 80
+hidden: false
+note: 'Round 1 (Mike): lead 18px = 1.125rem. Roboto 400, line height 1.556 desktop (28px) and 1.5 mobile, County Dark Blue #213F7D, from the current meck theme build (.meckco-body-text-lead).'

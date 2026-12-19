@@ -1,0 +1,85 @@
+uuid: bf7fbcc8-8824-41c0-94ec-86342321dc79
+langcode: en
+status: false
+dependencies:
+  module:
+    - link
+    - options
+  theme:
+    - meck_uswds
+active_version: eaadbfc35f701165
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        variant:
+          required: false
+          field_type: list_string
+          field_storage_settings:
+            allowed_values_function: canvas_load_allowed_values_for_component_prop
+          field_instance_settings: {  }
+          field_widget: options_select
+          default_value:
+            -
+              value: header
+          expression: ℹ︎list_string␟value
+          derived_schema_metadata: {  }
+        id:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: meck-header-search
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        label:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: 'Search Mecklenburg County'
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+        action:
+          required: false
+          field_type: link
+          field_storage_settings: {  }
+          field_instance_settings:
+            title: 0
+            link_type: 17
+          field_widget: link_default
+          default_value:
+            -
+              uri: /search
+              options: {  }
+          expression: ℹ︎link␟url
+          derived_schema_metadata:
+            string_shape:
+              format: uri-reference
+        param:
+          required: false
+          field_type: string
+          field_storage_settings: {  }
+          field_instance_settings: {  }
+          field_widget: string_textfield
+          default_value:
+            -
+              value: keyword
+          expression: ℹ︎string␟value
+          derived_schema_metadata:
+            string_shape: {  }
+    fallback_metadata:
+      slot_definitions: {  }
+label: 'Search form'
+id: sdc.meck_uswds.meck_search_form
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_search_form'

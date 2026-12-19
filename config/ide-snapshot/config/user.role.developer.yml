@@ -1,0 +1,875 @@
+uuid: 619ef33a-9274-4974-a586-1380dacd766d
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_display.node.global.default
+    - core.entity_view_display.node.meck_event.default
+    - core.entity_view_display.node.meck_facility.default
+    - core.entity_view_display.node.meck_park.default
+    - core.entity_view_display.node.page.default
+    - core.entity_view_display.node.service.full
+    - entity_browser.browser.meck_dam_image_modal_browser
+    - filter.format.filtered_html
+    - filter.format.meck_alert
+    - filter.format.meck_safe_embed
+    - filter.format.simple
+    - media.type.acquia_dam_archive_asset
+    - media.type.acquia_dam_audio_asset
+    - media.type.acquia_dam_document
+    - media.type.acquia_dam_generic_asset
+    - media.type.acquia_dam_image
+    - media.type.acquia_dam_pdf_asset
+    - media.type.acquia_dam_spinset_asset
+    - media.type.acquia_dam_video_asset
+    - media.type.document
+    - media.type.image
+    - node.type.facility
+    - node.type.global
+    - node.type.meck_event
+    - node.type.meck_facility
+    - node.type.meck_global
+    - node.type.meck_historic_property
+    - node.type.meck_news
+    - node.type.meck_page
+    - node.type.meck_park
+    - node.type.meck_service
+    - node.type.news
+    - node.type.ordinance
+    - node.type.page
+    - node.type.service
+    - taxonomy.vocabulary.age_group
+    - taxonomy.vocabulary.categories
+    - taxonomy.vocabulary.department
+    - taxonomy.vocabulary.event_series
+    - taxonomy.vocabulary.events_category
+    - taxonomy.vocabulary.facility_category
+    - taxonomy.vocabulary.meck_audience
+    - taxonomy.vocabulary.meck_historic_area
+    - taxonomy.vocabulary.meck_historic_neighborhood
+    - taxonomy.vocabulary.meck_historic_property_type
+    - taxonomy.vocabulary.meck_park_amenity
+    - taxonomy.vocabulary.meck_park_region
+    - taxonomy.vocabulary.meck_park_type
+    - taxonomy.vocabulary.meck_service_category
+    - taxonomy.vocabulary.news_category
+    - taxonomy.vocabulary.ordinance_topics
+    - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.pr_age_group
+    - taxonomy.vocabulary.pr_facility
+    - taxonomy.vocabulary.pr_region
+    - taxonomy.vocabulary.pr_season
+    - taxonomy.vocabulary.pr_sport
+    - taxonomy.vocabulary.program_type
+    - taxonomy.vocabulary.service_type
+    - taxonomy.vocabulary.tags
+    - taxonomy.vocabulary.user_type
+    - workflows.workflow.editorial
+  module:
+    - acquia_connector
+    - acquia_dam
+    - acquia_optimize
+    - ai
+    - ai_ckeditor
+    - asset_injector
+    - block
+    - block_content
+    - canvas
+    - canvas_ai
+    - config
+    - config_patch
+    - config_split
+    - config_translation
+    - content_moderation
+    - content_translation
+    - contextual
+    - crop
+    - easy_breadcrumb
+    - editoria11y
+    - entity_browser
+    - entity_clone
+    - extlink
+    - facets
+    - feeds
+    - file
+    - filter
+    - geocoder
+    - google_tag
+    - honeypot
+    - image
+    - imce
+    - job_listings
+    - jsonrpc
+    - key
+    - language
+    - layout_builder
+    - layout_builder_restrictions
+    - lb_plus
+    - league_schedule
+    - linkit
+    - locale
+    - location_exchange
+    - meck_budget_book
+    - meck_buttons
+    - meck_colors
+    - meck_embed_code
+    - meck_fontawesome
+    - meck_header_scripts
+    - meck_hero_search
+    - meck_keys
+    - meck_layouts
+    - meck_listing_filter
+    - meck_not_found_feedback
+    - meck_ordinance
+    - meck_page_feedback
+    - meck_park
+    - meck_regions
+    - meck_service_categories
+    - meck_style_checker
+    - meck_tabs
+    - meck_typography
+    - media
+    - memcache_admin
+    - metatag
+    - migrate
+    - migrate_tools
+    - moderation_dashboard
+    - moderation_sidebar
+    - navigation
+    - navigation_plus
+    - node
+    - node_revision_delete
+    - park_rec_athletics
+    - password_policy
+    - path
+    - pathauto
+    - poll
+    - property_map
+    - redirect
+    - reroute_email
+    - responsive_image
+    - responsive_preview
+    - rest
+    - scheduler
+    - search_api
+    - search_api_autocomplete
+    - search_api_exclude_entity
+    - search_api_solr_admin
+    - seckit
+    - section_library
+    - shield
+    - simple_sitemap
+    - smart_date
+    - smart_date_recur
+    - system
+    - taxonomy
+    - toolbar
+    - tournament_bracket
+    - update
+    - vwo
+    - workbench_email
+    - workflows
+_core:
+  default_config_hash: j2btxb3z4ieHNNjC4PY0d-b3GK9DVznNNDmBeTRjSag
+id: developer
+label: Developer
+weight: -9
+is_admin: null
+permissions:
+  - 'access administration pages'
+  - 'access ai files overview'
+  - 'access ai tools overview'
+  - 'access block library'
+  - 'access content'
+  - 'access content overview'
+  - 'access contextual links'
+  - 'access feed overview'
+  - 'access files overview'
+  - 'access geocoder api endpoints'
+  - 'access meck_dam_image_modal_browser entity browser pages'
+  - 'access media overview'
+  - 'access memcache statistics'
+  - 'access navigation'
+  - 'access poll overview'
+  - 'access polls'
+  - 'access responsive preview'
+  - 'access site in maintenance mode'
+  - 'access site reports'
+  - 'access slab cachedump'
+  - 'access taxonomy overview'
+  - 'access toolbar'
+  - 'access unpublished polls'
+  - 'add section library templates'
+  - 'administer 404 feedback'
+  - 'administer Navigation + configuration'
+  - 'administer acquia optimize'
+  - 'administer acquia_dam'
+  - 'administer actions'
+  - 'administer ai'
+  - 'administer ai prompt types'
+  - 'administer ai providers'
+  - 'administer block types'
+  - 'administer blocks'
+  - 'administer brand kit'
+  - 'administer budget book'
+  - 'administer code components'
+  - 'administer components'
+  - 'administer config_patch'
+  - 'administer configuration split'
+  - 'administer content templates'
+  - 'administer content translation'
+  - 'administer content types'
+  - 'administer county style rules'
+  - 'administer crop'
+  - 'administer crop types'
+  - 'administer css assets injector'
+  - 'administer easy breadcrumb'
+  - 'administer editoria11y checker'
+  - 'administer entity browsers'
+  - 'administer entity clone'
+  - 'administer extlink'
+  - 'administer facets'
+  - 'administer feeds'
+  - 'administer filters'
+  - 'administer folders'
+  - 'administer google_tag_container'
+  - 'administer guardrail sets'
+  - 'administer guardrails'
+  - 'administer honeypot'
+  - 'administer image styles'
+  - 'administer imce'
+  - 'administer job listings'
+  - 'administer js assets injector'
+  - 'administer key configuration overrides'
+  - 'administer keys'
+  - 'administer languages'
+  - 'administer layout builder + configuration'
+  - 'administer leagues'
+  - 'administer linkit profiles'
+  - 'administer location exchange'
+  - 'administer meck buttons'
+  - 'administer meck colors'
+  - 'administer meck embed code'
+  - 'administer meck fontawesome'
+  - 'administer meck header scripts'
+  - 'administer meck header scripts on all sites'
+  - 'administer meck hero search suggestions'
+  - 'administer meck keys'
+  - 'administer meck layouts spacing'
+  - 'administer meck listing filter'
+  - 'administer meck ordinance'
+  - 'administer meck search capsules'
+  - 'administer meck social links'
+  - 'administer meck tabs components'
+  - 'administer meck typography'
+  - 'administer media'
+  - 'administer media types'
+  - 'administer menu'
+  - 'administer meta tags'
+  - 'administer migrations'
+  - 'administer moderation sidebar'
+  - 'administer modules'
+  - 'administer node published status'
+  - 'administer node_revision_delete'
+  - 'administer nodes'
+  - 'administer page feedback'
+  - 'administer page template'
+  - 'administer park and rec athletics'
+  - 'administer pathauto'
+  - 'administer patterns'
+  - 'administer polls'
+  - 'administer property map'
+  - 'administer redirect settings'
+  - 'administer redirects'
+  - 'administer reroute email'
+  - 'administer responsive images'
+  - 'administer responsive preview'
+  - 'administer rest resources'
+  - 'administer scheduler'
+  - 'administer search_api'
+  - 'administer search_api_autocomplete'
+  - 'administer seckit'
+  - 'administer section library template entities'
+  - 'administer shield'
+  - 'administer site configuration'
+  - 'administer sitemap settings'
+  - 'administer smart date formats'
+  - 'administer software updates'
+  - 'administer taxonomy'
+  - 'administer themes'
+  - 'administer tournaments'
+  - 'administer url aliases'
+  - 'administer vwo'
+  - 'administer workbench_email templates'
+  - 'administer workflows'
+  - 'authorize with acquia dam'
+  - 'bulk delete aliases'
+  - 'bulk update aliases'
+  - 'bypass honeypot protection'
+  - 'bypass node access'
+  - 'cancel account'
+  - 'cancel own vote'
+  - 'cancel smart date recur instances'
+  - 'change own username'
+  - 'clone action entity'
+  - 'clone ai_file entity'
+  - 'clone ai_guardrail entity'
+  - 'clone ai_guardrail_set entity'
+  - 'clone ai_prompt entity'
+  - 'clone ai_prompt_type entity'
+  - 'clone asset_injector_css entity'
+  - 'clone asset_injector_js entity'
+  - 'clone base_field_override entity'
+  - 'clone block entity'
+  - 'clone block_content entity'
+  - 'clone block_content_type entity'
+  - 'clone config_split entity'
+  - 'clone configurable_language entity'
+  - 'clone content_moderation_state entity'
+  - 'clone crop entity'
+  - 'clone crop_type entity'
+  - 'clone date_format entity'
+  - 'clone editor entity'
+  - 'clone entity_browser entity'
+  - 'clone entity_form_display entity'
+  - 'clone entity_form_mode entity'
+  - 'clone entity_view_display entity'
+  - 'clone entity_view_mode entity'
+  - 'clone facets_facet entity'
+  - 'clone facets_facet_source entity'
+  - 'clone feeds_feed entity'
+  - 'clone feeds_feed_type entity'
+  - 'clone feeds_subscription entity'
+  - 'clone field_config entity'
+  - 'clone field_storage_config entity'
+  - 'clone file entity'
+  - 'clone filter_format entity'
+  - 'clone geocoder_provider entity'
+  - 'clone google_tag_container entity'
+  - 'clone image_style entity'
+  - 'clone imce_profile entity'
+  - 'clone jsonapi_resource_config entity'
+  - 'clone key entity'
+  - 'clone key_config_override entity'
+  - 'clone language_content_settings entity'
+  - 'clone linkit_profile entity'
+  - 'clone meck_color entity'
+  - 'clone meck_color_group entity'
+  - 'clone meck_font entity'
+  - 'clone meck_global_alert entity'
+  - 'clone meck_gradient entity'
+  - 'clone meck_type_style entity'
+  - 'clone media entity'
+  - 'clone media_type entity'
+  - 'clone menu entity'
+  - 'clone menu_link_content entity'
+  - 'clone metatag_defaults entity'
+  - 'clone node entity'
+  - 'clone node_type entity'
+  - 'clone password_policy entity'
+  - 'clone path_alias entity'
+  - 'clone pathauto_pattern entity'
+  - 'clone poll entity'
+  - 'clone poll_choice entity'
+  - 'clone redirect entity'
+  - 'clone responsive_image_style entity'
+  - 'clone responsive_preview_device entity'
+  - 'clone rest_resource_config entity'
+  - 'clone search_api_autocomplete_search entity'
+  - 'clone search_api_index entity'
+  - 'clone search_api_server entity'
+  - 'clone search_api_task entity'
+  - 'clone section_library_template entity'
+  - 'clone simple_sitemap entity'
+  - 'clone simple_sitemap_type entity'
+  - 'clone smart_date_format entity'
+  - 'clone smart_date_override entity'
+  - 'clone smart_date_rule entity'
+  - 'clone solr_cache entity'
+  - 'clone solr_field_type entity'
+  - 'clone solr_request_dispatcher entity'
+  - 'clone solr_request_handler entity'
+  - 'clone taxonomy_term entity'
+  - 'clone taxonomy_vocabulary entity'
+  - 'clone user entity'
+  - 'clone user_role entity'
+  - 'clone view entity'
+  - 'clone workbench_email_template entity'
+  - 'clone workflow entity'
+  - 'configure all global node layout overrides'
+  - 'configure all meck_event node layout overrides'
+  - 'configure all meck_facility node layout overrides'
+  - 'configure all meck_park node layout overrides'
+  - 'configure all page node layout overrides'
+  - 'configure all service node layout overrides'
+  - 'configure any layout'
+  - 'configure editable global node layout overrides'
+  - 'configure editable meck_event node layout overrides'
+  - 'configure editable meck_facility node layout overrides'
+  - 'configure editable meck_park node layout overrides'
+  - 'configure editable page node layout overrides'
+  - 'configure editable service node layout overrides'
+  - 'configure layout builder restrictions'
+  - 'configure navigation layout'
+  - 'configure toolbar plus modes'
+  - 'create acquia_dam_archive_asset media'
+  - 'create acquia_dam_audio_asset media'
+  - 'create acquia_dam_document media'
+  - 'create acquia_dam_generic_asset media'
+  - 'create acquia_dam_image media'
+  - 'create acquia_dam_pdf_asset media'
+  - 'create acquia_dam_spinset_asset media'
+  - 'create acquia_dam_video_asset media'
+  - 'create and edit custom blocks'
+  - 'create content translations'
+  - 'create document media'
+  - 'create facility content'
+  - 'create global content'
+  - 'create image media'
+  - 'create meck_event content'
+  - 'create meck_facility content'
+  - 'create meck_global content'
+  - 'create meck_historic_property content'
+  - 'create meck_news content'
+  - 'create meck_page content'
+  - 'create meck_park content'
+  - 'create meck_service content'
+  - 'create media'
+  - 'create news content'
+  - 'create ordinance content'
+  - 'create page content'
+  - 'create polls'
+  - 'create service content'
+  - 'create terms in age_group'
+  - 'create terms in categories'
+  - 'create terms in department'
+  - 'create terms in event_series'
+  - 'create terms in events_category'
+  - 'create terms in facility_category'
+  - 'create terms in meck_audience'
+  - 'create terms in meck_historic_area'
+  - 'create terms in meck_historic_neighborhood'
+  - 'create terms in meck_historic_property_type'
+  - 'create terms in meck_park_amenity'
+  - 'create terms in meck_park_region'
+  - 'create terms in meck_park_type'
+  - 'create terms in meck_service_category'
+  - 'create terms in news_category'
+  - 'create terms in ordinance_topics'
+  - 'create terms in person_group'
+  - 'create terms in pr_age_group'
+  - 'create terms in pr_facility'
+  - 'create terms in pr_region'
+  - 'create terms in pr_season'
+  - 'create terms in pr_sport'
+  - 'create terms in program_type'
+  - 'create terms in service_type'
+  - 'create terms in tags'
+  - 'create terms in user_type'
+  - 'create url aliases'
+  - 'delete all revisions'
+  - 'delete all taxonomy revisions'
+  - 'delete any acquia_dam_archive_asset media'
+  - 'delete any acquia_dam_archive_asset media revisions'
+  - 'delete any acquia_dam_audio_asset media'
+  - 'delete any acquia_dam_audio_asset media revisions'
+  - 'delete any acquia_dam_document media'
+  - 'delete any acquia_dam_document media revisions'
+  - 'delete any acquia_dam_generic_asset media'
+  - 'delete any acquia_dam_generic_asset media revisions'
+  - 'delete any acquia_dam_image media'
+  - 'delete any acquia_dam_image media revisions'
+  - 'delete any acquia_dam_pdf_asset media'
+  - 'delete any acquia_dam_pdf_asset media revisions'
+  - 'delete any acquia_dam_spinset_asset media'
+  - 'delete any acquia_dam_spinset_asset media revisions'
+  - 'delete any acquia_dam_video_asset media'
+  - 'delete any acquia_dam_video_asset media revisions'
+  - 'delete any ai file'
+  - 'delete any document media'
+  - 'delete any document media revisions'
+  - 'delete any facility content'
+  - 'delete any file'
+  - 'delete any global content'
+  - 'delete any image media'
+  - 'delete any image media revisions'
+  - 'delete any meck_event content'
+  - 'delete any meck_facility content'
+  - 'delete any meck_global content'
+  - 'delete any meck_historic_property content'
+  - 'delete any meck_news content'
+  - 'delete any meck_page content'
+  - 'delete any meck_park content'
+  - 'delete any meck_service content'
+  - 'delete any media'
+  - 'delete any news content'
+  - 'delete any ordinance content'
+  - 'delete any page content'
+  - 'delete any service content'
+  - 'delete content translations'
+  - 'delete facility revisions'
+  - 'delete global revisions'
+  - 'delete meck_event revisions'
+  - 'delete meck_facility revisions'
+  - 'delete meck_global revisions'
+  - 'delete meck_historic_property revisions'
+  - 'delete meck_news revisions'
+  - 'delete meck_page revisions'
+  - 'delete meck_park revisions'
+  - 'delete meck_service revisions'
+  - 'delete media'
+  - 'delete news revisions'
+  - 'delete ordinance revisions'
+  - 'delete own acquia_dam_archive_asset media'
+  - 'delete own acquia_dam_audio_asset media'
+  - 'delete own acquia_dam_document media'
+  - 'delete own acquia_dam_generic_asset media'
+  - 'delete own acquia_dam_image media'
+  - 'delete own acquia_dam_pdf_asset media'
+  - 'delete own acquia_dam_spinset_asset media'
+  - 'delete own acquia_dam_video_asset media'
+  - 'delete own ai file'
+  - 'delete own document media'
+  - 'delete own facility content'
+  - 'delete own files'
+  - 'delete own global content'
+  - 'delete own image media'
+  - 'delete own meck_event content'
+  - 'delete own meck_facility content'
+  - 'delete own meck_global content'
+  - 'delete own meck_historic_property content'
+  - 'delete own meck_news content'
+  - 'delete own meck_page content'
+  - 'delete own meck_park content'
+  - 'delete own meck_service content'
+  - 'delete own news content'
+  - 'delete own ordinance content'
+  - 'delete own page content'
+  - 'delete own service content'
+  - 'delete page revisions'
+  - 'delete section library templates'
+  - 'delete service revisions'
+  - 'delete term revisions in age_group'
+  - 'delete term revisions in categories'
+  - 'delete term revisions in department'
+  - 'delete term revisions in event_series'
+  - 'delete term revisions in events_category'
+  - 'delete term revisions in facility_category'
+  - 'delete term revisions in meck_audience'
+  - 'delete term revisions in meck_historic_area'
+  - 'delete term revisions in meck_historic_neighborhood'
+  - 'delete term revisions in meck_historic_property_type'
+  - 'delete term revisions in meck_park_amenity'
+  - 'delete term revisions in meck_park_region'
+  - 'delete term revisions in meck_park_type'
+  - 'delete term revisions in meck_service_category'
+  - 'delete term revisions in news_category'
+  - 'delete term revisions in ordinance_topics'
+  - 'delete term revisions in person_group'
+  - 'delete term revisions in pr_age_group'
+  - 'delete term revisions in pr_facility'
+  - 'delete term revisions in pr_region'
+  - 'delete term revisions in pr_season'
+  - 'delete term revisions in pr_sport'
+  - 'delete term revisions in program_type'
+  - 'delete term revisions in service_type'
+  - 'delete term revisions in tags'
+  - 'delete term revisions in user_type'
+  - 'delete terms in age_group'
+  - 'delete terms in categories'
+  - 'delete terms in department'
+  - 'delete terms in event_series'
+  - 'delete terms in events_category'
+  - 'delete terms in facility_category'
+  - 'delete terms in meck_audience'
+  - 'delete terms in meck_historic_area'
+  - 'delete terms in meck_historic_neighborhood'
+  - 'delete terms in meck_historic_property_type'
+  - 'delete terms in meck_park_amenity'
+  - 'delete terms in meck_park_region'
+  - 'delete terms in meck_park_type'
+  - 'delete terms in meck_service_category'
+  - 'delete terms in news_category'
+  - 'delete terms in ordinance_topics'
+  - 'delete terms in person_group'
+  - 'delete terms in pr_age_group'
+  - 'delete terms in pr_facility'
+  - 'delete terms in pr_region'
+  - 'delete terms in pr_season'
+  - 'delete terms in pr_sport'
+  - 'delete terms in program_type'
+  - 'delete terms in service_type'
+  - 'delete terms in tags'
+  - 'delete terms in user_type'
+  - 'edit any acquia_dam_archive_asset media'
+  - 'edit any acquia_dam_audio_asset media'
+  - 'edit any acquia_dam_document media'
+  - 'edit any acquia_dam_generic_asset media'
+  - 'edit any acquia_dam_image media'
+  - 'edit any acquia_dam_pdf_asset media'
+  - 'edit any acquia_dam_spinset_asset media'
+  - 'edit any acquia_dam_video_asset media'
+  - 'edit any document media'
+  - 'edit any facility content'
+  - 'edit any global content'
+  - 'edit any image media'
+  - 'edit any meck_event content'
+  - 'edit any meck_facility content'
+  - 'edit any meck_global content'
+  - 'edit any meck_historic_property content'
+  - 'edit any meck_news content'
+  - 'edit any meck_page content'
+  - 'edit any meck_park content'
+  - 'edit any meck_service content'
+  - 'edit any news content'
+  - 'edit any ordinance content'
+  - 'edit any page content'
+  - 'edit any polls'
+  - 'edit any service content'
+  - 'edit entity sitemap settings'
+  - 'edit league game schedule'
+  - 'edit meck service categories'
+  - 'edit own acquia_dam_archive_asset media'
+  - 'edit own acquia_dam_audio_asset media'
+  - 'edit own acquia_dam_document media'
+  - 'edit own acquia_dam_generic_asset media'
+  - 'edit own acquia_dam_image media'
+  - 'edit own acquia_dam_pdf_asset media'
+  - 'edit own acquia_dam_spinset_asset media'
+  - 'edit own acquia_dam_video_asset media'
+  - 'edit own document media'
+  - 'edit own facility content'
+  - 'edit own global content'
+  - 'edit own image media'
+  - 'edit own meck_event content'
+  - 'edit own meck_facility content'
+  - 'edit own meck_global content'
+  - 'edit own meck_historic_property content'
+  - 'edit own meck_news content'
+  - 'edit own meck_page content'
+  - 'edit own meck_park content'
+  - 'edit own meck_service content'
+  - 'edit own news content'
+  - 'edit own ordinance content'
+  - 'edit own page content'
+  - 'edit own polls'
+  - 'edit own service content'
+  - 'edit park contact'
+  - 'edit search api exclude entity'
+  - 'edit section library templates'
+  - 'edit terms in age_group'
+  - 'edit terms in categories'
+  - 'edit terms in department'
+  - 'edit terms in event_series'
+  - 'edit terms in events_category'
+  - 'edit terms in facility_category'
+  - 'edit terms in meck_audience'
+  - 'edit terms in meck_historic_area'
+  - 'edit terms in meck_historic_neighborhood'
+  - 'edit terms in meck_historic_property_type'
+  - 'edit terms in meck_park_amenity'
+  - 'edit terms in meck_park_region'
+  - 'edit terms in meck_park_type'
+  - 'edit terms in meck_service_category'
+  - 'edit terms in news_category'
+  - 'edit terms in ordinance_topics'
+  - 'edit terms in person_group'
+  - 'edit terms in pr_age_group'
+  - 'edit terms in pr_facility'
+  - 'edit terms in pr_region'
+  - 'edit terms in pr_season'
+  - 'edit terms in pr_sport'
+  - 'edit terms in program_type'
+  - 'edit terms in service_type'
+  - 'edit terms in tags'
+  - 'edit terms in user_type'
+  - 'edit tournament game schedule'
+  - 'exchange meck layout sections'
+  - 'execute solr admin task'
+  - 'export configuration'
+  - 'import configuration'
+  - 'import template from section library'
+  - 'link to any page'
+  - 'make smart dates recur'
+  - 'manage ai prompts'
+  - 'manage editoria11y results'
+  - 'manage league scores'
+  - 'manage password reset'
+  - 'manage tournament scores'
+  - 'mark as hidden in editoria11y'
+  - 'mark as ok in editoria11y'
+  - 'notify of path changes'
+  - 'perform field analysis'
+  - 'promote layout builder + blocks'
+  - 'publish auto-saves'
+  - 'rebuild node access permissions'
+  - 'reschedule smart date recur instances'
+  - 'revert all revisions'
+  - 'revert all taxonomy revisions'
+  - 'revert any acquia_dam_archive_asset media revisions'
+  - 'revert any acquia_dam_audio_asset media revisions'
+  - 'revert any acquia_dam_document media revisions'
+  - 'revert any acquia_dam_generic_asset media revisions'
+  - 'revert any acquia_dam_image media revisions'
+  - 'revert any acquia_dam_pdf_asset media revisions'
+  - 'revert any acquia_dam_spinset_asset media revisions'
+  - 'revert any acquia_dam_video_asset media revisions'
+  - 'revert any document media revisions'
+  - 'revert any image media revisions'
+  - 'revert facility revisions'
+  - 'revert global revisions'
+  - 'revert meck_event revisions'
+  - 'revert meck_facility revisions'
+  - 'revert meck_global revisions'
+  - 'revert meck_historic_property revisions'
+  - 'revert meck_news revisions'
+  - 'revert meck_page revisions'
+  - 'revert meck_park revisions'
+  - 'revert meck_service revisions'
+  - 'revert news revisions'
+  - 'revert ordinance revisions'
+  - 'revert page revisions'
+  - 'revert service revisions'
+  - 'revert term revisions in age_group'
+  - 'revert term revisions in categories'
+  - 'revert term revisions in department'
+  - 'revert term revisions in event_series'
+  - 'revert term revisions in events_category'
+  - 'revert term revisions in facility_category'
+  - 'revert term revisions in meck_audience'
+  - 'revert term revisions in meck_historic_area'
+  - 'revert term revisions in meck_historic_neighborhood'
+  - 'revert term revisions in meck_historic_property_type'
+  - 'revert term revisions in meck_park_amenity'
+  - 'revert term revisions in meck_park_region'
+  - 'revert term revisions in meck_park_type'
+  - 'revert term revisions in meck_service_category'
+  - 'revert term revisions in news_category'
+  - 'revert term revisions in ordinance_topics'
+  - 'revert term revisions in person_group'
+  - 'revert term revisions in pr_age_group'
+  - 'revert term revisions in pr_facility'
+  - 'revert term revisions in pr_region'
+  - 'revert term revisions in pr_season'
+  - 'revert term revisions in pr_sport'
+  - 'revert term revisions in program_type'
+  - 'revert term revisions in service_type'
+  - 'revert term revisions in tags'
+  - 'revert term revisions in user_type'
+  - 'scan acquia optimize'
+  - 'schedule publishing of media'
+  - 'schedule publishing of nodes'
+  - 'schedule publishing of taxonomy_term'
+  - 'synchronize configuration'
+  - 'take_ownership_on_clone ai_file entity'
+  - 'take_ownership_on_clone content_moderation_state entity'
+  - 'take_ownership_on_clone file entity'
+  - 'take_ownership_on_clone media entity'
+  - 'take_ownership_on_clone node entity'
+  - 'translate any entity'
+  - 'translate categories taxonomy_term'
+  - 'translate configuration'
+  - 'translate document media'
+  - 'translate editable entities'
+  - 'translate facility_category taxonomy_term'
+  - 'translate image media'
+  - 'translate interface'
+  - 'translate news_category taxonomy_term'
+  - 'translate service_type taxonomy_term'
+  - 'translate tags taxonomy_term'
+  - 'update any media'
+  - 'update content translations'
+  - 'update media'
+  - 'use Drupal Canvas AI'
+  - 'use ai ckeditor'
+  - 'use editorial transition archive'
+  - 'use editorial transition archived_published'
+  - 'use editorial transition create_new_draft'
+  - 'use editorial transition publish'
+  - 'use editorial transition send_back'
+  - 'use editorial transition submit_for_publishing'
+  - 'use jsonrpc services'
+  - 'use moderation dashboard'
+  - 'use moderation sidebar'
+  - 'use text format filtered_html'
+  - 'use text format full_html'
+  - 'use text format meck_alert'
+  - 'use text format meck_safe_embed'
+  - 'use text format simple'
+  - 'use toolbar plus edit mode'
+  - 'view 404 feedback'
+  - 'view acquia connector toolbar'
+  - 'view all media revisions'
+  - 'view all revisions'
+  - 'view all taxonomy revisions'
+  - 'view any acquia_dam_archive_asset media revisions'
+  - 'view any acquia_dam_audio_asset media revisions'
+  - 'view any acquia_dam_document media revisions'
+  - 'view any acquia_dam_generic_asset media revisions'
+  - 'view any acquia_dam_image media revisions'
+  - 'view any acquia_dam_pdf_asset media revisions'
+  - 'view any acquia_dam_spinset_asset media revisions'
+  - 'view any acquia_dam_video_asset media revisions'
+  - 'view any ai file'
+  - 'view any document media revisions'
+  - 'view any image media revisions'
+  - 'view any moderation dashboard'
+  - 'view any unpublished content'
+  - 'view editoria11y checker'
+  - 'view facility revisions'
+  - 'view global revisions'
+  - 'view latest version'
+  - 'view league change log'
+  - 'view meck_event revisions'
+  - 'view meck_facility revisions'
+  - 'view meck_global revisions'
+  - 'view meck_historic_property revisions'
+  - 'view meck_news revisions'
+  - 'view meck_page revisions'
+  - 'view meck_park revisions'
+  - 'view meck_service revisions'
+  - 'view media'
+  - 'view migration messages'
+  - 'view news revisions'
+  - 'view ordinance revisions'
+  - 'view own ai files'
+  - 'view own unpublished content'
+  - 'view own unpublished media'
+  - 'view page feedback'
+  - 'view page revisions'
+  - 'view poll results'
+  - 'view scheduled content'
+  - 'view scheduled media'
+  - 'view scheduled taxonomy_term'
+  - 'view section library templates'
+  - 'view service revisions'
+  - 'view term revisions in age_group'
+  - 'view term revisions in categories'
+  - 'view term revisions in department'
+  - 'view term revisions in event_series'
+  - 'view term revisions in events_category'
+  - 'view term revisions in facility_category'
+  - 'view term revisions in meck_audience'
+  - 'view term revisions in meck_historic_area'
+  - 'view term revisions in meck_historic_neighborhood'
+  - 'view term revisions in meck_historic_property_type'
+  - 'view term revisions in meck_park_amenity'
+  - 'view term revisions in meck_park_region'
+  - 'view term revisions in meck_park_type'
+  - 'view term revisions in meck_service_category'
+  - 'view term revisions in news_category'
+  - 'view term revisions in ordinance_topics'
+  - 'view term revisions in person_group'
+  - 'view term revisions in pr_age_group'
+  - 'view term revisions in pr_facility'
+  - 'view term revisions in pr_region'
+  - 'view term revisions in pr_season'
+  - 'view term revisions in pr_sport'
+  - 'view term revisions in program_type'
+  - 'view term revisions in service_type'
+  - 'view term revisions in tags'
+  - 'view term revisions in user_type'
+  - 'view the administration theme'
+  - 'view tournament change log'
+  - 'view update notifications'
+  - 'view vocabulary labels'

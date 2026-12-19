@@ -1,0 +1,36 @@
+uuid: 702d9eb3-d18f-4c04-a886-9f696581ba13
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto
+_core:
+  default_config_hash: XgQgD6kP6e6Co6DK22FJpZ9j90Uhh0VdhXczAwIdnpM
+id: paragraph
+label: 'Paragraph / normal'
+element: paragraph
+font: roboto
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: '0'
+spacing_after: 2em
+max_width: 100%
+list_indent: ''
+list_marker: ''
+border: ''
+padding: ''
+focus_outline: ''
+background: ''
+text_align: start
+weight: 60
+hidden: false
+note: 'Figma "Paragraph" is Roboto Regular 18/24; Round 1 (Mike, Nov 17, 2026) sets paragraph to 16px / 24px line height = 1rem / 1.5 on desktop and mobile. Color #333333 (Figma Colors/Dark Gray/400, MeckNC Colors County 2020 Black, 12.63:1 on white).'

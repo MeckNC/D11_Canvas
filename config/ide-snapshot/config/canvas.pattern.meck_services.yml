@@ -1,0 +1,70 @@
+uuid: bb5e1ac1-0f85-4a38-941e-72d3377741aa
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.meck_services_cards
+    - canvas.component.sdc.meck_canvas.heading
+    - canvas.component.sdc.meck_layouts.meck_full_width
+  module:
+    - options
+id: meck_services
+label: Services
+component_tree:
+  '0:7b03e2d5-b1c4-4bda-a471-960d8ea9cbf1':
+    uuid: 7b03e2d5-b1c4-4bda-a471-960d8ea9cbf1
+    component_id: sdc.meck_layouts.meck_full_width
+    component_version: a4dada4111bfaf90
+    inputs:
+      spacing_outer: md
+      spacing_inner: remove
+  '0:column_one:0:6632db58-7deb-40d8-a898-d537fba0fe86':
+    parent_uuid: 7b03e2d5-b1c4-4bda-a471-960d8ea9cbf1
+    slot: column_one
+    uuid: 6632db58-7deb-40d8-a898-d537fba0fe86
+    component_id: sdc.meck_canvas.heading
+    component_version: 4dbcd235f3579ae7
+    inputs:
+      heading: Services
+      heading_level: '2'
+      heading_display: default
+      accent: park_and_rec/light_orange_darker
+      centered: false
+  '0:column_one:1:3ee2dd54-33e5-4098-bc19-a85160b28db2':
+    parent_uuid: 7b03e2d5-b1c4-4bda-a471-960d8ea9cbf1
+    slot: column_one
+    uuid: 3ee2dd54-33e5-4098-bc19-a85160b28db2
+    component_id: block.meck_services_cards
+    component_version: 69600605550b06d4
+    inputs:
+      label: ''
+      label_display: '0'
+      title: ''
+      title_tag: '2'
+      title_tag_style: ''
+      card_title_tag: '3'
+      card_title_tag_style: ''
+      layout: list
+      columns: 3
+      limit: 6
+      display_images: false
+      default_image: ''
+      accent: county_2027/county_blue
+      service_types: {  }
+      program_types: {  }
+      age_groups: {  }
+      facilities: {  }
+      locations: {  }
+      departments: {  }
+      group_by: none
+      group_title_tag: '2'
+      group_title_tag_style: ''
+      show_department_description: false
+      show_department_image: false
+      department_colors: {  }
+      summary: short
+      show_facilities: false
+      link_title: ''
+      link_url: ''
+      source: filters
+      rows: {  }

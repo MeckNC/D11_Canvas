@@ -1,0 +1,32 @@
+uuid: d142100a-f9e3-461d-bafe-dda155cf0972
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: RqT7puIOdaYzbDyi_8Om7w1b_8f03JOKXrUHvHA_7X8
+id: park_and_rec__county_blue_50
+label: 'County Blue 50'
+group: park_and_rec
+color_key: county_blue_50
+hex: '#283E79'
+weight: 3
+hidden: false
+shades:
+  dark:
+    - '#24386D'
+    - '#203261'
+    - '#1C2B55'
+    - '#182549'
+    - '#141F3D'
+    - '#101930'
+  light:
+    - '#3E5186'
+    - '#536594'
+    - '#6978A1'
+    - '#7E8BAF'
+    - '#949FBC'
+    - '#A9B2C9'
+shade_source: generated
+note: 'Park Explorer: Colors/Secondary/County Blue/50'

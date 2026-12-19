@@ -1,0 +1,9 @@
+uuid: eb9f32fb-d34a-46a3-b9e4-587e7a09fe56
+langcode: en
+status: true
+dependencies: {  }
+id: pt-br
+label: Português
+direction: ltr
+weight: 18
+locked: false

@@ -1,0 +1,14 @@
+uuid: 2f3c12e3-a9a5-4bc6-9130-394482ef7251
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.content_contributor
+  module:
+    - user
+id: user_remove_role_action.content_contributor
+label: 'Remove the Content Contributor role from the selected user(s)'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: content_contributor

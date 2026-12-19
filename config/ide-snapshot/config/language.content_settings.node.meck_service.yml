@@ -1,0 +1,16 @@
+uuid: ba6934e7-d41f-496a-a334-53987391480d
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.meck_service
+  module:
+    - content_translation
+third_party_settings:
+  content_translation:
+    enabled: true
+id: node.meck_service
+target_entity_type_id: node
+target_bundle: meck_service
+default_langcode: site_default
+language_alterable: true

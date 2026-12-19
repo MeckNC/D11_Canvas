@@ -1,0 +1,17 @@
+uuid: 8f379a2b-1dfe-495f-8649-5e68983874fc
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 376x620
+label: 'Image with textbox - mobile (376x620)'
+effects:
+  497e82a0-5093-4aa5-8d6e-913d71b2df58:
+    uuid: 497e82a0-5093-4aa5-8d6e-913d71b2df58
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 752
+      height: 1240
+      crop_type: focal_point

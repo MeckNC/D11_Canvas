@@ -1,0 +1,27 @@
+uuid: d2a8278d-60fe-4a63-9451-65b7c313886d
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_budget_book
+active_version: 8673e1f8f8b6e551
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_budget_book_page
+        label: 'Budget book'
+        label_display: '0'
+        provider: meck_budget_book
+        year: ''
+        show_title: true
+        heading_level: '2'
+        heading_display: ''
+        downloads: true
+    fallback_metadata:
+      slot_definitions: null
+label: 'Budget book'
+id: block.meck_budget_book_page
+provider: meck_budget_book
+source: block
+source_local_id: meck_budget_book_page

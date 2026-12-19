@@ -1,0 +1,43 @@
+uuid: f59d17d6-b956-4da0-a95b-db19e20d5b1b
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.location_map_card
+    - canvas.component.block.meck_banner_cta
+    - canvas.component.block.meck_commissioner_cards
+    - canvas.component.block.meck_contact_info
+    - canvas.component.block.meck_director_card
+    - canvas.component.block.meck_icon_cta_card
+    - canvas.component.block.meck_office_location
+    - canvas.component.block.meck_park_contact
+    - canvas.component.block.office_hours_card
+    - canvas.component.sdc.meck_canvas.cta_card
+    - canvas.component.sdc.meck_canvas.cta_cards
+    - canvas.component.sdc.meck_canvas.icon_card
+    - canvas.component.sdc.meck_canvas.icon_cards
+    - canvas.component.sdc.meck_canvas.image_card
+    - canvas.component.sdc.meck_canvas.image_cards
+    - canvas.component.sdc.meck_canvas.image_text
+    - canvas.component.sdc.meck_canvas.image_text_item
+name: Cards
+configEntityTypeId: component
+weight: 2
+items:
+  - block.location_map_card
+  - block.meck_banner_cta
+  - block.meck_commissioner_cards
+  - block.meck_contact_info
+  - block.meck_director_card
+  - block.meck_icon_cta_card
+  - block.meck_office_location
+  - block.meck_park_contact
+  - block.office_hours_card
+  - sdc.meck_canvas.cta_card
+  - sdc.meck_canvas.cta_cards
+  - sdc.meck_canvas.icon_card
+  - sdc.meck_canvas.icon_cards
+  - sdc.meck_canvas.image_card
+  - sdc.meck_canvas.image_cards
+  - sdc.meck_canvas.image_text
+  - sdc.meck_canvas.image_text_item

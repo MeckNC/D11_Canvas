@@ -1,0 +1,25 @@
+uuid: 46949714-9844-4a1f-8f8c-383526a0621a
+langcode: en
+status: false
+dependencies:
+  config:
+    - views.view.search
+  module:
+    - views
+active_version: 1eec674759e3c4f2
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'views_exposed_filter_block:search-page_3'
+        label: 'Exposed form: search-page_3'
+        label_display: '0'
+        provider: views
+        views_label: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Exposed form: search-page_3'
+id: block.views_exposed_filter_block.search-page_3
+provider: views
+source: block
+source_local_id: 'views_exposed_filter_block:search-page_3'

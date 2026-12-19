@@ -1,0 +1,12 @@
+uuid: 0801d7a0-425c-4c81-9d34-b768b2faf615
+langcode: en
+status: 1
+dependencies: {  }
+id: meck_mobile
+label: 'Meck Mobile'
+weight: 0
+orientation: portrait
+dimensions:
+  width: 752
+  height: 1624
+  dppx: 2.0

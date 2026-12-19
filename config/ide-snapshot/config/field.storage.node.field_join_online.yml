@@ -1,0 +1,19 @@
+uuid: b2224c29-eda2-47b3-833e-d7b5d3c1727e
+langcode: en
+status: true
+dependencies:
+  module:
+    - link
+    - node
+id: node.field_join_online
+field_name: field_join_online
+entity_type: node
+type: link
+settings: {  }
+module: link
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

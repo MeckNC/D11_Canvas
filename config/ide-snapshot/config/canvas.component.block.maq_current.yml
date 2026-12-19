@@ -1,0 +1,29 @@
+uuid: 41257ee4-2746-4c3b-b616-80550a040117
+langcode: en
+status: false
+dependencies:
+  module:
+    - meck_aq_data_widgets
+active_version: 0e895e39308d587f
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: maq_current
+        label: 'Current AQI indicator'
+        label_display: '0'
+        provider: meck_aq_data_widgets
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        heading_highlight: ''
+        heading_center: false
+        display_style: bar
+        intro: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Current AQI indicator'
+id: block.maq_current
+provider: meck_aq_data_widgets
+source: block
+source_local_id: maq_current

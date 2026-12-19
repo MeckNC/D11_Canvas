@@ -1,0 +1,24 @@
+uuid: d6835a7d-be37-4f96-8f1e-c0e3c671881b
+langcode: en
+status: false
+dependencies:
+  config:
+    - facets.facet.event_category
+  module:
+    - facets
+active_version: 4eb3b38ccecf7e5c
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: 'facet_block:event_category'
+        label: 'Event Category'
+        label_display: '0'
+        provider: facets
+    fallback_metadata:
+      slot_definitions: null
+label: 'Event Category'
+id: block.facet_block.event_category
+provider: facets
+source: block
+source_local_id: 'facet_block:event_category'

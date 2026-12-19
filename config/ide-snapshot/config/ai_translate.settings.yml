@@ -1,0 +1,12 @@
+_core:
+  default_config_hash: vCdEV11qB8uYNSvdZGF4NCWgRT9I9VBw9t0ZWNppk4I
+use_ai_translate: true
+show_model_name: false
+cache_translations: true
+ai_disclosure_apply: true
+reference_defaults: {  }
+prompt: ai_translate__ai_translate_default
+entity_reference_depth: 1
+language_settings: {  }
+translation_status: keep_original
+redirect_after_create: list

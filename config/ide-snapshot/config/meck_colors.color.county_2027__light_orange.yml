@@ -1,0 +1,32 @@
+uuid: a29ee70f-21e8-4193-9b2f-b97b87725177
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2027
+_core:
+  default_config_hash: 7uZqNz0kKpXk3RthpiRkCOMZ6XKXfORV1qIzhkaHgFs
+id: county_2027__light_orange
+label: 'Light Orange'
+group: county_2027
+color_key: light_orange
+hex: '#DF663D'
+weight: 4
+hidden: false
+shades:
+  dark:
+    - '#C95D37'
+    - '#B25231'
+    - '#9C472A'
+    - '#863D25'
+    - '#71331F'
+    - '#592918'
+  light:
+    - '#E27550'
+    - '#E58564'
+    - '#E99477'
+    - '#EDA38C'
+    - '#EFB29E'
+    - '#F2C2B1'
+shade_source: figma
+note: 'Figma Primary. Park Explorer: Colors/Primary/Light Orange'

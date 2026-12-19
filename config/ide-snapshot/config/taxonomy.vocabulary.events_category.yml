@@ -1,0 +1,9 @@
+uuid: c8c1f165-cc40-4718-8021-87ed0e10bcce
+langcode: en
+status: true
+dependencies: {  }
+name: 'Events Category'
+vid: events_category
+description: null
+weight: 0
+new_revision: false

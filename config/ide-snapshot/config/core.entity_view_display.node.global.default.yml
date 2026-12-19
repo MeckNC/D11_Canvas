@@ -1,0 +1,93 @@
+uuid: df2d316b-361f-4029-b16b-6cb486f645f5
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.global.field_exclude_from_search
+    - field.field.node.global.field_image
+    - field.field.node.global.field_metatag
+    - field.field.node.global.field_page_title_color
+    - field.field.node.global.field_summary
+    - field.field.node.global.layout_builder__layout
+    - node.type.global
+  module:
+    - layout_builder
+    - layout_builder_restrictions
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: true
+    sections:
+      -
+        layout_id: layout_builder_blank
+        layout_settings:
+          label: ''
+        components: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts: {  }
+      denylisted_blocks: {  }
+      allowlisted_blocks: {  }
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - 'Content fields'
+        - Devel
+        - 'Dynamic components'
+        - Facets
+        - Forms
+        - 'Lists (Views)'
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts: {  }
+      allowlisted_blocks: null
+      denylisted_blocks: null
+id: node.global.default
+targetEntityType: node
+bundle: global
+mode: default
+content:
+  content_moderation_control:
+    settings: {  }
+    third_party_settings: {  }
+    weight: -20
+    region: content
+  field_image:
+    type: entity_reference_entity_view
+    label: above
+    settings:
+      view_mode: default
+      link: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_summary:
+    type: basic_string
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_exclude_from_search: true
+  field_metatag: true
+  field_page_title_color: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true

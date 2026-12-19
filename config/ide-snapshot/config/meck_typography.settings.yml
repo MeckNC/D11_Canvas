@@ -1,0 +1,5 @@
+_core:
+  default_config_hash: VbLihyrKWkrTVmJ7TLFup9qMsvteG2NtDSAvsqj9PBw
+attach_tokens: true
+load_fonts: true
+semantic_overrides: {  }

@@ -1,0 +1,17 @@
+uuid: d3d2be6a-41a4-49fd-8297-a42fe1541d59
+langcode: en
+status: true
+dependencies:
+  module:
+    - focal_point
+name: 142x142
+label: 'Person header (142x142)'
+effects:
+  0cfc4b01-29ca-4425-935a-2bb2e2915638:
+    uuid: 0cfc4b01-29ca-4425-935a-2bb2e2915638
+    id: focal_point_scale_and_crop
+    weight: 1
+    data:
+      width: 142
+      height: 142
+      crop_type: focal_point

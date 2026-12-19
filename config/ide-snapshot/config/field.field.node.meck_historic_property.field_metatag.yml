@@ -1,0 +1,21 @@
+uuid: 40bbb9df-62bc-4676-9d7d-abac65cffde2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_metatag
+    - node.type.meck_historic_property
+  module:
+    - metatag
+id: node.meck_historic_property.field_metatag
+field_name: field_metatag
+entity_type: node
+bundle: meck_historic_property
+label: Metatag
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: metatag

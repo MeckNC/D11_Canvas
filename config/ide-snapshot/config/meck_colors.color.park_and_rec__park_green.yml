@@ -1,0 +1,32 @@
+uuid: 6960c209-e205-4a55-97c9-cf577b26aad5
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.park_and_rec
+_core:
+  default_config_hash: IJGm4h-v0MjWHM9RHwRTb95gWkRuOoJ2L4fIYUG-7Ws
+id: park_and_rec__park_green
+label: 'Park Green'
+group: park_and_rec
+color_key: park_green
+hex: '#1B3A10'
+weight: 0
+hidden: false
+shades:
+  dark:
+    - '#18340E'
+    - '#162E0D'
+    - '#13290B'
+    - '#10230A'
+    - '#0E1D08'
+    - '#0B1706'
+  light:
+    - '#324E28'
+    - '#496140'
+    - '#5F7558'
+    - '#768970'
+    - '#8D9D88'
+    - '#A4B09F'
+shade_source: generated
+note: 'Dark green on hero, buttons and checkboxes (not a Figma variable; = County 2027 Green dark-5)'

@@ -1,0 +1,36 @@
+uuid: 7fcfe2d9-e8e7-497d-8ba1-281559b58b36
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_typography.font.roboto_mono
+_core:
+  default_config_hash: oz_s3mQ0u5C6Cvyx9xmxV4xq1J1Qhdw4qgUznI-RLLs
+id: code
+label: 'Inline code'
+element: code
+font: roboto_mono
+font_weight: 400
+font_style: normal
+text_transform: none
+text_decoration: none
+letter_spacing: '0'
+size_desktop: 1.125rem
+size_mobile: 1.125rem
+line_height_desktop: '1.5'
+line_height_mobile: '1.5'
+color: '#333333'
+color_token: county_2020/black
+spacing_before: '0'
+spacing_after: '0'
+max_width: none
+list_indent: ''
+list_marker: ''
+border: ''
+padding: '0.1em 0.25em'
+focus_outline: ''
+background: '#F0F0F0'
+text_align: start
+weight: 220
+hidden: false
+note: 'meck theme code,kbd,samp { font-family: monospace; font-size: 1em }. Seeded at 1rem on Roboto Mono Web (theme family) with a light background so the specimen is readable. 1em is not rem; 1rem is the rem equivalent at root.'

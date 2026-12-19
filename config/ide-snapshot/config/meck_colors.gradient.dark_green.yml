@@ -1,0 +1,11 @@
+uuid: 736aa5e5-2baf-445d-b30b-1627ec4e7dea
+langcode: en
+status: true
+dependencies: {  }
+id: dark_green
+label: 'Dark Green'
+css: 'linear-gradient(84deg,#485322 17.22%,rgba(72,83,34,.75) 41.93%,rgba(72,83,34,0) 71.49%), linear-gradient(129deg,#363E1A 40.77%,rgba(54,62,26,0) 56.2%)'
+css_mobile: 'linear-gradient(252deg,rgba(72,83,34,0) 43.83%,#485322 91.41%)'
+weight: 2
+hidden: false
+note: 'Approved Hero gradients (Dec. 2, 2026): desktop (left side; the right side is mirrored in code) and mobile.'

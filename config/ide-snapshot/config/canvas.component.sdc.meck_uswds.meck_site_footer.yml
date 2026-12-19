@@ -1,0 +1,70 @@
+uuid: 21a787c5-a75e-40be-b89f-b46d941c6a59
+langcode: en
+status: false
+dependencies:
+  module:
+    - link
+  theme:
+    - meck_uswds
+active_version: 33caa25ee3f28acf
+versioned_properties:
+  active:
+    settings:
+      prop_field_definitions:
+        logo_url:
+          required: false
+          field_type: link
+          field_storage_settings: {  }
+          field_instance_settings:
+            title: 0
+            link_type: 17
+          field_widget: link_default
+          default_value:
+            -
+              uri: /themes/custom/meck_uswds/images/mecknc-logo-lockup-white.svg
+              options: {  }
+          expression: ℹ︎link␟url
+          derived_schema_metadata:
+            string_shape:
+              format: uri-reference
+        subscribe_url:
+          required: false
+          field_type: link
+          field_storage_settings: {  }
+          field_instance_settings:
+            title: 0
+            link_type: 17
+          field_widget: link_default
+          default_value:
+            -
+              uri: /subscribe
+              options: {  }
+          expression: ℹ︎link␟url
+          derived_schema_metadata:
+            string_shape:
+              format: uri-reference
+    fallback_metadata:
+      slot_definitions:
+        footer_about:
+          title: About
+          description: 'Optional. Footer about region, shown in the contact panel after the offices.'
+        footer_offices:
+          title: Offices
+          description: 'Optional. Office contact details, shown first in the contact panel.'
+        footer_menu:
+          title: Menu
+          description: 'Optional. The shared footer links.'
+        footer_social:
+          title: 'Social links'
+          description: 'Optional. Social media links, shown under the lockup.'
+        footer_right:
+          title: 'Right column'
+          description: 'Optional. Extra content shown under the sign-up panel.'
+        footer_secondary:
+          title: Secondary
+          description: 'Optional. The footer secondary row, such as the copyright line.'
+label: 'Site footer'
+id: sdc.meck_uswds.meck_site_footer
+provider: meck_uswds
+source: sdc
+source_local_id: 'meck_uswds:meck_site_footer'

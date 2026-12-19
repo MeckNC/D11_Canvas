@@ -1,0 +1,31 @@
+uuid: 57b4c151-dbee-5b18-9d82-b5224d878e36
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_facility
+    - node.type.facility
+    - node.type.meck_event
+_core:
+  default_config_hash: z1f1w3fROM4S_UatSNCmq70h1wO1LfT_UuSEEJ2s7VA
+id: node.meck_event.field_facility
+field_name: field_facility
+entity_type: node
+bundle: meck_event
+label: Facility
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      facility: facility
+    sort:
+      field: _none
+      direction: ASC
+    auto_create: false
+    auto_create_bundle: ''
+field_type: entity_reference

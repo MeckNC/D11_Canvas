@@ -1,0 +1,20 @@
+uuid: f89abb77-e688-433f-bd84-eaac0c0915e8
+langcode: en
+status: true
+dependencies:
+  config:
+    - meck_colors.group.county_2020
+_core:
+  default_config_hash: '-JMq_uU7PRwkDFwqopduA891CW16OCb0GlaExdpa_FQ'
+id: county_2020__blue
+label: Blue
+group: county_2020
+color_key: blue
+hex: '#5AA3D2'
+weight: 6
+hidden: false
+shades:
+  dark: {  }
+  light: {  }
+shade_source: none
+note: 'Brand guide: Pantone 542 C'

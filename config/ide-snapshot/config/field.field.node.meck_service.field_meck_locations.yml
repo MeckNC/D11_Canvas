@@ -1,0 +1,23 @@
+uuid: 3a4b8af5-81db-4fd3-aca4-c5041ad1112d
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_meck_locations
+    - node.type.meck_service
+  module:
+    - meck_service_locations
+_core:
+  default_config_hash: zri7BRX5DdwAhBf8MIo3ygq_3qU3W1hNvHO5yypZyoU
+id: node.meck_service.field_meck_locations
+field_name: field_meck_locations
+entity_type: node
+bundle: meck_service
+label: 'Where is this service offered?'
+description: 'Tick Online and/or every facility where people can get this service. Add a short note for a location when it differs (for example: Tuesdays only).'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: meck_service_location

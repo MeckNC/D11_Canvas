@@ -1,0 +1,365 @@
+uuid: ac5be80c-b82e-5999-a7e7-2188f5eed751
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.meck_event.canvas_slot_content
+    - field.field.node.meck_event.field_age_group
+    - field.field.node.meck_event.field_date_time
+    - field.field.node.meck_event.field_date_time_description
+    - field.field.node.meck_event.field_dates
+    - field.field.node.meck_event.field_departments
+    - field.field.node.meck_event.field_details
+    - field.field.node.meck_event.field_event_address
+    - field.field.node.meck_event.field_event_attendance
+    - field.field.node.meck_event.field_event_category
+    - field.field.node.meck_event.field_event_contacts
+    - field.field.node.meck_event.field_event_dates
+    - field.field.node.meck_event.field_event_datetime
+    - field.field.node.meck_event.field_event_series
+    - field.field.node.meck_event.field_exclude_from_search
+    - field.field.node.meck_event.field_facility
+    - field.field.node.meck_event.field_image
+    - field.field.node.meck_event.field_info_message
+    - field.field.node.meck_event.field_join_online
+    - field.field.node.meck_event.field_metatag
+    - field.field.node.meck_event.field_page_title_color
+    - field.field.node.meck_event.field_program_type
+    - field.field.node.meck_event.field_public_notice
+    - field.field.node.meck_event.field_summary
+    - field.field.node.meck_event.layout_builder__layout
+    - node.type.meck_event
+  module:
+    - address
+    - date_augmenter
+    - datetime
+    - datetime_range
+    - layout_builder
+    - layout_builder_restrictions
+    - meck_event_page
+    - meck_layouts
+    - metatag
+    - smart_date
+    - text
+    - user
+third_party_settings:
+  layout_builder:
+    enabled: true
+    allow_custom: true
+    sections:
+      -
+        layout_id: meck_full_width
+        layout_settings:
+          label: 'Event banner'
+          bg_color: ''
+          spacing_outer: remove
+          spacing_inner: remove
+        components:
+          7744b739-f799-43ab-b9b3-336bcd03c8f7:
+            uuid: 7744b739-f799-43ab-b9b3-336bcd03c8f7
+            region: column_one
+            configuration:
+              id: meck_event_banner
+              label: 'Event banner'
+              label_display: '0'
+              provider: meck_event_page
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 0
+            additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_two_column
+        layout_settings:
+          label: 'Event details'
+          bg_color: ''
+          spacing_outer: md
+          spacing_inner: remove
+          columns: 67/33
+          gap: lg
+        components:
+          5ee6eae3-00f4-454c-8ab1-ba0065d4b79e:
+            uuid: 5ee6eae3-00f4-454c-8ab1-ba0065d4b79e
+            region: column_one
+            configuration:
+              id: meck_event_info
+              label: 'Info message and locations'
+              label_display: '0'
+              provider: meck_event_page
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 0
+            additional: {  }
+          2f02909c-ac6f-4dc4-8b06-7e0dc37df1a1:
+            uuid: 2f02909c-ac6f-4dc4-8b06-7e0dc37df1a1
+            region: column_one
+            configuration:
+              id: 'field_block:node:meck_event:field_details'
+              label: Details
+              label_display: '0'
+              provider: layout_builder
+              context_mapping:
+                entity: layout_builder.entity
+              formatter:
+                type: text_default
+                label: hidden
+                settings: {  }
+                third_party_settings: {  }
+            weight: 1
+            additional: {  }
+          c7fbe3b6-e195-45f7-80cf-64c885e349bd:
+            uuid: c7fbe3b6-e195-45f7-80cf-64c885e349bd
+            region: column_one
+            configuration:
+              id: meck_event_contacts
+              label: 'Event contacts'
+              label_display: '0'
+              provider: meck_event_page
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 2
+            additional: {  }
+          2af72852-0e79-4280-bfaa-8f3f2c5c943e:
+            uuid: 2af72852-0e79-4280-bfaa-8f3f2c5c943e
+            region: column_two
+            configuration:
+              id: meck_event_future_dates
+              label: 'Future dates'
+              label_display: '0'
+              provider: meck_event_page
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 0
+            additional: {  }
+        third_party_settings: {  }
+      -
+        layout_id: meck_full_width
+        layout_settings:
+          label: 'Related events'
+          bg_color: ''
+          spacing_outer: remove
+          spacing_inner: remove
+        components:
+          4ddccfb4-319f-44d4-a36d-9378274870ab:
+            uuid: 4ddccfb4-319f-44d4-a36d-9378274870ab
+            region: column_one
+            configuration:
+              id: meck_event_related
+              label: 'Related events'
+              label_display: '0'
+              provider: meck_event_page
+              context_mapping:
+                entity: layout_builder.entity
+            weight: 0
+            additional: {  }
+        third_party_settings: {  }
+  layout_builder_restrictions:
+    allowed_block_categories: {  }
+    entity_view_mode_restriction:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      denylisted_blocks: {  }
+      allowlisted_blocks:
+        'Content fields':
+          - 'field_block:node:meck_event:field_details'
+        'Dynamic components':
+          - event_header
+      restricted_categories:
+        - Accessibility
+        - 'Chaos Tools'
+        - Devel
+        - Facets
+        - Forms
+        - 'Lists (Views)'
+        - Menus
+        - 'Moderation Dashboard'
+        - 'React JSONSchema Form'
+        - 'Responsive Preview'
+        - 'Social Media Links Block'
+        - System
+        - User
+        - Views
+        - core
+    entity_view_mode_restriction_by_region:
+      allowed_layouts:
+        - meck_full_width
+        - meck_one_column
+        - meck_two_column
+        - meck_three_column
+        - meck_four_column
+        - meck_card_container
+      allowlisted_blocks: null
+      denylisted_blocks: null
+_core:
+  default_config_hash: n6D1EwQrfl2ryyq7OR2ksjfUX4IB9E59F0PM0g9DjAk
+id: node.meck_event.default
+targetEntityType: node
+bundle: meck_event
+mode: default
+content:
+  field_age_group:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 15
+    region: column_one
+  field_date_time:
+    type: daterange_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: html_time
+      from_to: both
+      separator: ' to '
+    third_party_settings: {  }
+    weight: 6
+    region: content
+  field_date_time_description:
+    type: basic_string
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 8
+    region: content
+  field_dates:
+    type: datetime_custom
+    label: hidden
+    settings:
+      timezone_override: ''
+      date_format: 'M j, Y'
+    third_party_settings: {  }
+    weight: 5
+    region: content
+  field_details:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 10
+    region: content
+  field_event_address:
+    type: address_default
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 14
+    region: column_one
+  field_event_category:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_event_datetime:
+    type: smartdate_default
+    label: hidden
+    settings:
+      timezone_override: ''
+      format_type: medium
+      format: default
+      force_chronological: true
+      add_classes: false
+      time_wrapper: true
+    third_party_settings:
+      date_augmenter:
+        status:
+          addtocal: '1'
+        weights:
+          order:
+            addtocal:
+              weight: '0'
+        settings:
+          addtocal:
+            label: 'Add to Calendar'
+            event_title: ''
+            location: '[node:field_event_location:value]'
+            description: '[node:field_details:value]'
+            max_desc: '60'
+            target: modal
+            past_events: 0
+        augmenter_settings:
+          fields__field_event_datetime__settings_edit_form__third_party_settings__date_augmenter__augmenter_settings__active_tab: ''
+    weight: 7
+    region: content
+  field_facility:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: false
+    third_party_settings: {  }
+    weight: 4
+    region: content
+  field_image:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_metatag:
+    type: metatag_empty_formatter
+    label: above
+    settings: {  }
+    third_party_settings: {  }
+    weight: 13
+    region: content
+  field_program_type:
+    type: entity_reference_label
+    label: above
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 16
+    region: column_one
+  field_public_notice:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 12
+    region: content
+  field_summary:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 11
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+hidden:
+  canvas_slot_content: true
+  content_moderation_control: true
+  field_departments: true
+  field_event_attendance: true
+  field_event_contacts: true
+  field_event_dates: true
+  field_event_end: true
+  field_event_image: true
+  field_event_place: true
+  field_event_series: true
+  field_event_start: true
+  field_event_type: true
+  field_exclude_from_search: true
+  field_info_message: true
+  field_join_online: true
+  field_page_title_color: true
+  langcode: true
+  layout_builder__layout: true
+  search_api_excerpt: true
