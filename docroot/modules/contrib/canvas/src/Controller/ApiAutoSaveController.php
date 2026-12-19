@@ -681,7 +681,8 @@ final class ApiAutoSaveController extends ApiControllerBase {
     // @see \Drupal\canvas\Controller\ApiControllerBase::createJsonResponseFromViolationSets()
     // @see \Drupal\canvas\EventSubscriber\ApiExceptionSubscriber::violationToJsonApiStyleErrorObject()
     $clone_violations = $validation_entity->validate();
-    if ($validation_entity !== $entity) {
+    // Meck patch (also when no sibling translation has a draft).
+    if (TRUE) {
       // Meck patch: Canvas publishes an entity's pending translations
       // together, in one default revision, with the shared layout
       // synchronized across them (see includeSiblingTranslationAutoSaves()).
