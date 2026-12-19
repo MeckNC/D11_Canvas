@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Drupal\meck_canvas\Hook;
 
 use Drupal\acquia_dam\Plugin\Field\FieldType\ImageFieldType;
-use Drupal\canvas\JsonSchemaInterpreter\JsonSchemaObjectRef;
 use Drupal\canvas\PropExpressions\StructuredData\FieldTypePropExpression;
-use Drupal\canvas\PropExpressions\StructuredData\ReferenceFieldTypePropExpression;
 use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Hook\Order\Order;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\media_library\MediaLibraryState;
 use Drupal\meck_canvas\DamImageItem;
 use Drupal\meck_canvas\Library;
 use Drupal\meck_canvas\LayoutConverter;
@@ -161,9 +161,9 @@ final class CanvasHooks {
    * - A palette-ref prop, or a list whose choices are all palette colors
    *   (apart from "none"): the Meck color picker's choices, as swatches.
    * - An icon name: the icons www allows, by name (solid icons).
-   * - A photo: Acquia DAM images only when the site has them, as the Meck
-   *   media picker with #dam_default does; the Media Library dialog then
-   *   opens on the DAM tab. Runs last, after Acquia DAM adds its media types.
+   * Photos keep every image media type Canvas offers (Acquia DAM and the
+   * site's Image media), so photos already on pages stay valid. New photos
+   * come from the DAM only: see damOnlyPicker() (0.23.0).
    */
   #[Hook('canvas_storable_prop_shape_alter', order: Order::Last)]
   public function meckPickers(CandidateStorablePropShape $storable_prop_shape): void {
@@ -187,22 +187,37 @@ final class CanvasHooks {
       }
       return;
     }
-    if (($schema['type'] ?? '') === 'object' && ($schema['$ref'] ?? '') === JsonSchemaObjectRef::Image->value
-      && $storable_prop_shape->fieldTypeProp instanceof ReferenceFieldTypePropExpression) {
-      $bundles = (array) ($storable_prop_shape->fieldInstanceSettings['handler_settings']['target_bundles'] ?? []);
-      $dam = array_filter($bundles, static fn(string $bundle): bool => str_starts_with($bundle, 'acquia_dam'));
-      if ($dam === [] || count($dam) === count($bundles)) {
-        return;
-      }
-      $expression = $storable_prop_shape->fieldTypeProp;
-      foreach (array_diff_key($bundles, $dam) as $bundle) {
-        if ($expression->hasBranch("entity:media:$bundle")) {
-          $expression = $expression->withoutBranch("entity:media:$bundle");
-        }
-      }
-      $storable_prop_shape->fieldTypeProp = $expression;
-      $storable_prop_shape->fieldInstanceSettings['handler_settings']['target_bundles'] = $dam;
+  }
+
+  /**
+   * New Canvas photos come from Acquia DAM only (0.23.0, Mike's rule).
+   *
+   * A photo prop accepts DAM images and the site's Image media, so photos
+   * already on pages stay valid. The "Add media" dialog, though, offers only
+   * the DAM media types: no media library browsing and no uploads. Runs after
+   * Canvas sets up its own media library opener.
+   */
+  #[Hook('field_widget_single_element_media_library_widget_form_alter', order: Order::Last)]
+  public function damOnlyPicker(array &$form, FormStateInterface $form_state, array $context): void {
+    if ($form_state->get('is_canvas_static_prop_source') !== TRUE) {
+      return;
     }
+    $old = $form['open_button']['#media_library_state'] ?? NULL;
+    if (!$old instanceof MediaLibraryState) {
+      return;
+    }
+    $allowed = $old->getAllowedTypeIds();
+    $dam = array_values(array_filter($allowed, static fn(string $type): bool => str_starts_with($type, 'acquia_dam')));
+    if ($dam === [] || count($dam) === count($allowed)) {
+      return;
+    }
+    $form['open_button']['#media_library_state'] = MediaLibraryState::create(
+      $old->getOpenerId(),
+      $dam,
+      in_array($old->getSelectedTypeId(), $dam, TRUE) ? $old->getSelectedTypeId() : $dam[0],
+      $old->getAvailableSlots(),
+      $old->getOpenerParameters(),
+    );
   }
 
   /**
