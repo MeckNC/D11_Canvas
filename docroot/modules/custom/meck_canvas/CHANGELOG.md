@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.3 – Dec. 18, 2026
+
+- Translations also keep email (mailto:) links and links to any mecknc.gov
+  site: the AI module's link filter runs in its plain-text mode while a page
+  is translated (javascript: and data: links, and links to sites the English
+  page does not link to, are still removed).
+
 ## 0.14.2 – Dec. 18, 2026
 
 - Translations keep the page's links. The AI module removes every link the
