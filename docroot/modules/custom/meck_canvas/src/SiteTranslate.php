@@ -22,8 +22,9 @@ use Drupal\Core\TypedData\TraversableTypedDataInterface;
  *   through t() with the context SiteTranslate::CONTEXT, so Drupal lists it
  *   once it has been shown in another language.
  * - Settings: blocks of the meck_uswds theme (footer contact, office
- *   location...), the site name and the County front-end settings, by their
- *   settings schema (only text people read).
+ *   location...), the site name, the County front-end settings and views
+ *   with a public page (search results), by their settings schema (only
+ *   text people read).
  *
  * Interface and site text go to Drupal's interface translation (marked as
  * customized, so a translation import never replaces them); settings go to
@@ -264,6 +265,21 @@ final class SiteTranslate {
     foreach ($this->configFactory->listAll('block.block.') as $name) {
       if (($this->configFactory->get($name)->get('theme')) === 'meck_uswds') {
         $names[] = $name;
+      }
+    }
+    // Views with a page visitors open (search results and the like): their
+    // titles, exposed filter labels and placeholders, header and empty text.
+    foreach ($this->configFactory->listAll('views.view.') as $name) {
+      $view = $this->configFactory->get($name);
+      if (!$view->get('status')) {
+        continue;
+      }
+      foreach ((array) $view->get('display') as $display) {
+        $path = (string) ($display['display_options']['path'] ?? '');
+        if (($display['display_plugin'] ?? '') === 'page' && $path !== '' && !str_starts_with($path, 'admin') && !str_contains($path, '%')) {
+          $names[] = $name;
+          break;
+        }
       }
     }
     foreach (self::CONFIG_PREFIXES as $prefix) {
