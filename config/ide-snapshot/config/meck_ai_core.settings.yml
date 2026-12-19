@@ -1,0 +1,20 @@
+_core:
+  default_config_hash: JmJQFBPypGNag-Uykwo2a0soc8nuM33mltV7zghpjtQ
+enabled:
+  A01: true
+  A02: true
+  A05: true
+  A06: true
+  A07: true
+  A10: true
+stop_all: false
+unassigned: log
+budgets:
+  A01: 500
+  A02: 2000
+  A03: 0
+  A05: 300
+  A06: 300
+  A07: 300
+  A10: 200
+cents_per_1k_tokens: 0.1

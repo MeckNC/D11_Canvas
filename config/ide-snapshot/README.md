@@ -1,7 +1,7 @@
 # IDE configuration snapshot
 
-Exported from the Acquia Cloud IDE on December 19, 2026 at 12:58 by
-scripts/ide-config-snapshot.sh, from code at 8481a7d07
+Exported from the Acquia Cloud IDE on December 19, 2026 at 14:14 by
+scripts/ide-config-snapshot.sh, from code at e9af3bb6c
 (main).
 
 A record of what was set up on the IDE, to compare with config/default and

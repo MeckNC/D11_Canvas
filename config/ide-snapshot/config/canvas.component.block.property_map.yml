@@ -4,9 +4,67 @@ status: true
 dependencies:
   module:
     - property_map
-active_version: 236e088f378a518d
+active_version: 1daa39b5a2b6f838
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: property_map
+        label: 'Location directory and map'
+        label_display: '0'
+        provider: property_map
+        instance: 677479aa-3a75-4c82-aa37-e540928a0ad4
+        data:
+          heading: ''
+          map_title: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_none: false
+          heading_center: false
+          batch_size: 10
+          layout: columns
+          show_print: false
+          print_title: ''
+          map_heading: ''
+          map_heading_level: '3'
+          show_directions: false
+          source: block
+          data_file: ''
+          categories: ''
+          locations: {  }
+    fallback_metadata:
+      slot_definitions: null
+  88e3fca9b6eb3401:
+    settings:
+      default_settings:
+        id: property_map
+        label: 'Location directory and map'
+        label_display: '0'
+        provider: property_map
+        instance: 378ee217-1c41-4528-a5af-1e87953a146d
+        data:
+          heading: ''
+          map_title: ''
+          heading_level: '2'
+          heading_display: ''
+          heading_highlight: ''
+          heading_none: false
+          heading_center: false
+          batch_size: 10
+          layout: columns
+          show_print: false
+          print_title: ''
+          map_heading: ''
+          map_heading_level: '3'
+          show_directions: false
+          source: block
+          data_file: ''
+          categories: ''
+          locations: {  }
+    fallback_metadata:
+      slot_definitions: null
+  236e088f378a518d:
     settings:
       default_settings:
         id: property_map

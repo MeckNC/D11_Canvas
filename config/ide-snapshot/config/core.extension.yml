@@ -127,6 +127,9 @@ module:
   meck_accordion: 0
   meck_acsf: 0
   meck_admin_nav: 0
+  meck_ai_core: 0
+  meck_ai_editor: 0
+  meck_ai_quality: 0
   meck_air_quality: 0
   meck_aq_data_widgets: 0
   meck_banner_cta: 0
