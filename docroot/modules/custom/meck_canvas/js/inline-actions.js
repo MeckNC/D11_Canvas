@@ -1,0 +1,109 @@
+/**
+ * @file
+ * Duplicate, Move up, Move down and Delete buttons on the canvas (0.21.0).
+ *
+ * Canvas offers these only from the Layers panel or a right-click menu. Like
+ * Layout Builder, this puts them on the selected section or component itself:
+ * a small bar at its top right corner. Each button opens Canvas's own menu for
+ * that item and picks the matching entry, so Canvas does the work (undo,
+ * drafts and validation behave as usual).
+ */
+(() => {
+  const ACTIONS = [
+    { key: 'duplicate', label: 'Duplicate', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>', path: ['Duplicate'] },
+    { key: 'up', label: 'Move up', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', path: ['Move', 'Move up'] },
+    { key: 'down', label: 'Move down', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', path: ['Move', 'Move down'] },
+    { key: 'delete', label: 'Delete', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', path: ['Delete'] },
+  ];
+
+  const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  const items = () => [...document.querySelectorAll('[role="menuitem"]')];
+  const find = (text) => items().find((i) => (i.textContent || '').replace(/[⌘⌫⇧]\s*\S?$/, '').trim().startsWith(text));
+  const close = () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+  };
+
+  async function run(overlay, action) {
+    const trigger = overlay.querySelector(':scope > .canvas--sortable-item') || overlay.querySelector('.canvas--sortable-item');
+    if (!trigger) {
+      return;
+    }
+    const box = trigger.getBoundingClientRect();
+    trigger.dispatchEvent(new MouseEvent('contextmenu', {
+      bubbles: true, cancelable: true, button: 2, view: window,
+      clientX: box.left + 8, clientY: box.top + 8,
+    }));
+    await wait(150);
+    let item = find(action.path[0]);
+    if (item && action.path.length > 1) {
+      item.focus();
+      item.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', bubbles: true }));
+      await wait(150);
+      item = find(action.path[1]);
+    }
+    if (!item || item.getAttribute('aria-disabled') === 'true' || item.hasAttribute('data-disabled')) {
+      close();
+      return;
+    }
+    item.click();
+  }
+
+  function decorate(overlay) {
+    if (overlay.querySelector(':scope > .meck-inline-actions')) {
+      return;
+    }
+    const bar = document.createElement('div');
+    bar.className = 'meck-inline-actions';
+    bar.setAttribute('role', 'toolbar');
+    const name = (overlay.getAttribute('aria-label') || 'this item').split(' · ')[0];
+    bar.setAttribute('aria-label', `Actions for ${name}`);
+    ACTIONS.forEach((action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `meck-inline-actions__button meck-inline-actions__button--${action.key}`;
+      button.innerHTML = action.icon;
+      button.title = `${action.label} ${name}`;
+      button.setAttribute('aria-label', `${action.label} ${name}`);
+      // Keep Canvas from starting a drag or reselecting.
+      ['pointerdown', 'mousedown', 'mouseup', 'dblclick'].forEach((type) => {
+        button.addEventListener(type, (e) => { e.stopPropagation(); });
+      });
+      button.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        run(overlay, action);
+      });
+      bar.appendChild(button);
+    });
+    overlay.appendChild(bar);
+  }
+
+  function refresh() {
+    document.querySelectorAll('.componentOverlay').forEach((overlay) => {
+      const selected = overlay.getAttribute('data-canvas-selected') === 'true';
+      const bar = overlay.querySelector(':scope > .meck-inline-actions');
+      if (selected) {
+        decorate(overlay);
+      }
+      else if (bar) {
+        bar.remove();
+      }
+    });
+  }
+
+  let queued = false;
+  const start = () => {
+    new MutationObserver(() => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(() => { queued = false; refresh(); });
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-canvas-selected'] });
+  };
+  if (document.body) {
+    start();
+  }
+  else {
+    document.addEventListener('DOMContentLoaded', start);
+  }
+})();
