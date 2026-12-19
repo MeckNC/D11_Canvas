@@ -6,6 +6,8 @@
  * - variant 'banner': the tab at the right of the official website banner
  *   (desktop): globe, the current language's own name, chevron.
  * - variant 'tool': the round globe button beside the menu button (phones).
+ * - variant 'menu': icon and the current language's name, at the top of the
+ *   phone menu (1.0.178).
  * Both open the one "Select a language" card (language-panel.html.twig).
  *
  * Variables: language (items, current, globe, chevrons), variant.
@@ -16,6 +18,12 @@
   <button type="button" class="meck-tool meck-tool--lang" aria-expanded="false" aria-controls="meck-language-panel" data-meck-lang-toggle>
     <span class="visually-hidden">{{ 'Select a language'|t }}</span>
     <span class="meck-tool__icon" aria-hidden="true">{{ language.globe }}</span>
+  </button>
+{% elseif variant == 'menu' %}
+  <button type="button" class="meck-mobile-tool meck-mobile-tool--lang" aria-expanded="false" aria-controls="meck-language-panel" data-meck-lang-toggle>
+    <span class="meck-mobile-tool__icon" aria-hidden="true">{{ language.globe }}</span>
+    <span class="visually-hidden">{{ 'Language:'|t }}</span>
+    <span class="meck-mobile-tool__text" lang="{{ language.current.code }}" dir="{{ language.current.dir }}">{{ language.current.name }}</span>
   </button>
 {% else %}
   <button type="button" class="meck-lang-toggle" aria-expanded="false" aria-controls="meck-language-panel" data-meck-lang-toggle>

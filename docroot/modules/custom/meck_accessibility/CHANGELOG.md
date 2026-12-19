@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 – Dec. 18, 2026
+
+- Opened from the phone menu, closing the panel returns focus to the menu
+  button.
+
 ## 0.1.0 – Dec. 18, 2026
 
 - Native accessibility panel opened from the existing header button:

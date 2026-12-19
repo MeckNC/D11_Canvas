@@ -3,4 +3,4 @@ type: module
 description: "The County's own accessibility panel (text size, contrast, reading aids, magnifier, focus and navigation aids), opened from the header's accessibility button. Replaces Recite Me where $settings['meck_accessibility_provider'] is 'native' (the default in the Acquia Cloud IDE). No third-party code, no cookies, no server requests."
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '0.1.0'
+version: '0.1.1'

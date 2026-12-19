@@ -805,8 +805,12 @@
     }
     panel.hidden = true;
     toggles().forEach((b) => b.setAttribute('aria-expanded', 'false'));
-    if (returnFocus && opener && opener.getClientRects().length) {
-      opener.focus();
+    if (returnFocus && opener) {
+      // Opened from the phone menu, which has closed: back to the menu button.
+      const back = opener.getClientRects().length ? opener : document.querySelector('[data-meck-menu-toggle]');
+      if (back && back.getClientRects().length) {
+        back.focus();
+      }
     }
   }
 

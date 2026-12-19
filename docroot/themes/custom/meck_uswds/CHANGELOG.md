@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.178 – Dec. 18, 2026
+
+- Phone menu: the one large blue button is replaced by two buttons with icon
+  and text: the language select (current language's own name) and
+  Accessibility (native panel). The round language and accessibility icons
+  in the navy bar are hidden on phones, since they are now in the menu.
+  Closing either panel returns focus to the menu button.
+
 ## 1.0.177 – Dec. 18, 2026
 
 - When meck_accessibility's native panel is on (meck_a11y_native), the header
