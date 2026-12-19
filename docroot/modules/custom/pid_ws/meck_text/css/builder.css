@@ -13,7 +13,6 @@
 .meck-text-form .ck-content blockquote { font-style: var(--meck-type-blockquote-style, italic); border-inline-start: 4px solid currentColor; padding-inline-start: 1em; }
 
 /* 1.3.0: the editor shows the H2 accent bar only where one is chosen, like the page. */
-.meck-text-form .ck-content :is(h2, .meckco-heading-2):not([class*="meck-bar-"], .meckco-highlight)::after { content: none; }
 
 .meck-text-import__preview {
   border: 1px dashed #6b6b6b;

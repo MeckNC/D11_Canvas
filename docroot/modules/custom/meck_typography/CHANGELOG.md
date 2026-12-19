@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7 – Dec. 19, 2026
+
+- No "H2 bar: none" style: every H2 has the accent bar (update 10016).
+
 ## 1.1.6 – Dec. 15, 2026
 
 - Body text is 18px (1.125rem), desktop and phones: Paragraph, Paragraph SemiBold, Bold, Italic,

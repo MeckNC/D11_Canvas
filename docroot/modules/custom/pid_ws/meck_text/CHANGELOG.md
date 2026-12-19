@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 – Dec. 19, 2026
+
+- H2s in Meck Text blocks have the accent bar again: every H2 has one.
+
 ## 1.3.1 – Dec. 16, 2026
 
 - The styled text box can be used by other modules (the Drupal Canvas trial). No change to what
