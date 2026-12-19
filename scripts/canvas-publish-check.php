@@ -30,6 +30,35 @@ foreach ($stored->getTranslationLanguages() as $langcode => $l) {
   }
 }
 echo 'Draft translations: ' . implode(', ', array_map(fn($e) => $e->language()->getId(), $snapshots)) . "\n";
+$store = \Drupal::keyValue('canvas.auto_save');
+foreach ($snapshots as $draft) {
+  $langcode = $draft->language()->getId();
+  $raw = $store->get('node:' . $id . ':' . $langcode);
+  $when = is_array($raw) && isset($raw['updated']) ? date('M j g:i a', (int) $raw['updated']) : '?';
+  $saved = $stored->getTranslation($langcode);
+  $fields = [];
+  foreach ($draft->getFields(FALSE) as $name => $field) {
+    $def = $field->getFieldDefinition();
+    if ($def->isComputed() || in_array($name, ['changed', 'revision_timestamp', 'revision_log', 'revision_uid', 'vid', 'nid', 'uuid', 'langcode', 'revision_translation_affected', 'revision_default'], TRUE)) {
+      continue;
+    }
+    if (!$field->equals($saved->get($name))) {
+      $fields[] = $name;
+    }
+  }
+  echo "  $langcode draft saved $when; differs from published in: " . ($fields ? implode(', ', $fields) : 'nothing') . "\n";
+  if (in_array('canvas_slot_content', $fields, TRUE)) {
+    $a = []; foreach ($saved->get('canvas_slot_content') as $item) { $a[$item->uuid] = $item->getValue(); }
+    $b = []; foreach ($draft->get('canvas_slot_content') as $item) { $b[$item->uuid] = $item->getValue(); }
+    echo '     components: published ' . count($a) . ', draft ' . count($b) . '; added ' . count(array_diff_key($b, $a)) . ', removed ' . count(array_diff_key($a, $b));
+    $text = 0; $struct = 0;
+    foreach (array_intersect_key($b, $a) as $u => $v) {
+      if (($v['inputs'] ?? NULL) != ($a[$u]['inputs'] ?? NULL)) { $text++; }
+      foreach (['parent_uuid', 'slot', 'component_id', 'component_version'] as $k) { if (($v[$k] ?? NULL) != ($a[$u][$k] ?? NULL)) { $struct++; break; } }
+    }
+    echo "; text changed in $text, placement/version changed in $struct\n";
+  }
+}
 if (!$snapshots) {
   return;
 }
