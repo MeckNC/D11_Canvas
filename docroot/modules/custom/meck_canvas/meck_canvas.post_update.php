@@ -52,3 +52,39 @@ function meck_canvas_post_update_shared_layout_translation(): string {
   \Drupal::service('entity_type.bundle.info')->clearCachedBundles();
   return $changed ? 'Shared Canvas layouts can now be published on: ' . implode(', ', $changed) . '.' : 'No node type needed a change.';
 }
+
+/**
+ * AI Translate uses the County prompt and glossary (0.25.0).
+ *
+ * @see \Drupal\meck_canvas\Glossary
+ */
+function meck_canvas_post_update_county_translation_prompt(): string {
+  return \Drupal\meck_canvas\Glossary::apply();
+}
+
+/**
+ * Page summaries are translated with the page (0.25.0).
+ *
+ * field_summary (the summary under the page title) was the same in every
+ * language: it was not set as translatable. This makes it translatable on
+ * every content type set up for translation; the next translation run
+ * translates it.
+ */
+function meck_canvas_post_update_translatable_summary(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('content_translation')) {
+    return 'Content translation is not on.';
+  }
+  $manager = \Drupal::service('content_translation.manager');
+  $changed = [];
+  foreach (array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('node')) as $bundle) {
+    if (!$manager->isEnabled('node', $bundle)) {
+      continue;
+    }
+    $field = \Drupal\field\Entity\FieldConfig::loadByName('node', $bundle, 'field_summary');
+    if ($field && !$field->isTranslatable()) {
+      $field->setTranslatable(TRUE)->save();
+      $changed[] = $bundle;
+    }
+  }
+  return $changed ? 'Summary translatable on: ' . implode(', ', $changed) . '.' : 'Summaries were already translatable.';
+}

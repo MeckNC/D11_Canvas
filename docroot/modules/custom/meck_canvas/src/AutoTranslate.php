@@ -179,6 +179,10 @@ final class AutoTranslate implements DestructableInterface {
         $this->only = $before;
       }
     }
+    // 0.25.0: photo alt texts asked for by the pages above (and by visits).
+    if (\Drupal::hasService('meck_canvas.alt_translations') && time() < $end) {
+      \Drupal::service('meck_canvas.alt_translations')->runQueue(max(10, min(120, $end - time())));
+    }
     return $done;
   }
 
@@ -306,6 +310,7 @@ final class AutoTranslate implements DestructableInterface {
       $report[$code] = ($failed ? "translated, $failed pieces kept in English" : 'translated');
     }
     if ($report) {
+      $this->queuePhotoAlts($source, array_keys($report));
       self::$saving[$nid] = TRUE;
       try {
         if ($node instanceof RevisionLogInterface) {
@@ -320,6 +325,54 @@ final class AutoTranslate implements DestructableInterface {
       }
     }
     return $report;
+  }
+
+  /**
+   * Queues the page's photo alt texts for its new languages (0.25.0).
+   *
+   * Each Canvas photo's own alt text (its DAM description) is English only;
+   * AltTranslations translates it once per language for every page.
+   *
+   * @param string[] $langcodes
+   */
+  private function queuePhotoAlts(ContentEntityInterface $source, array $langcodes): void {
+    if (!\Drupal::hasService('meck_canvas.alt_translations')) {
+      return;
+    }
+    $ids = [];
+    foreach ($source->getFields(FALSE) as $items) {
+      if ($items->getFieldDefinition()->getType() !== 'component_tree') {
+        continue;
+      }
+      foreach ($items as $item) {
+        try {
+          foreach (($item->getInputs() ?? []) as $input) {
+            $id = PhotoAlt::targetId($input);
+            if ($id !== NULL) {
+              $ids[$id] = TRUE;
+            }
+          }
+        }
+        catch (\Throwable) {
+          // An item Canvas cannot read has no photo to translate.
+        }
+      }
+    }
+    if (!$ids) {
+      return;
+    }
+    $alts = \Drupal::service('meck_canvas.alt_translations');
+    foreach (\Drupal::entityTypeManager()->getStorage('media')->loadMultiple(array_keys($ids)) as $media) {
+      $alt = PhotoAlt::englishAlt($media);
+      if ($alt === '') {
+        continue;
+      }
+      foreach ($langcodes as $code) {
+        if (\Drupal::keyValue(\Drupal\meck_component_base\AltText::TRANSLATIONS)->get($code . ':' . sha1($alt)) === NULL) {
+          $alts->request($alt, $code, (int) $media->id());
+        }
+      }
+    }
   }
 
   /**

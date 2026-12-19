@@ -97,6 +97,18 @@ final class PhotoAlt {
   }
 
   /**
+   * A media item's own alt text in the site's default language (English).
+   */
+  public static function englishAlt(MediaInterface $media): string {
+    // AltText::mediaAlt() translates for the current content language; the
+    // queue needs the English text, so read the fields directly.
+    if (AltText::isDam($media)) {
+      return $media->hasField(AltText::DESCRIPTION_FIELD) ? trim((string) $media->get(AltText::DESCRIPTION_FIELD)->value) : '';
+    }
+    return '';
+  }
+
+  /**
    * The item's component ID without its version.
    */
   private static function componentId(ComponentTreeItem $item): string {
