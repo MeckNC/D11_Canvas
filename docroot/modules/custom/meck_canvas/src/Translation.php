@@ -41,13 +41,31 @@ final class Translation {
    * @return array<string, string[]>
    */
   public function enable(bool $save): array {
+    return $this->enableTypes($this->bundles(), $save);
+  }
+
+  /**
+   * Text field types translated with a page (0.15.5: News and other types
+   * that are not built in Canvas).
+   */
+  private const TEXT_TYPES = ['string', 'string_long', 'text', 'text_long', 'text_with_summary'];
+
+  /**
+   * Turns translation on for these node types; returns type => what changed.
+   *
+   * Title, path, the Canvas sections field and, with $text, the type's own
+   * text fields (for example a News story's Details and Summary).
+   *
+   * @return array<string, string[]>
+   */
+  public function enableTypes(array $bundles, bool $save, bool $text = FALSE): array {
     if (!$this->moduleHandler->moduleExists('content_translation')) {
       return ['(site)' => ['Content Translation is not turned on']];
     }
     /** @var \Drupal\content_translation\ContentTranslationManagerInterface $manager */
     $manager = \Drupal::service('content_translation.manager');
     $report = [];
-    foreach ($this->bundles() as $bundle) {
+    foreach ($bundles as $bundle) {
       $changes = [];
       $settings = ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle);
       if (!$manager->isEnabled('node', $bundle)) {
@@ -67,6 +85,12 @@ final class Translation {
         }
       }
       foreach ($definitions as $name => $definition) {
+        if ($text && str_starts_with($name, 'field_') && in_array($definition->getType(), self::TEXT_TYPES, TRUE) && !$definition->isTranslatable()) {
+          $changes[] = "$name translatable";
+          if ($save) {
+            $definition->getConfig($bundle)->setTranslatable(TRUE)->save();
+          }
+        }
         if ($definition->getType() === ComponentTreeItem::PLUGIN_ID && !$definition->isTranslatable()) {
           $changes[] = "$name translatable (one layout, translated text)";
           if ($save) {

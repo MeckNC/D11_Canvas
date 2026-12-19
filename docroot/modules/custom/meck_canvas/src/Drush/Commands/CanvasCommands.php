@@ -371,6 +371,90 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
+   * Translates News stories published since a date.
+   *
+   * 0.15.5 (Mike, Dec. 19, 2026): News and Meck News stories whose Published
+   * Date (else creation date) is on or after --since. Turns translation on
+   * for those types first (title, address, Details, Summary), then queues
+   * the stories and runs the queue like translate-now. --dry-run only counts
+   * the stories and their words. Text inside Layout Builder blocks on a
+   * story's own layout is not translated; those stories are counted.
+   */
+  #[CLI\Command(name: 'meck-canvas:translate-news')]
+  #[CLI\Option(name: 'since', description: 'First Published Date, YYYY-MM-DD (for example 2026-07-01).')]
+  #[CLI\Option(name: 'languages', description: 'Only these active languages, comma separated (for example es,vi).')]
+  #[CLI\Option(name: 'dry-run', description: 'Only count the stories and words; change nothing.')]
+  public function translateNews(array $options = ['since' => '', 'languages' => '', 'dry-run' => FALSE]): int {
+    $since = (string) $options['since'];
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $since)) {
+      $this->logger()->error('Give --since as YYYY-MM-DD, for example --since=2026-07-01.');
+      return self::EXIT_FAILURE;
+    }
+    $bundles = array_values(array_intersect(['news', 'meck_news'], array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('node'))));
+    if (!$bundles) {
+      $this->logger()->error('This site has no News content type.');
+      return self::EXIT_FAILURE;
+    }
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
+    $nids = [];
+    foreach ($bundles as $bundle) {
+      $query = $storage->getQuery()->accessCheck(FALSE)
+        ->condition('type', $bundle)
+        ->condition('status', 1)
+        ->condition('default_langcode', 1);
+      if (isset($fields['field_published_date'])) {
+        $or = $query->orConditionGroup()
+          ->condition('field_published_date', $since, '>=')
+          ->condition($query->andConditionGroup()
+            ->notExists('field_published_date')
+            ->condition('created', strtotime($since . ' 00:00:00'), '>='));
+        $query->condition($or);
+      }
+      else {
+        $query->condition('created', strtotime($since . ' 00:00:00'), '>=');
+      }
+      foreach ($query->sort('nid')->execute() as $nid) {
+        $nids[(int) $nid] = $bundle;
+      }
+    }
+    $words = 0;
+    $layouts = 0;
+    foreach (array_chunk(array_keys($nids), 50) as $chunk) {
+      foreach ($storage->loadMultiple($chunk) as $node) {
+        foreach (['title', 'field_summary', 'field_details'] as $name) {
+          if ($node->hasField($name) && !$node->get($name)->isEmpty()) {
+            $words += str_word_count(strip_tags((string) $node->get($name)->value));
+          }
+        }
+        if ($node->hasField('layout_builder__layout') && !$node->get('layout_builder__layout')->isEmpty()) {
+          $layouts++;
+        }
+      }
+      $storage->resetCache($chunk);
+    }
+    $only = array_values(array_filter(array_map('trim', explode(',', (string) $options['languages']))));
+    $count = count($only) ?: count(\Drupal::service('meck_canvas.languages')->targets());
+    $by = array_count_values($nids);
+    $this->output()->writeln(sprintf('%d stories since %s (%s), about %s words; %d languages = about %s words to translate.',
+      count($nids), $since,
+      implode(', ', array_map(fn($b, $n) => "$b $n", array_keys($by), $by)) ?: 'none',
+      number_format($words), $count, number_format($words * $count)));
+    if ($layouts) {
+      $this->output()->writeln("$layouts of them have their own Layout Builder layout: text inside those blocks stays in English.");
+    }
+    $report = $this->translation->enableTypes(array_values(array_unique($nids)), !$options['dry-run'], TRUE);
+    foreach ($report as $bundle => $changes) {
+      $this->output()->writeln(sprintf('%-12s %s%s', $bundle, $options['dry-run'] ? 'would turn on: ' : 'turned on: ', implode('; ', $changes)));
+    }
+    if ($options['dry-run'] || !$nids) {
+      $this->output()->writeln($nids ? 'Dry run: nothing changed.' : 'Nothing to translate.');
+      return self::EXIT_SUCCESS;
+    }
+    return $this->translateNow(implode(',', array_keys($nids)), ['all' => FALSE, 'languages' => implode(',', $only)]);
+  }
+
+  /**
    * Adds the active County languages the site does not have yet.
    *
    * The languages are managed on Configuration > Regional and language >

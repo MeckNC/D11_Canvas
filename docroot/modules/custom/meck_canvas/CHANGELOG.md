@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.5 – Dec. 19, 2026
+
+- `drush meck-canvas:translate-news --since=YYYY-MM-DD [--languages=es,vi] [--dry-run]`:
+  translates News and Meck News stories published on or after a date. Turns
+  translation on for those types first (title, address, Details, Summary),
+  prints the number of stories and an estimate of the words to translate,
+  then queues and runs them like translate-now. Text inside a story's own
+  Layout Builder blocks is not translated; those stories are counted.
+
 ## 0.15.4 – Dec. 18, 2026
 
 - translate-site also translates literal t('…') text in the meck_uswds theme's
