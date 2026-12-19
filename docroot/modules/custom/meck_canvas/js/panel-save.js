@@ -68,6 +68,12 @@
         return;
       }
       decorate(panel);
+      // 0.23.2: Canvas re-renders the panel's fields, which can leave the
+      // bar above them. Keep it last, so it sits at the bottom.
+      const own = panel.querySelector(':scope > .meck-panel-save');
+      if (own && panel.lastElementChild !== own) {
+        panel.appendChild(own);
+      }
       const button = panel.querySelector(':scope > .meck-panel-save .meck-panel-save__button');
       if (!button) {
         return;

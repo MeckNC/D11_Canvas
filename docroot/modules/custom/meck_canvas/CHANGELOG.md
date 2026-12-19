@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.23.2 – Dec. 19, 2026
+
+- The top bar's Save draft and Undo no longer blink on and off when the
+  top bar has no room.
+- The Save draft bar stays at the bottom of the panel when Canvas redraws
+  the fields.
+
 ## 0.23.1 – Dec. 19, 2026
 
 - When the top bar has no room, its Save draft and Undo hide instead of
