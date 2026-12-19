@@ -174,11 +174,23 @@ final class SiteTranslate {
    * Translates one text, keeping its placeholders and HTML tags.
    */
   private function ask($translator, string $text, LanguageInterface $to, LanguageInterface $from): ?string {
-    try {
-      $translated = trim((string) $translator->translateContent($text, $to, $from));
-    }
-    catch (\Throwable) {
-      return NULL;
+    // Paced and retried: a new OpenAI account allows few requests a minute,
+    // and a refusal ("rate limit") comes back as an empty answer.
+    $translated = '';
+    foreach ([0, 5, 15, 30, 60] as $wait) {
+      if ($wait) {
+        sleep($wait);
+      }
+      usleep(300000);
+      try {
+        $translated = trim((string) $translator->translateContent($text, $to, $from));
+      }
+      catch (\Throwable) {
+        $translated = '';
+      }
+      if ($translated !== '') {
+        break;
+      }
     }
     if ($translated === '') {
       return NULL;
