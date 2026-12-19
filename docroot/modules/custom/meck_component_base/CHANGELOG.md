@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 – Dec. 19, 2026
+
+- "Alt text for this block" gets a "Suggest alt text (AI)" button (Meck AI
+  Editor) for editors allowed AI help, in every image picker.
+
 ## 1.7.0 – Dec. 16, 2026
 
 - Design tokens for cards and icons in `css/tokens.css`, on every page: space, corners, card padding, gaps

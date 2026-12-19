@@ -1,0 +1,15 @@
+# 0.5.0: an A06 alt text draft for "Write alt text for this block only".
+meck_ai_editor.alt_text:
+  path: '/meck-ai/alt-text/{media}'
+  defaults:
+    _controller: '\Drupal\meck_ai_editor\Controller\AltTextController::suggest'
+  methods: [POST]
+  requirements:
+    _custom_access: '\Drupal\meck_ai_editor\Controller\AltTextController::access'
+    _csrf_request_header_token: 'TRUE'
+    media: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      media:
+        type: 'entity:media'

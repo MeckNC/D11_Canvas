@@ -69,22 +69,6 @@ meck_canvas.photo_alt:
       media:
         type: 'entity:media'
 
-meck_canvas.photo_alt.suggest:
-  path: '/meck-canvas/photo-alt/{media}/suggest'
-  defaults:
-    _controller: '\Drupal\meck_canvas\Controller\PhotoAltController::suggest'
-  methods: [POST]
-  requirements:
-    _custom_access: '\Drupal\meck_canvas\Controller\PhotoAltController::viewAccess'
-    _permission: 'use meck ai editor'
-    _csrf_request_header_token: 'TRUE'
-    media: '\d+'
-  options:
-    no_cache: TRUE
-    parameters:
-      media:
-        type: 'entity:media'
-
 meck_canvas.ai_text:
   path: '/meck-canvas/ai/text'
   defaults:

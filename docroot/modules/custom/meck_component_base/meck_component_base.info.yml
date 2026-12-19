@@ -3,4 +3,4 @@ type: module
 description: 'Shared heading settings, form fields, rendering and styles, the Admin label field, the shared link field, button, rich text and date helpers, the shared image picker and alt-text radios, the shared Excel/CSV import group, update helpers, and the "Watch how to update this component" video player for Mecklenburg components.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.0'
+version: '1.7.1'

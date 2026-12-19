@@ -1,0 +1,22 @@
+/* 0.5.0: "Suggest alt text (AI)" under the shared alt text field. */
+.meck-ai-suggest--alt {
+  margin: 6px 0 0;
+}
+.meck-ai-status {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.meck-ai-status:empty {
+  display: none;
+}
+.meck-ai-undo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #005ea2;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

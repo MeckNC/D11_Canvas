@@ -302,6 +302,11 @@ final class AltText {
     $field['#after_build'][] = [static::class, 'afterBuildLengthWarning'];
     $field['#suffix'] = ($field['#suffix'] ?? '') . static::lengthWarningMarkup($text, $live_id);
     $field['#attached']['library'][] = 'meck_component_base/alt_text';
+    // "Suggest alt text (AI)" under the field, for editors allowed AI help.
+    if (\Drupal::hasService('module_handler') && \Drupal::hasService('current_user') && \Drupal::moduleHandler()->moduleExists('meck_ai_editor') && \Drupal::currentUser()->hasPermission('use meck ai editor')) {
+      $field['#attached']['library'][] = 'meck_ai_editor/alt_suggest';
+    }
+    $field['#cache']['contexts'][] = 'user.permissions';
     if ($picked && mb_strlen($media_alt) > self::RECOMMENDED_LENGTH) {
       $media_live_id = $id . '-media-length';
       $radios['#suffix'] = ($radios['#suffix'] ?? '') . static::lengthWarningMarkup($media_alt, $media_live_id);

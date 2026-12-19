@@ -2,3 +2,6 @@ services:
   meck_ai_editor.assistant:
     class: Drupal\meck_ai_editor\Assistant
     arguments: ['@meck_ai_core.model']
+  meck_ai_editor.alt_text:
+    class: Drupal\meck_ai_editor\AltTextSuggester
+    arguments: ['@meck_ai_core.model']

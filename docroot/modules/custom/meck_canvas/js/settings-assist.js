@@ -137,7 +137,7 @@
       button.disabled = true;
       status.textContent = 'Looking at the photo…';
       try {
-        const result = await post(`/meck-canvas/photo-alt/${target.value}/suggest`, { context });
+        const result = await post(`/meck-ai/alt-text/${target.value}`, { context });
         if (result.decorative) {
           status.textContent = 'The AI thinks this photo is decorative. If the text next to it already says what it shows, choose "Decorative".';
         }
