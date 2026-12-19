@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.4 – Dec. 18, 2026
+
+- Blocks placed in Canvas (such as the hero with search: heading, intro,
+  button and card text) are now translated too. Their settings schema
+  decides what is text people read (types "label" and "text"); links,
+  colors, IDs and choices are left as they are.
+
 ## 0.14.3 – Dec. 18, 2026
 
 - Translations also keep email (mailto:) links and links to any mecknc.gov
