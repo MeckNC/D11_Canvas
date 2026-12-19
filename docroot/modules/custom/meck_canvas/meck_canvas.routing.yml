@@ -45,3 +45,12 @@ meck_canvas.draft.undo:
     parameters:
       entity:
         type: 'entity:{entity_type}'
+
+# 0.19.0: the site menu inside Canvas (SiteMenuController, js/site-menu.js).
+meck_canvas.site_menu:
+  path: '/meck-canvas/site-menu'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\SiteMenuController::menu'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
