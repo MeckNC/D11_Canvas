@@ -53,7 +53,7 @@ final class ColorWidget extends WidgetBase {
     $list = is_array($allowed) && $allowed !== [];
     $value = (string) ($items[$delta]->value ?? '');
     $refs = $list ? array_values(array_diff(array_map('strval', array_keys($allowed)), [self::NONE])) : NULL;
-    [$options, $hex] = static::colors($refs, $value);
+    [$options, $hex, $groups] = static::colors($refs, $value);
     if ($list && isset($allowed[self::NONE])) {
       $options = [self::NONE => (string) $allowed[self::NONE]] + $options;
     }
@@ -74,11 +74,33 @@ final class ColorWidget extends WidgetBase {
         [self::class, 'swatches'],
       ],
       '#attached' => ['library' => ['meck_canvas/color_widget']],
-    ]];
+    ],
+      // 0.16.0 (Dec. 19, 2026): the Meck color picker's look in Canvas. The
+      // radios above stay what Canvas saves; js/color-widget.js draws the
+      // current color with "Choose…" and the swatches by group in this
+      // empty element, and picks a color by clicking its radio. Without
+      // JavaScript the radios show as before.
+      'picker' => [
+        '#type' => 'html_tag',
+        '#tag' => 'div',
+        '#attributes' => [
+          'class' => ['meck-canvas-colors'],
+          'data-meck-canvas-colors' => json_encode(array_map(static fn($ref) => [
+            'ref' => (string) $ref,
+            'name' => preg_replace('/ \((#[0-9A-Fa-f]+)\)( · .*)?$/u', '', (string) $options[$ref]),
+            'hex' => $hex[$ref] ?? '',
+            'group' => $groups[$ref] ?? '',
+          ], array_keys($options)), JSON_UNESCAPED_UNICODE),
+          'data-canvas-no-update' => '',
+        ],
+        '#attached' => ['library' => ['meck_canvas/color_widget']],
+      ],
+    ];
   }
 
   /**
-   * The colors the Meck color picker offers: [ref => label], [ref => hex].
+   * The colors the Meck color picker offers: [ref => label], [ref => hex],
+   * [ref => group title].
    *
    * @param string[]|null $refs
    *   Only these refs, or NULL for the palette.
@@ -99,8 +121,9 @@ final class ColorWidget extends WidgetBase {
     $built = ColorPicker::processPicker($picker, new FormState(), $complete);
     $options = [];
     $hex = [];
+    $groups = [];
     $default_group = NULL;
-    $walk = static function (array $element, string $group) use (&$walk, &$options, &$hex, &$default_group): void {
+    $walk = static function (array $element, string $group) use (&$walk, &$options, &$hex, &$groups, &$default_group): void {
       foreach ($element as $key => $child) {
         if (!is_array($child) || str_starts_with((string) $key, '#')) {
           continue;
@@ -124,6 +147,7 @@ final class ColorWidget extends WidgetBase {
             $label .= ' · ' . $group;
           }
           $options[$ref] = $label;
+          $groups[$ref] = $group;
           if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $color)) {
             $hex[$ref] = $color;
           }
@@ -133,7 +157,7 @@ final class ColorWidget extends WidgetBase {
       }
     };
     $walk($built, '');
-    return [$options, $hex];
+    return [$options, $hex, $groups];
   }
 
   /**
