@@ -1,0 +1,40 @@
+/**
+ * @file
+ * Canvas in Gin's colors (meck_canvas 0.19.0, Dec. 19, 2026).
+ *
+ * Canvas's editor uses Radix UI Themes; its accent scale (buttons, the
+ * selected component, focus rings, tabs) becomes the site's Gin accent,
+ * County Navy #001E62, so Gin and Canvas look like one product.
+ */
+.radix-themes,
+.radix-themes[data-accent-color] {
+  --accent-1: #fbfcfe !important;
+  --accent-2: #f4f6fb !important;
+  --accent-3: #e6ebf5 !important;
+  --accent-4: #d8e0f0 !important;
+  --accent-5: #c8d3ea !important;
+  --accent-6: #b4c3e1 !important;
+  --accent-7: #97abd3 !important;
+  --accent-8: #6f8bc0 !important;
+  --accent-9: #001e62 !important;
+  --accent-10: #1a3575 !important;
+  --accent-11: #283e79 !important;
+  --accent-12: #0b1a3d !important;
+  --accent-a1: rgba(0, 30, 98, 0.02) !important;
+  --accent-a2: rgba(0, 30, 98, 0.05) !important;
+  --accent-a3: rgba(0, 30, 98, 0.1) !important;
+  --accent-a4: rgba(0, 30, 98, 0.15) !important;
+  --accent-a5: rgba(0, 30, 98, 0.21) !important;
+  --accent-a6: rgba(0, 30, 98, 0.28) !important;
+  --accent-a7: rgba(0, 30, 98, 0.4) !important;
+  --accent-a8: rgba(0, 30, 98, 0.56) !important;
+  --accent-a9: rgba(0, 30, 98, 1) !important;
+  --accent-a10: rgba(0, 30, 98, 0.9) !important;
+  --accent-a11: rgba(0, 30, 98, 0.85) !important;
+  --accent-a12: rgba(0, 30, 98, 0.95) !important;
+  --accent-contrast: #fff !important;
+  --accent-surface: rgba(244, 246, 251, 0.8) !important;
+  --accent-indicator: #001e62 !important;
+  --accent-track: #001e62 !important;
+  --focus-8: #2491ff !important;
+}

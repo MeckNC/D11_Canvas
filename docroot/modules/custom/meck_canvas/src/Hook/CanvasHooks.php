@@ -225,6 +225,7 @@ final class CanvasHooks {
   public function saveDraft(array &$libraries, string $extension): void {
     if ($extension === 'canvas' && isset($libraries['canvas-ui'])) {
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/save_draft';
+      $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/site_menu';
     }
   }
 

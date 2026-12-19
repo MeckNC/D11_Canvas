@@ -38,3 +38,12 @@ save_draft:
   version: 0.18.3
   js:
     js/save-draft.js: {}
+
+site_menu:
+  # The site menu inside Canvas and Canvas in Gin's colors (0.19.0).
+  version: 0.19.0
+  css:
+    theme:
+      css/canvas-gin.css: {}
+  js:
+    js/site-menu.js: {}
