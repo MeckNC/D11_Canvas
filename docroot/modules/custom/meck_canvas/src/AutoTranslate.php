@@ -216,8 +216,9 @@ final class AutoTranslate implements DestructableInterface {
     // The AI module removes every link the AI returns unless its site is on
     // the allowed list (Configuration > AI > AI settings). A translation
     // returns the page's own links, so for this page the sites its English
-    // version already links to are allowed too; a link the AI adds on its
-    // own is still removed.
+    // version already links to (and every mecknc.gov site) are allowed too,
+    // and email links are kept; a link the AI adds to another site is still
+    // removed.
     $filter = \Drupal::hasService('ai.hostname_filter_service') ? \Drupal::service('ai.hostname_filter_service') : NULL;
     $node = $this->entityTypeManager->getStorage('node')->load($nid);
     if ($filter === NULL || !$node instanceof NodeInterface) {
@@ -225,7 +226,11 @@ final class AutoTranslate implements DestructableInterface {
     }
     $snapshot = $filter->snapshotSettings();
     try {
-      $filter->setAllowedDomains(array_values(array_unique(array_merge($filter->getAllowedDomains(), $this->linkedHosts($node->getUntranslated())))));
+      $filter->setAllowedDomains(array_values(array_unique(array_merge($filter->getAllowedDomains(), $this->linkedHosts($node->getUntranslated()), ['mecknc.gov', '*.mecknc.gov']))));
+      // Plain-text mode keeps email (mailto:) links, which the HTML mode
+      // always removes, and still removes javascript:, data: and links to
+      // sites not allowed above. It also leaves the HTML as the AI wrote it.
+      $filter->setPlainTextMode(TRUE);
       return $this->translatePage($nid);
     }
     finally {
