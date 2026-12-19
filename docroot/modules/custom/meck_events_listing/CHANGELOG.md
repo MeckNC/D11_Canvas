@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 – Dec. 19, 2026
+
+- When the search server fails or Search API aborts the query (no SearchStax
+  token on the IDE, an outage), the list and grid show this site's own
+  upcoming Meck Event and Event nodes from the database instead of nothing:
+  soonest first, the next occurrence of each, in the current language when
+  translated, with the Event Category and facility filters and title
+  keywords. Calendar events from other sites and the department, age group
+  and program type filters come only through search.
+
 ## 1.7.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

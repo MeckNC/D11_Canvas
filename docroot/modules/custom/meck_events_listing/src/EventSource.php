@@ -137,10 +137,13 @@ class EventSource {
         ListingSearch::apply($view, $keys, self::SORTS[$sort][1] ?? self::SORTS['relevance'][1]);
       }
       $view->execute();
+      static::checkAborted($view);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m', ['@m' => $e->getMessage()]);
-      return ['items' => [], 'total' => 0, 'pager' => FALSE];
+      \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m. Showing this site\'s own events instead.', ['@m' => $e->getMessage()]);
+      // 1.8.0: the search server is down or unreachable (the IDE has no
+      // SearchStax token): this site's own upcoming events.
+      return $this->localPage($args, $items, $pager, $images, $keys);
     }
     $out = [];
     foreach ($view->result as $row) {
@@ -176,10 +179,11 @@ class EventSource {
         ListingSearch::apply($view, $keys, []);
       }
       $view->execute();
+      static::checkAborted($view);
     }
     catch (\Throwable $e) {
-      \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m', ['@m' => $e->getMessage()]);
-      return [];
+      \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m. Showing this site\'s own events instead.', ['@m' => $e->getMessage()]);
+      return $this->localPage($args, $max, FALSE, $images, $keys)['items'];
     }
     $out = [];
     foreach ($view->result as $row) {
@@ -188,6 +192,108 @@ class EventSource {
       }
     }
     return $out;
+  }
+
+  /**
+   * Throws when Search API aborted the query.
+   *
+   * Search API does not throw when the server fails: it aborts the query
+   * and returns no rows.
+   */
+  protected static function checkAborted($view): void {
+    if (isset($view->query) && method_exists($view->query, 'shouldAbort') && $view->query->shouldAbort()) {
+      throw new \RuntimeException('the search query was aborted (search server unavailable)');
+    }
+  }
+
+  /**
+   * This site's own upcoming events from the database (search is down).
+   *
+   * Meck Event (and Event) nodes, published, with an occurrence that ends
+   * now or later, in the current language when translated, soonest first,
+   * one card per event (its next occurrence). Event Category and facility
+   * filters apply; Calendar events from other sites and the department, age
+   * group and program type filters come only through search.
+   *
+   * @return array{items: array<int, array>, total: int, pager: bool}
+   */
+  public function localPage(array $args, int $items, bool $pager, bool $images = FALSE, string $keys = ''): array {
+    $empty = ['items' => [], 'total' => 0, 'pager' => FALSE];
+    try {
+      $etm = \Drupal::entityTypeManager();
+      $repository = \Drupal::service('entity.repository');
+      $storage = $etm->getStorage('node');
+      $bundles = array_intersect(['meck_event', 'event'], array_keys(\Drupal::service('entity_type.bundle.info')->getBundleInfo('node')));
+      $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
+      if (!$bundles || !isset($fields['field_event_datetime'])) {
+        return $empty;
+      }
+      $now = \Drupal::time()->getRequestTime();
+      $query = $storage->getQuery()
+        ->accessCheck(TRUE)
+        ->condition('type', $bundles, 'IN')
+        ->condition('status', 1)
+        ->condition('field_event_datetime.end_value', $now, '>=');
+      $args = array_values($args);
+      foreach ([0 => 'field_event_category', 1 => 'field_facility'] as $i => $field) {
+        $value = (string) ($args[$i] ?? 'all');
+        if ($value !== 'all' && $value !== '' && isset($fields[$field])) {
+          $target = $fields[$field]->getSetting('target_type') ?: 'taxonomy_term';
+          $ids = $etm->getStorage($target)->getQuery()->accessCheck(FALSE)
+            ->condition('uuid', explode('+', $value), 'IN')->execute();
+          if (!$ids) {
+            return $empty;
+          }
+          $query->condition($field, array_values($ids), 'IN');
+        }
+      }
+      if ($keys !== '') {
+        $query->condition('title', $keys, 'CONTAINS');
+      }
+      $cards = [];
+      foreach (array_chunk(array_values($query->execute()), 50) as $chunk) {
+        foreach ($storage->loadMultiple($chunk) as $node) {
+          $node = $repository->getTranslationFromContext($node);
+          $next = NULL;
+          foreach ($node->get('field_event_datetime') as $occurrence) {
+            $end = static::timestamp($occurrence->end_value ?? $occurrence->value);
+            $start = static::timestamp($occurrence->value);
+            if ($end !== NULL && $end >= $now && ($next === NULL || $start < $next[0])) {
+              $next = [$start, static::timestamp($occurrence->end_value)];
+            }
+          }
+          if ($next === NULL) {
+            continue;
+          }
+          $card = $this->card([
+            'id' => 'node-' . $node->id(),
+            'title' => $node->label(),
+            'url' => $node->toUrl()->toString(),
+            'start' => $next[0],
+            'end' => $next[1],
+          ] + $this->nodeValues($node, $images));
+          if ($card) {
+            $card['cache_tags'][] = 'node:' . $node->id();
+            $cards[] = [$next[0], $card];
+          }
+        }
+      }
+      usort($cards, static fn($a, $b) => $a[0] <=> $b[0]);
+      $total = count($cards);
+      $offset = $pager ? max(0, (int) \Drupal::service('pager.parameters')->findPage()) * max(1, $items) : 0;
+      if ($pager) {
+        \Drupal::service('pager.manager')->createPager($total, max(1, $items));
+      }
+      return [
+        'items' => array_column(array_slice($cards, $offset, max(1, $items)), 1),
+        'total' => $total,
+        'pager' => $pager,
+      ];
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_events_listing')->warning('Local events fallback failed: @m', ['@m' => $e->getMessage()]);
+      return $empty;
+    }
   }
 
   /**

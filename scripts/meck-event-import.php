@@ -12,6 +12,8 @@
  *   --dry-run   Read and report; save nothing (the default).
  *   --apply     Save.
  *   --all       Past events too (default: events that end today or later).
+ *   --limit=N   Only the N events that start soonest (Dec. 19, 2026: a few
+ *               sample events for a test site).
  *
  * Reads the live site's JSON:API (node--event, taxonomy_term--events_category,
  * media--acquia_dam_image). Installs the Events category vocabulary when it is
@@ -42,6 +44,7 @@ $opt = static function (string $name, $default = NULL) use ($args) {
 $source = rtrim((string) $opt('source', 'https://calendar.mecknc.gov'), '/');
 $apply = (bool) $opt('apply', FALSE);
 $all = (bool) $opt('all', FALSE);
+$limit = max(0, (int) $opt('limit', 0));
 $etm = \Drupal::entityTypeManager();
 $http = \Drupal::httpClient();
 $now = (new \DateTimeImmutable('today', new \DateTimeZone('America/New_York')))->getTimestamp();
@@ -143,6 +146,23 @@ $events = array_values(array_filter($events, static function (array $e) use ($al
   }
   return FALSE;
 }));
+if ($limit) {
+  $first = static function (array $e) use ($now): int {
+    $starts = [];
+    foreach ((array) ($e['attributes']['field_event_datetime'] ?? []) as $d) {
+      $v = $d['value'] ?? NULL;
+      $t = $v === NULL ? NULL : (is_numeric($v) ? (int) $v : strtotime((string) $v));
+      $end = $d['end_value'] ?? $v;
+      $te = $end === NULL ? NULL : (is_numeric($end) ? (int) $end : strtotime((string) $end));
+      if ($t !== NULL && ($te === NULL || $te >= $now)) {
+        $starts[] = $t;
+      }
+    }
+    return $starts ? min($starts) : PHP_INT_MAX;
+  };
+  usort($events, static fn($a, $b) => $first($a) <=> $first($b));
+  $events = array_slice($events, 0, $limit);
+}
 echo 'Events to import: ' . count($events) . "\n";
 
 // Local helpers.

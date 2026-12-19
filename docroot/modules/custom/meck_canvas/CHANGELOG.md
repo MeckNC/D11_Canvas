@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.6 – Dec. 19, 2026
+
+- New Canvas pattern "Upcoming events" (the Events listing block).
+- `drush meck-canvas:add-pattern <pattern> [nid] [--save]` adds a library
+  pattern to the end of a page (the front page when no ID is given) as a new
+  revision, without the Canvas editor.
+
 ## 0.15.5 – Dec. 19, 2026
 
 - `drush meck-canvas:translate-news --since=YYYY-MM-DD [--languages=es,vi] [--dry-run]`:
