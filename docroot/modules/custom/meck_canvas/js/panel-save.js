@@ -10,6 +10,7 @@
  */
 (() => {
   const top = () => document.querySelector('.meck-draft-btn:not(.meck-draft-btn--undo):not(.meck-draft-btn--close)');
+  const topUndo = () => document.querySelector('.meck-draft-btn--undo');
 
   function decorate(panel) {
     if (panel.querySelector(':scope > .meck-panel-save')) {
@@ -40,7 +41,23 @@
       delete button.dataset.waiting;
       main.click();
     });
-    bar.append(button, help);
+    // 0.23.1: Undo beside it, shown when the top bar's Undo would be.
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'meck-panel-save__undo';
+    undo.textContent = 'Undo changes';
+    undo.title = 'Undo the changes since the last saved draft';
+    undo.hidden = true;
+    undo.addEventListener('click', () => {
+      const main = topUndo();
+      if (main && !main.disabled) {
+        main.click();
+      }
+    });
+    const row = document.createElement('div');
+    row.className = 'meck-panel-save__row';
+    row.append(button, undo);
+    bar.append(row, help);
     panel.appendChild(bar);
   }
 
@@ -55,7 +72,15 @@
       if (!button) {
         return;
       }
-      button.parentElement.hidden = !main;
+      button.closest('.meck-panel-save').hidden = !main;
+      const undo = panel.querySelector(':scope > .meck-panel-save .meck-panel-save__undo');
+      const mainUndo = topUndo();
+      if (undo) {
+        const show = !!mainUndo && !mainUndo.hidden;
+        if (undo.hidden === show) {
+          undo.hidden = !show;
+        }
+      }
       if (!main || button.dataset.waiting) {
         return;
       }
