@@ -1,0 +1,43 @@
+diff --git a/src/Controller/ApiAutoSaveController.php b/src/Controller/ApiAutoSaveController.php
+index e5fefe154..9f7f08734 100644
+--- a/src/Controller/ApiAutoSaveController.php
++++ b/src/Controller/ApiAutoSaveController.php
+@@ -22,6 +22,7 @@
+ use Drupal\Component\Datetime\TimeInterface;
+ use Drupal\Component\Render\PlainTextOutput;
+ use Drupal\content_translation\FieldTranslationSynchronizerInterface;
++use Drupal\content_translation\Plugin\Validation\Constraint\ContentTranslationSynchronizedFieldsConstraint;
+ use Drupal\Core\Cache\CacheableJsonResponse;
+ use Drupal\Core\Cache\CacheableMetadata;
+ use Drupal\Core\Config\ConfigFactoryInterface;
+@@ -679,7 +680,29 @@ private function getConflictAwareContentEntityViolations(ContentEntityInterface
+     // up in the `meta` of each JSON:API-style error object.
+     // @see \Drupal\canvas\Controller\ApiControllerBase::createJsonResponseFromViolationSets()
+     // @see \Drupal\canvas\EventSubscriber\ApiExceptionSubscriber::violationToJsonApiStyleErrorObject()
+-    $violations = new EntityConstraintViolationList($entity, $validation_entity->validate());
++    $clone_violations = $validation_entity->validate();
++    if ($validation_entity !== $entity) {
++      // Meck patch: the clone's sibling translations were synchronized ahead
++      // of ::save(), so core's ContentTranslationSynchronizedFieldsConstraint
++      // sees them as changed. On moderated bundles (where content_moderation
++      // forces "default translation affected only") that rejected every
++      // publish of a layout edit with "Non-translatable field elements can
++      // only be changed when updating the original language." Take that
++      // constraint's verdict from the entity as it will be saved instead.
++      $kept = new ConstraintViolationList();
++      foreach ($clone_violations as $violation) {
++        if (!$violation->getConstraint() instanceof ContentTranslationSynchronizedFieldsConstraint) {
++          $kept->add($violation);
++        }
++      }
++      foreach ($entity->validate() as $violation) {
++        if ($violation->getConstraint() instanceof ContentTranslationSynchronizedFieldsConstraint) {
++          $kept->add($violation);
++        }
++      }
++      $clone_violations = $kept;
++    }
++    $violations = new EntityConstraintViolationList($entity, $clone_violations);
+     if (!$conflict_detection_dev_mode || !$entity instanceof Page) {
+       return $violations;
+     }

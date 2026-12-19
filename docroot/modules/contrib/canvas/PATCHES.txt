@@ -9,3 +9,7 @@ Show each item's own name in the Layers panel
 Source: patches/canvas-layer-names.patch
 
 
+
+Validate publish of a translated, moderated page against the entity as saved
+Source: patches/canvas-publish-translated-moderated.patch
+
