@@ -1,5 +1,5 @@
 admin:
-  version: 2.0.47
+  version: 2.0.48
   css:
     theme:
       css/meck-layouts-admin.css: { weight: 10 }

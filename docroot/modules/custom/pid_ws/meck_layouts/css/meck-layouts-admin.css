@@ -205,3 +205,21 @@ html.js :is(body, #extra-specificity-hack) .dropbutton-wrapper .dropbutton--mult
   inline-size: var(--meck-dropbutton-toggle);
   min-block-size: 24px;
 }
+
+/* Dec. 19, 2026: page and sidebar start below the top bar at its real
+   height (two rows when its tools wrap); meck-layouts-admin.js sets
+   --meck-top-bar-height. Phones use the static bar above. */
+@media (width >= 48rem) {
+  html.meck-top-bar-sized {
+    scroll-padding-block-start: calc(var(--meck-top-bar-height) + 1rem);
+  }
+
+  html.meck-top-bar-sized body:has(.gin--navigation-top-bar) .page-wrapper {
+    margin-block-start: var(--meck-top-bar-height) !important;
+  }
+
+  html.meck-top-bar-sized body:has(.gin--navigation-top-bar) :is(#gin_sidebar, .layout-region-node-secondary) {
+    inset-block-start: var(--meck-top-bar-height) !important;
+    block-size: calc(100dvh - var(--meck-top-bar-height)) !important;
+  }
+}

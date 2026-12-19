@@ -55,4 +55,43 @@
       }
     },
   };
+
+  /**
+   * The Gin top bar grows to two rows when its tools wrap (for example the
+   * moderation state on edit forms), but the page and sidebar are placed
+   * for one row (54px), so the title, first fields and sidebar sat under
+   * it (Dec. 19, 2026). Measure the bar, offset the page by its real height
+   * (CSS in meck-layouts-admin.css), and tell Drupal.displace, so
+   * CKEditor's sticky toolbar and scrolling to a field stop below it too.
+   */
+  Drupal.behaviors.meckTopBarHeight = {
+    attach(context) {
+      once('meck-top-bar-height', '.gin--navigation-top-bar', context).forEach((bar) => {
+        const root = document.documentElement;
+        let last = -1;
+        const update = () => {
+          const fixed = getComputedStyle(bar).position === 'fixed';
+          const height = fixed ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+          if (height === last) {
+            return;
+          }
+          last = height;
+          root.style.setProperty('--meck-top-bar-height', `${height}px`);
+          root.classList.toggle('meck-top-bar-sized', fixed && height > 0);
+          if (fixed) {
+            bar.setAttribute('data-offset-top', '');
+          }
+          else {
+            bar.removeAttribute('data-offset-top');
+          }
+          if (Drupal.displace) {
+            Drupal.displace(true);
+          }
+        };
+        new ResizeObserver(update).observe(bar);
+        window.addEventListener('resize', update, { passive: true });
+        update();
+      });
+    },
+  };
 })(Drupal, once);
