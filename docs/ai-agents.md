@@ -9,6 +9,13 @@ for the Public Information IDE. Nothing here publishes; people publish.
 | `meck_ai_quality` 0.1.0 | A10 link checks, evidence-backed fixes saved as draft revisions, Monday.com tickets; A05 deterministic accessibility checks |
 | `meck_ai_editor` 0.2.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; A01 "Draft the summary from the full text" in the Plain Language Summary component (plain_language 1.3.0); the County A06 alt-text prompt |
 
+## Writing style
+
+Every agent prompt starts from `meck_ai_core` `Style::AP`: AP style as County
+staff use it (dates, times, numbers, addresses, titles, "Mecklenburg County"
+on first use, no Oxford comma). The A06 alt-text prompt asks for AP style in
+English. Translations (A02) follow the target language's conventions.
+
 ## The gate
 
 Deny by default. An action is allowed only when the agent is built and
