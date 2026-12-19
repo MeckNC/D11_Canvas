@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.15.0 – Dec. 18, 2026
+
+- Site text translation (src/SiteTranslate.php): everything around the
+  page, with AI, into the languages pages are translated into.
+  - Fixed text of the theme and County components ('…'|t in Twig,
+    Drupal.t() in scripts): the official banner, "Was this page helpful?",
+    Yes/No and the like, as interface translations.
+  - Site text shown through t() with the context "meck site text" by
+    meck_uswds 1.0.175: menu link titles (also the menus inherited from the
+    County site) and the department name. Drupal lists it once a page shows
+    it in another language.
+  - Settings: blocks of the meck_uswds theme (footer contact, office
+    location), the site name and the County front-end settings, by their
+    settings schema (only text people read), as settings translations.
+  Interface translations are marked customized (an import never replaces
+  them); a translation is kept unless --refresh. Placeholders and HTML tags
+  must come back unchanged, or the text is left untranslated.
+- `drush meck-canvas:translate-site [--languages=es,vi] [--refresh]`.
+- Cron translates new site text into the languages pages are translated
+  into (once an AI provider is set).
+
 ## 0.14.4 – Dec. 18, 2026
 
 - Blocks placed in Canvas (such as the hero with search: heading, intro,

@@ -4,6 +4,13 @@
 
 
 
+## 1.0.175 – Dec. 18, 2026
+
+- Menu link titles (all menus, also those inherited from the County site)
+  and the department name are shown in the visitor's language: through
+  t() with the context "meck site text" in any language but the site's own
+  (_meck_uswds_site_text()). meck_canvas 0.15.0 translates them.
+
 ## 1.0.174 – Dec. 18, 2026
 
 - Fix (from 1.0.168): Employment and Accessibility Support are back at the
