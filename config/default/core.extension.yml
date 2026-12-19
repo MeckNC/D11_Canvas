@@ -15,7 +15,6 @@ module:
   address: 0
   addtocal_augment: 0
   admin_theme_fixes: 0
-  admin_toolbar: 0
   admin_toolbar_tools: 0
   ai: 0
   ai_ckeditor: 0
@@ -75,9 +74,7 @@ module:
   geocoder_field: 0
   geocoder_geofield: 0
   geofield: 0
-  gin_lb: 0
   gin_login: 0
-  gin_toolbar: 0
   google_tag: 0
   hal: 0
   holiday_schedule: 0
@@ -246,7 +243,6 @@ module:
   text: 0
   time_range: 0
   token: 0
-  toolbar: 0
   tournament_bracket: 0
   twig_events: 0
   twig_tweak: 0

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.54 – Dec. 19, 2026
+
+- Turns off the old toolbars that core Navigation replaced: Gin Layout
+  Builder, Gin Toolbar, Admin Toolbar and core Toolbar. Admin Toolbar Extra
+  Tools stays for Navigation's Tools menu. Editors see no change.
+
 ## 2.0.51 – Dec. 18, 2026
 
 - Plain-language section settings: "Space above and below", "Space inside",

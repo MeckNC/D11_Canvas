@@ -86,7 +86,6 @@ dependencies:
     - smart_date_recur
     - system
     - taxonomy
-    - toolbar
 id: content_admin
 label: 'Communication Specialist'
 weight: -7
@@ -102,7 +101,6 @@ permissions:
   - 'access navigation'
   - 'access responsive preview'
   - 'access taxonomy overview'
-  - 'access toolbar'
   - 'authorize with acquia dam'
   - 'bypass honeypot protection'
   - 'cancel smart date recur instances'
