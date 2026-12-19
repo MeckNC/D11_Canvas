@@ -170,6 +170,11 @@
             return;
           }
           store(remember.checked ? link.dataset.meckLangCode : null);
+          // 1.0.181: show that the page in that language is loading. A click
+          // that opens a new tab or window leaves this page as it is.
+          if (!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0)) {
+            loading(link);
+          }
           // Move the check to the chosen language right away (in every list
           // it is in), so the tap shows while the page in that language loads.
           const code = link.dataset.meckLangCode;
@@ -189,6 +194,35 @@
             }
           });
         });
+        // 1.0.181: a spinner on the chosen language and "Loading…" while
+        // its page loads. Back to normal if the browser shows this page again
+        // from its history (Back button).
+        const status = document.createElement('p');
+        status.className = 'meck-lang-panel__status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        panel.querySelector('.meck-lang-panel__remember, [data-meck-lang-remember]')?.before(status);
+        if (!status.isConnected) {
+          panel.appendChild(status);
+        }
+        const loading = (link) => {
+          panel.querySelectorAll('.is-loading').forEach((a) => a.classList.remove('is-loading'));
+          link.classList.add('is-loading');
+          panel.setAttribute('aria-busy', 'true');
+          const name = link.querySelector('.meck-lang-panel__name')?.textContent.trim() || link.textContent.trim();
+          const english = link.querySelector('.meck-lang-panel__english')?.textContent.trim();
+          status.textContent = Drupal.t('Loading @language…', { '@language': english && english !== name ? `${name} (${english})` : name });
+          status.hidden = false;
+        };
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) {
+            panel.querySelectorAll('.is-loading').forEach((a) => a.classList.remove('is-loading'));
+            panel.removeAttribute('aria-busy');
+            status.textContent = '';
+            status.hidden = true;
+          }
+        });
+        status.hidden = true;
         // Clearing the box forgets the choice right away.
         remember.addEventListener('change', () => {
           if (!remember.checked) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.181 – Dec. 19, 2026
+
+- Select a language: the chosen language shows a spinner and "Loading
+  Español (Spanish)…" while its page loads (a dotted ring, not spinning,
+  for people who prefer reduced motion).
+
 ## 1.0.180 – Dec. 19, 2026
 
 - Every H2 in the page content has the accent bar, wherever it lives
