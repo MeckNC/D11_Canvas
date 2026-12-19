@@ -19,6 +19,16 @@ $uid = $extra[1] ?? 6;
 
 $file = \Drupal::service('extension.list.module')->getPath('canvas') . '/src/Controller/ApiAutoSaveController.php';
 echo 'Meck publish patch present: ' . (str_contains(file_get_contents($file), 'Meck patch') ? 'yes' : 'NO') . "\n";
+$def = \Drupal::service('validation.constraint')->getDefinition('ContentTranslationSynchronizedFields', FALSE);
+echo 'Synchronized-fields rule class: ' . ($def['class'] ?? 'none') . "\n";
+$stored_check = \Drupal::entityTypeManager()->getStorage('node')->loadUnchanged($id);
+$tree_fields = [];
+foreach ($stored_check->getFieldDefinitions() as $fname => $fdef) {
+  if ($fdef->getType() === 'component_tree') {
+    $tree_fields[] = $fname;
+  }
+}
+echo 'Canvas layout fields on this node: ' . ($tree_fields ? implode(', ', $tree_fields) : 'NONE') . "\n";
 
 $stored = \Drupal::entityTypeManager()->getStorage('node')->loadUnchanged($id);
 $manager = \Drupal::service(AutoSaveManager::class);
