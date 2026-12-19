@@ -360,13 +360,14 @@ function _meck_uswds_site_full_name(CacheableMetadata $cache): string {
     $departments = \Drupal::service('meck_regions.site_department');
     $department = $departments->current($cache);
     if ($department && trim((string) $department['name']) !== '') {
-      return trim((string) $department['name']);
+      // 1.0.176: in the visitor's language, like the department tab.
+      return _meck_uswds_site_text(trim((string) $department['name']));
     }
     if ($departments->value() === 'county') {
       return '';
     }
   }
-  return trim((string) \Drupal::config('system.site')->get('name'));
+  return _meck_uswds_site_text(trim((string) \Drupal::config('system.site')->get('name')));
 }
 
 /**

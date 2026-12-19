@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.176 – Dec. 18, 2026
+
+- The site's own name (the department menu's first link, "Public Information
+  Department", and the first breadcrumb) is shown in the visitor's language
+  through _meck_uswds_site_text(), like the department tab above it.
+
 
 
 
