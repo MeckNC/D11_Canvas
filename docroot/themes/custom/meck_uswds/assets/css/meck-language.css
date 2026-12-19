@@ -134,7 +134,9 @@ html.meck-lang-open {
   font-weight: 700;
   line-height: 1.2;
 }
-.meck-lang-panel__title:focus {
+/* The title only takes focus when the window opens (for screen readers):
+   no focus ring there. IDs, to win over the site-wide focus ring. */
+#meck-language-panel #meck-language-title:focus {
   outline: none;
 }
 .meck-lang-panel__close {
