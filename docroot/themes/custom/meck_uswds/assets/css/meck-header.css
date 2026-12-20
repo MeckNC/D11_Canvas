@@ -1815,8 +1815,15 @@ div.reciteme-button:not([data-meck-recite]) {
    menu. 1.0.139: it is the site's name, larger, bolder and underlined, with
    no icon and no rule under it, and the links under it start at the same
    left edge (no inset). */
+/* 1.0.182 (Mike, Dec. 19, 2026): a house icon left of "PID Home". */
+.meck-dept-mega__home-icon {
+  flex: none;
+  margin-right: 0.5em;
+  font-size: 0.9em;
+}
 .meck-dept-mega__col a.meck-dept-mega__home {
   justify-content: flex-start;
+  align-items: center;
   font-weight: 800;
   line-height: 1.25;
   text-decoration: underline;

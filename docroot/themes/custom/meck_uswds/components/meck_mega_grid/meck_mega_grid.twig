@@ -13,11 +13,14 @@
       <ul class="meck-dept-mega__col">
         {# 1.0.111: the site's homepage, first (department menu). 1.0.139:
            the site's name as a larger underlined link, no icon; "home" is
-           added for screen readers. #}
+           added for screen readers. 1.0.182: "PID Home" (the breadcrumb's
+           short name plus Home) with a house icon on the left. #}
         {% if home and home.url %}
           <li class="meck-dept-mega__item meck-dept-mega__item--home">
             <a href="{{ home.url }}" class="meck-dept-mega__home{{ home.active ? ' is-active' }}"{{ home.active ? ' aria-current="page"' }}>
-              <span>{{ home.title }}<span class="visually-hidden"> {{ 'home'|t }}</span></span>
+              {{ attach_library('meck_uswds/icon-fa') }}
+              <i class="fa-solid fa-house meck-dept-mega__home-icon" aria-hidden="true"></i>
+              <span>{{ home.title }}</span>
             </a>
           </li>
         {% endif %}

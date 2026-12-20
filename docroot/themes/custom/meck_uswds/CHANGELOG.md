@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.182 – Dec. 19, 2026
+
+- Department menu: the first link is now the breadcrumb's short name plus "Home" ("PID Home"), with a Font Awesome house icon on its left, on every site (Mike, Dec. 19). A site whose home page has no Breadcrumb title uses the home page's title.
+
 ## 1.0.181 – Dec. 19, 2026
 
 - Select a language: the chosen language shows a spinner and "Loading
