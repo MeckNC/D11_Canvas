@@ -30,3 +30,8 @@ services:
     class: Drupal\meck_news_listing\EventSubscriber\InstanceIdSubscriber
     tags:
       - { name: event_subscriber }
+  # 1.7.0: a DAM sync with no alt text keeps the site's alt text.
+  meck_news_listing.mapped_alt_subscriber:
+    class: Drupal\meck_news_listing\EventSubscriber\MappedAltSubscriber
+    tags:
+      - { name: event_subscriber }

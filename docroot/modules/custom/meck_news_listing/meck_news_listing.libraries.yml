@@ -5,3 +5,13 @@ listing:
       css/meck-news-listing.css: {}
   dependencies:
     - meck_fontawesome/webfont
+missing_alt:
+  version: 1.7.0
+  css:
+    theme:
+      css/missing-alt.css: {}
+  js:
+    js/missing-alt.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

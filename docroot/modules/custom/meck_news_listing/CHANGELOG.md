@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 – Dec. 19, 2026
+
+- New page, News photos missing alt text (seal menu, /admin/content/news-alt-text): the photos in news stories that have no alt text, with their stories, a box for the alt text and "Suggest alt text (AI)" (Mike, Dec. 19). Saving puts the text on the photo, so every card, rollup and page gets it. No story needs editing.
+- A DAM sync with no alt text now keeps alt text saved on the site.
+
 ## 1.6.2 – Dec. 19, 2026
 
 - News Category names on the cards ("Top Stories") are shown in the page's

@@ -1,0 +1,35 @@
+/* News photos missing alt text (1.7.0). */
+.meck-missing-alt__row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: 1rem 0;
+  border-bottom: 1px solid #d9d8d6;
+}
+.meck-missing-alt__img {
+  width: 10rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #efeeed;
+}
+.meck-missing-alt__name {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.meck-missing-alt__stories {
+  margin: 0.25rem 0 0.5rem;
+}
+.meck-missing-alt__status {
+  margin-top: 0.25rem;
+}
+@media (max-width: 40em) {
+  .meck-missing-alt__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .meck-missing-alt__img {
+    width: 100%;
+  }
+}

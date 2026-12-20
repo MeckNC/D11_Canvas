@@ -1,0 +1,9 @@
+# 1.7.0: on the seal menu, after Media (meck_admin_nav puts Blocks, Files
+# and Media there).
+meck_news_listing.missing_alt:
+  title: 'News photos missing alt text'
+  description: 'Add alt text to news photos that have none.'
+  route_name: meck_news_listing.missing_alt
+  parent: admin_toolbar_tools.help
+  menu_name: admin
+  weight: 13
