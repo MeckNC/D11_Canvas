@@ -264,8 +264,7 @@ final class TranslationReviewForm extends FormBase {
     }
     /** @var \Drupal\meck_canvas\AutoTranslate $auto */
     $auto = \Drupal::service('meck_canvas.auto_translate');
-    $auto->queueNow($node);
-    $auto->runQueue(120);
+    $auto->translateOne($node);
     $status = AutoTranslate::status((int) $node->id());
     match ($status['state'] ?? '') {
       'done' => $this->messenger()->addStatus($this->t('Translated.')),

@@ -3,7 +3,7 @@ type: module
 description: "A01 plain-language review and A07 title, summary and description suggestions on the content form; A06 County alt-text prompt. Suggestions only: the editor accepts each one and saves the draft as usual."
 package: 'Mecklenburg AI'
 core_version_requirement: ^10.3 || ^11
-version: '0.6.2'
+version: '0.6.3'
 dependencies:
   - meck_ai_core:meck_ai_core
   - drupal:node

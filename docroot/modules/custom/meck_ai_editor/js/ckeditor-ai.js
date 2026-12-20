@@ -14,7 +14,11 @@
 
   const { Plugin } = CKEditor5.dll('./src/core.js');
   const { ButtonView } = CKEditor5.dll('./src/ui.js');
-  const { LiveRange } = CKEditor5.dll('./src/engine.js');
+  // 0.6.3: CKEditor 5 v45+ (Drupal 11.2+) names it ModelLiveRange; LiveRange
+  // was undefined here, so remembering a selection always threw and every
+  // AI action said "Select some text first".
+  const engine = CKEditor5.dll('./src/engine.js');
+  const LiveRange = engine.ModelLiveRange || engine.LiveRange;
 
   const ACTIONS = [
     ['simplify', 'Simplify'],

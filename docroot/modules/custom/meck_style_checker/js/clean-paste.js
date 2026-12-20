@@ -200,7 +200,10 @@
       if (!editor.plugins.has('ClipboardPipeline')) {
         return;
       }
-      // Low priority: after Paste from Office (high) has fixed Word's lists.
+      // Normal priority: after Paste from Office (high) has fixed Word's
+      // lists, and before CKEditor inserts the paste (its own low-priority
+      // listener). 1.2.1: this was "low", which ran after the insert, so
+      // nothing was ever cleaned (found by testing on the IDE, Dec. 20).
       editor.plugins.get('ClipboardPipeline').on('inputTransformation', (event, data) => {
         if (!data.content || !data.dataTransfer || !data.dataTransfer.getData('text/html')) {
           return;
@@ -215,7 +218,7 @@
           // Never block a paste: keep CKEditor's own result.
           window.console && console.warn('Clean paste skipped:', e);
         }
-      }, { priority: 'low' });
+      }, { priority: 'normal' });
     }
   }
 

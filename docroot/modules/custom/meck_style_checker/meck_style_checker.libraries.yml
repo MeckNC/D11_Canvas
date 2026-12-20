@@ -17,7 +17,7 @@ admin:
     theme:
       css/admin.css: {}
 clean_paste:
-  version: 1.2.0
+  version: 1.2.1
   js:
     js/clean-paste.js: {}
   dependencies:
