@@ -44,6 +44,15 @@ final class ReviewForm extends FormBase {
       '#default_value' => $owner,
       '#required' => TRUE,
     ];
+    $saved = (array) (\Drupal::keyValue(ContentHealth::REVIEW)->get((string) $node->id()) ?? []);
+    $form['emails'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Also email'),
+      '#description' => $this->t('A group or other addresses, separated by commas, such as a department mailbox. They get the same reminders and broken-link emails as the owner.')
+        . (($team = (string) \Drupal::state()->get(ContentHealth::TEAM, '')) !== '' ? ' ' . $this->t('The site team (@team) gets them for every page.', ['@team' => $team]) : ''),
+      '#default_value' => (string) ($saved['emails'] ?? ''),
+      '#maxlength' => 500,
+    ];
     $form['interval'] = [
       '#type' => 'select',
       '#title' => $this->t('Review every'),
@@ -74,6 +83,13 @@ final class ReviewForm extends FormBase {
     return $form;
   }
 
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    $list = trim((string) $form_state->getValue('emails'));
+    if ($list !== '' && count(ContentHealth::addresses($list)) !== count(preg_split('/[\s,;]+/', $list, -1, PREG_SPLIT_NO_EMPTY))) {
+      $form_state->setErrorByName('emails', $this->t('Check the email addresses: one of them is not valid.'));
+    }
+  }
+
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $node = \Drupal::entityTypeManager()->getStorage('node')->load($form_state->get('nid'));
     if (!$node instanceof NodeInterface) {
@@ -84,7 +100,7 @@ final class ReviewForm extends FormBase {
     $due = ($form_state->getTriggeringElement()['#name'] ?? '') === 'reviewed'
       ? $now + $interval * 2628000
       : (new DrupalDateTime((string) $form_state->getValue('due')))->getTimestamp();
-    ContentHealth::saveReview($node, ['owner' => (int) $form_state->getValue('owner'), 'interval' => $interval, 'due' => $due, 'reviewed' => $now]);
+    ContentHealth::saveReview($node, ['emails' => implode(', ', ContentHealth::addresses((string) $form_state->getValue('emails'))), 'owner' => (int) $form_state->getValue('owner'), 'interval' => $interval, 'due' => $due, 'reviewed' => $now]);
     $this->messenger()->addStatus($this->t('Next review by @date.', ['@date' => date('M j, Y', $due)]));
   }
 

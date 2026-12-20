@@ -209,15 +209,42 @@ final class ContentHealth {
   }
 
   /**
-   * Emails the page's owner.
+   * The site's team address for every page (0.31.0), or ''.
+   */
+  public const TEAM = 'meck_canvas.health_team_email';
+
+  /**
+   * Valid addresses from a comma- or line-separated list.
+   *
+   * @return string[]
+   */
+  public static function addresses(string $list): array {
+    $out = [];
+    foreach (preg_split('/[\s,;]+/', $list, -1, PREG_SPLIT_NO_EMPTY) as $address) {
+      if (\Drupal::service('email.validator')->isValid($address)) {
+        $out[strtolower($address)] = $address;
+      }
+    }
+    return array_values($out);
+  }
+
+  /**
+   * Emails the page's owner, its group addresses and the site's team
+   * address (0.31.0: groups, such as a shared department mailbox).
    */
   public static function mail(NodeInterface $node, string $key, array $params): bool {
+    $saved = (array) (\Drupal::keyValue(self::REVIEW)->get((string) $node->id()) ?? []);
+    $to = self::addresses((string) ($saved['emails'] ?? '') . ' ' . (string) \Drupal::state()->get(self::TEAM, ''));
     $owner = \Drupal::entityTypeManager()->getStorage('user')->load(self::review($node)['owner']);
-    $to = $owner ? (string) $owner->getEmail() : '';
-    if ($to === '') {
+    if ($owner && $owner->getEmail()) {
+      array_unshift($to, (string) $owner->getEmail());
+    }
+    $to = array_values(array_unique($to));
+    if (!$to) {
       return FALSE;
     }
-    $result = \Drupal::service('plugin.manager.mail')->mail('meck_canvas', $key, $to, $owner->getPreferredLangcode(), $params);
+    $langcode = $owner ? $owner->getPreferredLangcode() : \Drupal::languageManager()->getDefaultLanguage()->getId();
+    $result = \Drupal::service('plugin.manager.mail')->mail('meck_canvas', $key, implode(', ', $to), $langcode, $params);
     return !empty($result['result']);
   }
 

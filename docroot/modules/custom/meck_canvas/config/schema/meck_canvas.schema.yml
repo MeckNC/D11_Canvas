@@ -53,3 +53,21 @@ block.settings.meck_shared_block:
     item:
       type: string
       label: 'Shared item (block content UUID)'
+
+# 0.31.0: shared components.
+meck_canvas.shared_item.*:
+  type: config_entity
+  label: 'Shared component'
+  mapping:
+    id:
+      type: machine_name
+      label: 'ID'
+    label:
+      type: label
+      label: 'Name'
+    plugin:
+      type: string
+      label: 'Block plugin'
+    settings:
+      type: block.settings.[%parent.plugin]
+      label: 'Settings'

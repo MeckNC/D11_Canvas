@@ -8,3 +8,8 @@ lock page parts:
   title: 'Lock page parts'
   description: 'Lock a component on a page so editors cannot change, move or remove it.'
   restrict access: true
+
+# 0.31.0: shared components.
+manage shared content:
+  title: 'Manage shared content'
+  description: 'Add and edit shared components (office hours, contact info and other Meck components placed on many pages).'

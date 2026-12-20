@@ -21,3 +21,12 @@ meck_canvas.content_review:
   parent: admin_toolbar_tools.help
   menu_name: admin
   weight: 14
+
+# 0.31.0: on the seal menu, beside Blocks.
+meck_canvas.shared_content:
+  title: 'Shared content'
+  description: 'Office hours, contact info and other components set up once for many pages.'
+  route_name: entity.meck_shared_item.collection
+  parent: admin_toolbar_tools.help
+  menu_name: admin
+  weight: 11

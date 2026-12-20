@@ -17,8 +17,9 @@ use Drupal\Core\Url;
 /**
  * Shared content (meck_canvas 0.30.0, Mike, Dec. 20, 2026).
  *
- * Places a reusable custom block (Seal › Blocks), such as office hours, a
- * contact card or a holiday notice. Edit it once and every page that shows
+ * Places a shared component (Seal › Shared content, 0.31.0: office hours,
+ * contact info, office location and other Meck components set up once) or
+ * a reusable custom block (Seal › Blocks). Edit it once and every page that shows
  * it changes; Meck Global Content's shared blocks work the same way on
  * every site. Shown in the page's language when the block is translated.
  */
@@ -39,9 +40,14 @@ class SharedBlock extends BlockBase {
    * @return array<string, string>
    */
   private function options(): array {
+    $out = [];
+    // 0.31.0: shared components (Seal › Shared content) first.
+    foreach (\Drupal::entityTypeManager()->getStorage('meck_shared_item')->loadMultiple() as $item) {
+      $out['item:' . $item->id()] = (string) $item->label();
+    }
+    asort($out);
     $storage = \Drupal::entityTypeManager()->getStorage('block_content');
     $ids = $storage->getQuery()->accessCheck(TRUE)->condition('reusable', TRUE)->sort('info')->execute();
-    $out = [];
     foreach ($storage->loadMultiple($ids) as $block) {
       $out[$block->uuid()] = (string) $block->label() . ' (' . $block->bundle() . ')';
     }
@@ -50,7 +56,7 @@ class SharedBlock extends BlockBase {
 
   private function item(): ?BlockContentInterface {
     $uuid = (string) ($this->configuration['item'] ?? '');
-    if ($uuid === '') {
+    if ($uuid === '' || str_starts_with($uuid, 'item:')) {
       return NULL;
     }
     $found = \Drupal::entityTypeManager()->getStorage('block_content')->loadByProperties(['uuid' => $uuid]);
@@ -67,10 +73,10 @@ class SharedBlock extends BlockBase {
       '#empty_option' => $this->t('- Choose -'),
       '#default_value' => $this->configuration['item'],
       '#description' => $this->t('Changes to a shared item show on every page that uses it.') . ' '
-        . $this->t('<a href=":url" target="_blank">Manage shared items</a> (opens in a new tab).', [':url' => Url::fromRoute('entity.block_content.collection')->toString()]),
+        . $this->t('Manage <a href=":shared" target="_blank">shared components</a> or <a href=":url" target="_blank">reusable blocks</a> (each opens in a new tab).', [':shared' => Url::fromRoute('entity.meck_shared_item.collection')->toString(), ':url' => Url::fromRoute('entity.block_content.collection')->toString()]),
     ];
     if (!$options) {
-      $form['item']['#description'] = $this->t('No shared items yet. <a href=":url" target="_blank">Add one under Blocks</a> (opens in a new tab), then come back.', [':url' => Url::fromRoute('entity.block_content.collection')->toString()]);
+      $form['item']['#description'] = $this->t('No shared items yet. <a href=":shared" target="_blank">Add a shared component</a> (opens in a new tab), then come back.', [':shared' => Url::fromRoute('entity.meck_shared_item.add_form')->toString()]);
     }
     return $form;
   }
@@ -83,7 +89,31 @@ class SharedBlock extends BlockBase {
     return AccessResult::allowed();
   }
 
+  /**
+   * The shared component (0.31.0), or NULL.
+   */
+  private function shared(): ?\Drupal\meck_canvas\Entity\SharedItem {
+    $value = (string) ($this->configuration['item'] ?? '');
+    if (!str_starts_with($value, 'item:')) {
+      return NULL;
+    }
+    $item = \Drupal::entityTypeManager()->getStorage('meck_shared_item')->load(substr($value, 5));
+    return $item instanceof \Drupal\meck_canvas\Entity\SharedItem ? $item : NULL;
+  }
+
   public function build(): array {
+    if ($shared = $this->shared()) {
+      $plugin = $shared->block();
+      if (!$plugin || !$plugin->access(\Drupal::currentUser())) {
+        return [];
+      }
+      $build = $plugin->build();
+      \Drupal\Core\Cache\CacheableMetadata::createFromRenderArray($build)
+        ->addCacheableDependency($shared)
+        ->addCacheableDependency($plugin)
+        ->applyTo($build);
+      return $build;
+    }
     $block = $this->item();
     if (!$block) {
       return [];
@@ -96,6 +126,9 @@ class SharedBlock extends BlockBase {
   }
 
   public function getCacheTags(): array {
+    if ($shared = $this->shared()) {
+      return Cache::mergeTags(parent::getCacheTags(), $shared->getCacheTags());
+    }
     $block = $this->item();
     return Cache::mergeTags(parent::getCacheTags(), $block ? $block->getCacheTags() : ['block_content_list']);
   }

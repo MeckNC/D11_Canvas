@@ -1,0 +1,7 @@
+
+# 0.31.0.
+meck_canvas.shared_item_add:
+  route_name: entity.meck_shared_item.add_form
+  title: 'Add shared component'
+  appears_on:
+    - entity.meck_shared_item.collection
