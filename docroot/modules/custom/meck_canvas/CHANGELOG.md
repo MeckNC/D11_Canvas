@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.2 – Dec. 20, 2026
+
+- Where-am-I trail and other editor helpers: no more "Cannot read properties of undefined (reading 'length')" when Canvas has not loaded the page's layout yet or a column has no content list. Each helper now runs on its own, so one problem is logged once instead of every 200 ms (Mike, Dec. 20).
+
 ## 0.32.1 – Dec. 20, 2026
 
 - Page check: "Publish anyway" reopens Canvas's review and publishes, with no browser alert; if it cannot, the check shows a note and lets the next Publish through. The editor shows short messages at the bottom of the screen instead of alerts (Mike, Dec. 20).

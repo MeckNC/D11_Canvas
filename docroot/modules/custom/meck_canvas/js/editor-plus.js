@@ -32,13 +32,15 @@
   const canvas = () => (window.drupalSettings && drupalSettings.canvas) || {};
   const store = () => canvas().store;
   const state = () => (store() ? store().getState() : null);
-  const layout = () => (state() && state().layoutModel ? state().layoutModel.layout : []);
-  const model = () => (state() && state().layoutModel ? state().layoutModel.model : {});
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const layout = () => list(state() && state().layoutModel && state().layoutModel.layout);
+  const model = () => (state() && state().layoutModel && state().layoutModel.model) || {};
 
   // Layout helpers, as Canvas's layoutUtils.
-  const childrenOf = (node) => (node.nodeType === 'component' ? node.slots || [] : node.components || []);
-  const idOf = (node) => (node.nodeType === 'component' ? node.uuid : node.id);
+  const childrenOf = (node) => (!node ? [] : list(node.nodeType === 'component' ? node.slots : node.components));
+  const idOf = (node) => (!node ? null : node.nodeType === 'component' ? node.uuid : node.id);
   function findPath(nodes, id, path = []) {
+    nodes = list(nodes);
     for (let i = 0; i < nodes.length; i++) {
       if (idOf(nodes[i]) === id) {
         return path.concat(i);
@@ -64,7 +66,7 @@
   }
   const typeId = (node) => String(node.type || '').split('@')[0];
   const selected = () => {
-    const items = (state() && state().ui && state().ui.selection && state().ui.selection.items) || [];
+    const items = list(state() && state().ui && state().ui.selection && state().ui.selection.items);
     const id = items[items.length - 1];
     return id && !String(id).includes('/') ? id : null;
   };
@@ -460,7 +462,7 @@
       }
       else if (node.nodeType === 'slot') {
         const host = nodeAt(path.slice(0, i));
-        if (host && (host.slots || []).length > 1) {
+        if (host && list(host.slots).length > 1) {
           steps.push({ label: slotLabel(node) });
         }
       }
@@ -564,8 +566,8 @@
   async function changeLayout(uuid, toId) {
     const path = findPath(layout(), uuid);
     const old = path && nodeAt(path);
-    const list = await components();
-    const component = list[toId];
+    const defs = await components();
+    const component = defs[toId];
     if (!old || !component || typeId(old) === toId) {
       return;
     }
@@ -576,11 +578,14 @@
     const piece = { [newUuid]: data };
     const keep = (n) => {
       piece[n.uuid] = all[n.uuid];
-      (n.slots || []).forEach((s) => s.components.forEach(keep));
+      list(n.slots).forEach((s) => list(s.components).forEach(keep));
     };
-    (old.slots || []).forEach((slot, i) => {
+    list(old.slots).forEach((slot, i) => {
       const into = node.slots[Math.min(i, node.slots.length - 1)];
-      slot.components.forEach((child) => {
+      if (!into) {
+        return;
+      }
+      list(slot.components).forEach((child) => {
         into.components.push(JSON.parse(JSON.stringify(child)));
         keep(child);
       });
@@ -924,15 +929,26 @@
     if (!store()) {
       return;
     }
-    drawPlus();
-    drawEmpty();
-    drawTrail();
-    drawLocks();
-    const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
-    if (bar) {
-      layoutButton(bar, bar.parentElement);
-    }
+    // Each helper runs on its own, so one problem never repeats every
+    // 200 ms in the console or stops the others.
+    [drawPlus, drawEmpty, drawTrail, drawLocks, () => {
+      const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
+      if (bar) {
+        layoutButton(bar, bar.parentElement);
+      }
+    }].forEach((fn, i) => {
+      try {
+        fn();
+      }
+      catch (e) {
+        if (!failed[i]) {
+          failed[i] = true;
+          console.warn('Meck editor helper skipped:', e);
+        }
+      }
+    });
   }
+  const failed = [];
   const start = () => {
     document.body.appendChild(layer);
     setInterval(tick, 200);
