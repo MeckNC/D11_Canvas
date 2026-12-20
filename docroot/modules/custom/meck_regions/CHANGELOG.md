@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.28 – Dec. 20, 2026
+
+- A translated page whose own description override is still the English one (the home page on /es) uses its translated summary instead.
+
 ## 1.0.27 – Dec. 20, 2026
 
 - A translated page that still has the English summary gets the title-based description in its language, and the share descriptions follow.

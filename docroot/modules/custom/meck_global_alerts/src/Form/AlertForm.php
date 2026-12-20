@@ -202,13 +202,24 @@ class AlertForm extends ContentEntityForm {
         ]);
       }
     }
-    $id = (int) $alert->id();
-    drupal_register_shutdown_function(static function () use ($id): void {
-      $fresh = \Drupal::entityTypeManager()->getStorage('meck_global_alert')->load($id);
-      if ($fresh instanceof GlobalAlert && AlertTranslations::translate($fresh)) {
+    // 1.2.2 (tested on the IDE, Dec. 20, 2026): translate while saving, not
+    // after the response. The after-response run never happened on Acquia
+    // (no translation, no error), while the same call from "Translate now"
+    // takes a few seconds. The result, or the reason, shows at once.
+    $fresh = \Drupal::entityTypeManager()->getStorage('meck_global_alert')->loadUnchanged($alert->id());
+    if ($fresh instanceof GlobalAlert) {
+      @set_time_limit(120);
+      $translated = AlertTranslations::translate($fresh);
+      if ($translated) {
         \Drupal\Core\Cache\Cache::invalidateTags([AlertData::CACHE_TAG]);
+        $this->messenger()->addStatus($fresh->tone() === 'red'
+          ? $this->formatPlural($translated, 'Translated into 1 language. Red alerts stay in English until a person checks the translation, ticks "Approved" and saves.', 'Translated into @count languages. Red alerts stay in English until a person checks each translation, ticks "Approved" and saves.')
+          : $this->formatPlural($translated, 'Translated into 1 language.', 'Translated into @count languages.'));
       }
-    });
+      elseif ($problem = AlertTranslations::problem($fresh)) {
+        $this->messenger()->addWarning($this->t('Not translated: @message Use "Translate now" under Translations to try again.', ['@message' => $problem['message']]));
+      }
+    }
     $approved = array_keys(array_filter((array) $form_state->getValue('translations'), static fn($row) => is_array($row) && !empty($row['approved'])));
     if ($alert->tone() === 'red' && $approved) {
       $this->messenger()->addStatus($this->t('Approved translations (@codes) show on the translated pages within about a minute.', ['@codes' => implode(', ', $approved)]));

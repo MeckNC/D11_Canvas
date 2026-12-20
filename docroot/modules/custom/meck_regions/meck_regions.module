@@ -233,6 +233,24 @@ function meck_regions_metatags_alter(array &$metatags, array &$context): void {
   if (!$entity instanceof \Drupal\node\NodeInterface) {
     return;
   }
+  // 1.0.28 (QA, tested on the IDE): a page's own description override,
+  // still the English one on a translation (the home page on /es), gives
+  // way to the summary token, which is translated.
+  if (!$entity->isDefaultTranslation() && \Drupal::hasService('metatag.manager')) {
+    try {
+      $manager = \Drupal::service('metatag.manager');
+      $here = (array) $manager->tagsFromEntity($entity);
+      $english = (array) $manager->tagsFromEntity($entity->getUntranslated());
+      foreach (['description', 'og_description', 'twitter_cards_description'] as $tag) {
+        if (!empty($here[$tag]) && isset($english[$tag]) && trim((string) $here[$tag]) === trim((string) $english[$tag]) && $entity->hasField('field_summary')) {
+          $metatags[$tag] = '[node:field_summary]';
+        }
+      }
+    }
+    catch (\Throwable) {
+      // Keep the tags as they are.
+    }
+  }
   $description = \Drupal\meck_regions\MetaDescription::fallback($entity, (string) ($metatags['description'] ?? ''));
   if ($description !== NULL) {
     $metatags['description'] = $description;
