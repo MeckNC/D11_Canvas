@@ -3,7 +3,7 @@ type: module
 description: 'Adds a "Check style" button to CKEditor 5 that flags AP Style and Mecklenburg County style issues as editors type. All checks run in the browser.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.0.4'
+version: '1.1.0'
 configure: meck_style_checker.settings
 dependencies:
   - drupal:ckeditor5

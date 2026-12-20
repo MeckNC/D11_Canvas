@@ -11,3 +11,15 @@ meck_style_checker_checkStyle:
       checkStyle:
         label: 'Check style'
     elements: false
+
+# 1.1.0 (Mike, Dec. 19, 2026): cleans text pasted from Word, Outlook and
+# Google Docs, in every editor (no toolbar button, no settings).
+meck_style_checker_cleanPaste:
+  ckeditor5:
+    plugins:
+      - meckCleanPaste.MeckCleanPaste
+  drupal:
+    label: 'Clean paste from Word and Google Docs'
+    library: meck_style_checker/clean_paste
+    elements: false
+    conditions: []
