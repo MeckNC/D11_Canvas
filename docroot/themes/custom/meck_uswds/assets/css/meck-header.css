@@ -1818,7 +1818,7 @@ div.reciteme-button:not([data-meck-recite]) {
 /* 1.0.182 (Mike, Dec. 19, 2026): a house icon left of "PID Home". */
 .meck-dept-mega__home-icon {
   flex: none;
-  margin-right: 0.4em;
+  margin-right: 0.2em;
   font-size: 0.9em;
   text-decoration: none;
 }
@@ -1827,18 +1827,17 @@ div.reciteme-button:not([data-meck-recite]) {
   align-items: center;
   font-weight: 800;
   line-height: 1.25;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  /* 1.0.185 (Mike, Dec. 19, 2026): no underline, 10% smaller. */
+  text-decoration: none;
 }
 @media (min-width: 1024px) {
   .meck-dept-mega .meck-dept-mega__col a.meck-dept-mega__home {
-    font-size: 1.375rem;
+    font-size: 1.2375rem;
   }
 }
 @media (width < 1024px) {
   .meck-dept-mega__col > li > a.meck-dept-mega__home {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     border-bottom: 0;
   }
 }
@@ -1885,7 +1884,7 @@ div.reciteme-button:not([data-meck-recite]) {
     margin-left: calc(-1 * var(--meck-mm-pad));
   }
   .meck-dept-mega__col a.meck-dept-mega__home:is(:hover, :focus-visible) {
-    text-decoration: underline;
+    text-decoration: none;
   }
 }
 /* 1.0.115 (Mike, Dec. 8): links that wrap ("Business and Individual
@@ -2054,4 +2053,11 @@ div.reciteme-button:not([data-meck-recite]) {
   .meck-header:has(.meck-mobile-menu__tools) .meck-tool--a11y.meck-tool--a11y-native {
     display: none;
   }
+}
+
+/* 1.0.185: the home link stays without an underline when it is the current
+   page too. */
+.meck-dept-mega .meck-dept-mega__col a.meck-dept-mega__home.is-active,
+.meck-dept-mega .meck-dept-mega__col a.meck-dept-mega__home.is-active:is(:hover, :focus-visible) {
+  text-decoration: none;
 }
