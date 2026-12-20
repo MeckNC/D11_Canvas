@@ -660,7 +660,7 @@ final class CanvasCommands extends DrushCommands {
    * page has been shown in that language; cron translates new text later.
    */
   #[CLI\Command(name: 'meck-canvas:translate-site')]
-  #[CLI\Option(name: 'languages', description: 'Comma separated (for example es,vi). Default: the languages pages are translated into.')]
+  #[CLI\Option(name: 'languages', description: 'Comma separated (for example es,vi). Leave out for the languages pages are translated into.')]
   #[CLI\Option(name: 'refresh', description: 'Translate again text that already has a translation.')]
   public function translateSite(array $options = ['languages' => '', 'refresh' => FALSE]): int {
     /** @var \Drupal\meck_canvas\SiteTranslate $site */
