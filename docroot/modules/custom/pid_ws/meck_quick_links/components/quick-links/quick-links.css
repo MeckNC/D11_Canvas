@@ -350,3 +350,29 @@
 @media (max-width: 40em) {
   .meck-quick-links.meck-quick-links { --mql-per-row: 1; }
 }
+
+/* 1.4.0 (Mike, Dec. 19, 2026): with a set number of tiles per row (2, 3 or
+   4), the columns fill the region and are the same width in every Quick
+   links block, so blocks line up down the page, whatever their tile count
+   or text. A block with fewer tiles than columns leaves the rest of the row
+   empty. "Automatic" keeps the 1.3.0 text-width tiles. Narrow regions and
+   phones still get fewer columns. */
+.meck-quick-links--cols-2 .meck-quick-links__grid { --mql-cols: 2; }
+.meck-quick-links--cols-3 .meck-quick-links__grid { --mql-cols: 3; }
+.meck-quick-links--cols-4 .meck-quick-links__grid { --mql-cols: 4; }
+.meck-quick-links:is(.meck-quick-links--cols-2, .meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid.meck-quick-links__grid {
+  width: 100%;
+  grid-template-columns: repeat(var(--mql-cols), minmax(0, 1fr));
+}
+@container mql (max-width: 39.99rem) {
+  .meck-quick-links--cols-4 .meck-quick-links__grid.meck-quick-links__grid { --mql-cols: 3; }
+}
+@container mql (max-width: 29.99rem) {
+  .meck-quick-links:is(.meck-quick-links--cols-3, .meck-quick-links--cols-4) .meck-quick-links__grid.meck-quick-links__grid { --mql-cols: 2; }
+}
+@container mql (max-width: 23.99rem) {
+  .meck-quick-links .meck-quick-links__grid.meck-quick-links__grid { --mql-cols: 1; }
+}
+@media (max-width: 40em) {
+  .meck-quick-links .meck-quick-links__grid.meck-quick-links__grid { --mql-cols: 1; }
+}
