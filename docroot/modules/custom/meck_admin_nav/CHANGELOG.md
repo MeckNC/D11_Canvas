@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 – Dec. 19, 2026
+
+- Blocks, Files and Media move from CMS to the seal menu (Mike, Dec. 19).
+- The seal menu no longer shows Logout (it's still in the user menu) or the translation-job Cart, Providers, Manage tasks and Settings.
+
 ## 1.4.0 – Dec. 19, 2026
 
 - Create now has "Global alert," which opens the new global alert form (Mike, Dec. 19).
