@@ -85,9 +85,21 @@
     }
   }
   const overlayFor = (uuid) => document.querySelector(`.componentOverlay[data-canvas-drop-item="${CSS.escape(uuid)}"]`);
+  // 0.33.2: an item with no preview (an empty Shared content block) has no
+  // overlay label; use the component's library name, not its machine name.
+  const libraryName = (id) => {
+    const q = state() && state().componentAndLayoutApi && state().componentAndLayoutApi.queries;
+    const hit = q && Object.values(q).find((x) => x && x.endpointName === 'getComponents' && x.data);
+    const c = hit && hit.data && hit.data[String(id).split('@')[0]];
+    return c && (c.name || c.label) ? String(c.name || c.label) : '';
+  };
   const nameOf = (uuid, fallback = t('Item')) => {
     const o = overlayFor(uuid);
-    return ((o && o.getAttribute('aria-label')) || fallback).split(' · ')[0];
+    const label = o && o.getAttribute('aria-label');
+    if (label) {
+      return label.split(' · ')[0];
+    }
+    return libraryName(fallback) || String(fallback).split(' · ')[0];
   };
   const slotLabel = (slot) => {
     const n = { one: 1, two: 2, three: 3, four: 4 }[String(slot.name || '').replace(/^column_/, '')];
@@ -891,7 +903,9 @@
     items.forEach((li) => {
       li.setAttribute('data-meck-described', '');
       const line = byId[String(li.getAttribute('data-canvas-component-id')).split('@')[0]];
-      if (line) {
+      // 0.33.2: Canvas now prints the component's own description; add ours
+      // only when it says something else (it was shown twice).
+      if (line && !li.textContent.includes(line)) {
         const d = document.createElement('div');
         d.className = 'meck-library-desc';
         d.textContent = line;

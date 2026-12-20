@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.2 – Dec. 20, 2026
+
+- "Undo changes" confirms in the panel (click again within 8 seconds) instead of a browser dialog.
+- Library: a "use this when" line is added only when Canvas does not already show the same words (they showed twice).
+- Trail and messages name an item with no preview (an empty Shared content block) by its library name, not its machine name.
+- Compare versions: the previews also hide Drupal's top bar and "Expand sidebar" bar.
+
 ## 0.33.1 – Dec. 20, 2026
 
 - Review translation, "Translate now": translates this page right away instead of running the whole queue (which can hold every page after translate-site, so the page stayed "Queued").

@@ -4,7 +4,7 @@
  * it, without the admin toolbar and menus over it.
  */
 (() => {
-  const HIDE = '#toolbar-administration, #toolbar-bar, .toolbar-tray, .gin-secondary-toolbar, aside.admin-toolbar, nav.navigation, .admin-toolbar, [data-drupal-messages], .contextual, .meck-admin-nav { display: none !important; } html, body { margin: 0 !important; padding: 0 !important; } body { --drupal-displace-offset-top: 0px !important; --drupal-displace-offset-left: 0px !important; }';
+  const HIDE = '.admin-toolbar-control-bar, aside.top-bar, .top-bar, #toolbar-administration, #toolbar-bar, .toolbar-tray, .gin-secondary-toolbar, aside.admin-toolbar, nav.navigation, .admin-toolbar, [data-drupal-messages], .contextual, .meck-admin-nav { display: none !important; } html, body { margin: 0 !important; padding: 0 !important; } body { --drupal-displace-offset-top: 0px !important; --drupal-displace-offset-left: 0px !important; }';
   const clean = (frame) => {
     try {
       const doc = frame.contentDocument;

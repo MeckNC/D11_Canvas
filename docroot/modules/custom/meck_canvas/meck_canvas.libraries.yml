@@ -35,7 +35,7 @@ languages_admin:
 
 save_draft:
   # "Save draft" beside Canvas's Review button (0.17.0).
-  version: 0.19.1
+  version: 0.33.2
   js:
     js/save-draft.js: {}
 
@@ -95,7 +95,7 @@ translation_review:
 
 editor_plus:
   # Canvas, closer to Layout Builder Plus (0.29.0).
-  version: 0.33.1
+  version: 0.33.2
   css:
     theme:
       css/editor-plus.css: {}
@@ -106,7 +106,7 @@ editor_plus:
 
 content_tools:
   # Compare versions, quick edit, content review and readability (0.30.0).
-  version: 0.33.0
+  version: 0.33.2
   css:
     theme:
       css/content-tools.css: {}
