@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 – Dec. 19, 2026
+
+- No CMS group in the left menu (Mike, Dec. 19). Overview, the content list, is now the first item under Create, and Global alerts moved there too.
+- Manage tasks, which stayed on the seal menu after 1.5.0, is gone.
+
 ## 1.5.0 – Dec. 19, 2026
 
 - Blocks, Files and Media move from CMS to the seal menu (Mike, Dec. 19).
