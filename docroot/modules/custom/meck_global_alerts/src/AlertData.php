@@ -165,6 +165,42 @@ class AlertData {
   }
 
   /**
+   * Approved translations, cleaned like the alert itself (1.2.0).
+   */
+  public static function cleanTranslations(mixed $translations): array {
+    $out = [];
+    foreach (is_array($translations) ? $translations : [] as $code => $row) {
+      if (!is_string($code) || !preg_match('/^[a-z]{2,3}(-[a-z0-9]+)?$/i', $code) || !is_array($row)) {
+        continue;
+      }
+      $heading = mb_substr(trim(strip_tags((string) ($row['heading'] ?? ''))), 0, 120);
+      $text = Xss::filter((string) ($row['text'] ?? ''), ['a', 'strong', 'em', 'br', 'p']);
+      if ($heading === '' && trim(strip_tags($text)) === '') {
+        continue;
+      }
+      $out[$code] = ['heading' => $heading, 'text' => $text, 'button' => mb_substr(trim(strip_tags((string) ($row['button'] ?? ''))), 0, 60)];
+    }
+    return $out;
+  }
+
+  /**
+   * One alert in a language, when it has an approved translation (1.2.0).
+   */
+  public static function inLanguage(array $alert, string $langcode): array {
+    $row = $alert['translations'][$langcode] ?? NULL;
+    if (!$row) {
+      return $alert;
+    }
+    $alert['heading'] = $row['heading'] !== '' ? $row['heading'] : $alert['heading'];
+    $alert['text'] = trim(strip_tags($row['text'])) !== '' ? $row['text'] : $alert['text'];
+    if (!empty($alert['button']) && $row['button'] !== '') {
+      $alert['button']['title'] = $row['button'];
+    }
+    $alert['langcode'] = $langcode;
+    return $alert;
+  }
+
+  /**
    * One alert as plain data, with links that work on every site.
    */
   public function toArray(GlobalAlert $alert): array {
@@ -195,6 +231,8 @@ class AlertData {
       'text' => static::absoluteLinks($text, $base),
       'button' => $button,
       'version' => (int) $alert->get('changed')->value,
+      // 1.2.0: approved translations.
+      'translations' => AlertTranslations::shown($alert),
     ]);
   }
 
@@ -244,6 +282,7 @@ class AlertData {
       'dismissible' => $tone !== 'red',
       'version' => (int) ($alert['version'] ?? 0),
       'site' => !empty($alert['site']),
+      'translations' => static::cleanTranslations($alert['translations'] ?? []),
     ];
   }
 

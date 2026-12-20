@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_canvas\Form;
+
+use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\meck_canvas\ContentHealth;
+use Drupal\node\NodeInterface;
+
+/**
+ * A page's owner, review-by date and health (0.30.0).
+ */
+final class ReviewForm extends FormBase {
+
+  public function getFormId(): string {
+    return 'meck_canvas_review';
+  }
+
+  public function title(NodeInterface $node): string {
+    return (string) $this->t('Review: @title', ['@title' => $node->label()]);
+  }
+
+  public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $node = NULL): array {
+    $form_state->set('nid', (int) $node->id());
+    $review = ContentHealth::review($node);
+    $formatter = \Drupal::service('date.formatter');
+    $now = \Drupal::time()->getRequestTime();
+    $owner = \Drupal::entityTypeManager()->getStorage('user')->load($review['owner']);
+    $form['#attached']['library'][] = 'meck_canvas/content_tools';
+    $form['status'] = [
+      '#markup' => '<p class="' . ($review['due'] < $now ? 'meck-review-overdue' : '') . '">'
+        . ($review['due'] < $now ? $this->t('Review overdue since @date.', ['@date' => $formatter->format($review['due'], 'custom', 'M j, Y')]) : $this->t('Review by @date.', ['@date' => $formatter->format($review['due'], 'custom', 'M j, Y')]))
+        . '</p>',
+    ];
+    $form['owner'] = [
+      '#type' => 'entity_autocomplete',
+      '#target_type' => 'user',
+      '#title' => $this->t('Owner'),
+      '#description' => $this->t('Gets the review reminders and the broken-link emails for this page.'),
+      '#default_value' => $owner,
+      '#required' => TRUE,
+    ];
+    $form['interval'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Review every'),
+      '#options' => [3 => $this->t('3 months'), 6 => $this->t('6 months'), 12 => $this->t('12 months'), 24 => $this->t('24 months')],
+      '#default_value' => $review['interval'],
+    ];
+    $form['due'] = [
+      '#type' => 'date',
+      '#title' => $this->t('Review by'),
+      '#default_value' => date('Y-m-d', $review['due']),
+    ];
+    $form['actions'] = ['#type' => 'actions'];
+    $form['actions']['reviewed'] = ['#type' => 'submit', '#value' => $this->t('Mark reviewed'), '#name' => 'reviewed', '#button_type' => 'primary'];
+    $form['actions']['save'] = ['#type' => 'submit', '#value' => $this->t('Save'), '#name' => 'save'];
+
+    $grade = \Drupal::keyValue(ContentHealth::GRADE)->get((string) $node->id());
+    $check = (array) (\Drupal::keyValue(ContentHealth::CHECKS)->get((string) $node->id()) ?? []);
+    $links = ContentHealth::linksTo($node);
+    $lines = [
+      $grade === NULL ? $this->t('Reading grade: not enough text to measure.') : $this->t('Reading grade: @g (aim for 8 or lower).', ['@g' => $grade]),
+      isset($check['time']) ? $this->formatPlural(count($check['broken'] ?? []), 'Last check (@date): 1 broken link or photo.', 'Last check (@date): @count broken links or photos.', ['@date' => $formatter->format((int) $check['time'], 'custom', 'M j, Y g:i a')]) : $this->t('Links and photos are checked after each publish.'),
+      $this->formatPlural(count($links['pages']) + count($links['menus']), '1 page or menu link on this site points here.', '@count pages or menu links on this site point here.'),
+    ];
+    $form['health'] = ['#type' => 'details', '#title' => $this->t('Page health'), '#open' => TRUE, 'list' => ['#theme' => 'item_list', '#items' => $lines]];
+    if (!empty($check['broken'])) {
+      $form['health']['broken'] = ['#theme' => 'item_list', '#title' => $this->t('Broken'), '#items' => array_map(static fn($b) => ($b['kind'] === 'photo' ? 'Photo: ' : 'Link: ') . $b['url'], $check['broken'])];
+    }
+    return $form;
+  }
+
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $node = \Drupal::entityTypeManager()->getStorage('node')->load($form_state->get('nid'));
+    if (!$node instanceof NodeInterface) {
+      return;
+    }
+    $interval = (int) $form_state->getValue('interval');
+    $now = \Drupal::time()->getRequestTime();
+    $due = ($form_state->getTriggeringElement()['#name'] ?? '') === 'reviewed'
+      ? $now + $interval * 2628000
+      : (new DrupalDateTime((string) $form_state->getValue('due')))->getTimestamp();
+    ContentHealth::saveReview($node, ['owner' => (int) $form_state->getValue('owner'), 'interval' => $interval, 'due' => $due, 'reviewed' => $now]);
+    $this->messenger()->addStatus($this->t('Next review by @date.', ['@date' => date('M j, Y', $due)]));
+  }
+
+}

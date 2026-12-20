@@ -141,3 +141,24 @@ function meck_canvas_post_update_clear_translation_rule_errors(): string {
   }
   return $cleared ? "Cleared $cleared saved translation-rule errors." : 'No saved translation-rule errors.';
 }
+
+/**
+ * Content admins may save sections as patterns (0.30.0).
+ */
+function meck_canvas_post_update_patterns_for_content_admins(): string {
+  $report = \Drupal::service('meck_canvas.roles')->apply(TRUE);
+  return 'Roles updated: ' . implode(', ', array_keys(array_filter($report, static fn($r) => !empty($r[0]) || !empty($r[1])))) . '.';
+}
+
+/**
+ * Shared content in the library (0.30.0).
+ */
+function meck_canvas_post_update_shared_content_component(): string {
+  \Drupal::service('plugin.manager.block')->clearCachedDefinitions();
+  $manager = \Drupal::service(\Drupal\canvas\ComponentSource\ComponentSourceManager::class);
+  if (method_exists($manager, 'generateComponents')) {
+    $manager->generateComponents();
+  }
+  $report = \Drupal::service('meck_canvas.library')->sort(TRUE);
+  return 'Library sorted: ' . count($report['folders']) . ' folders.';
+}

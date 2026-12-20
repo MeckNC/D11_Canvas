@@ -17,6 +17,9 @@
     // can be pasted on another page in the same browser).
     { key: 'copy', label: 'Copy', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="2" width="9" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 5v8.5A1.5 1.5 0 0 0 4.5 15H11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>', path: ['Copy'] },
     { key: 'paste', label: 'Paste after', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 2.5h4v2H6zM8 7v5M5.5 9.5 8 12l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>', path: ['Paste'] },
+    // 0.30.0: Save as pattern (Canvas's "Create pattern"; needs "administer
+    // patterns": webmasters and content admins).
+    { key: 'pattern', label: 'Save as pattern', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 2.5v4h5v-4M5.5 13.5v-4h5v4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>', path: ['Create pattern'] },
     { key: 'delete', label: 'Delete', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', path: ['Delete'] },
   ];
 

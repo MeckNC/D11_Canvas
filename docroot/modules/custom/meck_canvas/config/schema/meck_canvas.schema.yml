@@ -41,3 +41,15 @@ meck_canvas.glossary:
             sequence:
               type: string
               label: 'Translation'
+
+# 0.30.0: Shared content.
+block.settings.meck_shared_block:
+  type: block_settings
+  label: 'Shared content block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
+  mapping:
+    item:
+      type: string
+      label: 'Shared item (block content UUID)'

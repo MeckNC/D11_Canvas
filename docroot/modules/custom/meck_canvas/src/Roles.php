@@ -43,7 +43,7 @@ final class Roles {
    */
   public const MAP = [
     'content_contributor' => [],
-    'content_admin' => ['publish auto-saves'],
+    'content_admin' => ['publish auto-saves', 'administer patterns'],
     'webmaster' => ['publish auto-saves', 'administer patterns'],
     'developer' => ['publish auto-saves', 'administer patterns', ...self::DEVELOPER],
   ];

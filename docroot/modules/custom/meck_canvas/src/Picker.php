@@ -68,6 +68,7 @@ final class Picker {
     'sdc.meck_canvas.hero' => 'The large photo and title at the top of a page.',
     'sdc.meck_canvas.gradient_hero' => 'A top-of-page title on a County color, without a photo.',
     'sdc.meck_canvas.county_form' => 'A County form, such as a request or sign-up.',
+    'block.meck_shared_block' => 'Office hours, a contact card or a notice you edit once for every page that shows it.',
     'block.meck_tabs' => 'Content split into tabs, such as for different audiences.',
     'block.faq_list' => 'Frequently asked questions.',
     'block.step_by_step_guide' => 'Numbered steps people follow in order, such as how to apply.',

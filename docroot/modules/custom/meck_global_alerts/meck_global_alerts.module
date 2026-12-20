@@ -26,7 +26,10 @@ function meck_global_alerts_page_top(array &$page_top): void {
   $data = \Drupal::service('meck_global_alerts.data');
   $now = \Drupal::time()->getCurrentTime();
   $alerts = [];
+  $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
   foreach ($data->current() as $alert) {
+    // 1.2.0: the page's language, when the alert has an approved translation.
+    $alert = AlertData::inLanguage($alert, $langcode);
     $alert['icon_markup'] = $alert['icon_html'] !== '' ? Markup::create($alert['icon_html']) : NULL;
     $alert['text_markup'] = Markup::create($alert['text']);
     $alerts[] = $alert;
@@ -43,6 +46,7 @@ function meck_global_alerts_page_top(array &$page_top): void {
     '#attached' => ['library' => ['meck_global_alerts/alerts']],
     '#cache' => [
       'tags' => [AlertData::CACHE_TAG, AlertData::COPY_TAG, 'config:meck_fontawesome.settings'],
+      'contexts' => ['languages:language_interface'],
       'max-age' => max(60, $max_age),
     ],
   ];

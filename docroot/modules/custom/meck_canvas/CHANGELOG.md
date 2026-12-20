@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.30.0 – Dec. 20, 2026
+
+Mike, Dec. 20:
+
+- Locked page parts: people with "Lock page parts" lock a component from the navy bar; editors see it outlined as locked, its settings read only, and publishing (or Quick edit) is refused if it changed (Locks, MeckCanvasLocked).
+- Shared content: a "Shared content" component places a reusable block (Seal › Blocks), so office hours or a contact card is edited once for every page.
+- Save as pattern in the navy bar (Canvas's "Create pattern"); content admins may now create patterns.
+- Compare versions tab: any two saved versions, the text that changed, and both side by side.
+- Quick edit tab, for phones: the page's title and text, with Save as draft and Publish; not offered while Canvas changes are unpublished.
+- Content review: each page has an owner and a review-by date (Review tab, "Mark reviewed"); overdue pages get one Monday ticket and one email; Seal › Content review lists pages by review date or reading grade.
+- After publishing, links and photos are checked in the background and the owner gets an email listing broken ones.
+- Who links here on the delete form, with "Send visitors to" to make redirects.
+- Reading grade kept on save for every page.
+- Page check: PDF links get a "web page version?" item; "No summary" has "Draft with AI" (A07), which can put the draft in the summary.
+
 ## 0.29.0 – Dec. 20, 2026
 
 Canvas, closer to Layout Builder Plus (Mike, Dec. 20):

@@ -4,3 +4,20 @@ meck_canvas.translation_review:
   route_name: meck_canvas.translation_review
   base_route: entity.node.canonical
   weight: 40
+
+# 0.30.0.
+meck_canvas.compare:
+  title: 'Compare versions'
+  route_name: meck_canvas.compare
+  base_route: entity.node.canonical
+  weight: 41
+meck_canvas.quick_edit:
+  title: 'Quick edit'
+  route_name: meck_canvas.quick_edit
+  base_route: entity.node.canonical
+  weight: 5
+meck_canvas.review:
+  title: 'Review'
+  route_name: meck_canvas.review
+  base_route: entity.node.canonical
+  weight: 42
