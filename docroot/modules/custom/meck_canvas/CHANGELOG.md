@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.29.0 – Dec. 20, 2026
+
+Canvas, closer to Layout Builder Plus (Mike, Dec. 20):
+
+- "+ Add" under the item you point at, and "+ Add content here" in empty columns, open a picker: Most used first, then the library's folders and section patterns, each with a "use this when" line, plus search. Sections come first between sections and are left out inside a column.
+- A "where am I" trail above the settings (Section › Column 2 › Card). Click a step to select it; Esc selects the item around the selection.
+- "Layout" in the navy bar of a selected section switches it between Full width and one to four columns, keeping its content (extra columns' content moves to the last column) and its background, spacing and gap.
+- Copy and Paste after in the navy bar (Canvas's own copy and paste, which also works across pages in the same browser).
+- Double-click text in the preview: its component is selected and the field holding that text gets the cursor.
+- "More settings (n)": spacing, colors, widths and similar settings fold away in the panel until asked for; the choice is remembered.
+- The library shows each component's "use this when" line (Picker::USE_WHEN).
+- New endpoint /meck-canvas/picker for the picker's list.
+
 ## 0.28.0 – Dec. 19, 2026
 
 - Page check in Canvas (Mike, Dec. 19): "Check page" in each panel's Save draft bar lists what to fix before publishing: photos with no alt text or a file name as alt text, link text that says nothing, empty or skipped headings, centered body text, no summary, a long meta description, dates and times not in AP style, dates that look out of date and a reading grade over 8. "Show me" scrolls the preview to the item and selects its component. Publish runs the check first and offers "Fix first" or "Publish anyway"; it never blocks publishing.

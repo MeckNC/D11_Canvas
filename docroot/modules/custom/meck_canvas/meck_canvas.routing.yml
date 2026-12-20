@@ -137,3 +137,13 @@ meck_canvas.translation_review:
     parameters:
       node:
         type: 'entity:node'
+
+# 0.29.0: the "+ Add" picker in Canvas.
+meck_canvas.picker:
+  path: '/meck-canvas/picker'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PickerController::data'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+    _user_is_logged_in: 'TRUE'
