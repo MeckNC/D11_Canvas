@@ -217,8 +217,23 @@ form:not(.meck-more-open) [data-meck-advanced] {
 }
 /* Locked page parts (0.30.0). */
 .componentOverlay.meck-locked {
-  outline: 2px dashed #936f38;
-  outline-offset: -2px;
+  outline: 2px dashed #936f38 !important;
+  outline-offset: -2px !important;
+}
+/* 0.33.0 (QA): a "Locked" tag too, as Canvas's own hover and selection
+   outlines can sit over the dashed line. */
+.componentOverlay.meck-locked::after {
+  content: attr(data-meck-locked-label);
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  background: #936f38;
+  color: #fff;
+  font: 600 0.6875rem/1.3 system-ui, sans-serif;
+  pointer-events: none;
 }
 .meck-inline-actions--locked .meck-inline-actions__button:not(.meck-inline-actions__button--copy) {
   display: none !important;

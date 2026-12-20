@@ -33,8 +33,16 @@
   const store = () => canvas().store;
   const state = () => (store() ? store().getState() : null);
   const list = (v) => (Array.isArray(v) ? v : []);
-  const layout = () => list(state() && state().layoutModel && state().layoutModel.layout);
-  const model = () => (state() && state().layoutModel && state().layoutModel.model) || {};
+  // Canvas keeps the layout in redux-undo history: state.layoutModel.present
+  // (its own selectLayout/selectModel). 0.33.0: earlier versions read
+  // layoutModel.layout, which is always missing, so "+ Add", the trail, Esc,
+  // the Layout switch and locks found nothing.
+  const lm = () => {
+    const s = state() && state().layoutModel;
+    return (s && (s.present || s)) || {};
+  };
+  const layout = () => list(lm().layout);
+  const model = () => lm().model || {};
 
   // Layout helpers, as Canvas's layoutUtils.
   const childrenOf = (node) => (!node ? [] : list(node.nodeType === 'component' ? node.slots : node.components));
@@ -534,7 +542,14 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || picker || document.querySelector('.meck-check, .meck-layout-menu, [role="menu"]')) {
+    if (e.key === 'Escape' && picker) {
+      // Esc closes the picker wherever the focus is.
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closePicker();
+      return;
+    }
+    if (e.key !== 'Escape' || document.querySelector('.meck-check, .meck-layout-menu, [role="menu"]')) {
       return;
     }
     const a = document.activeElement;
@@ -568,7 +583,11 @@
     const old = path && nodeAt(path);
     const defs = await components();
     const component = defs[toId];
-    if (!old || !component || typeId(old) === toId) {
+    if (!old || !component) {
+      toast(t('The layout could not be changed. Reload the editor and try again.'));
+      return;
+    }
+    if (typeId(old) === toId) {
       return;
     }
     const newUuid = uuid4();
@@ -604,6 +623,40 @@
     store().dispatch({ type: 'layoutModel/insertNodes', payload: { to: path, layoutModel: { layout: [node], model: piece }, useUUID: newUuid } });
     store().dispatch({ type: 'layoutModel/deleteNode', payload: uuid });
     setTimeout(() => select(newUuid), 50);
+    // Nothing is dropped: content from columns the new layout lacks moves to
+    // its last column. Say so, as the editor may want to rearrange it.
+    const moved = list(old.slots).slice(node.slots.length).reduce((n, slot) => n + list(slot.components).length, 0);
+    toast(moved
+      ? t('Layout changed. Content from the removed columns (@n items) is now at the end of the last column. Undo (Ctrl+Z) twice to go back.', { '@n': moved })
+      : t('Layout changed. Undo (Ctrl+Z) twice to go back.'));
+  }
+
+  // 0.33.0 (QA test 3): a section dropped into a column from Canvas's own
+  // library (its Insert or a drag) moves out, right after the section it was
+  // dropped in, with a message. Sections cannot sit inside columns.
+  const movedOut = new Set();
+  function keepSectionsOut() {
+    const found = [];
+    const walk = (nodes, path) => list(nodes).forEach((n, i) => {
+      const here = path.concat(i);
+      if (n && n.nodeType === 'component' && here.length > 2 && isSection(typeId(n))) {
+        found.push({ uuid: n.uuid, path: here });
+        return;
+      }
+      walk(childrenOf(n), here);
+    });
+    walk(layout(), []);
+    if (!found.length) {
+      return;
+    }
+    const { uuid, path } = found[0];
+    // Once per item, so a move Canvas refuses never repeats.
+    if (movedOut.has(uuid)) {
+      return;
+    }
+    movedOut.add(uuid);
+    store().dispatch({ type: 'layoutModel/moveNode', payload: { uuid, to: [path[0], path[1] + 1] } });
+    toast(t('Sections cannot go inside a column, so "@name" was placed after the section instead.', { '@name': nameOf(uuid) }));
   }
 
   function closeLayoutMenu() {
@@ -719,6 +772,18 @@
       if (field) {
         field.scrollIntoView({ block: 'center' });
         field.focus();
+        // 0.33.0: select the words, so typing replaces them (as in Layout
+        // Builder's inline editing).
+        if (typeof field.select === 'function') {
+          field.select();
+        }
+        else {
+          const sel = field.ownerDocument.getSelection();
+          const range = field.ownerDocument.createRange();
+          range.selectNodeContents(field);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
         field.classList.add('meck-field-flash');
         setTimeout(() => field.classList.remove('meck-field-flash'), 1800);
       }
@@ -732,7 +797,7 @@
   // ---------------------------------------------------------------------
   // "More settings": fold layout settings away in the panel.
   // ---------------------------------------------------------------------
-  const ADVANCED = /^(spacing|gap|padding|margin|anchor|css|classes|class|max_width|width|columns|bg_color|background|border|shadow|radius|ratio|height|offset|id|html_id|element_id|shades|overlay_opacity)(_[a-z0-9_]+)?$/;
+  const ADVANCED = /^(spacing|gap|padding|margin|anchor|css|classes|class|max_width|width|columns|bg_color|background|border|shadow|radius|ratio|height|offset|id|html_id|element_id|shades|overlay_opacity|heading_level|heading_display|heading_id|gradient|gradient_style|photo_layout|side)(_[a-z0-9_]+)?$/;
   let showMore = false;
   try {
     showMore = window.localStorage.getItem('meckMoreSettings') === '1';
@@ -740,8 +805,21 @@
   catch (err) {
     showMore = false;
   }
+  // Canvas names prop fields canvas_component_props[UUID][prop][0][value]
+  // (selector edit-canvas-component-props-UUID-prop-0-value). 0.33.0: earlier
+  // versions only read "props[prop]", so nothing ever folded.
+  const UUID_RE = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
   function propName(input) {
-    const name = String(input.getAttribute('name') || input.getAttribute('data-drupal-selector') || '');
+    const name = String(input.getAttribute('name') || '');
+    let m = new RegExp(`^canvas_component_props\\[${UUID_RE}\\]\\[([^\\]]+)\\]`, 'i').exec(name);
+    if (m) {
+      return m[1];
+    }
+    const sel = String(input.getAttribute('data-drupal-selector') || '');
+    m = new RegExp(`^edit-canvas-component-props-${UUID_RE}-(.+?)(-\\d+(-[a-z]+)*)?$`, 'i').exec(sel);
+    if (m) {
+      return m[1].replace(/-/g, '_');
+    }
     return name.replace(/^props\[/, '').replace(/^edit-/, '').split('[')[0].replace(/-/g, '_');
   }
   function foldSettings() {
@@ -808,15 +886,15 @@
     if (!data) {
       return;
     }
-    const byId = {};
-    data.folders.forEach((f) => f.items.forEach((i) => { byId[i.id] = i; }));
+    const byId = Object.assign({}, data.descriptions || {});
+    data.folders.forEach((f) => f.items.forEach((i) => { byId[i.id] = byId[i.id] || i.description; }));
     items.forEach((li) => {
       li.setAttribute('data-meck-described', '');
-      const item = byId[String(li.getAttribute('data-canvas-component-id')).split('@')[0]];
-      if (item && item.description) {
+      const line = byId[String(li.getAttribute('data-canvas-component-id')).split('@')[0]];
+      if (line) {
         const d = document.createElement('div');
         d.className = 'meck-library-desc';
-        d.textContent = item.description;
+        d.textContent = line;
         li.appendChild(d);
       }
     });
@@ -849,7 +927,16 @@
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrf },
       body: JSON.stringify({ uuid, label, locked: !locks.locked[uuid] }),
-    }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    }).then(async (r) => {
+      if (r.ok) {
+        return r.json();
+      }
+      toast(t('The lock could not be changed (@status). Reload the editor and try again.', { '@status': r.status }));
+      return null;
+    }).catch(() => {
+      toast(t('The lock could not be changed. Check your connection and try again.'));
+      return null;
+    });
     if (data) {
       locks.locked = Array.isArray(data.locked) ? {} : (data.locked || {});
       if (window.Drupal && Drupal.announce) {
@@ -861,7 +948,11 @@
   function drawLocks() {
     loadLocks(false);
     document.querySelectorAll('.componentOverlay[data-canvas-drop-item]').forEach((o) => {
-      o.classList.toggle('meck-locked', !!locks.locked[o.getAttribute('data-canvas-drop-item')]);
+      const on = !!locks.locked[o.getAttribute('data-canvas-drop-item')];
+      o.classList.toggle('meck-locked', on);
+      if (on && !o.hasAttribute('data-meck-locked-label')) {
+        o.setAttribute('data-meck-locked-label', t('Locked'));
+      }
     });
     const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
     const uuid = selected();
@@ -931,7 +1022,7 @@
     }
     // Each helper runs on its own, so one problem never repeats every
     // 200 ms in the console or stops the others.
-    [drawPlus, drawEmpty, drawTrail, drawLocks, () => {
+    [drawPlus, drawEmpty, drawTrail, drawLocks, keepSectionsOut, () => {
       const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
       if (bar) {
         layoutButton(bar, bar.parentElement);

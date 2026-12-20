@@ -1,0 +1,17 @@
+diff --git a/src/EmbedCodeFactory.php b/src/EmbedCodeFactory.php
+index 1ca8d0c..cfcd04a 100644
+--- a/src/EmbedCodeFactory.php
++++ b/src/EmbedCodeFactory.php
+@@ -162,6 +162,12 @@ final class EmbedCodeFactory implements TrustedCallbackInterface {
+       // parameter using & when ?v= is present, or ? when the URL has no query
+       // string (e.g. legacy assets with no version_id stored).
+       $remote_thumbnail_uri = $source->getMetadata($media, 'thumbnail_uri_remote');
++      // An asset removed from or unavailable in the DAM has no thumbnail
++      // address: render nothing rather than a broken image (and no PHP 8.1
++      // "Passing null to str_contains()" deprecation).
++      if (!is_string($remote_thumbnail_uri) || $remote_thumbnail_uri === '') {
++        return [];
++      }
+       $separator = str_contains($remote_thumbnail_uri, '?') ? '&' : '?';
+       $embed_code = [
+         '#theme' => 'image',

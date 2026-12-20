@@ -1,6 +1,7 @@
 /**
  * @file
- * Clean paste from Word, Outlook and Google Docs (meck_style_checker 1.1.0).
+ * Clean paste from Word, Outlook and Google Docs (meck_style_checker 1.1.0,
+ * 1.2.0: headings and tables kept readable in editors that cannot hold them).
  *
  * CKEditor 5 plugin, hand-written, no build step, on in every editor. It
  * runs after CKEditor's own Paste from Office, which has already turned
@@ -32,8 +33,85 @@
     return (element.getAttribute('style') || '').toLowerCase();
   }
 
-  function clean(writer, fragment) {
+  // 1.2.0: what the receiving editor can hold. Canvas's Text component, for
+  // example, takes paragraphs, lists, links, bold and italic only, and
+  // CKEditor would otherwise drop a heading's or table's structure and run
+  // its text into the paragraph before it.
+  function caps(editor) {
+    const schema = editor.model.schema;
+    return {
+      headings: !!editor.commands.get('heading'),
+      tables: schema.isRegistered('table'),
+      strong: schema.checkAttribute(['$root', 'paragraph', '$text'], 'bold'),
+    };
+  }
+
+  function clean(writer, fragment, can = { headings: true, tables: true, strong: true }) {
     let changes = 0;
+    // A heading the editor cannot hold: its own paragraph, in bold.
+    const flattenHeading = (node) => {
+      const p = writer.rename('p', node);
+      [...p.getAttributeKeys()].forEach((key) => writer.removeAttribute(key, p));
+      if (can.strong && p.childCount) {
+        const strong = writer.createElement('strong');
+        const children = [...p.getChildren()];
+        children.forEach((child) => writer.remove(child));
+        writer.appendChild(children, strong);
+        writer.appendChild(strong, p);
+      }
+    };
+    // A table the editor cannot hold: one paragraph per row, cells joined.
+    const flattenTable = (table) => {
+      const parent = table.parent;
+      let index = parent.getChildIndex(table);
+      const rows = [];
+      const findRows = (n) => [...n.getChildren()].forEach((c) => {
+        if (c.is('element')) {
+          c.name.toLowerCase() === 'tr' ? rows.push(c) : findRows(c);
+        }
+      });
+      findRows(table);
+      writer.remove(table);
+      rows.forEach((tr) => {
+        const p = writer.createElement('p');
+        let first = true;
+        [...tr.getChildren()].filter((c) => c.is('element')).forEach((cell) => {
+          // Paragraphs inside a cell give their contents (no paragraph in a
+          // paragraph); several are joined with a space.
+          const kids = [];
+          [...cell.getChildren()].forEach((k, i) => {
+            if (k.is('element') && ['p', 'div'].includes(k.name.toLowerCase())) {
+              if (i && kids.length) {
+                kids.push(writer.createText(' '));
+              }
+              [...k.getChildren()].forEach((g) => {
+                writer.remove(g);
+                kids.push(g);
+              });
+            }
+            else {
+              kids.push(k);
+            }
+          });
+          if (!kids.length) {
+            return;
+          }
+          if (!first) {
+            writer.appendChild(writer.createText(' – '), p);
+          }
+          first = false;
+          kids.forEach((k) => {
+            if (k.parent) {
+              writer.remove(k);
+            }
+          });
+          writer.appendChild(kids, p);
+        });
+        if (p.childCount) {
+          writer.insertChild(index++, p, parent);
+        }
+      });
+    };
     const walk = (parent) => {
       // Children change while we work: copy them first.
       [...parent.getChildren()].forEach((node) => {
@@ -57,6 +135,16 @@
           return;
         }
         walk(node);
+        if (/^h[1-6]$/.test(name) && !can.headings) {
+          flattenHeading(node);
+          changes++;
+          return;
+        }
+        if (name === 'table' && !can.tables) {
+          flattenTable(node);
+          changes++;
+          return;
+        }
         // Google Docs: bold and italic are spans with a style.
         if (name === 'span' || (name === 'b' && /^docs-internal-guid/.test(node.getAttribute('id') || ''))) {
           const style = styleOf(node);
@@ -118,7 +206,7 @@
           return;
         }
         try {
-          const changes = clean(new UpcastWriter(editor.editing.view.document), data.content);
+          const changes = clean(new UpcastWriter(editor.editing.view.document), data.content, caps(editor));
           if (changes && Drupal.announce) {
             Drupal.announce(Drupal.t('Pasted text cleaned: formatting from the other program was removed.'));
           }

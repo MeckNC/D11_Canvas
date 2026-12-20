@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 – Dec. 20, 2026
+
+- Start and End can stay blank (show from now, no end). Core's date widget saved the current time for a blank timestamp, so both became "now" and failed "End must be after Start".
+- Translations: the last problem shows on the alert form, with a "Translate now" button; red alerts get a message when approved translations are saved.
+- No request for www's feed while www has none (HTTP 404), so pages log no console error; cron checks again.
+
 ## 1.2.0 – Dec. 20, 2026
 
 - Alerts in Spanish and Vietnamese (Mike, Dec. 20): AI (A02) translates an alert right after it is saved. Blue and yellow alerts show the translation at once; red alerts show in English until a person ticks "Approved" in the alert's Translations section. A person's edits are kept until the English changes. Translations travel in www's feed.

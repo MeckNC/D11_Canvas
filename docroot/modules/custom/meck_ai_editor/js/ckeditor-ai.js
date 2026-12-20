@@ -1,6 +1,6 @@
 /**
  * @file
- * The AI menu in the editor toolbar (meck_ai_editor 0.6.0).
+ * The AI menu in the editor toolbar (meck_ai_editor 0.6.0, 0.6.2).
  *
  * CKEditor 5 plugin, hand-written, no build step, in every editor (content
  * forms and Drupal Canvas). For people who may use the AI editor, an "AI"
@@ -38,6 +38,86 @@
     return token;
   };
 
+  // 0.6.2: the last selection, kept outside the editor instance. Canvas can
+  // rebuild a field's editor (or reset its text) while the AI panel opens,
+  // which loses the editor's own selection; the remembered text is then
+  // found again in the current editor.
+  let memory = null;
+  const blockTexts = (editor, fragment) => {
+    const out = [];
+    const walk = (node) => {
+      for (const child of node.getChildren()) {
+        if (child.is('$text') || child.is('$textProxy')) {
+          continue;
+        }
+        if ([...child.getChildren()].some((c) => c.is('$text'))) {
+          out.push([...child.getChildren()].map((c) => (c.is('$text') ? c.data : '\uFFFC')).join(''));
+        }
+        else {
+          walk(child);
+        }
+      }
+    };
+    walk(fragment);
+    if (!out.length) {
+      const direct = [...fragment.getChildren()].map((c) => (c.is('$text') ? c.data : '\uFFFC')).join('');
+      if (direct.trim()) {
+        out.push(direct);
+      }
+    }
+    return out.filter((t) => t.trim());
+  };
+  // Text blocks of the editor with their model offsets (one character per
+  // offset, other inline items as one placeholder character).
+  const textBlocks = (editor) => {
+    const out = [];
+    const walk = (node) => {
+      for (const child of node.getChildren()) {
+        if (!child.is('element')) {
+          continue;
+        }
+        const kids = [...child.getChildren()];
+        if (kids.some((c) => c.is('$text'))) {
+          out.push({ el: child, text: kids.map((c) => (c.is('$text') ? c.data : '\uFFFC')).join('') });
+        }
+        else {
+          walk(child);
+        }
+      }
+    };
+    walk(editor.model.document.getRoot());
+    return out;
+  };
+  const findRange = (editor, pieces) => {
+    if (!pieces || !pieces.length) {
+      return null;
+    }
+    const blocks = textBlocks(editor);
+    const first = pieces[0];
+    const last = pieces[pieces.length - 1];
+    for (let i = 0; i < blocks.length; i++) {
+      const at = pieces.length === 1 ? blocks[i].text.indexOf(first) : blocks[i].text.lastIndexOf(first);
+      if (at < 0 || (pieces.length > 1 && at + first.length !== blocks[i].text.length)) {
+        continue;
+      }
+      const endBlock = blocks[i + pieces.length - 1];
+      if (!endBlock) {
+        return null;
+      }
+      const endAt = pieces.length === 1 ? at + first.length : (endBlock.text.startsWith(last) ? last.length : -1);
+      if (endAt < 0) {
+        continue;
+      }
+      return editor.model.createRange(
+        editor.model.createPositionAt(blocks[i].el, at),
+        editor.model.createPositionAt(endBlock.el, endAt),
+      );
+    }
+    return null;
+  };
+  const usable = (ranges) => Array.isArray(ranges) && ranges.length
+    && ranges.every((r) => r.root && r.root.rootName !== '$graveyard' && !r.isCollapsed);
+
   const plain = (html) => {
     const box = document.createElement('div');
     box.innerHTML = html;
@@ -67,8 +147,13 @@
             tooltip: Drupal.t('AI help: simplify, shorten, fix AP style or make a list'),
             class: 'meck-ai-text__button',
           });
-          button.on('execute', () => this.toggle());
-          toolbar.items.add(button);
+          button.on('execute', () => {
+            this.remember();
+            this.toggle();
+          });
+          // 0.6.2: first on the toolbar, so it never folds under "Show more
+          // items" when the field is narrow.
+          toolbar.items.add(button, 0);
           this.button = button;
         };
         if (editor.state === 'ready') {
@@ -81,14 +166,20 @@
       editor.on('destroy', () => this.release());
       // The last text selected in this editor, kept when focus moves to the
       // AI panel (clicking a button can collapse the editor's selection).
-      editor.model.document.selection.on('change:range', () => {
-        const selection = editor.model.document.selection;
-        if (!selection.isCollapsed) {
-          (this.lastRanges || []).forEach((r) => r.detach());
-          this.lastRanges = [...selection.getRanges()].map((r) => LiveRange.fromRange(r));
-          this.lastSource = editor.data.stringify(editor.model.getSelectedContent(selection));
-        }
-      });
+      editor.model.document.selection.on('change:range', () => this.remember());
+    }
+
+    remember() {
+      const editor = this.editor;
+      const selection = editor.model.document.selection;
+      if (selection.isCollapsed) {
+        return;
+      }
+      (this.lastRanges || []).forEach((r) => r.detach());
+      this.lastRanges = [...selection.getRanges()].map((r) => LiveRange.fromRange(r));
+      const fragment = editor.model.getSelectedContent(selection);
+      this.lastSource = editor.data.stringify(fragment);
+      memory = { pieces: blockTexts(editor, fragment), html: this.lastSource };
     }
 
     panel() {
@@ -168,13 +259,18 @@
           this.ranges = [...selection.getRanges()].map((r) => LiveRange.fromRange(r));
           this.source = editor.data.stringify(editor.model.getSelectedContent(selection));
         }
-        else if (this.lastRanges && this.lastSource) {
+        else if (usable(this.lastRanges) && this.lastSource) {
           this.ranges = this.lastRanges.map((r) => LiveRange.fromRange(r.toRange()));
           this.source = this.lastSource;
         }
         else {
-          this.msg.textContent = Drupal.t('Select some text in the editor first, then choose an action.');
-          return;
+          const range = memory && findRange(editor, memory.pieces);
+          if (!range) {
+            this.msg.textContent = Drupal.t('Select some text in this box first, then choose an action.');
+            return;
+          }
+          this.ranges = [LiveRange.fromRange(range)];
+          this.source = editor.data.stringify(editor.model.getSelectedContent(editor.model.createSelection(range)));
         }
         this.action = action;
       }

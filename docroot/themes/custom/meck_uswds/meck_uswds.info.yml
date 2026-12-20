@@ -3,7 +3,7 @@ type: theme
 description: 'A USWDS subtheme for Mecklenburg County. Ships core SDCs for the Group 3 cards (Card, Parks card, Service card), the Group 5 chrome (Official banner, Header brand, Search form), the Group 7 footer and map (Site footer, Footer secondary, Simple Google map), Group 4 Content (AP date and time) and Theme hero, and Group 6 Mega menu, Social links, and Icons.'
 core_version_requirement: ^11.3 || ^12
 base theme: uswds
-version: '1.0.185'
+version: '1.0.186'
 
 dependencies:
   - drupal:components

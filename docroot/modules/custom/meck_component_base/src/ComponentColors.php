@@ -321,6 +321,11 @@ final class ComponentColors {
    */
   public static function canonical(string $value): string {
     $value = trim($value);
+    // "No color" as Canvas saves it (meck_canvas ColorWidget::EMPTY), and the
+    // values a broken pick could leave.
+    if (in_array($value, ['meck/none', '0', 'undefined'], TRUE)) {
+      return '';
+    }
     $value = (string) preg_replace('/^bg-meckco-/', '', $value);
     if (array_key_exists($value, self::ALIASES)) {
       return self::ALIASES[$value];

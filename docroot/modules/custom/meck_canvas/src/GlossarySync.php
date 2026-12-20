@@ -113,16 +113,34 @@ final class GlossarySync {
       $state->set(self::STATE, $copy);
       return $copy['error'];
     }
+    // 0.33.0 (QA D11): say why, so an administrator can tell a parent site
+    // without the feed yet (HTTP 404: meck_canvas 0.27.0 or later is not
+    // deployed there) from a network block or a wrong address.
+    $reason = '';
+    $data = NULL;
     try {
-      $response = \Drupal::httpClient()->get($url . self::FEED_PATH, ['timeout' => 10, 'headers' => ['Accept' => 'application/json']]);
-      $data = json_decode((string) $response->getBody(), TRUE);
+      $response = \Drupal::httpClient()->get($url . self::FEED_PATH, ['timeout' => 10, 'http_errors' => FALSE, 'headers' => ['Accept' => 'application/json']]);
+      $code = $response->getStatusCode();
+      if ($code === 404) {
+        $reason = 'the parent site has no glossary feed yet (HTTP 404); it appears once meck_canvas 0.27.0 or later is deployed there';
+      }
+      elseif ($code !== 200) {
+        $reason = 'the parent site answered HTTP ' . $code;
+      }
+      else {
+        $data = json_decode((string) $response->getBody(), TRUE);
+        if (!is_array($data) || ($data['format'] ?? '') !== self::FORMAT || !is_array($data['keep'] ?? NULL) || !is_array($data['terms'] ?? NULL)) {
+          $reason = 'the answer was not a glossary';
+          $data = NULL;
+        }
+      }
     }
     catch (\Throwable $e) {
-      $data = NULL;
-      \Drupal::logger('meck_canvas')->warning('Glossary copy failed: @m', ['@m' => $e->getMessage()]);
+      $reason = 'the parent site could not be reached (' . $e->getMessage() . ')';
     }
-    if (!is_array($data) || ($data['format'] ?? '') !== self::FORMAT || !is_array($data['keep'] ?? NULL) || !is_array($data['terms'] ?? NULL)) {
-      $copy['error'] = 'The parent site’s glossary could not be read. The last copy stays in use.';
+    if ($data === NULL) {
+      \Drupal::logger('meck_canvas')->warning('Glossary copy failed from @url: @m', ['@url' => $url . self::FEED_PATH, '@m' => $reason]);
+      $copy['error'] = 'The parent site’s glossary could not be read from ' . $url . self::FEED_PATH . ': ' . $reason . '. The last copy stays in use.';
       $state->set(self::STATE, $copy);
       return $copy['error'];
     }

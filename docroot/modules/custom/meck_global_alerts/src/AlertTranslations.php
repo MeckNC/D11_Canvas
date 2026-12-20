@@ -74,10 +74,35 @@ final class AlertTranslations {
    * Translates an alert where the English changed and no person's edit
    * stands for it.
    */
+  /**
+   * The last translation problem of an alert (1.2.1), shown on its form.
+   */
+  public const PROBLEMS = 'meck_global_alerts.translation_problems';
+
+  public static function setProblem(GlobalAlert $alert, string $message): void {
+    $all = (array) \Drupal::state()->get(self::PROBLEMS, []);
+    if ($message === '') {
+      unset($all[$alert->id()]);
+    }
+    else {
+      $all[$alert->id()] = ['message' => mb_substr($message, 0, 300), 'time' => \Drupal::time()->getCurrentTime()];
+    }
+    \Drupal::state()->set(self::PROBLEMS, $all);
+  }
+
+  /**
+   * @return array{message: string, time: int}|null
+   */
+  public static function problem(GlobalAlert $alert): ?array {
+    return ((array) \Drupal::state()->get(self::PROBLEMS, []))[$alert->id()] ?? NULL;
+  }
+
   public static function translate(GlobalAlert $alert, bool $force = FALSE): int {
     if (!\Drupal::hasService('meck_ai_core.model')) {
+      self::setProblem($alert, 'The County AI service (meck_ai_core) is not installed on this site.');
       return 0;
     }
+    self::setProblem($alert, '');
     $hash = self::hash($alert);
     $stored = self::all($alert);
     $button = $alert->get('button')->isEmpty() ? '' : trim((string) $alert->get('button')->first()->title);
@@ -107,11 +132,13 @@ final class AlertTranslations {
       }
       catch (\Throwable $e) {
         \Drupal::logger('meck_global_alerts')->warning('Alert translation failed: @m', ['@m' => $e->getMessage()]);
+        self::setProblem($alert, $e->getMessage());
         continue;
       }
       $heading = mb_substr(trim(strip_tags((string) ($data['heading'] ?? ''))), 0, 120);
       $text = Xss::filter((string) ($data['text'] ?? ''), ['a', 'strong', 'em', 'br', 'p']);
       if ($heading === '' && trim(strip_tags($text)) === '') {
+        self::setProblem($alert, 'The AI service returned no translation into ' . $name . '.');
         continue;
       }
       self::save($alert, $code, [

@@ -3,7 +3,7 @@ type: module
 description: 'Custom controller and blocks that enable the County header and footer to be shared'
 core_version_requirement: ^10 || ^11
 package: 'Mecklenburg Components'
-version: '1.0.26'
+version: '1.0.27'
 dependencies:
   - drupal:block
   - meck_colors:meck_colors (>=1.1.3)

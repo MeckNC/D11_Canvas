@@ -40,10 +40,15 @@ final class ColorWidget extends WidgetBase {
   private const NONE = 'none';
 
   /**
-   * The "no color" choice of a palette-ref prop: empty, which its pattern
-   * allows (Canvas previews the radio's own value).
+   * The "no color" choice of a palette-ref prop.
+   *
+   * 0.33.0: was '', but Canvas's radios turn an empty value into "0" (see
+   * DrupalRadio.tsx), and an untouched choice could arrive as "undefined";
+   * both fail the prop's pattern, so publishing failed with HTTP 422. This
+   * value passes the pattern, and ComponentColors::canonical() reads it as
+   * no color, so it renders as no background.
    */
-  private const EMPTY = '';
+  public const EMPTY = 'meck/none';
 
   /**
    * {@inheritdoc}
@@ -52,6 +57,9 @@ final class ColorWidget extends WidgetBase {
     $allowed = $this->getFieldSetting('allowed_values');
     $list = is_array($allowed) && $allowed !== [];
     $value = (string) ($items[$delta]->value ?? '');
+    if (in_array($value, ['0', 'undefined', self::EMPTY], TRUE)) {
+      $value = '';
+    }
     $refs = $list ? array_values(array_diff(array_map('strval', array_keys($allowed)), [self::NONE])) : NULL;
     [$options, $hex, $groups] = static::colors($refs, $value);
     // 0.17.0 (Dec. 19, 2026): a section background (bg_color) needs white or
@@ -220,7 +228,7 @@ final class ColorWidget extends WidgetBase {
   public function massageFormValues(array $values, array $form, FormStateInterface $form_state): array {
     foreach ($values as &$value) {
       $picked = (string) ($value['value'] ?? '');
-      $value['value'] = $picked === '' || $picked === self::EMPTY ? NULL : $picked;
+      $value['value'] = in_array($picked, ['', '0', 'undefined', self::EMPTY], TRUE) ? NULL : $picked;
     }
     return $values;
   }

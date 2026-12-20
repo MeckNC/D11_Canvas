@@ -214,7 +214,14 @@ final class GlossaryForm extends FormBase {
    * Copies the parent site's glossary now (child sites).
    */
   public function checkNow(array &$form, FormStateInterface $form_state): void {
-    $this->messenger()->addStatus(GlossarySync::refresh());
+    $message = GlossarySync::refresh();
+    // 0.33.0: a failure is a warning, not a green "saved" message.
+    if (GlossarySync::status()['error'] !== '' && !GlossarySync::isParent()) {
+      $this->messenger()->addWarning($message);
+    }
+    else {
+      $this->messenger()->addStatus($message);
+    }
   }
 
   /**

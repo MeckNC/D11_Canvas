@@ -115,6 +115,53 @@ final class AutoTranslate implements DestructableInterface {
   ) {}
 
   /**
+   * Where each page's automatic translation stands (0.33.0): nid => [state,
+   * message, time]. States: queued, waiting (no AI answer yet; it stays
+   * queued), failed, done.
+   */
+  public const STATUS = 'meck_canvas.translate_status';
+
+  public static function setStatus(int $nid, string $state, string $message = ''): void {
+    $all = (array) \Drupal::state()->get(self::STATUS, []);
+    $all[$nid] = ['state' => $state, 'message' => mb_substr($message, 0, 500), 'time' => \Drupal::time()->getCurrentTime()];
+    // Keep the 500 most recent.
+    if (count($all) > 500) {
+      uasort($all, static fn($a, $b) => $b['time'] <=> $a['time']);
+      $all = array_slice($all, 0, 500, TRUE);
+    }
+    \Drupal::state()->set(self::STATUS, $all);
+  }
+
+  /**
+   * @return array{state: string, message: string, time: int}|null
+   */
+  public static function status(int $nid): ?array {
+    $all = (array) \Drupal::state()->get(self::STATUS, []);
+    return $all[$nid] ?? NULL;
+  }
+
+  /**
+   * Whether an AI provider is set for translating text.
+   */
+  public static function hasProvider(): bool {
+    try {
+      $provider = \Drupal::service('ai.provider')->getDefaultProviderForOperationType('translate_text');
+      return !empty($provider['provider_id']);
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
+  }
+
+  /**
+   * Queues one page now, for a person asking again (Review translation).
+   */
+  public function queueNow(NodeInterface $node): void {
+    $this->queueFactory->get(self::QUEUE)->createItem(['nid' => (int) $node->id()]);
+    self::setStatus((int) $node->id(), 'queued');
+  }
+
+  /**
    * Queues a page whose source language was just published.
    */
   public function queueIfPublished(NodeInterface $node): void {
@@ -129,6 +176,7 @@ final class AutoTranslate implements DestructableInterface {
     }
     $this->queueFactory->get(self::QUEUE)->createItem(['nid' => (int) $node->id()]);
     $this->pending[(int) $node->id()] = TRUE;
+    self::setStatus((int) $node->id(), 'queued');
   }
 
   /**
@@ -166,14 +214,17 @@ final class AutoTranslate implements DestructableInterface {
         // date, so the other items are spent.
         $done[$nid] = $done[$nid] ?? $this->translate($nid);
         $queue->deleteItem($item);
+        self::setStatus($nid, 'done');
       }
       catch (SuspendQueueException $e) {
         $queue->releaseItem($item);
+        self::setStatus($nid, 'waiting', $e->getMessage());
         \Drupal::logger('meck_canvas')->warning('Automatic translation is waiting: @message', ['@message' => $e->getMessage()]);
         break;
       }
       catch (\Throwable $e) {
         $queue->deleteItem($item);
+        self::setStatus($nid, 'failed', $e->getMessage());
         \Drupal::logger('meck_canvas')->error('Automatic translation of node @nid failed: @message', ['@nid' => $nid, '@message' => $e->getMessage()]);
       }
       finally {

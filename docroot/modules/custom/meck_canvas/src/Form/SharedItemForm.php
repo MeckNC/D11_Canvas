@@ -19,7 +19,7 @@ class SharedItemForm extends EntityForm {
     $out = [];
     foreach (SharedItem::PLUGINS as $id) {
       if ($manager->hasDefinition($id)) {
-        $out[$id] = (string) $manager->getDefinition($id)['admin_label'];
+        $out[$id] = SharedItem::pluginLabel($id);
       }
     }
     asort($out);

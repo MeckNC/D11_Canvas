@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.27 – Dec. 20, 2026
+
+- A translated page that still has the English summary gets the title-based description in its language, and the share descriptions follow.
+- No keywords tag when it would be empty (","); on the home page og:url and twitter:url match the canonical address.
+
 ## 1.0.21 – Dec. 18, 2026
 
 - County regions shown on a department site (footer menu, footer contact

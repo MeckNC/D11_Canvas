@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_canvas\Form;
 
+use Drupal\meck_canvas\AutoTranslate;
 use Drupal\Component\Utility\Xss;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -110,6 +111,42 @@ final class TranslationReviewForm extends FormBase {
 
     if (!$node->hasTranslation($langcode)) {
       $form['missing'] = ['#markup' => '<p>' . $this->t('This page is not translated into @language yet. It is translated after the English page is published.', ['@language' => $languages[$langcode]]) . '</p>'];
+      // 0.33.0 (QA D09, test 9): say where the translation stands and why,
+      // and let a reviewer ask again.
+      $status = AutoTranslate::status((int) $node->id());
+      $lines = [];
+      if (!$node->isPublished()) {
+        $lines[] = $this->t('The English page is not published yet.');
+      }
+      if (!AutoTranslate::hasProvider()) {
+        $lines[] = $this->t('No AI provider is set for translating text on this site (Configuration > AI > AI settings, "Translate text"), so pages wait in the queue.');
+      }
+      if ($status) {
+        $when = \Drupal\meck_component_base\ApDate::dateTime((int) $status['time']);
+        $lines[] = match ($status['state']) {
+          'queued' => $this->t('Queued for translation at @time.', ['@time' => $when]),
+          'waiting' => $this->t('Waiting since @time: @message', ['@time' => $when, '@message' => $status['message']]),
+          'failed' => $this->t('The last try failed at @time: @message', ['@time' => $when, '@message' => $status['message']]),
+          default => $this->t('Last translated at @time.', ['@time' => $when]),
+        };
+      }
+      elseif ($node->isPublished()) {
+        $lines[] = $this->t('This page has not been sent for translation since it was published.');
+      }
+      $form['status'] = [
+        '#theme' => 'item_list',
+        '#title' => $this->t('Translation status'),
+        '#items' => $lines,
+      ];
+      if ($node->isPublished()) {
+        $form['retry'] = [
+          '#type' => 'submit',
+          '#value' => $this->t('Translate now'),
+          '#submit' => ['::translateNow'],
+          '#limit_validation_errors' => [],
+          '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--primary']],
+        ];
+      }
       return $form;
     }
     $source = self::pieces($node->getUntranslated());
@@ -215,6 +252,27 @@ final class TranslationReviewForm extends FormBase {
         $form_state->setErrorByName("rows][$key][translation", $this->t('Keep the tags and links as they are in the English text.'));
       }
     }
+  }
+
+  /**
+   * Translates the page now (0.33.0), for a page that is not translated yet.
+   */
+  public function translateNow(array &$form, FormStateInterface $form_state): void {
+    $node = \Drupal::entityTypeManager()->getStorage('node')->load($form_state->get('nid'));
+    if (!$node instanceof NodeInterface || !$node->isPublished()) {
+      return;
+    }
+    /** @var \Drupal\meck_canvas\AutoTranslate $auto */
+    $auto = \Drupal::service('meck_canvas.auto_translate');
+    $auto->queueNow($node);
+    $auto->runQueue(120);
+    $status = AutoTranslate::status((int) $node->id());
+    match ($status['state'] ?? '') {
+      'done' => $this->messenger()->addStatus($this->t('Translated.')),
+      'waiting' => $this->messenger()->addWarning($this->t('Not translated yet: @message', ['@message' => $status['message']])),
+      'failed' => $this->messenger()->addError($this->t('Translation failed: @message', ['@message' => $status['message']])),
+      default => $this->messenger()->addStatus($this->t('Queued. The translation runs in the next few minutes.')),
+    };
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {

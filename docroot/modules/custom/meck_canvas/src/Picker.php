@@ -85,6 +85,14 @@ final class Picker {
     'block.responsive_youtube' => 'One YouTube video that fits any screen.',
     'block.responsive_photo_gallery' => 'Several photos people page through.',
     'block.responsive_google_map' => 'A Google map of one or more places.',
+    // 0.33.0 (QA test 6): the rest of the library.
+    'block.meck_accordion' => 'Questions or topics people open one at a time (the older accordion; prefer Accordion for new pages).',
+    'block.color_block' => 'A short message on a County color, to make one point stand out.',
+    'block.data_stat_cards' => 'A few key numbers, each with a short label, such as program results.',
+    'block.pdf_alternative' => 'An accessible web version of a PDF, with a link to the file.',
+    'block.meck_hero_search' => 'The large search box at the top of a home page.',
+    'block.project_status_tracker' => 'Where a County project stands, step by step.',
+    'block.meck_air_quality' => 'A map of air quality stations and their readings.',
   ];
 
   /**
@@ -127,7 +135,17 @@ final class Picker {
       usort($more, static fn($a, $b) => strcasecmp($a['name'], $b['name']));
       $folders[] = ['name' => Library::OTHER, 'items' => $more];
     }
+    // Every enabled component's line, for the "use this when" lines in
+    // Canvas's own library (also components the picker leaves out).
+    $descriptions = [];
+    foreach (array_keys($on) as $id) {
+      $line = self::USE_WHEN[$id] ?? self::description($id);
+      if ($line !== '') {
+        $descriptions[$id] = $line;
+      }
+    }
     return [
+      'descriptions' => $descriptions,
       'mostUsed' => array_values(array_filter(self::MOST_USED, static fn($id) => isset($on[$id]))),
       'sections' => self::SECTIONS,
       'folders' => $folders,

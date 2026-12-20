@@ -40,7 +40,7 @@ function meck_global_alerts_page_top(array &$page_top): void {
   $page_top['meck_global_alerts'] = [
     '#theme' => 'meck_global_alerts',
     '#alerts' => $alerts,
-    '#feed' => $data->feedUrl(),
+    '#feed' => $data->pageFeedUrl(),
     // This site's own alerts, for the browser to keep beside www's.
     '#site_alerts' => $data->isSource() ? '' : json_encode(array_map(static fn(array $a): array => array_diff_key($a, ['icon_markup' => 1, 'text_markup' => 1]), $data->siteAlerts()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
     '#attached' => ['library' => ['meck_global_alerts/alerts']],

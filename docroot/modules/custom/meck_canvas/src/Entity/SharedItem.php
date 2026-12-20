@@ -53,6 +53,19 @@ class SharedItem extends ConfigEntityBase {
   /**
    * Meck components that can be shared.
    */
+  /**
+   * The name editors know a block by (0.33.0): its Canvas library name when
+   * Canvas has one ("Office hours card"), else the block's admin label.
+   */
+  public static function pluginLabel(string $plugin): string {
+    $component = \Drupal::entityTypeManager()->getStorage('component')->load('block.' . $plugin);
+    if ($component) {
+      return (string) $component->label();
+    }
+    $manager = \Drupal::service('plugin.manager.block');
+    return $manager->hasDefinition($plugin) ? (string) $manager->getDefinition($plugin)['admin_label'] : $plugin;
+  }
+
   public const PLUGINS = [
     'office_hours_card',
     'meck_contact_info',

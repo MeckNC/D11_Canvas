@@ -62,7 +62,8 @@ final class QuickEditForm extends FormBase {
       $n++;
       $form['pieces'][$key] = [
         '#type' => 'textarea',
-        '#title' => $this->t('Text @n', ['@n' => $n]),
+        '#title' => $this->label($node, $piece['piece'], $n),
+        '#description' => $piece['html'] ? $this->t('This text has formatting: keep the tags in angle brackets (such as &lt;p&gt; and &lt;a href=…&gt;) as they are and change only the words between them.') : '',
         '#default_value' => $piece['text'],
         '#rows' => max(2, min(12, (int) ceil(mb_strlen($piece['text']) / 45))),
       ];
@@ -73,6 +74,41 @@ final class QuickEditForm extends FormBase {
       $form['actions']['publish'] = ['#type' => 'submit', '#value' => $this->t('Publish'), '#name' => 'publish', '#button_type' => 'primary'];
     }
     return $form;
+  }
+
+  /**
+   * A box's label (0.33.0): the part of the page and what the text is, such
+   * as "Hero: Alt text", instead of "Text 5".
+   */
+  private function label(NodeInterface $node, array $piece, int $n): string {
+    $parents = (array) ($piece['parents'] ?? []);
+    $field = (string) ($piece['field_name'] ?? '');
+    $names = [
+      'title' => $this->t('Title'), 'heading' => $this->t('Heading'), 'text' => $this->t('Text'),
+      'summary' => $this->t('Summary'), 'image_alt' => $this->t('Alt text'), 'label' => $this->t('Label'),
+      'button_label' => $this->t('Button label'), 'primary_text' => $this->t('Button label'),
+      'secondary_text' => $this->t('Second button label'), 'caption' => $this->t('Caption'),
+      'description' => $this->t('Description'), 'body' => $this->t('Text'),
+    ];
+    $what = static function (string $name) use ($names): string {
+      return (string) ($names[$name] ?? ucfirst(str_replace(['_', 'block:'], [' ', ''], $name)));
+    };
+    try {
+      if ($node->hasField($field) && $node->get($field)->getFieldDefinition()->getType() === 'component_tree' && isset($parents[1])) {
+        $item = $node->get($field)->get((int) $parents[1]);
+        $component = $item ? $item->getComponent() : NULL;
+        $part = $component ? (string) $component->label() : (string) $this->t('Part @n', ['@n' => $n]);
+        $name = (string) end($parents);
+        return $part . ': ' . $what(basename($name));
+      }
+      if ($node->hasField($field)) {
+        return (string) $node->get($field)->getFieldDefinition()->getLabel();
+      }
+    }
+    catch (\Throwable) {
+      // Fall back to a number.
+    }
+    return (string) $this->t('Text @n', ['@n' => $n]);
   }
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {

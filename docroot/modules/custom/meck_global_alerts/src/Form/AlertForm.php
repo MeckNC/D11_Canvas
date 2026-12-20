@@ -41,6 +41,7 @@ class AlertForm extends ContentEntityForm {
       ];
     }
     $form['#entity_builders'][] = [static::class, 'buildIcon'];
+    $form['#entity_builders'][] = [static::class, 'clearEmptyTimes'];
     // 1.2.0: Spanish and Vietnamese.
     $alert = $this->entity;
     $languages = AlertTranslations::languages();
@@ -54,6 +55,29 @@ class AlertForm extends ContentEntityForm {
         '#tree' => TRUE,
         '#weight' => 90,
         'help' => ['#markup' => '<p>' . $this->t('AI translates the alert right after each save. Blue and yellow alerts show the translation at once. Red alerts show in English until a person checks the translation and ticks "Approved". Your edits are kept until the English changes.') . '</p>'],
+      ];
+      // 1.2.1 (QA, Dec. 20, 2026): why a translation is missing, and a way
+      // to ask again without changing the alert.
+      $problem = AlertTranslations::problem($alert);
+      if ($problem) {
+        $form['translations']['problem'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'div',
+          '#attributes' => ['class' => ['messages', 'messages--warning'], 'role' => 'status'],
+          '#value' => $this->t('The last translation try (@time) did not work: @message', [
+            '@time' => class_exists('\\Drupal\\meck_component_base\\ApDate') ? \Drupal\meck_component_base\ApDate::dateTime((int) $problem['time']) : \Drupal::service('date.formatter')->format((int) $problem['time']),
+            '@message' => $problem['message'],
+          ]),
+          '#weight' => -10,
+        ];
+      }
+      $form['translations']['translate_now'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Translate now'),
+        '#submit' => ['::translateNow'],
+        '#limit_validation_errors' => [],
+        '#weight' => 100,
+        '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--primary']],
       ];
       foreach ($languages as $code) {
         $row = $stored[$code] ?? [];
@@ -80,6 +104,58 @@ class AlertForm extends ContentEntityForm {
     if (is_array($picked) && ($picked['icon'] ?? '') !== '') {
       $alert->set('icon', AlertData::joinIcon((string) $picked['icon'], (string) ($picked['style'] ?? 'solid')));
     }
+  }
+
+  /**
+   * Entity builder: a blank Start or End stays blank (1.2.1).
+   *
+   * Core's date and time widget for timestamps saves the current time when
+   * left blank (it is made for "Authored on"), so a blank Start and End
+   * both became "now" and failed "End must be after Start", and a blank End
+   * ended the alert at once. Blank means: show from now, with no end.
+   */
+  public static function clearEmptyTimes(string $entity_type, EntityInterface $alert, array &$form, FormStateInterface $form_state): void {
+    $input = $form_state->getUserInput();
+    foreach (['start', 'end'] as $name) {
+      if (!isset($input[$name][0]['value'])) {
+        continue;
+      }
+      $raw = $input[$name][0]['value'];
+      $date = is_array($raw) ? trim((string) ($raw['date'] ?? '')) : trim((string) $raw);
+      $time = is_array($raw) ? trim((string) ($raw['time'] ?? '')) : '';
+      if ($date === '' && $time === '') {
+        $alert->set($name, NULL);
+      }
+    }
+  }
+
+  /**
+   * Translates the alert now (1.2.1), without saving the form.
+   */
+  public function translateNow(array &$form, FormStateInterface $form_state): void {
+    $alert = $this->entity;
+    if (!$alert instanceof GlobalAlert || $alert->isNew()) {
+      return;
+    }
+    $fresh = \Drupal::entityTypeManager()->getStorage('meck_global_alert')->load($alert->id());
+    if (!$fresh instanceof GlobalAlert) {
+      return;
+    }
+    $done = AlertTranslations::translate($fresh, TRUE);
+    if ($done) {
+      \Drupal\Core\Cache\Cache::invalidateTags([AlertData::CACHE_TAG]);
+      $this->messenger()->addStatus($fresh->tone() === 'red'
+        ? $this->formatPlural($done, 'Translated into 1 language. Red alerts stay in English until you check the translation, tick "Approved" and save.', 'Translated into @count languages. Red alerts stay in English until you check each translation, tick "Approved" and save.')
+        : $this->formatPlural($done, 'Translated into 1 language. It shows on the translated pages now.', 'Translated into @count languages. They show on the translated pages now.'));
+    }
+    else {
+      $problem = AlertTranslations::problem($fresh);
+      $this->messenger()->addError($problem
+        ? $this->t('Not translated: @message', ['@message' => $problem['message']])
+        : $this->t('Not translated: the alert has no heading or text to translate.'));
+    }
+    $form_state->setRebuild(FALSE);
+    $form_state->setRedirectUrl($fresh->toUrl('edit-form'));
   }
 
   /**
@@ -133,6 +209,10 @@ class AlertForm extends ContentEntityForm {
         \Drupal\Core\Cache\Cache::invalidateTags([AlertData::CACHE_TAG]);
       }
     });
+    $approved = array_keys(array_filter((array) $form_state->getValue('translations'), static fn($row) => is_array($row) && !empty($row['approved'])));
+    if ($alert->tone() === 'red' && $approved) {
+      $this->messenger()->addStatus($this->t('Approved translations (@codes) show on the translated pages within about a minute.', ['@codes' => implode(', ', $approved)]));
+    }
     $showing = $alert->isShowing(\Drupal::time()->getCurrentTime());
     $this->messenger()->addStatus($showing
       ? (\Drupal::service('meck_global_alerts.data')->isSource()

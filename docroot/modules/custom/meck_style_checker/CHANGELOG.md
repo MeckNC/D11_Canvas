@@ -1,5 +1,9 @@
 # County Style Checker changelog
 
+## 1.2.0 – Dec. 20, 2026
+
+- Clean paste: in an editor that cannot hold headings (such as Canvas's Text), a pasted heading becomes its own bold paragraph instead of running into the paragraph before it; a table becomes one paragraph per row.
+
 ## 1.1.1 – Dec. 19, 2026
 
 - New library ap_rules (the AP date and time rules alone), for the Canvas page check.

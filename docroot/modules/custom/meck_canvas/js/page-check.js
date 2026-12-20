@@ -327,6 +327,15 @@
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'false');
     dialog.setAttribute('aria-labelledby', 'meck-check-title');
+    // 0.33.0: Canvas's review popover closes when you click or focus outside
+    // it, which removed its Publish button before "Publish anyway" could use
+    // it. The check keeps its own clicks and focus to itself, so the popover
+    // (and the Publish button) stay open behind it.
+    if (onPublish) {
+      ['pointerdown', 'mousedown', 'focusin', 'focusout', 'touchstart'].forEach((type) => {
+        dialog.addEventListener(type, (e) => e.stopPropagation());
+      });
+    }
     const head = document.createElement('div');
     head.className = 'meck-check__head';
     const title = document.createElement('h2');

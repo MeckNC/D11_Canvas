@@ -34,6 +34,11 @@ class AlertData {
 
   public const FORMAT = 'meck_global_alerts/1';
   public const FEED_PATH = '/meck-global-alerts.json';
+
+  /**
+   * When cron last found no feed on www (HTTP 404), or 0 (1.2.1).
+   */
+  public const STATE_FEED_MISSING = 'meck_global_alerts.feed_missing';
   public const STATE_COPY = 'meck_global_alerts.copy';
   public const CACHE_TAG = 'meck_global_alert_list';
   public const COPY_TAG = 'meck_global_alerts:copy';
@@ -62,6 +67,16 @@ class AlertData {
   /**
    * The feed address on www.
    */
+  /**
+   * The feed address for pages to read, or '' while www has no feed.
+   */
+  public function pageFeedUrl(): string {
+    if (!$this->isSource() && (int) $this->state->get(self::STATE_FEED_MISSING, 0) > $this->time->getCurrentTime() - 21600) {
+      return '';
+    }
+    return $this->feedUrl();
+  }
+
   public function feedUrl(): string {
     return $this->isSource() ? self::FEED_PATH : $this->fontawesome->sourceUrl() . self::FEED_PATH;
   }
@@ -320,7 +335,18 @@ class AlertData {
         'headers' => ['Accept' => 'application/json'],
       ]);
       if ($response->getStatusCode() !== 200) {
+        // 1.2.1: no feed on www yet (404): pages stop asking for it, so
+        // browsers log no error on every page. Cron checks again.
+        $missing = $response->getStatusCode() === 404;
+        if ($missing !== (bool) $this->state->get(self::STATE_FEED_MISSING, 0)) {
+          $this->invalidator->invalidateTags([self::COPY_TAG]);
+        }
+        $this->state->set(self::STATE_FEED_MISSING, $missing ? $this->time->getCurrentTime() : 0);
         throw new \RuntimeException('www answered HTTP ' . $response->getStatusCode());
+      }
+      if ($this->state->get(self::STATE_FEED_MISSING, 0)) {
+        $this->state->set(self::STATE_FEED_MISSING, 0);
+        $this->invalidator->invalidateTags([self::COPY_TAG]);
       }
       $data = json_decode((string) $response->getBody()->read(262145), TRUE, 8);
       if (!is_array($data) || ($data['format'] ?? NULL) !== self::FORMAT || !is_array($data['alerts'] ?? NULL)) {
