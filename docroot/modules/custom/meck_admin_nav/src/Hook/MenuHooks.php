@@ -23,7 +23,7 @@ final class MenuHooks {
    * and Media, which were separate items. Runs after Navigation, which adds
    * those items in its own alter hook.
    */
-  #[Hook('menu_links_discovered_alter', order: new OrderAfter(['navigation']))]
+  #[Hook('menu_links_discovered_alter', order: new OrderAfter(['navigation', 'canvas', 'tmgmt_local']))]
   public function menuLinksDiscoveredAlter(array &$links): void {
     if (!isset($links['navigation.content'])) {
       return;
@@ -101,6 +101,24 @@ final class MenuHooks {
         || ($route === 'user.logout' && $parent === 'admin_toolbar_tools.help')) {
         $links[$id]['enabled'] = 0;
       }
+    }
+    // 1.6.0: no CMS group (Mike, Dec. 19, 2026). Overview (the content list)
+    // goes to the top of Create, and anything else still under CMS follows
+    // the content types there, so no link is lost. Hiding Translation left
+    // its Manage tasks item behind (tmgmt_local adds it in its own alter
+    // hook), so that goes too.
+    if (isset($links['navigation.create'])) {
+      foreach ($links as $id => $link) {
+        if (($link['parent'] ?? '') === 'navigation.content') {
+          $links[$id]['parent'] = 'navigation.create';
+          $links[$id]['menu_name'] = $links['navigation.create']['menu_name'] ?? ($link['menu_name'] ?? 'content');
+          $links[$id]['weight'] = $id === 'meck_admin_nav.content_overview' ? -1000 : 90 + (int) ($link['weight'] ?? 0);
+        }
+      }
+      $links['navigation.content']['enabled'] = 0;
+    }
+    if (isset($links['tmgmt_local_manage_translate_task'])) {
+      $links['tmgmt_local_manage_translate_task']['enabled'] = 0;
     }
   }
 
