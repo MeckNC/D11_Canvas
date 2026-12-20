@@ -1,0 +1,38 @@
+diff --git a/src/Controller/ApiAutoSaveController.php b/src/Controller/ApiAutoSaveController.php
+index eeedc46..d6628e8 100644
+--- a/src/Controller/ApiAutoSaveController.php
++++ b/src/Controller/ApiAutoSaveController.php
+@@ -913,6 +913,33 @@ final class ApiAutoSaveController extends ApiControllerBase {
+           $target->setUnpublished();
+         }
+       }
++
++      // Meck patch: publishing a page in a state that is the live version
++      // but not published (such as Archived) restores it, through the
++      // workflow's own transition to a published state ("Restore from
++      // archive"). Without it the page kept its state, which asked the
++      // workflow for an Archived -> Archived step and failed with HTTP 422.
++      // A state the editor chose in Page data is kept.
++      if ($target instanceof ContentEntityInterface && $target->hasField('moderation_state') && \Drupal::hasService('content_moderation.moderation_information')) {
++        $state_id = (string) $target->get('moderation_state')->value;
++        $original_state_id = $original_target->hasField('moderation_state') ? (string) $original_target->get('moderation_state')->value : '';
++        $workflow = \Drupal::service('content_moderation.moderation_information')->getWorkflowForEntity($target);
++        $type = $workflow?->getTypePlugin();
++        if ($type && $state_id !== '' && $state_id === $original_state_id && $type->hasState($state_id)) {
++          $state = $type->getState($state_id);
++          if (!$state->isPublishedState() && $state->isDefaultRevisionState()) {
++            foreach ($state->getTransitions() as $transition) {
++              if ($transition->to()->isPublishedState()) {
++                $target->set('moderation_state', $transition->to()->id());
++                if ($target instanceof EntityPublishedInterface) {
++                  $target->setPublished();
++                }
++                break;
++              }
++            }
++          }
++        }
++      }
+     }
+ 
+     // If the entity is new, the auto-saved data is considered to be part of
