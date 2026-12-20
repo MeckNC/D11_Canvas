@@ -79,6 +79,16 @@
         }
       });
       editor.on('destroy', () => this.release());
+      // The last text selected in this editor, kept when focus moves to the
+      // AI panel (clicking a button can collapse the editor's selection).
+      editor.model.document.selection.on('change:range', () => {
+        const selection = editor.model.document.selection;
+        if (!selection.isCollapsed) {
+          (this.lastRanges || []).forEach((r) => r.detach());
+          this.lastRanges = [...selection.getRanges()].map((r) => LiveRange.fromRange(r));
+          this.lastSource = editor.data.stringify(editor.model.getSelectedContent(selection));
+        }
+      });
     }
 
     panel() {
@@ -100,8 +110,9 @@
         }
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'button button--small';
+        b.className = 'meck-ai-text__action';
         b.textContent = Drupal.t(label);
+        b.addEventListener('mousedown', (e) => e.preventDefault());
         b.addEventListener('click', () => this.ask(key));
         row.appendChild(b);
       });
@@ -109,6 +120,9 @@
       msg.className = 'meck-ai-text__status';
       msg.setAttribute('aria-live', 'polite');
       msg.textContent = Drupal.t('Select text in the editor, then choose what to do with it.');
+      const heading = document.createElement('p');
+      heading.className = 'meck-ai-text__heading';
+      heading.textContent = Drupal.t('AI help');
       const preview = document.createElement('div');
       preview.className = 'meck-ai-text__preview';
       preview.hidden = true;
@@ -121,12 +135,13 @@
       [['replace', 'Replace'], ['again', 'Try again'], ['cancel', 'Cancel']].forEach(([key, label]) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `button button--small${key === 'replace' ? ' button--primary' : ''}`;
+        b.className = `meck-ai-text__action${key === 'replace' ? ' meck-ai-text__action--primary' : ''}`;
         b.textContent = Drupal.t(label);
+        b.addEventListener('mousedown', (e) => e.preventDefault());
         b.addEventListener('click', () => this[key]());
         choices.appendChild(b);
       });
-      box.append(row, msg, preview, notes, choices);
+      box.append(heading, row, msg, preview, notes, choices);
       const host = editor.ui.view.element;
       host.parentNode.insertBefore(box, host.nextSibling);
       Object.assign(this, { box, msg, preview, notes, choices });
@@ -148,13 +163,19 @@
       const editor = this.editor;
       const selection = editor.model.document.selection;
       if (action !== 'again') {
-        if (selection.isCollapsed) {
-          this.msg.textContent = Drupal.t('Select some text first.');
+        this.release();
+        if (!selection.isCollapsed) {
+          this.ranges = [...selection.getRanges()].map((r) => LiveRange.fromRange(r));
+          this.source = editor.data.stringify(editor.model.getSelectedContent(selection));
+        }
+        else if (this.lastRanges && this.lastSource) {
+          this.ranges = this.lastRanges.map((r) => LiveRange.fromRange(r.toRange()));
+          this.source = this.lastSource;
+        }
+        else {
+          this.msg.textContent = Drupal.t('Select some text in the editor first, then choose an action.');
           return;
         }
-        this.release();
-        this.ranges = [...selection.getRanges()].map((r) => LiveRange.fromRange(r));
-        this.source = editor.data.stringify(editor.model.getSelectedContent(selection));
         this.action = action;
       }
       if (!this.ranges || !this.source) {
@@ -228,6 +249,10 @@
     release() {
       (this.ranges || []).forEach((r) => r.detach());
       this.ranges = null;
+      if (this.editor.state === 'destroyed') {
+        (this.lastRanges || []).forEach((r) => r.detach());
+        this.lastRanges = null;
+      }
     }
   }
 
