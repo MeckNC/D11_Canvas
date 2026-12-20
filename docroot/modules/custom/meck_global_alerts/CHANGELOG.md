@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 – Dec. 20, 2026
+
+- Alerts translate while saving, with a message saying how many languages or why not. The after-response translation never ran on Acquia (tested on the IDE); "Translate now" proved the AI works.
+
 ## 1.2.1 – Dec. 20, 2026
 
 - Start and End can stay blank (show from now, no end). Core's date widget saved the current time for a blank timestamp, so both became "now" and failed "End must be after Start".
