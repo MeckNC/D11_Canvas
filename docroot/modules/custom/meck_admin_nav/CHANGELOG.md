@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 – Dec. 19, 2026
+
+- Create now has "Global alert," which opens the new global alert form (Mike, Dec. 19).
+- The left menu no longer shows "Pages" (Canvas's own page type, which the county doesn't use) or "Translation" (the older translation-job system, replaced by AI translation and the MeckNC Translation Glossary). The "Pages" tab on Content is gone too. Nothing is uninstalled, and the pages still open from their addresses.
+
 ## 1.3.0 – Dec. 14, 2026
 
 - Gin's admin menu now lists up to 50 items of each type (vocabularies, content types and so on), up from 20 (Mike, Dec. 14). On Parks, the Structure › Taxonomy menu stopped before "Park amenities" and a few other vocabularies. The change is Admin Toolbar Extra Tools' `max_bundle_number`, set by update 10001 (and on install).
