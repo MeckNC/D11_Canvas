@@ -64,7 +64,7 @@ language:
 header:
   # Navy bar, primary dropdowns, search panel, department mega, phone menu,
   # sticky bar. Rebuilt from old header.js + the approved child-mega JS.
-  version: '1.0.182'
+  version: '1.0.183'
   css:
     component:
       assets/css/meck-header.css: {}

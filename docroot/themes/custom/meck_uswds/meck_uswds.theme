@@ -835,7 +835,16 @@ function meck_uswds_preprocess_menu(array &$variables) {
       'url' => \Drupal\Core\Url::fromRoute('<front>')->toString(),
       'title' => $home_base !== '' ? (string) t('@name Home', ['@name' => $home_base]) : (string) t('Home'),
       'active' => \Drupal::service('path.matcher')->isFrontPage(),
+      // 1.0.183: the house is drawn by meck_fontawesome (Icon::build), which
+      // adds its glyph markup and webfont; a bare <i class="fa-house"> has
+      // no styles on these sites.
+      'icon' => class_exists('\Drupal\meck_fontawesome\Icon')
+        ? \Drupal\meck_fontawesome\Icon::markup('house', 'solid', ['meck-dept-mega__home-icon'])
+        : '',
     ];
+    if ($variables['site_home']['icon'] !== '') {
+      $variables['#attached']['library'][] = 'meck_fontawesome/webfont';
+    }
     $variables['#cache']['contexts'][] = 'url.path.is_front';
   }
 }
