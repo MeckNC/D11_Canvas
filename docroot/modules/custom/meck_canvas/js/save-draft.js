@@ -258,12 +258,29 @@
     return null;
   };
 
+  // 0.33.2: confirm in the panel, not with a browser dialog: the first
+  // click asks, a second click within 8 seconds undoes.
+  let armed = 0;
+  let undoLabel = '';
+  const disarm = () => {
+    armed = 0;
+    if (undoLabel) {
+      undo.textContent = undoLabel;
+    }
+    undo.classList.remove('is-armed');
+  };
   const doUndo = async () => {
     const back = savedTime ? `the draft saved at ${clock(savedTime)}` : 'the published page';
-    // eslint-disable-next-line no-alert
-    if (!window.confirm(`Undo every change since ${back}? This cannot be undone.`)) {
+    if (!armed) {
+      undoLabel = undoLabel || undo.textContent;
+      armed = window.setTimeout(disarm, 8000);
+      undo.textContent = 'Click again to undo';
+      undo.classList.add('is-armed');
+      say(`This undoes every change since ${back}, and cannot be undone. Click "Click again to undo" to go ahead.`, 8000);
       return;
     }
+    window.clearTimeout(armed);
+    disarm();
     undo.disabled = true;
     const result = await api('/undo', 'POST');
     if (result && result.ok) {
