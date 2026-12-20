@@ -54,6 +54,7 @@ final class ContentReviewController {
     usort($rows, static fn($a, $b) => $sort === 'grade' ? $b['grade'] <=> $a['grade'] : $a['due'] <=> $b['due']);
     $link = static fn(string $label, array $query) => Link::fromTextAndUrl($label, Url::fromRoute('meck_canvas.content_review', [], ['query' => $query]))->toString();
     return [
+      'team' => \Drupal::currentUser()->hasPermission('administer nodes') ? \Drupal::formBuilder()->getForm(\Drupal\meck_canvas\Form\ContentTeamForm::class) : [],
       '#attached' => ['library' => ['meck_canvas/content_tools']],
       'filters' => ['#markup' => '<p>' . t('Sort by:') . ' ' . $link((string) t('review date'), ['sort' => 'due', 'overdue' => (int) $overdue]) . ' · ' . $link((string) t('hardest to read'), ['sort' => 'grade', 'overdue' => (int) $overdue]) . ' · ' . ($overdue ? $link((string) t('Show all pages'), ['sort' => $sort]) : $link((string) t('Overdue only'), ['sort' => $sort, 'overdue' => 1])) . '</p>'],
       'table' => [

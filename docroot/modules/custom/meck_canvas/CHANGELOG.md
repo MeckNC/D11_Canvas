@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.31.0 – Dec. 20, 2026
+
+Mike, Dec. 20:
+
+- Shared components: Seal › Shared content sets up a Meck component once (office hours, contact info, office location, location map card, park contact, page alert, banner CTA, icon CTA card, director card, language notice, FAQ list, preparedness checklist, plain-language summary). The "Shared content" component in Canvas places it; editing it changes every page that shows it. New permission: Manage shared content.
+- Review reminders and broken-link emails can also go to groups: "Also email" on each page's Review tab, and a team email for every page on Content review.
+
 ## 0.30.0 – Dec. 20, 2026
 
 Mike, Dec. 20:
