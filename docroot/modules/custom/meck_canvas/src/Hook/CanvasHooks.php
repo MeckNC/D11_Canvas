@@ -230,6 +230,8 @@ final class CanvasHooks {
     foreach (['node', 'canvas_page'] as $id) {
       if (isset($entity_types[$id])) {
         $entity_types[$id]->addConstraint('MeckCanvasPhotoAlt');
+        // 0.30.0: locked page parts.
+        $entity_types[$id]->addConstraint('MeckCanvasLocked');
       }
     }
   }

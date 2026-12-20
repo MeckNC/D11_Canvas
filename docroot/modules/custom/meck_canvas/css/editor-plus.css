@@ -215,3 +215,34 @@ form:not(.meck-more-open) [data-meck-advanced] {
   outline: 3px solid #ffbe2e !important;
   outline-offset: 2px;
 }
+/* Locked page parts (0.30.0). */
+.componentOverlay.meck-locked {
+  outline: 2px dashed #936f38;
+  outline-offset: -2px;
+}
+.meck-inline-actions--locked .meck-inline-actions__button:not(.meck-inline-actions__button--copy) {
+  display: none !important;
+}
+.meck-inline-actions__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  color: #fff;
+  font: 600 0.75rem/1 system-ui, sans-serif;
+}
+.meck-inline-actions__locked svg,
+.meck-inline-actions__button--lock svg {
+  width: 14px;
+  height: 14px;
+}
+.meck-inline-actions__button--lock[aria-pressed="true"] {
+  background: #936f38 !important;
+}
+.meck-locked-note {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid #936f38;
+  background: #faf3e3;
+  font: 400 0.8125rem/1.4 system-ui, sans-serif;
+}

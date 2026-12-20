@@ -63,11 +63,35 @@
     return out;
   };
 
-  const build = (alert) => {
+  // 1.2.0: the page's language, when the alert has an approved translation.
+  const translate = (alert) => {
+    const lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
+    const row = alert.translations && (alert.translations[lang] || alert.translations[document.documentElement.lang]);
+    if (!row) {
+      return alert;
+    }
+    const out = Object.assign({}, alert, { lang });
+    if (row.heading) {
+      out.heading = row.heading;
+    }
+    if (row.text && row.text.replace(/<[^>]*>/g, '').trim()) {
+      out.text = row.text;
+    }
+    if (alert.button && row.button) {
+      out.button = Object.assign({}, alert.button, { title: row.button });
+    }
+    return out;
+  };
+
+  const build = (original) => {
+    const alert = translate(original);
     const section = document.createElement('section');
     section.className = `mga__alert mga__alert--${alert.tone}`;
     section.dataset.mgaId = alert.id;
     section.dataset.mgaVersion = alert.version;
+    if (alert.lang) {
+      section.lang = alert.lang;
+    }
     const icon = document.createElement('div');
     icon.className = 'mga__icon';
     icon.setAttribute('aria-hidden', 'true');

@@ -52,4 +52,30 @@ final class PageCheckController implements ContainerInjectionInterface {
     return $response;
   }
 
+
+  /**
+   * A07: a summary draft for the working copy (0.30.0).
+   */
+  public function summaryDraft(EntityInterface $entity): JsonResponse {
+    if (!\Drupal::hasService('meck_ai_editor.assistant') || !\Drupal::currentUser()->hasPermission('use meck ai editor')) {
+      return new JsonResponse(['error' => 'AI suggestions are not available to you.'], 403);
+    }
+    $working = $this->autoSaveManager->getAutoSaveEntity($entity)->entity ?? $entity;
+    $text = '';
+    if (\Drupal::hasService('ai_translate.text_extractor')) {
+      foreach (\Drupal::service('ai_translate.text_extractor')->extractTextMetadata($working) as $piece) {
+        foreach ((array) ($piece['_columns'] ?? []) as $column) {
+          $text .= ' ' . strip_tags((string) ($piece[$column] ?? ''));
+        }
+      }
+    }
+    try {
+      $result = \Drupal::service('meck_ai_editor.assistant')->metadata((string) $working->label(), '', trim($text), ['entity_type' => $entity->getEntityTypeId(), 'entity_id' => (string) $entity->id()]);
+    }
+    catch (\Throwable $e) {
+      return new JsonResponse(['error' => 'The AI service did not answer: ' . $e->getMessage()], 502);
+    }
+    return new JsonResponse(['summary' => $result['summary']['text'] ?? '', 'flags' => $result['summary']['flags'] ?? [], 'description' => $result['description']['text'] ?? '']);
+  }
+
 }

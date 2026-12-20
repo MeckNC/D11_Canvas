@@ -147,3 +147,101 @@ meck_canvas.picker:
   requirements:
     _permission: 'access content'
     _user_is_logged_in: 'TRUE'
+
+# 0.30.0: a summary draft for the page check.
+meck_canvas.page_check_summary:
+  path: '/meck-canvas/page-check/summary/{entity_type}/{entity}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PageCheckController::summaryDraft'
+  methods: [POST]
+  requirements:
+    _entity_access: 'entity.update'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+    no_cache: TRUE
+
+# 0.30.0: locked page parts.
+meck_canvas.locks:
+  path: '/meck-canvas/locks/{entity_type}/{entity}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\LocksController::get'
+  methods: [GET]
+  requirements:
+    _entity_access: 'entity.update'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+    no_cache: TRUE
+
+meck_canvas.locks_set:
+  path: '/meck-canvas/locks/{entity_type}/{entity}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\LocksController::set'
+  methods: [POST]
+  requirements:
+    _entity_access: 'entity.update'
+    _permission: 'lock page parts'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+    no_cache: TRUE
+
+# 0.30.0: compare two versions, and quick edit for phones.
+meck_canvas.compare:
+  path: '/node/{node}/compare'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\CompareController::page'
+    _title_callback: '\Drupal\meck_canvas\Controller\CompareController::title'
+  requirements:
+    _entity_access: 'node.update'
+    node: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+meck_canvas.quick_edit:
+  path: '/node/{node}/quick-edit'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\QuickEditForm'
+    _title_callback: '\Drupal\meck_canvas\Form\QuickEditForm::title'
+  requirements:
+    _entity_access: 'node.update'
+    node: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+# 0.30.0: content review.
+meck_canvas.review:
+  path: '/node/{node}/review'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\ReviewForm'
+    _title_callback: '\Drupal\meck_canvas\Form\ReviewForm::title'
+  requirements:
+    _entity_access: 'node.update'
+    node: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+meck_canvas.content_review:
+  path: '/admin/content/review'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\ContentReviewController::page'
+    _title: 'Content review'
+  requirements:
+    _permission: 'access content overview'
+  options:
+    _admin_route: TRUE

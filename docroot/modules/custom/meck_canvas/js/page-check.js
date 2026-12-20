@@ -76,7 +76,7 @@
   function run(doc, data) {
     const root = doc.querySelector('main') || doc.body;
     const items = [];
-    const add = (level, title, el, hint = '') => items.push({ level, title, el, hint });
+    const add = (level, title, el, hint = '', action = '') => items.push({ level, title, el, hint, action });
 
     root.querySelectorAll('img').forEach((img) => {
       if (!visible(img)) {
@@ -98,7 +98,10 @@
       if (label === '') {
         add('fix', Drupal.t('Link with no text'), a, Drupal.t('Screen readers read it as the web address.'));
       }
-      else if (VAGUE.test(label)) {
+      if (/\.pdf($|[?#])/i.test(a.getAttribute('href') || '') && !a.closest('[class*="pdf-alternative"], [class*="pdf_alternative"]')) {
+        add('consider', Drupal.t('Link to a PDF: "@text"', { '@text': label.slice(0, 60) || a.getAttribute('href') }), a, Drupal.t('PDFs are hard to read on phones and with screen readers. Is there a web page version? If not, add a PDF alternative or say the file size and that it is a PDF.'));
+      }
+      if (label !== '' && VAGUE.test(label)) {
         add('fix', Drupal.t('Link text "@text" says nothing', { '@text': label }), a, Drupal.t('Say where it goes, for example "Apply for a permit".'));
       }
     });
@@ -177,7 +180,7 @@
 
     if (data) {
       if (data.summary === '') {
-        add('fix', Drupal.t('No summary'), null, Drupal.t('Cards, search results and shares show the summary. Add one under Page data.'));
+        add('fix', Drupal.t('No summary'), null, Drupal.t('Cards, search results and shares show the summary. Add one under Page data.'), 'summary');
       }
       if (data.description && data.description.length > 160) {
         add('consider', Drupal.t('Meta description is @n characters (aim for 160 or fewer)', { '@n': data.description.length }), null, Drupal.t('Shorten it under Page data › Metatag.'));
@@ -214,6 +217,70 @@
         target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y }));
       }
     }, 350);
+  }
+
+  // A summary draft (A07), put in the Page data summary if it is open.
+  let csrfToken = null;
+  async function draftSummary(out, button) {
+    const e = entity();
+    if (!e) {
+      return;
+    }
+    button.disabled = true;
+    out.textContent = Drupal.t('Writing a draft…');
+    try {
+      csrfToken = csrfToken || await (await fetch('/session/token', { credentials: 'same-origin' })).text();
+      const r = await fetch(`/meck-canvas/page-check/summary/${e.type}/${e.id}`, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-Token': csrfToken } });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.summary) {
+        out.textContent = data.error || Drupal.t('No draft. Try again in a moment.');
+        return;
+      }
+      out.textContent = '';
+      const p = document.createElement('p');
+      p.textContent = data.summary;
+      out.appendChild(p);
+      if (data.flags && data.flags.length) {
+        const f = document.createElement('p');
+        f.className = 'meck-check__hint';
+        f.textContent = `${Drupal.t('Check:')} ${data.flags.join('; ')}`;
+        out.appendChild(f);
+      }
+      const use = document.createElement('button');
+      use.type = 'button';
+      use.className = 'meck-check__show';
+      use.textContent = Drupal.t('Put it in the summary');
+      use.addEventListener('click', () => {
+        const field = document.querySelector('textarea[name^="field_summary"], input[name^="field_summary"]');
+        if (!field) {
+          out.appendChild(document.createTextNode(` ${Drupal.t('Open the Page data tab, then click again.')}`));
+          return;
+        }
+        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value').set;
+        setter.call(field, data.summary);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+        field.focus();
+        use.textContent = Drupal.t('Added. Check it, then save.');
+      });
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'meck-check__show';
+      copy.textContent = Drupal.t('Copy');
+      copy.addEventListener('click', () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(data.summary);
+          copy.textContent = Drupal.t('Copied');
+        }
+      });
+      out.append(use, copy);
+    }
+    catch (err) {
+      out.textContent = Drupal.t('The AI service did not answer. Try again in a moment.');
+    }
+    finally {
+      button.disabled = false;
+    }
   }
 
   let dialog = null;
@@ -289,6 +356,17 @@
         h.className = 'meck-check__hint';
         h.textContent = item.hint;
         li.appendChild(h);
+      }
+      if (item.action === 'summary') {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'meck-check__show';
+        d.textContent = Drupal.t('Draft with AI');
+        const out = document.createElement('div');
+        out.className = 'meck-check__draft';
+        out.setAttribute('aria-live', 'polite');
+        d.addEventListener('click', () => draftSummary(out, d));
+        li.append(d, out);
       }
       if (item.el) {
         const b = document.createElement('button');

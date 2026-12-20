@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 – Dec. 20, 2026
+
+- Alerts in Spanish and Vietnamese (Mike, Dec. 20): AI (A02) translates an alert right after it is saved. Blue and yellow alerts show the translation at once; red alerts show in English until a person ticks "Approved" in the alert's Translations section. A person's edits are kept until the English changes. Translations travel in www's feed.
+
 ## 1.1.0 – Dec. 11, 2026
 
 - Site alerts (Mike, Dec. 11): administrators on any site can now add alerts there (Content >

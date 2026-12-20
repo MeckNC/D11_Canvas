@@ -44,6 +44,7 @@ final class Library {
       'sdc.meck_canvas.quick_link',
       'sdc.meck_canvas.accordion',
       'sdc.meck_canvas.accordion_panel',
+      'block.meck_shared_block',
       'block.meck_tabs',
       'block.faq_list',
       'block.step_by_step_guide',
@@ -183,6 +184,7 @@ final class Library {
    */
   public const BLOCK_LABELS = [
     'meck_accordion' => 'Accordion',
+    'meck_shared_block' => 'Shared content',
     'meck_tabs' => 'Tabs',
     'meck_page_alert' => 'Page alert',
     'meck_contact_info' => 'Contact info',

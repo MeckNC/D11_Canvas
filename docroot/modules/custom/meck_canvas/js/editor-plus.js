@@ -808,6 +808,106 @@
   }
 
   // ---------------------------------------------------------------------
+  // Locked page parts (0.30.0): admins lock, editors see them as locked.
+  // ---------------------------------------------------------------------
+  const page = () => {
+    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
+    return m ? `${m[1]}/${m[2]}` : null;
+  };
+  let locks = { page: null, locked: {}, canLock: false };
+  let csrf = null;
+  async function loadLocks(force) {
+    const p = page();
+    if (!p || (!force && locks.page === p)) {
+      return;
+    }
+    locks.page = p;
+    const data = await fetch(`/meck-canvas/locks/${p}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (data) {
+      locks = { page: p, locked: Array.isArray(data.locked) ? {} : (data.locked || {}), canLock: !!data.canLock };
+    }
+  }
+  async function toggleLock(uuid, label) {
+    const p = page();
+    csrf = csrf || await (await fetch('/session/token', { credentials: 'same-origin' })).text();
+    const data = await fetch(`/meck-canvas/locks/${p}`, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify({ uuid, label, locked: !locks.locked[uuid] }),
+    }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (data) {
+      locks.locked = Array.isArray(data.locked) ? {} : (data.locked || {});
+      if (window.Drupal && Drupal.announce) {
+        Drupal.announce(locks.locked[uuid] ? t('@name is locked.', { '@name': label }) : t('@name is unlocked.', { '@name': label }));
+      }
+    }
+  }
+  const LOCK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  function drawLocks() {
+    loadLocks(false);
+    document.querySelectorAll('.componentOverlay[data-canvas-drop-item]').forEach((o) => {
+      o.classList.toggle('meck-locked', !!locks.locked[o.getAttribute('data-canvas-drop-item')]);
+    });
+    const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
+    const uuid = selected();
+    const isLocked = !!(uuid && locks.locked[uuid]);
+    if (bar) {
+      bar.classList.toggle('meck-inline-actions--locked', isLocked && !locks.canLock);
+      let b = bar.querySelector('.meck-inline-actions__button--lock');
+      if (locks.canLock && !b) {
+        b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'meck-inline-actions__button meck-inline-actions__button--lock';
+        b.innerHTML = LOCK_ICON;
+        stop(b);
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const id = bar.parentElement.getAttribute('data-canvas-drop-item');
+          toggleLock(id, nameOf(id));
+        });
+        bar.appendChild(b);
+      }
+      if (b) {
+        const label = isLocked ? t('Unlock @name', { '@name': nameOf(uuid) }) : t('Lock @name so editors cannot change it', { '@name': nameOf(uuid) });
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        b.setAttribute('aria-pressed', String(isLocked));
+      }
+      let badge = bar.querySelector('.meck-inline-actions__locked');
+      if (isLocked && !locks.canLock && !badge) {
+        badge = document.createElement('span');
+        badge.className = 'meck-inline-actions__locked';
+        badge.innerHTML = `${LOCK_ICON}<span>${t('Locked')}</span>`;
+        badge.title = t('Locked by an administrator');
+        bar.appendChild(badge);
+      }
+      else if (badge && !(isLocked && !locks.canLock)) {
+        badge.remove();
+      }
+    }
+    // The settings of a locked part are read only for editors.
+    const panel = document.querySelector('[class*="_contextualPanel_"] [role="tabpanel"]');
+    const form = panel && panel.querySelector('form');
+    if (form) {
+      const lockIt = isLocked && !locks.canLock;
+      if (lockIt !== form.hasAttribute('inert')) {
+        lockIt ? form.setAttribute('inert', '') : form.removeAttribute('inert');
+      }
+      let note = panel.querySelector(':scope > .meck-locked-note');
+      if (lockIt && !note) {
+        note = document.createElement('p');
+        note.className = 'meck-locked-note';
+        note.textContent = t('An administrator locked this part of the page, so it cannot be changed here.');
+        panel.insertBefore(note, panel.firstChild);
+      }
+      else if (!lockIt && note) {
+        note.remove();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
   // Start.
   // ---------------------------------------------------------------------
   function tick() {
@@ -817,6 +917,7 @@
     drawPlus();
     drawEmpty();
     drawTrail();
+    drawLocks();
     const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
     if (bar) {
       layoutButton(bar, bar.parentElement);

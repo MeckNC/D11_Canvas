@@ -2,3 +2,9 @@
 review translations:
   title: 'Review translations'
   description: 'Correct and approve the Spanish and Vietnamese text of pages. Only text: the layout, photos and links follow the English page.'
+
+# 0.30.0: locked page parts.
+lock page parts:
+  title: 'Lock page parts'
+  description: 'Lock a component on a page so editors cannot change, move or remove it.'
+  restrict access: true

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_global_alerts\Form;
 
+use Drupal\meck_global_alerts\AlertTranslations;
 use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -40,6 +41,34 @@ class AlertForm extends ContentEntityForm {
       ];
     }
     $form['#entity_builders'][] = [static::class, 'buildIcon'];
+    // 1.2.0: Spanish and Vietnamese.
+    $alert = $this->entity;
+    $languages = AlertTranslations::languages();
+    if ($languages && !$alert->isNew()) {
+      $stored = AlertTranslations::all($alert);
+      $hash = AlertTranslations::hash($alert);
+      $form['translations'] = [
+        '#type' => 'details',
+        '#title' => $this->t('Translations'),
+        '#open' => $alert->tone() === 'red',
+        '#tree' => TRUE,
+        '#weight' => 90,
+        'help' => ['#markup' => '<p>' . $this->t('AI translates the alert right after each save. Blue and yellow alerts show the translation at once. Red alerts show in English until a person checks the translation and ticks "Approved". Your edits are kept until the English changes.') . '</p>'],
+      ];
+      foreach ($languages as $code) {
+        $row = $stored[$code] ?? [];
+        $name = \Drupal::languageManager()->getLanguage($code)?->getName() ?? $code;
+        $current = ($row['hash'] ?? '') === $hash;
+        $form['translations'][$code] = [
+          '#type' => 'fieldset',
+          '#title' => $name . ($row ? ($current ? (!empty($row['approved']) ? ' · ' . $this->t('showing') : ' · ' . $this->t('waiting for approval')) : ' · ' . $this->t('out of date: translated again after saving')) : ' · ' . $this->t('translated after saving')),
+          'heading' => ['#type' => 'textfield', '#title' => $this->t('Heading'), '#default_value' => $row['heading'] ?? '', '#maxlength' => 120, '#attributes' => ['lang' => $code]],
+          'text' => ['#type' => 'textarea', '#title' => $this->t('Text (simple HTML)'), '#default_value' => $row['text'] ?? '', '#rows' => 3, '#attributes' => ['lang' => $code]],
+          'button' => ['#type' => 'textfield', '#title' => $this->t('Button label'), '#default_value' => $row['button'] ?? '', '#maxlength' => 60, '#attributes' => ['lang' => $code]],
+          'approved' => ['#type' => 'checkbox', '#title' => $this->t('Approved'), '#default_value' => !empty($row['approved']) && $current],
+        ];
+      }
+    }
     return $form;
   }
 
@@ -73,6 +102,37 @@ class AlertForm extends ContentEntityForm {
     $result = parent::save($form, $form_state);
     $alert = $this->entity;
     assert($alert instanceof GlobalAlert);
+    // 1.2.0: a person's edits, then AI for whatever changed (after the
+    // response, so saving stays quick).
+    $hash = AlertTranslations::hash($alert);
+    $stored = AlertTranslations::all($alert);
+    foreach ((array) $form_state->getValue('translations') as $code => $row) {
+      if (!is_array($row) || !in_array($code, AlertTranslations::languages(), TRUE)) {
+        continue;
+      }
+      $old = $stored[$code] ?? [];
+      $edited = trim((string) ($row['heading'] ?? '')) !== trim((string) ($old['heading'] ?? ''))
+        || trim((string) ($row['text'] ?? '')) !== trim((string) ($old['text'] ?? ''))
+        || trim((string) ($row['button'] ?? '')) !== trim((string) ($old['button'] ?? ''));
+      $stillCurrent = ($old['hash'] ?? '') === $hash;
+      if (($edited || ($stillCurrent && !empty($row['approved']) !== !empty($old['approved']))) && trim((string) ($row['heading'] ?? '') . ($row['text'] ?? '')) !== '') {
+        AlertTranslations::save($alert, $code, [
+          'heading' => mb_substr(trim(strip_tags((string) $row['heading'])), 0, 120),
+          'text' => \Drupal\Component\Utility\Xss::filter((string) $row['text'], ['a', 'strong', 'em', 'br', 'p']),
+          'button' => mb_substr(trim(strip_tags((string) $row['button'])), 0, 60),
+          'approved' => !empty($row['approved']) || ($alert->tone() !== 'red' && $edited),
+          'ai' => FALSE,
+          'time' => \Drupal::time()->getRequestTime(),
+        ]);
+      }
+    }
+    $id = (int) $alert->id();
+    drupal_register_shutdown_function(static function () use ($id): void {
+      $fresh = \Drupal::entityTypeManager()->getStorage('meck_global_alert')->load($id);
+      if ($fresh instanceof GlobalAlert && AlertTranslations::translate($fresh)) {
+        \Drupal\Core\Cache\Cache::invalidateTags([AlertData::CACHE_TAG]);
+      }
+    });
     $showing = $alert->isShowing(\Drupal::time()->getCurrentTime());
     $this->messenger()->addStatus($showing
       ? (\Drupal::service('meck_global_alerts.data')->isSource()
