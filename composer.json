@@ -230,7 +230,8 @@
             "drupal/canvas": {
                 "Keep every block setting when a block is edited in Canvas": "patches/canvas-block-settings.patch",
                 "Show each item's own name in the Layers panel": "patches/canvas-layer-names.patch",
-                "Publish translated pages on moderated content types": "patches/canvas-publish-translated-moderated.patch"
+                "Publish translated pages on moderated content types": "patches/canvas-publish-translated-moderated.patch",
+                "Publishing an archived page restores it": "patches/canvas-publish-archived-restores.patch"
             },
             "drupal/focal_point": {
                 "Skip focal point effects for Acquia DAM cloud-hosted assets": "patches/focal_point-skip-acquia-dam.patch"
