@@ -1818,8 +1818,9 @@ div.reciteme-button:not([data-meck-recite]) {
 /* 1.0.182 (Mike, Dec. 19, 2026): a house icon left of "PID Home". */
 .meck-dept-mega__home-icon {
   flex: none;
-  margin-right: 0.5em;
+  margin-right: 0.4em;
   font-size: 0.9em;
+  text-decoration: none;
 }
 .meck-dept-mega__col a.meck-dept-mega__home {
   justify-content: flex-start;

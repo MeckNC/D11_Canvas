@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 – Dec. 19, 2026
+
+- Fixed the warning 'Undefined array key "route_name"' that came with hiding the Pages tab: Views changed the tab after it was removed. The change now runs last.
+
 ## 1.6.0 – Dec. 19, 2026
 
 - No CMS group in the left menu (Mike, Dec. 19). Overview, the content list, is now the first item under Create, and Global alerts moved there too.

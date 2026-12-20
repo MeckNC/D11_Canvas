@@ -17,7 +17,7 @@ props:
         - object
         - 'null'
       title: Site home link
-      description: 'url, title, active: a first link back to the site homepage (department menu).'
+      description: 'url, title, active, icon (house markup): a first link back to the site homepage (department menu).'
     label:
       type: string
       title: Navigation label

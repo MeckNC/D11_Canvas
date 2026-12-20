@@ -18,8 +18,8 @@
         {% if home and home.url %}
           <li class="meck-dept-mega__item meck-dept-mega__item--home">
             <a href="{{ home.url }}" class="meck-dept-mega__home{{ home.active ? ' is-active' }}"{{ home.active ? ' aria-current="page"' }}>
-              {{ attach_library('meck_uswds/icon-fa') }}
-              <i class="fa-solid fa-house meck-dept-mega__home-icon" aria-hidden="true"></i>
+              {# Escaped by meck_fontawesome's Icon::markup(). #}
+              {{ home.icon|raw }}
               <span>{{ home.title }}</span>
             </a>
           </li>

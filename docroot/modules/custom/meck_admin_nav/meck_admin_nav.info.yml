@@ -3,4 +3,4 @@ type: module
 description: 'Gin sidebar tweaks: the Tools menu ("Front page") opens from the site logo; Blocks, Files, Media and Global alerts sit under Content (with Overview).'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.6.0'
+version: '1.6.1'

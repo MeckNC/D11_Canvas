@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_admin_nav\Hook;
 
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Hook\Order\Order;
 use Drupal\Core\Hook\Order\OrderAfter;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 
@@ -126,11 +127,19 @@ final class MenuHooks {
    * Implements hook_local_tasks_alter().
    *
    * 1.4.0: no "Pages" tab on Content (see menuLinksDiscoveredAlter()).
+   * 1.6.1: runs last, and drops any tab left without a route: Views adds
+   * keys to its tabs after other modules' alters, which left a half tab
+   * and a PHP warning.
    */
-  #[Hook('local_tasks_alter')]
+  #[Hook('local_tasks_alter', order: Order::Last)]
   public function localTasksAlter(array &$local_tasks): void {
     foreach ($local_tasks as $id => $task) {
       if (($task['route_name'] ?? '') === 'view.canvas_pages.page_1' || ($task['route_name'] ?? '') === 'entity.canvas_page.collection') {
+        unset($local_tasks[$id]);
+      }
+    }
+    foreach ($local_tasks as $id => $task) {
+      if (empty($task['route_name'])) {
         unset($local_tasks[$id]);
       }
     }
