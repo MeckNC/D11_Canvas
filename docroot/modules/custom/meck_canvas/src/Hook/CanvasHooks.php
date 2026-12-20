@@ -271,6 +271,8 @@ final class CanvasHooks {
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/inline_actions';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/panel_save';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/settings_assist';
+      // 0.29.0: "+ Add", the trail, Layout, More settings.
+      $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/editor_plus';
       // 0.28.0: the page check.
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/page_check';
       // Its AP date and time rules, when the County style checker is here.
