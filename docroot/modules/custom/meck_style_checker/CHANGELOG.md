@@ -1,5 +1,9 @@
 # County Style Checker changelog
 
+## 1.1.0 – Dec. 19, 2026
+
+- Clean paste (Mike, Dec. 19): text pasted from Word, Outlook or Google Docs loses the other program's fonts, sizes, colors, spacing, spans and empty paragraphs, in every editor. Lists, headings, links, tables, bold and italic stay. It runs after CKEditor's own Paste from Office, with no button and no settings.
+
 ## 1.0.4 – Dec. 1, 2026
 
 - Muted text uses the theme's muted color (var(--meck-block-muted, #5d594d))

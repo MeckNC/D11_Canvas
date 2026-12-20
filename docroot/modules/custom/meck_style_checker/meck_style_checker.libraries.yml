@@ -16,3 +16,12 @@ admin:
   css:
     theme:
       css/admin.css: {}
+clean_paste:
+  version: 1.1.0
+  js:
+    js/clean-paste.js: {}
+  dependencies:
+    - core/ckeditor5
+    - core/ckeditor5.pasteFromOffice
+    - core/drupal
+    - core/drupal.announce
