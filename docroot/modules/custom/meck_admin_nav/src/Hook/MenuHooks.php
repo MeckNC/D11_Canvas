@@ -42,9 +42,12 @@ final class MenuHooks {
     foreach (['facility', 'global', 'news', 'page', 'service'] as $bundle) {
       unset($links["navigation.content.node_type.$bundle"]);
     }
-    foreach (['navigation.blocks' => 10, 'navigation.files' => 20, 'navigation.media' => 30] as $id => $weight) {
+    // 1.5.0: Blocks, Files and Media move from CMS to the seal (the Tools
+    // menu) (Mike, Dec. 19, 2026). Before 1.5.0 they sat under Content.
+    $seal = isset($links['admin_toolbar_tools.help']) ? 'admin_toolbar_tools.help' : 'navigation.content';
+    foreach (['navigation.blocks' => 10, 'navigation.files' => 11, 'navigation.media' => 12] as $id => $weight) {
       if (isset($links[$id])) {
-        $links[$id]['parent'] = 'navigation.content';
+        $links[$id]['parent'] = $seal;
         $links[$id]['weight'] = $weight;
       }
     }
@@ -79,9 +82,23 @@ final class MenuHooks {
     // Meck content types edited in Canvas) and no "Translation" (the older
     // translation-job system; AI translation and the MeckNC Translation
     // Glossary replace it). The pages still work for whoever has the URL.
+    // 1.5.0: off the seal too: Logout (the user menu has it), and the
+    // translation-job Cart, Providers, Manage tasks and Settings, which moved
+    // there once Translation was hidden (Mike, Dec. 19, 2026).
+    $hidden_routes = [
+      'view.canvas_pages.page_1',
+      'entity.canvas_page.collection',
+      'tmgmt.cart',
+      'entity.tmgmt_translator.collection',
+      'tmgmt.settings',
+    ];
     foreach ($links as $id => $link) {
       $route = (string) ($link['route_name'] ?? '');
-      if ($route === 'view.canvas_pages.page_1' || $route === 'entity.canvas_page.collection' || $id === 'tmgmt.admin_tmgmt') {
+      $parent = (string) ($link['parent'] ?? '');
+      if ($id === 'tmgmt.admin_tmgmt'
+        || in_array($route, $hidden_routes, TRUE)
+        || str_starts_with($route, 'view.tmgmt_local_manage_translate_task.')
+        || ($route === 'user.logout' && $parent === 'admin_toolbar_tools.help')) {
         $links[$id]['enabled'] = 0;
       }
     }
