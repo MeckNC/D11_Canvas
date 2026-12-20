@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.184 – Dec. 19, 2026
+
+- Official banner: "Official website of Mecklenburg County." (was "An official website of Mecklenburg County.") (Mike, Dec. 19). New wording means a new interface string: run `drush meck-canvas:translate-site` for Spanish and Vietnamese.
+
 ## 1.0.183 – Dec. 19, 2026
 
 - Department menu: the house icon now shows. 1.0.182 used Font Awesome's own markup, which these sites don't style; the icon now comes from meck_fontawesome.
