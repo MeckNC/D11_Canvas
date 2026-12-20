@@ -95,7 +95,7 @@ translation_review:
 
 editor_plus:
   # Canvas, closer to Layout Builder Plus (0.29.0).
-  version: 0.32.1
+  version: 0.32.2
   css:
     theme:
       css/editor-plus.css: {}
