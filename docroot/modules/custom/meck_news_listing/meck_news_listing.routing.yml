@@ -1,0 +1,10 @@
+# 1.7.0: News photos missing alt text.
+meck_news_listing.missing_alt:
+  path: '/admin/content/news-alt-text'
+  defaults:
+    _form: '\Drupal\meck_news_listing\Form\MissingAltForm'
+    _title: 'News photos missing alt text'
+  requirements:
+    _permission: 'access media overview'
+  options:
+    _admin_route: TRUE
