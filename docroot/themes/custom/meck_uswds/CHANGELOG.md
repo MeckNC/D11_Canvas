@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.186 – Dec. 20, 2026
+
+- Any wide table in a page (pasted HTML, embeds), not only in Text blocks, scrolls inside its own box, so the page never scrolls sideways on a phone.
+
 ## 1.0.185 – Dec. 19, 2026
 
 - Department menu: "PID Home" is 10% smaller, has no underline, and sits closer to its house icon (Mike, Dec. 19).

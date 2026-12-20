@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 – Dec. 20, 2026
+
+- News photos missing alt text: photos gone from the DAM give one plain warning instead of raw Widen API messages, and list with "No preview".
+
 ## 1.7.0 – Dec. 19, 2026
 
 - New page, News photos missing alt text (seal menu, /admin/content/news-alt-text): the photos in news stories that have no alt text, with their stories, a box for the alt text and "Suggest alt text (AI)" (Mike, Dec. 19). Saving puts the text on the photo, so every card, rollup and page gets it. No story needs editing.

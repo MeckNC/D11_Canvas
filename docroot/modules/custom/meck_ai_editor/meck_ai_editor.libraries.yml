@@ -23,7 +23,7 @@ alt_suggest:
 
 ckeditor_ai:
   # The AI menu in the editor toolbar (0.6.0).
-  version: 0.6.1
+  version: 0.6.2
   css:
     theme:
       css/ckeditor-ai.css: {}

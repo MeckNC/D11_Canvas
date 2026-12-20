@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.33.0 – Dec. 20, 2026
+
+- Root cause of most Canvas QA failures: the editor helpers read the page layout from `layoutModel.layout`, but Canvas keeps it in its undo history at `layoutModel.present`. So "+ Add" never showed, the where-am-I trail was empty, Esc picked the column instead of the section, the Layout switch did nothing and Duplicate/lock state could not find items. They now read `present` (as Canvas's own selectLayout does).
+- "More settings (n)" works: Canvas names fields `canvas_component_props[UUID][prop]`, which the folding did not read. Hero heading level, gradient and photo layout fold too.
+- Double-click on text in the preview selects the matching field's words, so typing replaces them.
+- Duplicate, Move up and Move down call Canvas's store directly instead of opening its right-click menu with made-up events.
+- Layout switch: a message after the change, saying where content from removed columns went (nothing is dropped).
+- A section dropped into a column from Canvas's own library is moved out after its section, with a message.
+- Esc closes the "+ Add" picker wherever the focus is.
+- Lock button: an error message when the lock cannot be changed; locked parts show a dashed outline and a "Locked" tag.
+- Publish anyway: the page check keeps Canvas's review popover open behind it, so Publish anyway clicks Canvas's own Publish button in one step.
+- Background color "None": saved as `meck/none` (read as no color) instead of an empty value that Canvas turned into "0", which failed validation (HTTP 422) on publish.
+- Review translation: shows where a page's translation stands (queued, waiting with the reason, failed with the error, or no AI provider) and a "Translate now" button.
+- Glossary: "Check for updates now" says why the parent's glossary could not be read (HTTP 404 means the parent site has no feed yet) and shows it as a warning, not a green message.
+- Library: "use this when" lines for Accordion (block), Color block, Data stat cards, Accessible PDF alternative, Hero search, Project status tracker and Air quality, and for library items the picker leaves out.
+- Shared content names blocks as the Canvas library does ("Office hours card").
+- Quick edit: boxes named by part and field ("Hero: Alt text"), with a note on boxes that show formatting tags.
+- Compare versions: previews without the admin toolbar; words on either side of a paragraph break no longer run together.
+
 ## 0.32.2 – Dec. 20, 2026
 
 - Where-am-I trail and other editor helpers: no more "Cannot read properties of undefined (reading 'length')" when Canvas has not loaded the page's layout yet or a column has no content list. Each helper now runs on its own, so one problem is logged once instead of every 200 ms (Mike, Dec. 20).

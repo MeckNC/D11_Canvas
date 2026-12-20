@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 – Dec. 20, 2026
+
+- ComponentColors::canonical() reads `meck/none` (Canvas's "no color"), "0" and "undefined" as no color.
+
 ## 1.7.2 – Dec. 19, 2026
 
 - AltText::mediaAlt() returns the photo's alt text in the page's language once

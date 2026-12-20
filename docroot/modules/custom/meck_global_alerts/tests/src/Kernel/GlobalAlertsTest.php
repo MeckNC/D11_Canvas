@@ -195,4 +195,32 @@ class GlobalAlertsTest extends KernelTestBase {
     $this->assertArrayHasKey('button', $form);
   }
 
+
+  /**
+   * 1.2.1 (QA): a blank Start or End stays blank, so the alert shows from
+   * now with no end; a typed time is kept.
+   */
+  public function testBlankTimes(): void {
+    $alert = $this->alert(['start' => 100, 'end' => 200]);
+    $form = [];
+    $state = new \Drupal\Core\Form\FormState();
+    $state->setUserInput([
+      'start' => [['value' => ['date' => '', 'time' => '']]],
+      'end' => [['value' => ['date' => '', 'time' => '']]],
+    ]);
+    \Drupal\meck_global_alerts\Form\AlertForm::clearEmptyTimes('meck_global_alert', $alert, $form, $state);
+    $this->assertTrue($alert->get('start')->isEmpty());
+    $this->assertTrue($alert->get('end')->isEmpty());
+    $this->assertTrue($alert->isShowing(\Drupal::time()->getCurrentTime()));
+
+    $alert->set('start', 100)->set('end', 200);
+    $state->setUserInput([
+      'start' => [['value' => ['date' => '2026-12-20', 'time' => '09:00:00']]],
+      'end' => [['value' => ['date' => '', 'time' => '']]],
+    ]);
+    \Drupal\meck_global_alerts\Form\AlertForm::clearEmptyTimes('meck_global_alert', $alert, $form, $state);
+    $this->assertSame(100, (int) $alert->get('start')->value);
+    $this->assertTrue($alert->get('end')->isEmpty());
+  }
+
 }

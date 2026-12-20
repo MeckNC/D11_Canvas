@@ -56,7 +56,7 @@ this_page_changes:
 
 inline_actions:
   # Duplicate, Move up, Move down and Delete on the selected item (0.21.1).
-  version: 0.30.0
+  version: 0.33.0
   js:
     js/inline-actions.js: {}
 
@@ -76,7 +76,7 @@ settings_assist:
 
 page_check:
   # The page check, and the check before publishing (0.28.0).
-  version: 0.32.1
+  version: 0.33.0
   css:
     theme:
       css/page-check.css: {}
@@ -95,7 +95,7 @@ translation_review:
 
 editor_plus:
   # Canvas, closer to Layout Builder Plus (0.29.0).
-  version: 0.32.2
+  version: 0.33.0
   css:
     theme:
       css/editor-plus.css: {}
@@ -106,7 +106,9 @@ editor_plus:
 
 content_tools:
   # Compare versions, quick edit, content review and readability (0.30.0).
-  version: 0.30.0
+  version: 0.33.0
   css:
     theme:
       css/content-tools.css: {}
+  js:
+    js/compare.js: {}

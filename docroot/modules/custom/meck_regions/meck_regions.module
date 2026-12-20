@@ -236,5 +236,45 @@ function meck_regions_metatags_alter(array &$metatags, array &$context): void {
   $description = \Drupal\meck_regions\MetaDescription::fallback($entity, (string) ($metatags['description'] ?? ''));
   if ($description !== NULL) {
     $metatags['description'] = $description;
+    // 1.0.27 (QA): the share descriptions follow when they are the summary.
+    foreach (['og_description', 'twitter_cards_description', 'schema_article_description'] as $tag) {
+      if (isset($metatags[$tag]) && preg_match('/^\[node:(field_)?summary(:[a-z_]+)?\]$/', trim((string) $metatags[$tag]))) {
+        $metatags[$tag] = $description;
+      }
+    }
   }
+}
+
+/**
+ * Implements hook_metatags_attachments_alter().
+ *
+ * 1.0.27 (QA, Dec. 20, 2026):
+ * - no keywords tag when its tokens are all empty (it printed ",");
+ * - on the home page, og:url and twitter:url match the canonical address
+ *   (they named the node's alias, such as /es/Home).
+ */
+function meck_regions_metatags_attachments_alter(array &$metatag_attachments): void {
+  if (empty($metatag_attachments['#attached']['html_head'])) {
+    return;
+  }
+  $canonical = NULL;
+  foreach ($metatag_attachments['#attached']['html_head'] as $item) {
+    $attributes = $item[0]['#attributes'] ?? [];
+    if (($attributes['rel'] ?? '') === 'canonical' && !empty($attributes['href'])) {
+      $canonical = (string) $attributes['href'];
+    }
+  }
+  $front = \Drupal::service('path.matcher')->isFrontPage();
+  foreach ($metatag_attachments['#attached']['html_head'] as $key => $item) {
+    $attributes = $item[0]['#attributes'] ?? [];
+    $name = (string) ($attributes['name'] ?? $attributes['property'] ?? '');
+    if ($name === 'keywords' && preg_match('/^[\s,]*$/', (string) ($attributes['content'] ?? ''))) {
+      unset($metatag_attachments['#attached']['html_head'][$key]);
+      continue;
+    }
+    if ($front && $canonical !== NULL && in_array($name, ['og:url', 'twitter:url'], TRUE)) {
+      $metatag_attachments['#attached']['html_head'][$key][0]['#attributes']['content'] = $canonical;
+    }
+  }
+  $metatag_attachments['#attached']['html_head'] = array_values($metatag_attachments['#attached']['html_head']);
 }

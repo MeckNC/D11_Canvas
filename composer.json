@@ -249,6 +249,9 @@
             },
             "drupal/core": {
                 "#3285721 - PHP8.1 deprecation ": "https://www.drupal.org/files/issues/2022-07-07/3294680-2.patch"
+            },
+            "drupal/acquia_dam": {
+                "No PHP deprecation or broken image for a DAM asset with no thumbnail (QA, Dec. 20, 2026)": "patches/contrib/acquia_dam/acquia_dam-null-thumbnail-uri.patch"
             }
         },
         "patches-ignore": {

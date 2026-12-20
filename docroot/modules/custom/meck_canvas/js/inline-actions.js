@@ -30,7 +30,30 @@
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
   };
 
+  // 0.33.0: Duplicate, Move up and Move down go straight to Canvas's store
+  // (the same actions its menu dispatches), as opening the right-click menu
+  // with made-up events did not work reliably. The rest still use the menu.
+  const store = () => (window.drupalSettings && drupalSettings.canvas && drupalSettings.canvas.store) || null;
+  function direct(uuid, key) {
+    const s = store();
+    if (!s || !uuid) {
+      return false;
+    }
+    if (key === 'duplicate') {
+      s.dispatch({ type: 'layoutModel/duplicateNode', payload: { uuid } });
+      return true;
+    }
+    if (key === 'up' || key === 'down') {
+      s.dispatch({ type: 'layoutModel/shiftNode', payload: { uuid, direction: key } });
+      return true;
+    }
+    return false;
+  }
+
   async function run(overlay, action) {
+    if (direct(overlay.getAttribute('data-canvas-drop-item'), action.key)) {
+      return;
+    }
     const trigger = overlay.querySelector(':scope > .canvas--sortable-item') || overlay.querySelector('.canvas--sortable-item');
     if (!trigger) {
       return;
@@ -50,6 +73,9 @@
     }
     if (!item || item.getAttribute('aria-disabled') === 'true' || item.hasAttribute('data-disabled')) {
       close();
+      if (window.Drupal && Drupal.announce) {
+        Drupal.announce(`${action.label} is not available for this item.`);
+      }
       return;
     }
     item.click();

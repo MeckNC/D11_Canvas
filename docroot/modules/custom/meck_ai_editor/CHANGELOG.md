@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 – Dec. 20, 2026
+
+- The AI button is first on the toolbar, so it never folds under "Show more items".
+- The selected text is remembered outside the editor instance too: when Canvas rebuilds or resets the field as the AI panel opens, the same words are found again, so "Select some text" no longer shows with text selected.
+
 ## 0.6.1 – Dec. 20, 2026
 
 - AI menu: real buttons (Simplify, Shorten, Fix AP style, Make it a list; Replace in teal), with an "AI help" heading. Replace, Try again and Cancel stay hidden until there is a suggestion. The last text you selected is used even if clicking a button cleared the selection (Mike, Dec. 20).

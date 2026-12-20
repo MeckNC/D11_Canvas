@@ -34,7 +34,7 @@ final class MetaDescription {
       return NULL;
     }
     $summary = static::summary($node);
-    if ($summary !== '' && !static::isShared($node, $summary)) {
+    if ($summary !== '' && !static::isShared($node, $summary) && !static::untranslated($node, $summary)) {
       return NULL;
     }
     return static::fromTitle($node);
@@ -49,6 +49,20 @@ final class MetaDescription {
     }
     $text = strip_tags((string) $node->get('field_summary')->value);
     return trim(preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5)));
+  }
+
+  /**
+   * Whether a translated page still has the English summary (1.0.27, QA).
+   *
+   * A page translated before its summary was set as translatable keeps the
+   * English text in Spanish and Vietnamese; the title-based description in
+   * the page's language reads better than English until it is translated.
+   */
+  public static function untranslated(NodeInterface $node, string $summary): bool {
+    if ($node->isDefaultTranslation()) {
+      return FALSE;
+    }
+    return $summary === static::summary($node->getUntranslated());
   }
 
   /**

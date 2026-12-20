@@ -162,6 +162,17 @@
           scrollBox(table, name);
         }
       });
+      // 1.0.186 (QA, Dec. 20, 2026): any other table in the page (pasted
+      // HTML, embeds) scrolls inside its own box too, so a wide one never
+      // makes the page scroll sideways on a phone.
+      once('meck-scroll-table', 'main table', context).forEach((table) => {
+        if (table.closest('.meck-table-scroll, .meck-text, .meck-news-story__body, [contenteditable], .ck-editor')) {
+          return;
+        }
+        if (table.scrollWidth > (table.parentElement ? table.parentElement.clientWidth : window.innerWidth) || /width\s*:/i.test(table.getAttribute('style') || '') || table.getAttribute('width')) {
+          scrollBox(table, nameTable(table));
+        }
+      });
     },
   };
 })(Drupal, once);

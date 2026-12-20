@@ -66,7 +66,9 @@ final class CompareController {
     if (\Drupal::hasService('ai_translate.text_extractor')) {
       $pa = TranslationReviewForm::pieces($a);
       $pb = TranslationReviewForm::pieces($b);
-      $plain = static fn(string $s): string => trim(preg_replace('/\s+/u', ' ', strip_tags($s)));
+      // 0.33.0: a tag between two words becomes a space ("one</p><p>two"
+      // was "onetwo").
+      $plain = static fn(string $s): string => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('#</?(p|div|li|br|h[1-6]|tr|td|th|ul|ol|table|blockquote)\b[^>]*>#i', '$0 ', $s)), ENT_QUOTES | ENT_HTML5)));
       foreach (array_unique(array_merge(array_keys($pa), array_keys($pb))) as $key) {
         $old = isset($pa[$key]) ? $plain($pa[$key]['text']) : NULL;
         $new = isset($pb[$key]) ? $plain($pb[$key]['text']) : NULL;
