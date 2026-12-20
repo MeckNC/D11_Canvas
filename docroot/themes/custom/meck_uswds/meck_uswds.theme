@@ -824,12 +824,16 @@ function meck_uswds_preprocess_menu(array &$variables) {
     // goes back to this site's homepage, on desktop and in the phone menu.
     // 1.0.139: it is the site's full name ("Historic Landmarks"), the same
     // words as the breadcrumb's first crumb, not the abbreviation.
+    // 1.0.182 (Mike, Dec. 19, 2026): the breadcrumb's short name plus
+    // "Home" ("PID Home"), with a house icon, on every site.
     $home_cache = CacheableMetadata::createFromRenderArray($variables);
     $home_name = _meck_uswds_site_full_name($home_cache);
+    $home_short = _meck_uswds_breadcrumb_home($home_cache);
     $home_cache->applyTo($variables);
+    $home_base = $home_short !== '' ? $home_short : ($home_name !== '' ? $home_name : (string) $variables['site_name']);
     $variables['site_home'] = [
       'url' => \Drupal\Core\Url::fromRoute('<front>')->toString(),
-      'title' => $home_name !== '' ? $home_name : (string) $variables['site_name'],
+      'title' => $home_base !== '' ? (string) t('@name Home', ['@name' => $home_base]) : (string) t('Home'),
       'active' => \Drupal::service('path.matcher')->isFrontPage(),
     ];
     $variables['#cache']['contexts'][] = 'url.path.is_front';
