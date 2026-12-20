@@ -1,5 +1,9 @@
 # County Style Checker changelog
 
+## 1.2.1 – Dec. 20, 2026
+
+- Clean paste runs: its listener had low priority, which runs after CKEditor has already inserted the paste, so nothing was ever cleaned. It now runs at normal priority, after Paste from Office and before the insert (found testing on the IDE).
+
 ## 1.2.0 – Dec. 20, 2026
 
 - Clean paste: in an editor that cannot hold headings (such as Canvas's Text), a pasted heading becomes its own bold paragraph instead of running into the paragraph before it; a table becomes one paragraph per row.

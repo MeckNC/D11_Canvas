@@ -97,11 +97,17 @@
 }
 .meck-picker__group ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  /* 0.33.1: min() so two tiles always fit; tiles count their padding. */
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.meck-picker *,
+.meck-picker *::before,
+.meck-picker *::after {
+  box-sizing: border-box;
 }
 .meck-picker__item {
   display: flex;

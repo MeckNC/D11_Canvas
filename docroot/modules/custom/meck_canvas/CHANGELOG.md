@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.1 – Dec. 20, 2026
+
+- Review translation, "Translate now": translates this page right away instead of running the whole queue (which can hold every page after translate-site, so the page stayed "Queued").
+- Picker: tiles fit the dialog (the right column was cut off).
+
 ## 0.33.0 – Dec. 20, 2026
 
 - Root cause of most Canvas QA failures: the editor helpers read the page layout from `layoutModel.layout`, but Canvas keeps it in its undo history at `layoutModel.present`. So "+ Add" never showed, the where-am-I trail was empty, Esc picked the column instead of the section, the Layout switch did nothing and Duplicate/lock state could not find items. They now read `present` (as Canvas's own selectLayout does).

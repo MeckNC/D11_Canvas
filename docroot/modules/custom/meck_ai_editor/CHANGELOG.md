@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 – Dec. 20, 2026
+
+- AI actions work: this Drupal's CKEditor names the live range class ModelLiveRange, and LiveRange was undefined, so remembering the selection always failed and every action said "Select some text first" (found testing on the IDE).
+
 ## 0.6.2 – Dec. 20, 2026
 
 - The AI button is first on the toolbar, so it never folds under "Show more items".

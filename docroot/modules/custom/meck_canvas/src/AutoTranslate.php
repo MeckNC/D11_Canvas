@@ -162,6 +162,27 @@ final class AutoTranslate implements DestructableInterface {
   }
 
   /**
+   * Translates one page now, ahead of the queue (0.33.1, Review
+   * translation's "Translate now"). The queue may hold every page of the
+   * site after drush meck-canvas:translate-site.
+   */
+  public function translateOne(NodeInterface $node): void {
+    $nid = (int) $node->id();
+    @set_time_limit(300);
+    try {
+      $this->translate($nid);
+      self::setStatus($nid, 'done');
+    }
+    catch (SuspendQueueException $e) {
+      self::setStatus($nid, 'waiting', $e->getMessage());
+    }
+    catch (\Throwable $e) {
+      self::setStatus($nid, 'failed', $e->getMessage());
+      \Drupal::logger('meck_canvas')->error('Translation of node @nid failed: @message', ['@nid' => $nid, '@message' => $e->getMessage()]);
+    }
+  }
+
+  /**
    * Queues a page whose source language was just published.
    */
   public function queueIfPublished(NodeInterface $node): void {
