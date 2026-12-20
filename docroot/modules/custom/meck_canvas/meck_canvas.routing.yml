@@ -98,3 +98,12 @@ meck_canvas.glossary:
     _title: 'MeckNC Translation Glossary'
   requirements:
     _permission: 'administer languages'
+
+# 0.27.0: the parent site's glossary for child sites (no personal data).
+meck_canvas.glossary_feed:
+  path: '/meck-translation-glossary.json'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\GlossaryFeedController::feed'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'

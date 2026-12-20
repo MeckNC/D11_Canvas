@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\meck_canvas\AutoTranslate;
 use Drupal\meck_canvas\Glossary;
+use Drupal\meck_canvas\GlossarySync;
 use Drupal\meck_canvas\Languages;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -21,6 +22,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   active County language.
  * Saving rebuilds the AI Translate prompt (Glossary::apply()). "Save and
  * translate all pages again" also queues every translatable page.
+ *
+ * 0.27.0 (Mike, Dec. 19, 2026): managed on the parent site only. On child
+ * sites the form shows the parent's list read only, with "Check for updates
+ * now" and "Translate all pages again".
  */
 final class GlossaryForm extends FormBase {
 
@@ -69,6 +74,30 @@ final class GlossaryForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $targets = $this->targets();
+    $locked = !GlossarySync::isParent();
+    if ($locked) {
+      $status = GlossarySync::status();
+      $formatter = \Drupal::service('date.formatter');
+      $parent = GlossarySync::parentFormUrl();
+      $form['managed'] = [
+        '#theme' => 'status_messages',
+        '#message_list' => ['warning' => [
+          $this->t('This glossary is managed on the County site and is read only here. Changes made there reach this site within an hour.'),
+        ]],
+        '#status_headings' => ['warning' => $this->t('Read only')],
+      ];
+      $lines = [];
+      if ($parent !== '') {
+        $lines[] = $this->t('To change a term, edit it on the <a href=":url">County site’s glossary</a>.', [':url' => $parent]);
+      }
+      $lines[] = $status['checked']
+        ? $this->t('Last checked: @time.', ['@time' => $formatter->format($status['checked'], 'medium')])
+        : $this->t('Not copied from the County site yet. This site’s own list is shown until then.');
+      if ($status['error'] !== '') {
+        $lines[] = $status['error'];
+      }
+      $form['sync'] = ['#markup' => '<p>' . implode('<br>', array_map('strval', $lines)) . '</p>'];
+    }
     $form['intro'] = [
       '#markup' => '<p>' . $this->t('AI Translate uses this list every time it translates a page. Names in the first box stay exactly as written in every language. Each term below always gets the translation you give for that language. A blank translation lets the AI choose.') . '</p>',
     ];
@@ -78,6 +107,7 @@ final class GlossaryForm extends FormBase {
       '#description' => $this->t('One per line, for example Mecklenburg County or CharMeck 311. People’s names are never translated.'),
       '#default_value' => implode("\n", Glossary::keep()),
       '#rows' => 6,
+      '#disabled' => $locked,
     ];
 
     $header = ['english' => $this->t('English')];
@@ -101,7 +131,7 @@ final class GlossaryForm extends FormBase {
     foreach ($rows as $english => $texts) {
       $list[] = [(string) $english, $texts];
     }
-    for ($n = 0; $n < (int) ($form_state->get('extra') ?? self::EMPTY_ROWS); $n++) {
+    for ($n = 0; !$locked && $n < (int) ($form_state->get('extra') ?? self::EMPTY_ROWS); $n++) {
       $list[] = ['', []];
     }
     foreach ($list as $i => [$english, $texts]) {
@@ -111,6 +141,7 @@ final class GlossaryForm extends FormBase {
         '#title_display' => 'invisible',
         '#default_value' => $english,
         '#size' => 28,
+        '#disabled' => $locked,
       ];
       foreach ($targets as $code => $name) {
         $form['terms'][$i][$code] = [
@@ -120,8 +151,25 @@ final class GlossaryForm extends FormBase {
           '#default_value' => $texts[$code] ?? '',
           '#size' => 28,
           '#attributes' => ['lang' => $code],
+          '#disabled' => $locked,
         ];
       }
+    }
+    if ($locked) {
+      $form['actions'] = ['#type' => 'actions'];
+      $form['actions']['check'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Check for updates now'),
+        '#submit' => ['::checkNow'],
+        '#limit_validation_errors' => [],
+      ];
+      $form['actions']['all'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Translate all pages again'),
+        '#submit' => ['::queueAll'],
+        '#limit_validation_errors' => [],
+      ];
+      return $form;
     }
     $form['more'] = [
       '#type' => 'submit',
@@ -163,9 +211,19 @@ final class GlossaryForm extends FormBase {
   }
 
   /**
+   * Copies the parent site's glossary now (child sites).
+   */
+  public function checkNow(array &$form, FormStateInterface $form_state): void {
+    $this->messenger()->addStatus(GlossarySync::refresh());
+  }
+
+  /**
    * Adds the County style checker's names that are not in the list yet.
    */
   public function addStyleNames(array &$form, FormStateInterface $form_state): void {
+    if (!GlossarySync::isParent()) {
+      return;
+    }
     $config = $this->configFactory()->getEditable(Glossary::CONFIG);
     $saved = $config->isNew() ? Glossary::defaults() : ['keep' => (array) $config->get('keep'), 'terms' => (array) $config->get('terms')];
     $style = Glossary::fromStyleChecker();
@@ -188,6 +246,10 @@ final class GlossaryForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
+    if (!GlossarySync::isParent()) {
+      $this->messenger()->addError($this->t('This glossary is managed on the County site and cannot be changed here.'));
+      return;
+    }
     $keep = array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/', (string) $form_state->getValue('keep'))), 'strlen')));
     $terms = [];
     $seen = [];
