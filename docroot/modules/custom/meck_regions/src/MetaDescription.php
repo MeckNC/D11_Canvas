@@ -80,10 +80,13 @@ final class MetaDescription {
    */
   public static function fromTitle(NodeInterface $node): string {
     $title = trim(preg_replace('/\s+/u', ' ', (string) $node->label()));
+    // In the page's language (meck_regions, Dec. 20, 2026): the sentence
+    // around the title is translated with the site's other text.
+    $options = ['langcode' => $node->language()->getId()];
     if ($node->bundle() === 'meck_park') {
-      return $title . ', a Mecklenburg County park: hours, amenities, address, contacts and map.';
+      return (string) t('@title, a Mecklenburg County park: hours, amenities, address, contacts and map.', ['@title' => $title], $options);
     }
-    return $title . ' in Mecklenburg County.';
+    return (string) t('@title in Mecklenburg County.', ['@title' => $title], $options);
   }
 
 }

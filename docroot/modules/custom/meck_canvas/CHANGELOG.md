@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.0 – Dec. 20, 2026
+
+- Translated pages' own meta tags (Mike, Dec. 20): a page's Metatag overrides (title, description, social share text) are translated with the page (MetatagFieldExtractor); before, translations kept the English.
+- og:locale (es_US on a Spanish page) and og:locale:alternate for the page's other languages.
+
 ## 0.31.0 – Dec. 20, 2026
 
 Mike, Dec. 20:
