@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.0 – Dec. 19, 2026
+
+- One translation glossary for every County site (Mike, Dec. 19). It is managed on the parent site (the Meck regions County site). Child sites copy it about once an hour and show it read only, with a link to the parent's glossary, "Check for updates now" and "Translate all pages again." If the parent can't be reached, the last copy stays in use. The parent publishes the list at /meck-translation-glossary.json (terms and County names only). `$settings['meck_canvas_glossary_role']` ('parent' or 'child') overrides the role on a test site.
+
 ## 0.26.1 – Dec. 19, 2026
 
 - Clears the "Non-translatable field elements" errors Canvas had saved from

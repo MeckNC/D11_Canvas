@@ -10,7 +10,8 @@ namespace Drupal\meck_canvas;
  * The same English term always gets the same translation ("Top Stories" was
  * translated two ways on the PID page), and County names stay as they are.
  * Editors keep the terms on Appearance > MeckNC Translation Glossary
- * (meck_canvas.glossary config, GlossaryForm, 0.26.0). KEEP and TERMS are
+ * (meck_canvas.glossary config, GlossaryForm, 0.26.0), on the parent site
+ * only (0.27.0); child sites copy it (GlossarySync). KEEP and TERMS are
  * the starting list. Saving writes the prompt and clears AI Translate's
  * cached translations so pages are translated with it.
  */
@@ -66,11 +67,31 @@ final class Glossary {
    * @return string[]
    */
   public static function keep(): array {
-    $config = \Drupal::config(self::CONFIG);
-    if ($config->isNew()) {
+    $saved = self::saved();
+    if ($saved === NULL) {
       return self::KEEP;
     }
-    return array_values(array_filter(array_map('trim', (array) $config->get('keep')), 'strlen'));
+    return array_values(array_filter(array_map('trim', (array) ($saved['keep'] ?? [])), 'strlen'));
+  }
+
+  /**
+   * The list in force: the parent's copy on a child site, else this site's.
+   *
+   * 0.27.0 (Mike, Dec. 19, 2026): the glossary is managed on the parent
+   * site (GlossarySync); child sites use the parent's list, read only.
+   *
+   * @return array{keep: string[], terms: array}|null
+   *   NULL when nothing is saved yet (the starting list applies).
+   */
+  public static function saved(): ?array {
+    if (!GlossarySync::isParent()) {
+      $copy = GlossarySync::copy();
+      if ($copy !== NULL) {
+        return $copy;
+      }
+    }
+    $config = \Drupal::config(self::CONFIG);
+    return $config->isNew() ? NULL : ['keep' => (array) $config->get('keep'), 'terms' => (array) $config->get('terms')];
   }
 
   /**
@@ -79,12 +100,12 @@ final class Glossary {
    * @return array<string, array<string, string>>
    */
   public static function terms(): array {
-    $config = \Drupal::config(self::CONFIG);
-    if ($config->isNew()) {
+    $saved = self::saved();
+    if ($saved === NULL) {
       return self::TERMS;
     }
     $out = [];
-    foreach ((array) $config->get('terms') as $row) {
+    foreach ((array) ($saved['terms'] ?? []) as $row) {
       $english = trim((string) ($row['english'] ?? ''));
       if ($english === '') {
         continue;
