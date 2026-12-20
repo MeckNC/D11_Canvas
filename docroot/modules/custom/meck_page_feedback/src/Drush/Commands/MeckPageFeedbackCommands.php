@@ -47,7 +47,7 @@ final class MeckPageFeedbackCommands extends DrushCommands {
    * Turns on automatic placement for content types (new pages included).
    */
   #[CLI\Command(name: 'meck-feedback:enable', aliases: ['mpf-enable'])]
-  #[CLI\Option(name: 'types', description: 'Comma-separated content type machine names, for example page,landing_page. Default: keep the current list.')]
+  #[CLI\Option(name: 'types', description: 'Comma-separated content type machine names, for example page,landing_page. Leave out to keep the current list.')]
   #[CLI\Option(name: 'exclude', description: 'Paths to leave out, comma-separated (replaces the current list), for example "/user/*,/search*".')]
   #[CLI\Usage(name: 'drush meck-feedback:enable --types=page,landing_page', description: 'Show the widget at the bottom of every Basic page and Landing page, including new ones.')]
   public function enable(array $options = ['types' => '', 'exclude' => NULL]): int {
