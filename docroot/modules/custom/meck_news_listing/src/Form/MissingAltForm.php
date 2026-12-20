@@ -33,32 +33,13 @@ final class MissingAltForm extends FormBase {
   }
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    // 1.7.1 (QA, Dec. 20, 2026): reading a photo that is gone from the DAM
-    // makes Acquia DAM add a raw API warning for each one. Those are
-    // replaced by one plain message; the photos still list without a
-    // preview, so their alt text can still be written.
-    $messenger = $this->messenger();
-    $before = count($messenger->messagesByType('warning'));
+    // 1.7.1 (QA, Dec. 20, 2026): photos gone from the DAM list without a
+    // preview, with one plain message (Acquia DAM's raw API warnings are
+    // logged instead of shown: patches/contrib/acquia_dam).
     $photos = $this->photos();
-    $warnings = $messenger->messagesByType('warning');
-    if (count($warnings) > $before) {
-      $kept = array_slice($warnings, 0, $before);
-      $dam = 0;
-      foreach (array_slice($warnings, $before) as $warning) {
-        if (str_contains((string) $warning, 'Cannot get the version list') || str_contains((string) $warning, 'widencollective')) {
-          $dam++;
-        }
-        else {
-          $kept[] = $warning;
-        }
-      }
-      if ($dam) {
-        $messenger->deleteByType('warning');
-        foreach ($kept as $warning) {
-          $messenger->addWarning($warning);
-        }
-        $messenger->addWarning($this->formatPlural($dam, '1 photo could not be read from the DAM (it may have been removed there). It is listed without a preview.', '@count photos could not be read from the DAM (they may have been removed there). They are listed without a preview.'));
-      }
+    $unreadable = count(array_filter($photos, static fn(array $p): bool => $p['src'] === ''));
+    if ($unreadable) {
+      $this->messenger()->addWarning($this->formatPlural($unreadable, '1 photo could not be read from the DAM (it may have been removed there). It is listed without a preview.', '@count photos could not be read from the DAM (they may have been removed there). They are listed without a preview.'));
     }
     $ai = \Drupal::moduleHandler()->moduleExists('meck_ai_editor') && $this->currentUser()->hasPermission('use meck ai editor');
 

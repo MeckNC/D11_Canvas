@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 – Dec. 20, 2026
+
+- The DAM warning count comes from the photos with no preview (Acquia DAM's raw warnings are now logged, not shown).
+
 ## 1.7.1 – Dec. 20, 2026
 
 - News photos missing alt text: photos gone from the DAM give one plain warning instead of raw Widen API messages, and list with "No preview".

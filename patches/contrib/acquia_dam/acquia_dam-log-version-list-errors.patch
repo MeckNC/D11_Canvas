@@ -1,0 +1,21 @@
+diff --git a/src/AssetVersionResolver.php b/src/AssetVersionResolver.php
+index adfadc6..c809ac5 100644
+--- a/src/AssetVersionResolver.php
++++ b/src/AssetVersionResolver.php
+@@ -61,11 +61,13 @@ class AssetVersionResolver {
+       $asset_versions = $this->clientFactory->getSiteClient()->getAssetVersions($asset_id);
+     }
+     catch (\Exception $exception) {
+-      $this->messenger->addWarning($this->t('Cannot get the version list from the API for asset of ID %asset_id. The error is: %message', [
++      // Logged, not shown: this runs while pages render (any page with the
++      // asset), and the raw API error means nothing to the person viewing
++      // it. An asset removed from the DAM answers 404 here.
++      \Drupal::logger('acquia_dam')->warning('Cannot get the version list from the API for asset of ID %asset_id. The error is: %message', [
+         '%asset_id' => $asset_id,
+         '%message' => $exception->getMessage(),
+-      ])
+-      );
++      ]);
+     }
+ 
+     // When the client cannot obtain the version list, then nothing left to do.
