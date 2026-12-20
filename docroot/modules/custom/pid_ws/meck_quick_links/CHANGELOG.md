@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 – Dec. 19, 2026
+
+- Tiles per row set to 2, 3 or 4: the columns now fill the region and match in every Quick links block, so blocks line up down the page (Mike, Dec. 19). A block with fewer tiles than columns leaves the rest of its row empty. "Automatic" is unchanged.
+
 ## 1.3.3 – Dec. 16, 2026
 
 - The tile markup is shared with the Drupal Canvas Quick link component. No change to pages.
