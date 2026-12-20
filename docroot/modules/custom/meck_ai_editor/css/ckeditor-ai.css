@@ -1,0 +1,24 @@
+/* The AI menu in the editor toolbar (0.6.0). */
+.meck-ai-text {
+  margin: 0.5rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid #b4b2a9;
+  border-radius: 4px;
+  background: #f7f7f5;
+}
+.meck-ai-text__actions,
+.meck-ai-text__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.meck-ai-text__status,
+.meck-ai-text__notes {
+  margin: 0.5rem 0;
+}
+.meck-ai-text__preview {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #00768a;
+  background: #fff;
+}

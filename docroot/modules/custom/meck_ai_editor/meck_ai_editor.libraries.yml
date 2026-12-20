@@ -20,3 +20,15 @@ alt_suggest:
     js/alt-suggest.js: {}
   dependencies:
     - core/drupal
+
+ckeditor_ai:
+  # The AI menu in the editor toolbar (0.6.0).
+  version: 0.6.0
+  css:
+    theme:
+      css/ckeditor-ai.css: {}
+  js:
+    js/ckeditor-ai.js: {}
+  dependencies:
+    - core/ckeditor5
+    - core/drupal

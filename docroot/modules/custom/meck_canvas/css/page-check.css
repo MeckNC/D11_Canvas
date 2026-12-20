@@ -1,0 +1,87 @@
+/* The page check in Canvas (0.28.0). */
+.meck-check {
+  position: fixed;
+  z-index: 1000;
+  top: 4.5rem;
+  right: 1rem;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 6rem);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #1b1b1b;
+  border: 1px solid #b4b2a9;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.meck-check__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #dfe1e2;
+}
+.meck-check__head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.meck-check__head h2::after {
+  content: none;
+}
+.meck-check__close {
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.meck-check__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.meck-check__item {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #f0f0ec;
+  border-left: 4px solid #8a8a85;
+}
+.meck-check__item--fix {
+  border-left-color: #b50909;
+}
+.meck-check__item--consider {
+  border-left-color: #936f38;
+}
+.meck-check__title,
+.meck-check__hint {
+  margin: 0 0 0.25rem;
+}
+.meck-check__title {
+  font-weight: 600;
+}
+.meck-check__hint {
+  color: #4a4a47;
+}
+.meck-check button:not(.meck-check__close) {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #00768a;
+  border-radius: 4px;
+  background: #fff;
+  color: #00768a;
+  font: inherit;
+  cursor: pointer;
+}
+.meck-check button.meck-check__publish {
+  background: #00768a;
+  color: #fff;
+}
+.meck-check__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}

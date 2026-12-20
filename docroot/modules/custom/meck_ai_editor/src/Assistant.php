@@ -17,7 +17,22 @@ use Drupal\meck_ai_core\Style;
  */
 final class Assistant {
 
-  public const PROMPT_VERSION = 'meck_ai_editor 0.4.0';
+  public const PROMPT_VERSION = 'meck_ai_editor 0.6.0';
+
+  /**
+   * AI text actions in the editor (0.6.0): action => task.
+   */
+  public const REWRITES = [
+    'simplify' => 'Rewrite the text in plain language at about a 6th to 8th grade reading level. Keep the same meaning and every fact.',
+    'shorten' => 'Make the text about half as long. Keep what a resident most needs: who, what to do, deadlines, costs and where to get help.',
+    'ap' => 'Fix AP style, grammar and spelling only. Change as little as possible and keep the wording otherwise as it is.',
+    'list' => 'Turn the text into a bulleted list (<ul><li>) of short items, each one idea, with a short lead-in sentence in a <p> if the text needs one.',
+  ];
+
+  /**
+   * Tags a rewrite may use.
+   */
+  private const REWRITE_TAGS = ['p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br'];
 
   private const STYLE = Style::AP . "\n" . <<<'TXT'
 You help Mecklenburg County government web writers. Use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; no marketing language.
@@ -160,6 +175,65 @@ TXT;
       }
     }
     return $out;
+  }
+
+  /**
+   * A01: one rewrite of the text an editor selected (0.6.0).
+   *
+   * For the AI menu in the editor toolbar. The reply is checked: a rewrite
+   * that drops, changes or adds a number, date, phone, email or web address,
+   * or adds a link the text did not have, is refused with a reason. Only
+   * simple tags are kept (REWRITE_TAGS). Nothing is saved: the editor
+   * chooses Replace.
+   *
+   * @return array{html: string, notes: string[], error: string}
+   */
+  public function rewrite(string $html, string $action, string $page = '', array $context = []): array {
+    if (!isset(self::REWRITES[$action])) {
+      return ['html' => '', 'notes' => [], 'error' => 'Unknown action.'];
+    }
+    $source = trim($html);
+    $user = "Text (HTML):\n" . mb_substr($source, 0, 6000) . ($page !== '' ? "\n\nThe page it is on, for context only:\n" . mb_substr(self::plain($page), 0, 1500) : '');
+    $data = $this->model->json('A01', self::STYLE . "\nTask: " . self::REWRITES[$action] . " Return {\"html\": the rewritten text as simple HTML using only p, ul, ol, li, strong, em, a and br, keeping every link and its address, \"notes\": [anything you could not do, or claims that look unclear]}. Rewrite only the text given; do not add new information.", $user, $context);
+    return self::checkRewrite($source, (string) ($data['html'] ?? ''), array_values(array_filter(array_map('strval', (array) ($data['notes'] ?? [])))));
+  }
+
+  /**
+   * Checks a rewrite against its source (see rewrite()).
+   *
+   * @return array{html: string, notes: string[], error: string}
+   */
+  public static function checkRewrite(string $source, string $proposed, array $notes = []): array {
+    $proposed = trim(\Drupal\Component\Utility\Xss::filter($proposed, self::REWRITE_TAGS));
+    $out = ['html' => '', 'notes' => $notes, 'error' => ''];
+    if (trim(self::plain($proposed)) === '') {
+      $out['error'] = 'The AI returned no text. Try again.';
+      return $out;
+    }
+    $before = self::protectedValues(self::plain($source) . ' ' . implode(' ', self::hrefs($source)));
+    $after = self::protectedValues(self::plain($proposed) . ' ' . implode(' ', self::hrefs($proposed)));
+    $lost = array_diff($before, $after);
+    $added = array_diff($after, $before);
+    if ($lost || $added) {
+      $out['error'] = 'The suggestion changed ' . implode(', ', array_slice(array_merge($lost, $added), 0, 3)) . ', so it was not used. Try again or edit by hand.';
+      return $out;
+    }
+    if (array_diff(self::hrefs($proposed), self::hrefs($source))) {
+      $out['error'] = 'The suggestion added a link that was not in your text, so it was not used.';
+      return $out;
+    }
+    $out['html'] = $proposed;
+    return $out;
+  }
+
+  /**
+   * The link addresses in HTML.
+   *
+   * @return string[]
+   */
+  public static function hrefs(string $html): array {
+    preg_match_all('~<a\b[^>]*\bhref\s*=\s*["\']([^"\']*)["\']~i', $html, $m);
+    return array_values(array_unique(array_map('trim', $m[1])));
   }
 
   /**

@@ -1,0 +1,4 @@
+# 0.28.0: Translation review.
+review translations:
+  title: 'Review translations'
+  description: 'Correct and approve the Spanish and Vietnamese text of pages. Only text: the layout, photos and links follow the English page.'

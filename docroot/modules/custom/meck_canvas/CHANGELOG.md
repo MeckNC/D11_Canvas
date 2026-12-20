@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.0 – Dec. 19, 2026
+
+- Page check in Canvas (Mike, Dec. 19): "Check page" in each panel's Save draft bar lists what to fix before publishing: photos with no alt text or a file name as alt text, link text that says nothing, empty or skipped headings, centered body text, no summary, a long meta description, dates and times not in AP style, dates that look out of date and a reading grade over 8. "Show me" scrolls the preview to the item and selects its component. Publish runs the check first and offers "Fix first" or "Publish anyway"; it never blocks publishing.
+- Translation review (Mike, Dec. 19): a "Review translation" tab on each page shows the English and the Spanish or Vietnamese side by side, one row per piece of text. Corrected or reviewed text is kept the next time the page is translated (TranslationFixes); tags and links must stay as in the English. "Check with AI" (A02) marks pieces to look at. On the parent site a term can be added to the glossary; child sites link to the parent's glossary. New permission: Review translations.
+
 ## 0.27.0 – Dec. 19, 2026
 
 - One translation glossary for every County site (Mike, Dec. 19). It is managed on the parent site (the Meck regions County site). Child sites copy it about once an hour and show it read only, with a link to the parent's glossary, "Check for updates now" and "Translate all pages again." If the parent can't be reached, the last copy stays in use. The parent publishes the list at /meck-translation-glossary.json (terms and County names only). `$settings['meck_canvas_glossary_role']` ('parent' or 'child') overrides the role on a test site.

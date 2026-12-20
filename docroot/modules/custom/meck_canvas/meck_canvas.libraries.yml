@@ -73,3 +73,22 @@ settings_assist:
     js/settings-assist.js: {}
   dependencies:
     - core/drupalSettings
+
+page_check:
+  # The page check, and the check before publishing (0.28.0).
+  version: 0.28.0
+  css:
+    theme:
+      css/page-check.css: {}
+  js:
+    js/page-check.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+
+translation_review:
+  # Translation review (0.28.0).
+  version: 0.28.0
+  css:
+    theme:
+      css/translation-review.css: {}

@@ -24,7 +24,8 @@ use Drupal\node\NodeInterface;
  * (its sections and settings follow the English page, its text is translated
  * again). Translations are marked as machine translated in their revision
  * log. A person's later edit of a translation is replaced the next time the
- * English page is published.
+ * English page is published, except text approved or corrected in
+ * Translation review (TranslationFixes, 0.28.0), which is kept.
  *
  * The queue is also run at the end of the request that published the page,
  * after the editor's page has been sent, so translations follow within a
@@ -292,6 +293,12 @@ final class AutoTranslate implements DestructableInterface {
       $done = [];
       $failed = 0;
       foreach ($pieces as $piece) {
+        // 0.28.0: text a person reviewed keeps their translation.
+        $reviewed = TranslationFixes::apply($piece, $code);
+        if ($reviewed !== NULL) {
+          $done[] = $reviewed;
+          continue;
+        }
         $result = $orchestrator->translateTextMetadataItem($piece, $from, $to, $context);
         if ($result === NULL) {
           $failed++;
