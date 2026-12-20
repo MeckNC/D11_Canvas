@@ -15,7 +15,7 @@ use Drupal\Core\TypedData\TraversableTypedDataInterface;
  *
  * Page text is translated by AutoTranslate. This covers the rest:
  * - Interface text: the theme's and the County components' fixed text
- *   ("An official website of Mecklenburg County.", "Was this page
+ *   ("Official website of Mecklenburg County.", "Was this page
  *   helpful?", "Yes"), found in their templates and scripts.
  * - Site text: text that changes per site or comes from the County site at
  *   runtime (menu link titles, the department name). The theme shows it
