@@ -13,3 +13,25 @@ meck_ai_editor.alt_text:
     parameters:
       media:
         type: 'entity:media'
+
+# 0.6.0: the AI menu in the editor toolbar.
+meck_ai_editor.status:
+  path: '/meck-ai/status'
+  defaults:
+    _controller: '\Drupal\meck_ai_editor\Controller\RewriteController::status'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
+
+meck_ai_editor.rewrite:
+  path: '/meck-ai/rewrite'
+  defaults:
+    _controller: '\Drupal\meck_ai_editor\Controller\RewriteController::rewrite'
+  methods: [POST]
+  requirements:
+    _permission: 'use meck ai editor'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

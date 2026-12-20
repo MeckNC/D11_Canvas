@@ -25,3 +25,8 @@ clean_paste:
     - core/ckeditor5.pasteFromOffice
     - core/drupal
     - core/drupal.announce
+ap_rules:
+  # The AP date and time rules alone, for the Canvas page check (1.1.0).
+  version: 1.1.0
+  js:
+    js/ap-style.js: {}

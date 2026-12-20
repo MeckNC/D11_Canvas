@@ -107,3 +107,33 @@ meck_canvas.glossary_feed:
   methods: [GET]
   requirements:
     _access: 'TRUE'
+
+# 0.28.0: page data for the page check in Canvas.
+meck_canvas.page_check:
+  path: '/meck-canvas/page-check/{entity_type}/{entity}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PageCheckController::data'
+  methods: [GET]
+  requirements:
+    _entity_access: 'entity.update'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+    no_cache: TRUE
+
+# 0.28.0: Translation review.
+meck_canvas.translation_review:
+  path: '/node/{node}/translation-review/{langcode}'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\TranslationReviewForm'
+    _title_callback: '\Drupal\meck_canvas\Form\TranslationReviewForm::title'
+    langcode: ''
+  requirements:
+    _permission: 'review translations'
+    node: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: 'entity:node'

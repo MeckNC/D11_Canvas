@@ -1,0 +1,6 @@
+# 0.28.0: Translation review on each page.
+meck_canvas.translation_review:
+  title: 'Review translation'
+  route_name: meck_canvas.translation_review
+  base_route: entity.node.canonical
+  weight: 40

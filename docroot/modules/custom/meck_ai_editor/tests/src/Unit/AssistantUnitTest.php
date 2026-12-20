@@ -77,4 +77,20 @@ final class AssistantUnitTest extends UnitTestCase {
     $this->assertSame('Open <strong>9 a.m.</strong> to 5 &lt;b&gt;', Assistant::boldKeyValues('Open 9 a.m. to 5 <b>'));
   }
 
+
+  public function testRewriteChecks(): void {
+    $source = '<p>Residents are encouraged to apply by June 3, 2026. Call 704-336-2000 or see <a href="https://www.mecknc.gov/permits">permits</a>.</p>';
+    $ok = Assistant::checkRewrite($source, '<p onclick="x()">Apply by June 3, 2026. Call 704-336-2000 or see <a href="https://www.mecknc.gov/permits">permits</a>.</p><script>bad()</script>');
+    $this->assertSame('', $ok['error']);
+    $this->assertStringNotContainsString('onclick', $ok['html']);
+    $this->assertStringNotContainsString('<script', $ok['html']);
+    $changed = Assistant::checkRewrite($source, '<p>Apply by June 4, 2026. Call 704-336-2000 or see <a href="https://www.mecknc.gov/permits">permits</a>.</p>');
+    $this->assertNotSame('', $changed['error']);
+    $this->assertSame('', $changed['html']);
+    $link = Assistant::checkRewrite('<p>Apply soon.</p>', '<p>Apply soon at <a href="https://example.com">this site</a>.</p>');
+    $this->assertNotSame('', $link['error']);
+    $empty = Assistant::checkRewrite($source, '   ');
+    $this->assertNotSame('', $empty['error']);
+  }
+
 }

@@ -1,0 +1,11 @@
+# 0.6.0 (Mike, Dec. 19, 2026): the AI menu in every editor's toolbar, for
+# people who may use the AI editor (no toolbar setting needed).
+meck_ai_editor_text:
+  ckeditor5:
+    plugins:
+      - meckAiText.MeckAiText
+  drupal:
+    label: 'AI help (simplify, shorten, AP style, list)'
+    library: meck_ai_editor/ckeditor_ai
+    elements: false
+    conditions: []

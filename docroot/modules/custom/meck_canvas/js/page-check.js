@@ -1,0 +1,428 @@
+/**
+ * @file
+ * The page check in Canvas (meck_canvas 0.28.0).
+ *
+ * One list of what to fix before publishing, checked on Canvas's preview of
+ * the working copy (what visitors will see once it is published):
+ * - photos with no alt text, or a file name as alt text;
+ * - link text that says nothing ("click here", "read more") or no text;
+ * - empty headings and skipped heading levels;
+ * - centered body text (County rule: body text is never centered);
+ * - no summary (page data), a meta description over 160 characters;
+ * - dates and times not in AP style (meck_style_checker's AP rules);
+ * - dates that look out of date ("2025 holiday hours");
+ * - a reading grade over 8, with the longest sentences.
+ * Each item has "Show me", which scrolls the preview to it and selects its
+ * component. "Check page" sits in the panel's Save draft bar; Publish runs
+ * the check first and offers "Publish anyway" or "Fix first". The check
+ * never blocks publishing, and if it fails, Publish works as usual.
+ */
+(() => {
+  if (window.meckPageCheck) {
+    return;
+  }
+  window.meckPageCheck = true;
+
+  const YEAR = new Date().getFullYear();
+  const VAGUE = /^(click here|here|read more|more|learn more|more info|more information|link|this link|this page|go|details|info)\.?$/i;
+  const FILE = /\.(jpe?g|png|gif|webp|svg|tiff?|heic)$/i;
+  const SOON = /\b(hours|holiday|schedule|deadline|due|apply by|register|registration|season|open|closed|closes|opens|event|upcoming|this year|next year)\b/i;
+
+  const entity = () => {
+    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
+    return m ? { type: m[1], id: m[2] } : null;
+  };
+
+  // The preview: the largest same-origin frame in the editor.
+  function previewDoc() {
+    let best = null;
+    let area = 0;
+    document.querySelectorAll('iframe').forEach((frame) => {
+      try {
+        const doc = frame.contentDocument;
+        const box = frame.getBoundingClientRect();
+        if (doc && doc.body && box.width * box.height > area) {
+          best = { frame, doc };
+          area = box.width * box.height;
+        }
+      }
+      catch (e) {
+        // Another site's frame.
+      }
+    });
+    return best;
+  }
+
+  const visible = (el) => {
+    const view = el.ownerDocument.defaultView;
+    const style = view.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden' && !el.closest('[hidden], .visually-hidden, .sr-only, [aria-hidden="true"]');
+  };
+  const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+  function words(str) {
+    return str.split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
+  }
+  function syllables(word) {
+    const w = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (w.length <= 3) {
+      return 1;
+    }
+    const groups = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '').match(/[aeiouy]{1,2}/g);
+    return Math.max(1, groups ? groups.length : 1);
+  }
+
+  // Each check returns {level: 'fix'|'consider', title, where, el, hint}.
+  function run(doc, data) {
+    const root = doc.querySelector('main') || doc.body;
+    const items = [];
+    const add = (level, title, el, hint = '') => items.push({ level, title, el, hint });
+
+    root.querySelectorAll('img').forEach((img) => {
+      if (!visible(img)) {
+        return;
+      }
+      if (!img.hasAttribute('alt')) {
+        add('fix', Drupal.t('Photo with no alt text'), img, Drupal.t('Choose the photo’s alt text in its settings, or mark it decorative.'));
+      }
+      else if (FILE.test(img.getAttribute('alt').trim())) {
+        add('fix', Drupal.t('Alt text is a file name: "@alt"', { '@alt': img.getAttribute('alt').trim() }), img, Drupal.t('Say what the photo shows.'));
+      }
+    });
+
+    root.querySelectorAll('a[href]').forEach((a) => {
+      if (!visible(a)) {
+        return;
+      }
+      const label = (a.getAttribute('aria-label') || text(a) || (a.querySelector('img[alt]') ? a.querySelector('img[alt]').getAttribute('alt') : '')).trim();
+      if (label === '') {
+        add('fix', Drupal.t('Link with no text'), a, Drupal.t('Screen readers read it as the web address.'));
+      }
+      else if (VAGUE.test(label)) {
+        add('fix', Drupal.t('Link text "@text" says nothing', { '@text': label }), a, Drupal.t('Say where it goes, for example "Apply for a permit".'));
+      }
+    });
+
+    let last = 1;
+    root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
+      if (!visible(h)) {
+        return;
+      }
+      const level = Number(h.tagName[1]);
+      if (text(h) === '') {
+        add('fix', Drupal.t('Empty heading (H@n)', { '@n': level }), h);
+      }
+      if (level > last + 1) {
+        add('fix', Drupal.t('Heading skips a level: H@a to H@b, "@text"', { '@a': last, '@b': level, '@text': text(h).slice(0, 60) }), h, Drupal.t('Change the heading level in its settings.'));
+      }
+      last = level;
+    });
+
+    const view = doc.defaultView;
+    root.querySelectorAll('p').forEach((p) => {
+      if (!visible(p) || text(p).length < 40 || p.closest('header, footer, nav, figure, figcaption, [class*="hero"], [class*="banner"], [class*="card"], [class*="callout"], button')) {
+        return;
+      }
+      if (view.getComputedStyle(p).textAlign === 'center') {
+        add('fix', Drupal.t('Centered body text'), p, Drupal.t('County rule: body text is never centered. Change the text alignment.'));
+      }
+    });
+
+    // Text blocks: AP style, out-of-date years, reading grade.
+    const blocks = [...root.querySelectorAll('p, li, td, h2, h3, h4, h5, h6, figcaption')].filter((el) => visible(el) && !el.closest('nav, footer, header') && !el.querySelector('p, li'));
+    const ap = window.meckStyleCheckerAp;
+    let apCount = 0;
+    let all = [];
+    const sentences = [];
+    blocks.forEach((el) => {
+      const t = text(el);
+      if (t === '') {
+        return;
+      }
+      if (ap && apCount < 6) {
+        try {
+          ap.edits(t, { year: YEAR }).slice(0, 2).forEach((e) => {
+            if (apCount < 6) {
+              apCount++;
+              add('consider', Drupal.t('AP style: "@old" → "@new"', { '@old': t.slice(e.start, e.end), '@new': e.text }), el);
+            }
+          });
+        }
+        catch (e) {
+          // A rule that cannot read this text skips it.
+        }
+      }
+      t.split(/(?<=[.!?])\s+/).forEach((s) => {
+        const m = /\b(20\d\d)\b/.exec(s);
+        if (m && Number(m[1]) < YEAR && SOON.test(s)) {
+          add('consider', Drupal.t('Out of date? "@text"', { '@text': s.length > 90 ? `${s.slice(0, 87)}…` : s }), el, Drupal.t('Check the year.'));
+        }
+        const w = words(s);
+        if (w.length >= 3) {
+          sentences.push({ s, w, el });
+          all = all.concat(w);
+        }
+      });
+    });
+    if (all.length >= 80) {
+      const syl = all.reduce((n, w) => n + syllables(w), 0);
+      const grade = Math.round(0.39 * (all.length / sentences.length) + 11.8 * (syl / all.length) - 15.59);
+      if (grade > 8) {
+        add('consider', Drupal.t('Reading grade @g (aim for 8 or lower)', { '@g': grade }), null, Drupal.t('Select a long sentence and use AI › Simplify.'));
+        sentences.filter((x) => x.w.length > 25).sort((a, b) => b.w.length - a.w.length).slice(0, 3).forEach((x) => {
+          add('consider', Drupal.t('Long sentence (@n words): "@text"', { '@n': x.w.length, '@text': `${x.s.slice(0, 80)}…` }), x.el);
+        });
+      }
+    }
+
+    if (data) {
+      if (data.summary === '') {
+        add('fix', Drupal.t('No summary'), null, Drupal.t('Cards, search results and shares show the summary. Add one under Page data.'));
+      }
+      if (data.description && data.description.length > 160) {
+        add('consider', Drupal.t('Meta description is @n characters (aim for 160 or fewer)', { '@n': data.description.length }), null, Drupal.t('Shorten it under Page data › Metatag.'));
+      }
+    }
+    return items;
+  }
+
+  // For tests on the box only (no side effects).
+  window.meckPageCheckRun = run;
+
+  // Scrolls the preview to an element and selects its component.
+  function show(item, doc, frame) {
+    if (!item.el || !item.el.isConnected) {
+      return;
+    }
+    item.el.scrollIntoView({ block: 'center' });
+    item.el.classList.add('meck-check-flash');
+    setTimeout(() => item.el.classList.remove('meck-check-flash'), 2200);
+    setTimeout(() => {
+      const box = item.el.getBoundingClientRect();
+      const f = frame.getBoundingClientRect();
+      const x = f.left + box.left + box.width / 2;
+      const y = f.top + box.top + Math.min(box.height / 2, 12);
+      let best = null;
+      document.querySelectorAll('.componentOverlay').forEach((o) => {
+        const r = o.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && (!best || r.width * r.height < best.area)) {
+          best = { o, area: r.width * r.height };
+        }
+      });
+      const target = best && (best.o.querySelector(':scope > .canvas--sortable-item') || best.o);
+      if (target) {
+        target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y }));
+      }
+    }, 350);
+  }
+
+  let dialog = null;
+  function close() {
+    if (dialog) {
+      dialog.remove();
+      dialog = null;
+    }
+  }
+
+  async function check(onPublish) {
+    const found = previewDoc();
+    if (!found) {
+      return null;
+    }
+    let data = null;
+    const e = entity();
+    if (e) {
+      try {
+        const r = await fetch(`/meck-canvas/page-check/${e.type}/${e.id}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        data = r.ok ? await r.json() : null;
+      }
+      catch (err) {
+        data = null;
+      }
+    }
+    const items = run(found.doc, data);
+    if (!found.doc.getElementById('meck-check-style')) {
+      const style = found.doc.createElement('style');
+      style.id = 'meck-check-style';
+      style.textContent = '.meck-check-flash{outline:3px solid #bf472d!important;outline-offset:3px;}';
+      found.doc.head.appendChild(style);
+    }
+    return { items, found, onPublish };
+  }
+
+  function render(result) {
+    close();
+    const { items, found, onPublish } = result;
+    const fix = items.filter((i) => i.level === 'fix').length;
+    const consider = items.length - fix;
+    dialog = document.createElement('div');
+    dialog.className = 'meck-check';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'false');
+    dialog.setAttribute('aria-labelledby', 'meck-check-title');
+    const head = document.createElement('div');
+    head.className = 'meck-check__head';
+    const title = document.createElement('h2');
+    title.id = 'meck-check-title';
+    title.textContent = items.length
+      ? Drupal.t('Page check: @fix to fix, @consider to consider', { '@fix': fix, '@consider': consider })
+      : Drupal.t('Page check: nothing found');
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'meck-check__close';
+    x.setAttribute('aria-label', Drupal.t('Close the page check'));
+    x.textContent = '×';
+    x.addEventListener('click', close);
+    head.append(title, x);
+    dialog.appendChild(head);
+    const list = document.createElement('ul');
+    list.className = 'meck-check__list';
+    items.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = `meck-check__item meck-check__item--${item.level}`;
+      const t = document.createElement('p');
+      t.className = 'meck-check__title';
+      t.textContent = `${item.level === 'fix' ? Drupal.t('Fix:') : Drupal.t('Consider:')} ${item.title}`;
+      li.appendChild(t);
+      if (item.hint) {
+        const h = document.createElement('p');
+        h.className = 'meck-check__hint';
+        h.textContent = item.hint;
+        li.appendChild(h);
+      }
+      if (item.el) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'meck-check__show';
+        b.textContent = Drupal.t('Show me');
+        b.addEventListener('click', () => show(item, found.doc, found.frame));
+        li.appendChild(b);
+      }
+      list.appendChild(li);
+    });
+    if (!items.length) {
+      const li = document.createElement('li');
+      li.className = 'meck-check__item';
+      li.textContent = Drupal.t('No problems found. Editoria11y checks color contrast after publishing.');
+      list.appendChild(li);
+    }
+    dialog.appendChild(list);
+    const actions = document.createElement('div');
+    actions.className = 'meck-check__actions';
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.textContent = Drupal.t('Check again');
+    again.addEventListener('click', async () => {
+      const r = await check(onPublish);
+      if (r) {
+        render(r);
+      }
+    });
+    actions.appendChild(again);
+    if (onPublish) {
+      const anyway = document.createElement('button');
+      anyway.type = 'button';
+      anyway.className = 'meck-check__publish';
+      anyway.textContent = Drupal.t('Publish anyway');
+      anyway.addEventListener('click', () => {
+        close();
+        onPublish();
+      });
+      const first = document.createElement('button');
+      first.type = 'button';
+      first.textContent = Drupal.t('Fix first');
+      first.addEventListener('click', close);
+      actions.append(first, anyway);
+    }
+    dialog.appendChild(actions);
+    document.body.appendChild(dialog);
+    title.setAttribute('tabindex', '-1');
+    title.focus();
+    if (window.Drupal && Drupal.announce) {
+      Drupal.announce(title.textContent);
+    }
+  }
+
+  // "Check page" in each panel's Save draft bar.
+  function decorate() {
+    document.querySelectorAll('.meck-panel-save__row').forEach((row) => {
+      if (row.querySelector('.meck-check-open')) {
+        return;
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'meck-panel-save__undo meck-check-open';
+      b.textContent = Drupal.t('Check page');
+      b.addEventListener('click', async () => {
+        const r = await check(null);
+        if (r) {
+          render(r);
+        }
+      });
+      row.appendChild(b);
+    });
+  }
+
+  // Publish: check first. Canvas's Publish buttons are in its review popover.
+  let bypass = false;
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest && event.target.closest('button');
+    if (!button || bypass || button.closest('.meck-check')) {
+      return;
+    }
+    const label = (button.textContent || '').trim();
+    if (!/^Publish\b/i.test(label) || !button.closest('[role="dialog"], [data-radix-popper-content-wrapper], [class*="_popover"], [class*="Popover"]')) {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const go = () => {
+      if (!button.isConnected) {
+        Drupal.announce(Drupal.t('Open Review changes and click Publish again.'));
+        window.alert(Drupal.t('Open Review changes and click Publish again.'));
+        return;
+      }
+      bypass = true;
+      try {
+        button.click();
+      }
+      finally {
+        setTimeout(() => { bypass = false; }, 0);
+      }
+    };
+    let result = null;
+    try {
+      result = await check(go);
+    }
+    catch (e) {
+      result = null;
+    }
+    if (!result || !result.items.length) {
+      go();
+      return;
+    }
+    render(result);
+  }, true);
+
+  const start = () => {
+    decorate();
+    let queued = false;
+    new MutationObserver(() => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(() => { queued = false; decorate(); });
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dialog) {
+        close();
+      }
+    });
+  };
+  if (document.body) {
+    start();
+  }
+  else {
+    document.addEventListener('DOMContentLoaded', start);
+  }
+})();
