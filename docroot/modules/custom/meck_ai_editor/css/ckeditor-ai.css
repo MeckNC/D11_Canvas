@@ -1,16 +1,53 @@
-/* The AI menu in the editor toolbar (0.6.0). */
+/* The AI menu in the editor toolbar (0.6.1: real buttons, hidden parts stay
+   hidden). */
 .meck-ai-text {
   margin: 0.5rem 0 1rem;
   padding: 0.75rem;
   border: 1px solid #b4b2a9;
-  border-radius: 4px;
+  border-radius: 6px;
   background: #f7f7f5;
+  font: 400 0.875rem/1.45 system-ui, sans-serif;
+  color: #1b1b1b;
+}
+.meck-ai-text [hidden] {
+  display: none !important;
+}
+.meck-ai-text__heading {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
 }
 .meck-ai-text__actions,
 .meck-ai-text__choices {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+.meck-ai-text .meck-ai-text__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #00768a;
+  border-radius: 4px;
+  background: #fff;
+  color: #00768a;
+  font: 600 0.8125rem/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.meck-ai-text .meck-ai-text__action:hover {
+  background: #e6f3f5;
+}
+.meck-ai-text .meck-ai-text__action:focus-visible {
+  outline: 3px solid #ffbe2e;
+  outline-offset: 1px;
+}
+.meck-ai-text .meck-ai-text__action--primary {
+  background: #00768a;
+  color: #fff;
+}
+.meck-ai-text .meck-ai-text__action--primary:hover {
+  background: #005766;
 }
 .meck-ai-text__status,
 .meck-ai-text__notes {

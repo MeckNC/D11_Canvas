@@ -88,6 +88,16 @@
     return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
   }));
 
+  // A short message at the bottom of the screen, read out (no alerts).
+  function toast(text) {
+    const el = document.createElement('div');
+    el.className = 'meck-toast';
+    el.setAttribute('role', 'status');
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+
   // Data: component definitions, patterns and the picker's list.
   const cache = {};
   async function getJson(key, url) {
@@ -133,7 +143,7 @@
     const list = await components();
     const component = list[id];
     if (!component) {
-      window.alert(t('That component could not be loaded. Reload the editor and try again.'));
+      toast(t('That component could not be loaded. Reload the editor and try again.'));
       return;
     }
     const uuid = uuid4();
@@ -166,7 +176,7 @@
       getJson('patterns', '/canvas/api/v0/config/pattern'),
     ]);
     if (!data) {
-      window.alert(t('The list could not be loaded. Try again.'));
+      toast(t('The list could not be loaded. Try again.'));
       return;
     }
     const inColumn = target.inSlot;

@@ -402,9 +402,25 @@
       anyway.type = 'button';
       anyway.className = 'meck-check__publish';
       anyway.textContent = Drupal.t('Publish anyway');
-      anyway.addEventListener('click', () => {
-        close();
-        onPublish();
+      anyway.addEventListener('click', async () => {
+        anyway.disabled = true;
+        anyway.textContent = Drupal.t('Publishing…');
+        const ok = await onPublish();
+        if (ok) {
+          close();
+        }
+        else {
+          anyway.disabled = false;
+          anyway.textContent = Drupal.t('Publish anyway');
+          const note = document.createElement('p');
+          note.className = 'meck-check__hint meck-check__note';
+          note.setAttribute('role', 'status');
+          note.textContent = Drupal.t('Almost there: click Review changes at the top, then Publish. The check will not ask again.');
+          if (!actions.querySelector('.meck-check__note')) {
+            actions.parentNode.insertBefore(note, actions);
+          }
+          skipNext = true;
+        }
       });
       const first = document.createElement('button');
       first.type = 'button';
@@ -443,30 +459,56 @@
 
   // Publish: check first. Canvas's Publish buttons are in its review popover.
   let bypass = false;
+  // After "Publish anyway" could not reach Canvas's button, the next Publish
+  // goes straight through.
+  let skipNext = false;
   document.addEventListener('click', async (event) => {
     const button = event.target.closest && event.target.closest('button');
     if (!button || bypass || button.closest('.meck-check')) {
       return;
     }
-    const label = (button.textContent || '').trim();
-    if (!/^Publish\b/i.test(label) || !button.closest('[role="dialog"], [data-radix-popper-content-wrapper], [class*="_popover"], [class*="Popover"]')) {
+    if (skipNext && /^Publish\b/i.test((button.textContent || '').trim())) {
+      skipNext = false;
+      close();
+      return;
+    }
+    const text = (button.textContent || '').trim();
+    if (!/^Publish\b/i.test(text) || !button.closest('[role="dialog"], [data-radix-popper-content-wrapper], [class*="_popover"], [class*="Popover"]')) {
       return;
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    const go = () => {
-      if (!button.isConnected) {
-        Drupal.announce(Drupal.t('Open Review changes and click Publish again.'));
-        window.alert(Drupal.t('Open Review changes and click Publish again.'));
-        return;
+    const label = (button.textContent || '').trim();
+    // Publishes: the same button if it is still open, else Canvas's review
+    // is opened again and its Publish button clicked. Never an alert.
+    const go = async () => {
+      const click = (b) => {
+        bypass = true;
+        try {
+          b.click();
+        }
+        finally {
+          setTimeout(() => { bypass = false; }, 0);
+        }
+      };
+      if (button.isConnected) {
+        click(button);
+        return true;
       }
-      bypass = true;
-      try {
-        button.click();
+      const review = [...document.querySelectorAll('button')].find((b) => /^Review \d+ changes?$/i.test((b.textContent || '').trim()));
+      if (review) {
+        review.click();
+        for (let i = 0; i < 20; i++) {
+          await new Promise((r) => setTimeout(r, 100));
+          const again = [...document.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === label && b.closest('[role="dialog"], [data-radix-popper-content-wrapper], [class*="_popover"], [class*="Popover"]'));
+          if (again && !again.disabled) {
+            click(again);
+            return true;
+          }
+        }
       }
-      finally {
-        setTimeout(() => { bypass = false; }, 0);
-      }
+      Drupal.announce(Drupal.t('Click Review changes, then Publish.'));
+      return false;
     };
     let result = null;
     try {

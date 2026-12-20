@@ -89,3 +89,11 @@
 .meck-check__draft p {
   margin: 0.4rem 0;
 }
+.meck-check [hidden] {
+  display: none !important;
+}
+.meck-check__note {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #faf3e3;
+}

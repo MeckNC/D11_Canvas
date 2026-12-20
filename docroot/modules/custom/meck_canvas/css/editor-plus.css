@@ -246,3 +246,17 @@ form:not(.meck-more-open) [data-meck-advanced] {
   background: #faf3e3;
   font: 400 0.8125rem/1.4 system-ui, sans-serif;
 }
+.meck-toast {
+  position: fixed;
+  z-index: 1003;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: #1b1b1b;
+  color: #fff;
+  font: 400 0.875rem/1.4 system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
