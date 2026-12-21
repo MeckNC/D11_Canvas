@@ -1,4 +1,11 @@
+<?php
 
+/**
+ * @file
+ * Hooks for meck_canvas that are not in src/Hook.
+ */
+
+declare(strict_types=1);
 /**
  * Implements hook_gin_ignore_sticky_form_actions().
  *
