@@ -261,6 +261,14 @@
         b.type = 'button';
         b.className = 'meck-picker__item';
         b.dataset.search = `${item.name} ${item.description || ''} ${name}`.toLowerCase();
+        // 0.35.0: an icon per component, like LB+'s block tiles.
+        if (window.meckIcon) {
+          const ic = document.createElement('span');
+          ic.className = 'meck-picker__icon';
+          ic.innerHTML = window.meckIcon(item.pattern ? 'pattern' : item.icon);
+          b.appendChild(ic);
+          b.classList.add('meck-picker__item--icon');
+        }
         const n = document.createElement('span');
         n.className = 'meck-picker__name';
         n.textContent = item.name;
@@ -1098,4 +1106,6 @@
 
   // For tests on the box only (no side effects).
   window.meckEditorPlusTest = { findPath, build, trailFor, targetAfter, targetInSlot };
+  // 0.35.0: lb-plus.js opens the picker from an empty page.
+  window.meckEditorPlusApi = { openPicker };
 })();

@@ -1,0 +1,167 @@
+/**
+ * Canvas, looking more like Layout Builder Plus (0.35.0).
+ *
+ * County colors (meck_colors county_2027): County blue #283E79, navy
+ * #001E62, gold #B69542. Focus rings stay the high-contrast yellow.
+ */
+
+/* Canvas's own outlines and accent in County blue. */
+.canvas-app {
+  --color-outline-component: #283e79;
+  --color-outline-slot: #b69542;
+  --meck-county-blue: #283e79;
+  --meck-navy: #001e62;
+  --meck-gold: #b69542;
+}
+.canvas-app .radix-themes,
+.radix-themes[data-accent-color] {
+  --accent-9: #283e79;
+  --accent-10: #001e62;
+  --accent-11: #283e79;
+  --accent-12: #0f1b33;
+  --focus-8: #283e79;
+}
+
+/* A firmer outline on the item under the pointer and the selected item, as
+   in LB+ (Canvas draws 1 px). */
+[class*="_componentOverlay_"][class*="_hovered_"] {
+  outline-width: 2px !important;
+  outline-offset: -1px;
+}
+[class*="_componentOverlay_"][class*="_selected_"] {
+  outline: 2px solid var(--meck-county-blue) !important;
+  outline-offset: -1px;
+}
+
+/* "+ Add" and "+ Add content here" in County blue. */
+.meck-plus {
+  background: #283e79;
+}
+.meck-plus:hover,
+.meck-plus:focus-visible {
+  background: #001e62;
+}
+.meck-plus--empty {
+  background: rgb(255 255 255 / 92%);
+  color: #283e79;
+  border-color: #283e79;
+  padding: 0.45rem 0.9rem;
+}
+
+/* The item bar: full on the selected item, lighter on the hovered one. */
+.meck-inline-actions--hover {
+  background: rgb(40 62 121 / 88%);
+}
+.meck-inline-actions__button--drag {
+  cursor: grab;
+  border-right: 1px solid rgb(255 255 255 / 30%) !important;
+  border-radius: 3px 0 0 3px;
+}
+.meck-inline-actions__button--drag:active {
+  cursor: grabbing;
+}
+
+/* Icons in the "+ Add" picker. */
+.meck-picker__item--icon {
+  display: grid !important;
+  grid-template-columns: 2rem 1fr;
+  column-gap: 0.6rem;
+  align-items: start;
+}
+.meck-picker__icon {
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  background: #eef0f6;
+  color: #283e79;
+}
+.meck-picker__item--icon .meck-picker__name,
+.meck-picker__item--icon .meck-picker__desc {
+  grid-column: 2;
+}
+.meck-picker__icon .meck-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.meck-picker__item:hover .meck-picker__icon,
+.meck-picker__item:focus-visible .meck-picker__icon {
+  background: #283e79;
+  color: #fff;
+}
+
+/* Icons in Canvas's library (the block tray). */
+.meck-library-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 4px;
+  background: #eef0f6;
+  color: #283e79;
+}
+.meck-library-icon .meck-icon {
+  width: 1rem;
+  height: 1rem;
+}
+[role="listitem"][data-canvas-component-id] {
+  cursor: grab;
+}
+[role="listitem"][data-canvas-component-id]:hover .meck-library-icon {
+  background: #283e79;
+  color: #fff;
+}
+
+/* An empty page says what to do. */
+.meck-empty-page {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 30;
+  width: min(30rem, calc(100% - 2rem));
+  padding: 1.5rem 1.75rem;
+  border: 2px dashed #283e79;
+  border-radius: 10px;
+  background: #fff;
+  color: #1b1b1b;
+  font: 400 0.9375rem/1.5 system-ui, sans-serif;
+  text-align: left;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 24px rgb(15 27 51 / 18%);
+}
+.meck-empty-page h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #001e62;
+}
+.meck-empty-page p {
+  margin: 0 0 1rem;
+}
+.meck-empty-page__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #283e79;
+  color: #fff;
+  font: 600 0.9375rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.meck-empty-page__add:hover,
+.meck-empty-page__add:focus-visible {
+  background: #001e62;
+  outline: 3px solid #ffbe2e;
+  outline-offset: 2px;
+}
+.meck-empty-page__add .meck-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
