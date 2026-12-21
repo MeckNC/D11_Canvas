@@ -289,3 +289,9 @@ form:not(.meck-more-open) [data-meck-advanced] {
 .meck-missing-page a {
   font-weight: 600;
 }
+
+/* 0.33.5: when Canvas shows its error box, keep our buttons and bars out
+   of the way, so nothing covers "Try again". */
+body:has([data-testid="canvas-error-alert"]) :is(.meck-plus-layer, .meck-plus, .meck-inline-actions, .meck-layout-menu, .meck-trail, .meck-picker, .meck-toast) {
+  display: none !important;
+}

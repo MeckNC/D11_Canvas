@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.5 – Dec. 20, 2026
+
+- When Canvas shows its "unexpected error" box, our "+ Add" buttons, trail and toolbars hide, so they no longer cover the "Try again" button.
+
 ## 0.33.4 – Dec. 20, 2026
 
 - Check page reads the Summary in Page data as it is now, so "No summary" shows as soon as it is empty, and "Put it in the summary" fills Canvas's rich text Summary editor (it set a hidden box CKEditor never saw).
