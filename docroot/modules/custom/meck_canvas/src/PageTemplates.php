@@ -78,7 +78,7 @@ final class PageTemplates {
       ],
       'global' => [
         'label' => 'Global page',
-        'description' => 'A page shared on every County site, such as a policy or notice. A heading and a paragraph to start.',
+        'description' => 'A page every County site links to, such as a policy or notice. On www only. A heading and a paragraph to start.',
         'bundle' => 'meck_global',
         'intro' => 'Section heading',
         'parts' => ['intro'],

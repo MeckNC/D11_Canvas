@@ -69,6 +69,27 @@ class PageTemplatesTest extends CanvasKernelTestBase {
   }
 
   /**
+   * Meck Global pages are created on www (the parent site) only (0.35.2).
+   */
+  public function testGlobalOnParentOnly(): void {
+    NodeType::create(['type' => 'meck_global', 'name' => 'Meck Global'])->save();
+    // User 1 bypasses node access; test with an ordinary account.
+    $this->createUser();
+    $user = $this->createUser(['access content', 'create meck_global content', 'create meck_page content']);
+    $handler = \Drupal::entityTypeManager()->getAccessControlHandler('node');
+
+    $this->setSetting('meck_canvas_glossary_role', 'parent');
+    $handler->resetCache();
+    $this->assertTrue($handler->createAccess('meck_global', $user));
+
+    $this->setSetting('meck_canvas_glossary_role', 'child');
+    $handler->resetCache();
+    $this->assertFalse($handler->createAccess('meck_global', $user));
+    $this->assertTrue($handler->createAccess('meck_page', $user));
+    $this->assertArrayNotHasKey('global', \Drupal::service('meck_canvas.page_templates')->available($user));
+  }
+
+  /**
    * Every template builds a valid page, and the form creates a draft.
    */
   public function testTemplates(): void {
