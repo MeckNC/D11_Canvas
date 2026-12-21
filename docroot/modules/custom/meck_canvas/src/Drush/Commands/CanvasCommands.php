@@ -548,7 +548,8 @@ final class CanvasCommands extends DrushCommands {
   #[CLI\Argument(name: 'nids', description: 'Page IDs to queue first, comma separated. Omit to run the queue.')]
   #[CLI\Option(name: 'all', description: 'Queue every published page that can be translated.')]
   #[CLI\Option(name: 'languages', description: 'Only these active languages this run, comma separated (for example es,vi).')]
-  public function translateNow(string $nids = '', array $options = ['all' => FALSE, 'languages' => '']): int {
+  #[CLI\Option(name: 'english-dates', description: 'Queue every page whose translation still has an English date ("Aug. 6, 2026").')]
+  public function translateNow(string $nids = '', array $options = ['all' => FALSE, 'languages' => '', 'english-dates' => FALSE]): int {
     /** @var \Drupal\meck_canvas\AutoTranslate $auto */
     $auto = \Drupal::service('meck_canvas.auto_translate');
     $only = array_values(array_filter(array_map('trim', explode(',', (string) $options['languages']))));
@@ -568,6 +569,15 @@ final class CanvasCommands extends DrushCommands {
     $queue = \Drupal::queue(AutoTranslate::QUEUE);
     foreach (array_unique($pages) as $nid) {
       $queue->createItem(['nid' => $nid] + ($only ? ['languages' => $only] : []));
+    }
+    if ($options['english-dates']) {
+      foreach (\Drupal\meck_canvas\Glossary::pagesWithEnglishDates() as $nid => $codes) {
+        $codes = $only ? array_values(array_intersect($codes, $only)) : $codes;
+        if ($codes) {
+          $queue->createItem(['nid' => $nid, 'languages' => $codes]);
+          $pages[] = $nid;
+        }
+      }
     }
     if ($pages) {
       $this->output()->writeln(count(array_unique($pages)) . ' pages queued' . ($only ? ' for ' . implode(', ', $only) : '') . '.');

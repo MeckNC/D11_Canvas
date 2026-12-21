@@ -189,6 +189,32 @@ final class Glossary {
     return (bool) preg_match('/\b(?:Jan\.|Feb\.|Aug\.|Sept\.|Oct\.|Nov\.|Dec\.|January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}\b/', $text);
   }
 
+  /**
+   * Pages with a translation that still holds an English date (0.33.7).
+   *
+   * @return array<int, string[]>
+   *   Language codes by page ID (English pages only).
+   */
+  public static function pagesWithEnglishDates(): array {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $nids = $storage->getQuery()->accessCheck(FALSE)->execute();
+    $found = [];
+    foreach (array_chunk($nids, 50) as $chunk) {
+      foreach ($storage->loadMultiple($chunk) as $node) {
+        if ($node->getUntranslated()->language()->getId() !== 'en') {
+          continue;
+        }
+        foreach ($node->getTranslationLanguages(FALSE) as $code => $language) {
+          if (self::hasEnglishDate((string) json_encode($node->getTranslation($code)->toArray(), JSON_UNESCAPED_UNICODE))) {
+            $found[(int) $node->id()][] = $code;
+          }
+        }
+      }
+      $storage->resetCache($chunk);
+    }
+    return $found;
+  }
+
   public static function prompt(): string {
     $lines = [
       'You translate Mecklenburg County (North Carolina) government web pages for residents.',
