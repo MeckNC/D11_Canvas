@@ -1,0 +1,82 @@
+/**
+ * New page from a template (0.34.0): the layouts as cards.
+ */
+.meck-new-page {
+  max-width: 64rem;
+}
+
+.meck-new-page .meck-new-page__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin-block: 0.5rem 1.5rem;
+}
+
+.meck-new-page .meck-new-page__choices > .form-item {
+  position: relative;
+  margin: 0;
+  padding: 1rem 1rem 1rem 2.75rem;
+  border: 1px solid #c6ccd3;
+  border-radius: 0.5rem;
+  background: #fff;
+  text-align: left;
+}
+
+.meck-new-page .meck-new-page__choices > .form-item:has(input:checked) {
+  border-color: #004b87;
+  box-shadow: 0 0 0 2px #004b87;
+}
+
+.meck-new-page .meck-new-page__choices > .form-item:focus-within {
+  outline: 3px solid #f2a900;
+  outline-offset: 2px;
+}
+
+.meck-new-page .meck-new-page__choices input[type="radio"] {
+  position: absolute;
+  top: 1.15rem;
+  left: 1rem;
+}
+
+.meck-new-page .meck-new-page__choices label {
+  display: block;
+  cursor: pointer;
+}
+
+
+.meck-new-page .meck-new-page__choices label {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.meck-new-page .meck-new-page__choices .form-item__description,
+.meck-new-page .meck-new-page__choices .description {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.meck-new-page__text {
+  display: block;
+  margin-block: 0.25rem 0.75rem;
+  font-weight: 400;
+}
+
+.meck-new-page__parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.meck-new-page__parts li {
+  margin-block-end: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.25rem;
+  background: #eef1f4;
+}
+
+.meck-new-page__news {
+  margin-inline-start: 1rem;
+}

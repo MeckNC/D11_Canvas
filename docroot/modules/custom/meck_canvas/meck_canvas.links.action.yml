@@ -5,3 +5,12 @@ meck_canvas.shared_item_add:
   title: 'Add shared component'
   appears_on:
     - entity.meck_shared_item.collection
+
+# 0.34.0.
+meck_canvas.new_page_content:
+  route_name: meck_canvas.new_page
+  title: 'New page from a template'
+  weight: -10
+  appears_on:
+    - system.admin_content
+    - node.add_page

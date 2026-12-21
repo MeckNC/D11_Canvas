@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.0 – Dec. 20, 2026
+
+- New page from a template (Content > "New page from a template", also on Add content): name the page, pick a County layout, and it opens in Canvas with the sections in place and sample text to replace, saved as an unpublished draft. Layouts: Service page, Department or division home, Program or campaign page, Information page, Facility page (its standard layout) and Blank page. Each card lists its sections, top to bottom. Only layouts the editor may create, with Canvas turned on for that type, show. A link sends news stories to the news form.
+
 ## 0.33.7 – Dec. 20, 2026
 
 - AI translation waits and tries again (after 5, 15 and 30 seconds) when the AI service refuses a request, usually its rate limit.

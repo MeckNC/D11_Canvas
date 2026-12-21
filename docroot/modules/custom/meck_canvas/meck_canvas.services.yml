@@ -58,3 +58,7 @@ services:
       - { name: event_subscriber }
   meck_canvas.alt_translations:
     class: Drupal\meck_canvas\AltTranslations
+  # 0.34.0: page templates for "New page from a template".
+  meck_canvas.page_templates:
+    class: Drupal\meck_canvas\PageTemplates
+    arguments: ['@entity_type.manager', '@meck_canvas.pattern_builder']
