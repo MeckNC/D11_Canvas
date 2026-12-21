@@ -388,7 +388,18 @@ final class AutoTranslate implements DestructableInterface {
           $done[] = $reviewed;
           continue;
         }
-        $result = $orchestrator->translateTextMetadataItem($piece, $from, $to, $context);
+        // 0.33.7: a refused request (usually OpenAI's rate limit) is tried
+        // again after a pause instead of keeping the old text.
+        $result = NULL;
+        foreach ([0, 5, 15, 30] as $wait) {
+          if ($wait) {
+            sleep($wait);
+          }
+          $result = $orchestrator->translateTextMetadataItem($piece, $from, $to, $context);
+          if ($result !== NULL) {
+            break;
+          }
+        }
         if ($result === NULL) {
           $failed++;
           continue;
@@ -398,6 +409,12 @@ final class AutoTranslate implements DestructableInterface {
       if ($pieces !== [] && $done === []) {
         // Nothing came back: no provider, or it is down. Try again later.
         throw new SuspendQueueException("AI translation into $code returned nothing; the page stays queued.");
+      }
+      if ($failed) {
+        // 0.33.7: some pieces still failed after the retries. Save nothing for
+        // this page and leave it queued, so it is not marked done with old or
+        // English text; the run stops here, since the next page would fail too.
+        throw new SuspendQueueException("AI translation into $code failed for $failed pieces (likely the AI service's rate limit); the page stays queued. Run the queue again in a few minutes.");
       }
       $translation = $node->hasTranslation($code) ? $node->getTranslation($code) : $node->addTranslation($code, $source->toArray());
       $this->follow($source, $translation);

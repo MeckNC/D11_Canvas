@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.33.7 – Dec. 20, 2026
+
+- AI translation waits and tries again (after 5, 15 and 30 seconds) when the AI service refuses a request, usually its rate limit.
+- A page with pieces that still fail stays queued and is not saved, instead of being marked done with its old text. The run stops there; run the queue again a few minutes later.
+- "drush meck-canvas:translate-now --english-dates" queues every page whose translation still has an English date.
+
 ## 0.33.6 – Dec. 20, 2026
 
 - Translations write dates in the target language ("6 de agosto de 2026", "ngày 6 tháng 8 năm 2026"), never English AP dates such as "Aug. 6, 2026". The prompt had said to keep dates exactly as written.
