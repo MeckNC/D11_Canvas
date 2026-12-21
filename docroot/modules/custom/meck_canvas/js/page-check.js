@@ -179,7 +179,11 @@
     }
 
     if (data) {
-      if (data.summary === '') {
+      // 0.33.4: what Page data shows now (Summary is in Page data again),
+      // not only the last saved summary.
+      const live = summaryField();
+      const summary = live ? live.get() : data.summary;
+      if (summary === '') {
         add('fix', Drupal.t('No summary'), null, Drupal.t('Cards, search results and shares show the summary. Add one under Page data.'), 'summary');
       }
       if (data.description && data.description.length > 160) {
@@ -219,6 +223,47 @@
     }, 350);
   }
 
+  // The Page data Summary field: its rich text editor when it has one
+  // (0.33.4; setting the hidden textarea did not reach CKEditor), else the
+  // plain box. Null when Page data is not open.
+  function summaryField() {
+    const box = document.querySelector('textarea[name^="field_summary"], input[name^="field_summary"]');
+    // Canvas's own editor has no link to the hidden textarea: use the one
+    // editor in the smallest wrapper the two share.
+    let editor = null;
+    for (let wrap = box && box.parentElement; wrap && wrap !== document.body; wrap = wrap.parentElement) {
+      const found = wrap.querySelectorAll('.ck-editor__editable');
+      if (found.length) {
+        editor = found.length === 1 ? found[0].ckeditorInstance : null;
+        break;
+      }
+    }
+    if (editor) {
+      return {
+        get: () => editor.getData().replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim(),
+        set: (text) => {
+          const p = document.createElement('p');
+          p.textContent = text;
+          editor.setData(p.outerHTML);
+          editor.editing.view.focus();
+        },
+      };
+    }
+    if (!box) {
+      return null;
+    }
+    return {
+      get: () => box.value.replace(/<[^>]*>/g, ' ').trim(),
+      set: (text) => {
+        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value').set;
+        setter.call(box, text);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        box.dispatchEvent(new Event('change', { bubbles: true }));
+        box.focus();
+      },
+    };
+  }
+
   // A summary draft (A07), put in the Page data summary if it is open.
   let csrfToken = null;
   async function draftSummary(out, button) {
@@ -251,16 +296,12 @@
       use.className = 'meck-check__show';
       use.textContent = Drupal.t('Put it in the summary');
       use.addEventListener('click', () => {
-        const field = document.querySelector('textarea[name^="field_summary"], input[name^="field_summary"]');
+        const field = summaryField();
         if (!field) {
           out.appendChild(document.createTextNode(` ${Drupal.t('Open the Page data tab, then click again.')}`));
           return;
         }
-        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value').set;
-        setter.call(field, data.summary);
-        field.dispatchEvent(new Event('input', { bubbles: true }));
-        field.dispatchEvent(new Event('change', { bubbles: true }));
-        field.focus();
+        field.set(data.summary);
         use.textContent = Drupal.t('Added. Check it, then save.');
       });
       const copy = document.createElement('button');

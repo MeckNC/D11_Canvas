@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.4 – Dec. 20, 2026
+
+- Check page reads the Summary in Page data as it is now, so "No summary" shows as soon as it is empty, and "Put it in the summary" fills Canvas's rich text Summary editor (it set a hidden box CKEditor never saw).
+
 ## 0.33.3 – Dec. 20, 2026
 
 - Summary shows in Canvas's Page data again. Canvas hides content fields in Page data for pages built from a content template, so the summary could not be set, cleared or drafted with AI there.
