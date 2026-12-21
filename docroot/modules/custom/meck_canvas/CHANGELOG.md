@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.35.2 – Dec. 20, 2026
+
+- Meck Global pages are created on www (the parent site) only. Everywhere else Meck Global is not in the Create menu, Add content or the page layouts, and its add form is refused. Existing Meck Global pages can still be edited.
+
+## 0.35.1 – Dec. 20, 2026
+
+- The Create menu's page types open their layouts: Meck Page, Meck Service, Meck Facility, Meck Historic Property and Meck Global go to "New page from a template" with only that type's layouts, instead of the empty form. "Use the full form instead" keeps the old form (?classic=1). News, events, ordinances, parks and alerts are unchanged.
+- New layouts: Historic property page (its standard layout) and Global page (a heading and a paragraph).
+
 ## 0.35.0 – Dec. 20, 2026
 
 Canvas looks and behaves more like Layout Builder Plus:

@@ -23,6 +23,10 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\meck_canvas\ItemLabels;
 use Drupal\meck_canvas\PatternBuilder;
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\meck_canvas\GlossarySync;
 
 /**
  * Adapts Drupal Canvas to the County sites.
@@ -44,6 +48,24 @@ final class CanvasHooks {
     #[Autowire(service: 'meck_canvas.pattern_builder')]
     private readonly PatternBuilder $patterns,
   ) {}
+
+  /**
+   * Implements hook_ENTITY_TYPE_create_access() for nodes.
+   *
+   * 0.35.2 (Mike, Dec. 20, 2026): Meck Global pages are the same on every
+   * County site (privacy, accessibility, subscribe), kept on www and reached
+   * from the other sites through the global content sync's redirects. So they
+   * are created on www (the parent site) only: elsewhere Meck Global is not
+   * in the Create menu, Add content or the page layouts. Existing Meck Global
+   * pages can still be edited.
+   */
+  #[Hook('node_create_access')]
+  public function globalOnParentOnly(AccountInterface $account, array $context, ?string $entity_bundle): AccessResultInterface {
+    if ($entity_bundle === 'meck_global' && !GlossarySync::isParent()) {
+      return AccessResult::forbidden('Meck Global pages are created on www only.')->setCacheMaxAge(3600);
+    }
+    return AccessResult::neutral();
+  }
 
   /**
    * Implements hook_ENTITY_TYPE_presave() for nodes.

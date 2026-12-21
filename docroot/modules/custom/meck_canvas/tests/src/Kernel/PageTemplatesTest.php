@@ -15,6 +15,7 @@ use Drupal\Tests\canvas\Traits\GenerateComponentConfigTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * New page from a template (0.34.0), with the real Canvas.
@@ -68,6 +69,27 @@ class PageTemplatesTest extends CanvasKernelTestBase {
   }
 
   /**
+   * Meck Global pages are created on www (the parent site) only (0.35.2).
+   */
+  public function testGlobalOnParentOnly(): void {
+    NodeType::create(['type' => 'meck_global', 'name' => 'Meck Global'])->save();
+    // User 1 bypasses node access; test with an ordinary account.
+    $this->createUser();
+    $user = $this->createUser(['access content', 'create meck_global content', 'create meck_page content']);
+    $handler = \Drupal::entityTypeManager()->getAccessControlHandler('node');
+
+    $this->setSetting('meck_canvas_glossary_role', 'parent');
+    $handler->resetCache();
+    $this->assertTrue($handler->createAccess('meck_global', $user));
+
+    $this->setSetting('meck_canvas_glossary_role', 'child');
+    $handler->resetCache();
+    $this->assertFalse($handler->createAccess('meck_global', $user));
+    $this->assertTrue($handler->createAccess('meck_page', $user));
+    $this->assertArrayNotHasKey('global', \Drupal::service('meck_canvas.page_templates')->available($user));
+  }
+
+  /**
    * Every template builds a valid page, and the form creates a draft.
    */
   public function testTemplates(): void {
@@ -102,6 +124,17 @@ class PageTemplatesTest extends CanvasKernelTestBase {
     // Programmed forms do not redirect, so read the URL the form set.
     $redirect = (fn() => $this->redirect)->call($form_state);
     $this->assertSame('/canvas/editor/node/' . $created->id(), $redirect->toString());
+
+    // 0.35.1: one content type's layouts, and its Create menu link.
+    $this->assertSame(['service'], array_keys($templates->forBundle($editor, 'meck_service')));
+    $this->assertSame(['department', 'landing', 'information', 'blank'], array_keys($templates->forBundle($editor, 'meck_page')));
+    $this->assertSame([], $templates->forBundle($editor, 'meck_news'));
+    $kernel = \Drupal::service('http_kernel');
+    $response = $kernel->handle(Request::create('/node/add/meck_service'));
+    $this->assertSame(302, $response->getStatusCode());
+    $this->assertStringEndsWith('/admin/content/new-page?type=meck_service', $response->headers->get('Location'));
+    $response = $kernel->handle(Request::create('/node/add/meck_service', 'GET', ['classic' => 1]));
+    $this->assertNotSame(302, $response->getStatusCode());
 
     // A layout the user may not use is refused.
     $form_state = (new FormState())->setValues(['title' => 'Nope', 'template' => 'facility']);

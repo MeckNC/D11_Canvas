@@ -62,3 +62,9 @@ services:
   meck_canvas.page_templates:
     class: Drupal\meck_canvas\PageTemplates
     arguments: ['@entity_type.manager', '@meck_canvas.pattern_builder']
+  # 0.35.1: page types in the Create menu open their layouts.
+  meck_canvas.add_content_to_templates:
+    class: Drupal\meck_canvas\EventSubscriber\AddContentToTemplates
+    arguments: ['@current_route_match', '@current_user', '@meck_canvas.page_templates']
+    tags:
+      - { name: event_subscriber }

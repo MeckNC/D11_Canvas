@@ -69,6 +69,20 @@ final class PageTemplates {
         'bundle' => 'meck_facility',
         'parts' => [],
       ],
+      // 0.35.1: every page type in the Create menu opens these layouts.
+      'historic' => [
+        'label' => 'Historic property page',
+        'description' => 'A historic site, with the standard historic property layout.',
+        'bundle' => 'meck_historic_property',
+        'parts' => [],
+      ],
+      'global' => [
+        'label' => 'Global page',
+        'description' => 'A page every County site links to, such as a policy or notice. On www only. A heading and a paragraph to start.',
+        'bundle' => 'meck_global',
+        'intro' => 'Section heading',
+        'parts' => ['intro'],
+      ],
       'blank' => [
         'label' => 'Blank page',
         'description' => 'A heading and a paragraph. Add sections from the library yourself.',
@@ -106,6 +120,15 @@ final class PageTemplates {
   }
 
   /**
+   * The templates this user may start for one content type (0.35.1).
+   *
+   * @return array<string, array>
+   */
+  public function forBundle(AccountInterface $account, string $bundle): array {
+    return array_filter($this->available($account), static fn(array $d): bool => $d['bundle'] === $bundle);
+  }
+
+  /**
    * Plain names of a template's parts, top to bottom.
    *
    * @return string[]
@@ -116,7 +139,7 @@ final class PageTemplates {
       return [];
     }
     if ($definition['parts'] === []) {
-      return ['Standard facility layout'];
+      return [$definition['bundle'] === 'meck_historic_property' ? 'Standard historic property layout' : 'Standard facility layout'];
     }
     return array_map(fn(string $part): string => $part === 'intro' ? 'Heading and opening paragraph' : $this->patterns->label($part), $definition['parts']);
   }
