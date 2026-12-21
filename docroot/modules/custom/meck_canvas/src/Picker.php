@@ -96,6 +96,123 @@ final class Picker {
   ];
 
   /**
+   * Icon per component (0.35.0, like Layout Builder Plus's block icons).
+   *
+   * Keys of the icon set in js/editor-plus.js. Components not listed get
+   * their folder's icon (FOLDER_ICONS).
+   */
+  public const ICONS = [
+    'sdc.meck_layouts.meck_full_width' => 'full',
+    'sdc.meck_layouts.meck_one_column' => 'col1',
+    'sdc.meck_layouts.meck_two_column' => 'col2',
+    'sdc.meck_layouts.meck_three_column' => 'col3',
+    'sdc.meck_layouts.meck_four_column' => 'col4',
+    'sdc.meck_layouts.meck_card_container' => 'card',
+    'sdc.meck_canvas.text' => 'text',
+    'sdc.meck_canvas.heading' => 'heading',
+    'sdc.meck_canvas.buttons' => 'button',
+    'sdc.meck_canvas.extra_link' => 'link',
+    'sdc.meck_canvas.quick_links' => 'links',
+    'sdc.meck_canvas.quick_link' => 'link',
+    'sdc.meck_canvas.accordion' => 'accordion',
+    'sdc.meck_canvas.accordion_panel' => 'accordion',
+    'block.meck_accordion' => 'accordion',
+    'block.faq_list' => 'accordion',
+    'block.meck_shared_block' => 'shared',
+    'block.meck_tabs' => 'tabs',
+    'block.step_by_step_guide' => 'steps',
+    'block.preparedness_checklist' => 'steps',
+    'block.responsive_table_builder' => 'table',
+    'block.fee_schedule' => 'table',
+    'block.meck_page_alert' => 'alert',
+    'block.color_block' => 'alert',
+    'block.language_access_notice' => 'alert',
+    'block.data_stat_cards' => 'stats',
+    'block.budget_at_a_glance' => 'stats',
+    'block.pdf_alternative' => 'doc',
+    'block.document_list' => 'doc',
+    'block.meck_ordinance_list' => 'doc',
+    'block.meck_ordinance_listing' => 'doc',
+    'sdc.meck_canvas.hero' => 'hero',
+    'sdc.meck_canvas.gradient_hero' => 'hero',
+    'block.meck_hero_dept' => 'hero',
+    'block.meck_services_hero' => 'hero',
+    'block.meck_hero_search' => 'search',
+    'block.meck_waste_search' => 'search',
+    'block.responsive_youtube' => 'video',
+    'block.responsive_youtube_gallery' => 'video',
+    'block.ravnur_live_stream' => 'video',
+    'block.responsive_photo_gallery' => 'gallery',
+    'block.responsive_photo_collection_grid' => 'gallery',
+    'sdc.meck_canvas.image_text' => 'image',
+    'sdc.meck_canvas.image_text_item' => 'image',
+    'block.image_long_description' => 'image',
+    'block.rammer_jammer_panorammer' => 'image',
+    'block.responsive_google_map' => 'map',
+    'block.location_map_card' => 'map',
+    'block.property_map' => 'map',
+    'block.meck_air_quality' => 'map',
+    'block.meck_office_location' => 'map',
+    'block.meck_news_listing' => 'news',
+    'block.meck_events_listing' => 'calendar',
+    'block.holiday_schedule' => 'calendar',
+    'block.league_schedule_block' => 'calendar',
+    'block.due_date_reminder' => 'calendar',
+    'block.interactive_timeline' => 'steps',
+    'block.project_status_tracker' => 'steps',
+    'block.staff_directory' => 'people',
+    'block.meck_director_card' => 'people',
+    'block.meck_commissioner_cards' => 'people',
+    'block.board_vacancies' => 'people',
+    'block.volunteer_opportunities' => 'people',
+    'block.job_listings' => 'people',
+    'block.office_hours_card' => 'clock',
+    'block.meck_contact_info' => 'phone',
+    'block.meck_park_contact' => 'phone',
+    'block.contact_router' => 'phone',
+    'sdc.meck_canvas.county_form' => 'form',
+    'block.poll_recent_block' => 'form',
+    'sdc.meck_canvas.cta_cards' => 'cards',
+    'sdc.meck_canvas.cta_card' => 'card',
+    'sdc.meck_canvas.icon_cards' => 'cards',
+    'sdc.meck_canvas.icon_card' => 'card',
+    'sdc.meck_canvas.image_cards' => 'cards',
+    'sdc.meck_canvas.image_card' => 'card',
+    'block.meck_budget_book' => 'stats',
+    'block.meck_budget_book_department' => 'stats',
+    'block.meck_budget_book_page' => 'stats',
+    'block.road_closures' => 'alert',
+  ];
+
+  /**
+   * Icon per library folder, for components without their own.
+   */
+  public const FOLDER_ICONS = [
+    'Sections' => 'col1',
+    'Text and content' => 'text',
+    'Cards' => 'cards',
+    'Photos and video' => 'image',
+    'Listings' => 'list',
+    'Forms' => 'form',
+    Library::OTHER => 'block',
+  ];
+
+  /**
+   * A component's icon key.
+   */
+  public static function icon(string $id): string {
+    if (isset(self::ICONS[$id])) {
+      return self::ICONS[$id];
+    }
+    foreach (Library::FOLDERS as $folder => $ids) {
+      if (in_array($id, $ids, TRUE)) {
+        return self::FOLDER_ICONS[$folder] ?? 'block';
+      }
+    }
+    return 'block';
+  }
+
+  /**
    * The picker's data.
    *
    * @return array{mostUsed: string[], sections: string[], folders: array<int, array{name: string, items: array<int, array{id: string, name: string, description: string}>}>}
@@ -117,7 +234,7 @@ final class Picker {
       $items = [];
       foreach ($ids as $id) {
         if (isset($on[$id])) {
-          $items[] = ['id' => $id, 'name' => $on[$id], 'description' => self::USE_WHEN[$id] ?? self::description($id)];
+          $items[] = ['id' => $id, 'name' => $on[$id], 'description' => self::USE_WHEN[$id] ?? self::description($id), 'icon' => self::icon($id)];
           $placed[$id] = TRUE;
         }
       }
@@ -128,7 +245,7 @@ final class Picker {
     $more = [];
     foreach ($on as $id => $label) {
       if (!isset($placed[$id]) && !Library::hidden($id) && !str_starts_with($id, 'marker.') && !in_array($id, Library::FOLDERS['Page parts (set by the template)'] ?? [], TRUE)) {
-        $more[] = ['id' => $id, 'name' => $label, 'description' => self::USE_WHEN[$id] ?? self::description($id)];
+        $more[] = ['id' => $id, 'name' => $label, 'description' => self::USE_WHEN[$id] ?? self::description($id), 'icon' => self::icon($id)];
       }
     }
     if ($more) {
@@ -144,8 +261,16 @@ final class Picker {
         $descriptions[$id] = $line;
       }
     }
+    // 0.35.0: icons for every enabled component (picker and library), and
+    // whether this user gets the simpler editor (no Pages or Extensions).
+    $icons = [];
+    foreach (array_keys($on) as $id) {
+      $icons[$id] = self::icon($id);
+    }
     return [
       'descriptions' => $descriptions,
+      'icons' => $icons,
+      'simple' => !\Drupal::currentUser()->hasPermission('administer components'),
       'mostUsed' => array_values(array_filter(self::MOST_USED, static fn($id) => isset($on[$id]))),
       'sections' => self::SECTIONS,
       'folders' => $folders,

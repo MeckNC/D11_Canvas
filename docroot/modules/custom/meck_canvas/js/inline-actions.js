@@ -23,6 +23,22 @@
     { key: 'delete', label: 'Delete', icon: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>', path: ['Delete'] },
   ];
 
+  // 0.35.0: a drag handle first, as in Layout Builder Plus. Pressing it
+  // starts Canvas's own drag of the item (the same as dragging the item in
+  // the preview), so it can go into any section or column.
+  const GRIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></g></svg>';
+  function startDrag(overlay, e) {
+    const item = overlay.querySelector(':scope > .canvas--sortable-item');
+    if (!item) {
+      return;
+    }
+    item.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, cancelable: true, view: window,
+      clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY,
+      pointerId: e.pointerId, pointerType: e.pointerType || 'mouse', isPrimary: true, button: 0, buttons: 1,
+    }));
+  }
+
   const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
   const items = () => [...document.querySelectorAll('[role="menuitem"]')];
   const find = (text) => items().find((i) => (i.textContent || '').replace(/[⌘⌫⇧]\s*\S?$/, '').trim().startsWith(text));
@@ -90,6 +106,21 @@
     bar.setAttribute('role', 'toolbar');
     const name = (overlay.getAttribute('aria-label') || 'this item').split(' · ')[0];
     bar.setAttribute('aria-label', `Actions for ${name}`);
+    const grip = document.createElement('button');
+    grip.type = 'button';
+    grip.className = 'meck-inline-actions__button meck-inline-actions__button--drag';
+    grip.innerHTML = GRIP;
+    grip.title = `Drag to move ${name} anywhere on the page`;
+    grip.setAttribute('aria-label', `Drag to move ${name}. With a keyboard, use Move up and Move down.`);
+    grip.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      startDrag(overlay, e);
+    });
+    ['mousedown', 'mouseup', 'dblclick', 'click'].forEach((type) => {
+      grip.addEventListener(type, (e) => { e.stopPropagation(); });
+    });
+    bar.appendChild(grip);
     ACTIONS.forEach((action) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -132,28 +163,51 @@
     }
   }
 
+  // 0.35.0: the bar also shows, lighter, on the item under the pointer
+  // (Layout Builder Plus shows its tools on hover), so it takes no click to
+  // reach Duplicate, Move or Delete.
+  let hovered = null;
   function refresh() {
     document.querySelectorAll('.componentOverlay').forEach((overlay) => {
       const selected = overlay.getAttribute('data-canvas-selected') === 'true';
+      const show = selected || overlay === hovered;
       const bar = overlay.querySelector(':scope > .meck-inline-actions');
-      if (selected) {
+      if (show) {
         decorate(overlay);
-        place(overlay, overlay.querySelector(':scope > .meck-inline-actions'));
+        const b = overlay.querySelector(':scope > .meck-inline-actions');
+        b.classList.toggle('meck-inline-actions--hover', !selected);
+        place(overlay, b);
       }
-      else if (bar) {
+      else if (bar && !bar.contains(document.activeElement)) {
         bar.remove();
       }
     });
   }
+  let hoverQueued = false;
+  document.addEventListener('mousemove', (e) => {
+    const s = store();
+    if (s && s.getState().ui && s.getState().ui.dragging && s.getState().ui.dragging.isDragging) {
+      return;
+    }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const o = el && el.closest('.componentOverlay');
+    if (o === hovered) {
+      return;
+    }
+    hovered = o;
+    if (!hoverQueued) {
+      hoverQueued = true;
+      requestAnimationFrame(() => { hoverQueued = false; refresh(); });
+    }
+  }, { passive: true });
 
   let queued = false;
   const start = () => {
     // Scrolling and zooming move the preview without changing the page.
     setInterval(() => {
-      const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
-      if (bar) {
+      document.querySelectorAll('.componentOverlay > .meck-inline-actions').forEach((bar) => {
         place(bar.parentElement, bar);
-      }
+      });
     }, 250);
     new MutationObserver(() => {
       if (!queued) {

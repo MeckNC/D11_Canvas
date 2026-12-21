@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.35.0 – Dec. 20, 2026
+
+Canvas looks and behaves more like Layout Builder Plus:
+
+- Icons: every component has an icon in the library and in the "+ Add" picker (Picker::ICONS; others get their folder's icon).
+- The library is the block tray: it opens by itself when the editor loads with no side panel open, and its items drag onto the page (Canvas's own drag).
+- Drag to move: a grip at the start of the item bar starts Canvas's own drag, so an item can go into any section or column. Keyboard users keep Move up and Move down.
+- Tools on hover: the item bar shows, lighter, on the item under the pointer, not only on the selected one.
+- County colors: Canvas's outlines, accent and our buttons use County blue, navy and gold; the hovered and selected items get a firmer outline.
+- The page fits the window: the preview opens scaled to show the whole page width (it opened at 100% scrolled to the middle, with both sides cut off) and fits again when a side panel opens or closes, until the editor picks a zoom.
+- A simpler editor: Pages and Extensions are hidden for everyone without the developer tools.
+- An empty page says what to do, with an "Add a section" button.
+
 ## 0.34.0 – Dec. 20, 2026
 
 - New page from a template (Content > "New page from a template", also on Add content): name the page, pick a County layout, and it opens in Canvas with the sections in place and sample text to replace, saved as an unpublished draft. Layouts: Service page, Department or division home, Program or campaign page, Information page, Facility page (its standard layout) and Blank page. Each card lists its sections, top to bottom. Only layouts the editor may create, with Canvas turned on for that type, show. A link sends news stories to the news form.

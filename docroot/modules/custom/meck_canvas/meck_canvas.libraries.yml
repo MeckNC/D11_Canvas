@@ -56,7 +56,8 @@ this_page_changes:
 
 inline_actions:
   # Duplicate, Move up, Move down and Delete on the selected item (0.21.1).
-  version: 0.33.0
+  # 0.35.0: on the hovered item too, with a drag handle.
+  version: 0.35.0
   js:
     js/inline-actions.js: {}
 
@@ -95,7 +96,7 @@ translation_review:
 
 editor_plus:
   # Canvas, closer to Layout Builder Plus (0.29.0).
-  version: 0.33.5
+  version: 0.35.0
   css:
     theme:
       css/editor-plus.css: {}
@@ -119,3 +120,16 @@ new_page:
   css:
     theme:
       css/new-page.css: {}
+
+lb_plus:
+  # Icons, the library as block tray, fit to window, simpler editor and
+  # the empty-page prompt (0.35.0).
+  version: 0.35.0
+  css:
+    theme:
+      css/lb-plus.css: {}
+  js:
+    js/lb-plus.js: {}
+  dependencies:
+    - core/drupal
+    - meck_canvas/editor_plus
