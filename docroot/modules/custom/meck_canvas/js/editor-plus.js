@@ -646,6 +646,26 @@
   // 0.33.0 (QA test 3): a section dropped into a column from Canvas's own
   // library (its Insert or a drag) moves out, right after the section it was
   // dropped in, with a message. Sections cannot sit inside columns.
+  // 0.33.3 (QA): Canvas says only "Error 404: false" when the page was
+  // deleted (in another tab, for example) or the address is wrong. Say what
+  // happened and where to go, once per message.
+  function explainMissingPage() {
+    document.querySelectorAll('[role="alert"], [class*="error"], [class*="Error"]').forEach((box) => {
+      if (box.hasAttribute('data-meck-explained') || box.closest('[data-meck-explained]') || !/Error 404:\s*false/.test(box.textContent || '')) {
+        return;
+      }
+      box.setAttribute('data-meck-explained', '');
+      const note = document.createElement('p');
+      note.className = 'meck-missing-page';
+      note.textContent = t('This page could not be found. It may have been deleted, perhaps in another tab or by another editor. ');
+      const link = document.createElement('a');
+      link.href = '/admin/content';
+      link.textContent = t('Go to Content');
+      note.appendChild(link);
+      box.appendChild(note);
+    });
+  }
+
   const movedOut = new Set();
   function keepSectionsOut() {
     const found = [];
@@ -1036,7 +1056,7 @@
     }
     // Each helper runs on its own, so one problem never repeats every
     // 200 ms in the console or stops the others.
-    [drawPlus, drawEmpty, drawTrail, drawLocks, keepSectionsOut, () => {
+    [drawPlus, drawEmpty, drawTrail, drawLocks, keepSectionsOut, explainMissingPage, () => {
       const bar = document.querySelector('.componentOverlay[data-canvas-selected="true"] > .meck-inline-actions');
       if (bar) {
         layoutButton(bar, bar.parentElement);

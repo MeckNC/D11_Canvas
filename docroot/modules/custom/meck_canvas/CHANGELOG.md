@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.3 – Dec. 20, 2026
+
+- Summary shows in Canvas's Page data again. Canvas hides content fields in Page data for pages built from a content template, so the summary could not be set, cleared or drafted with AI there.
+- A page just published is translated first, ahead of the queue (which can hold every page after translate-site), instead of waiting its turn.
+- Canvas's bare "Error 404: false" gets a line saying the page could not be found, with a link to Content.
+- The glossary and content team forms keep their buttons at the bottom (Gin's fixed button bar sat under Drupal's top bar).
+
 ## 0.33.2 – Dec. 20, 2026
 
 - "Undo changes" confirms in the panel (click again within 8 seconds) instead of a browser dialog.

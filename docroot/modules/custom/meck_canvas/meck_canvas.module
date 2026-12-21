@@ -1,0 +1,11 @@
+
+/**
+ * Implements hook_gin_ignore_sticky_form_actions().
+ *
+ * 0.33.3 (QA, Dec. 20, 2026): Gin moves a form's buttons into a fixed bar at
+ * the top of the window, which Drupal's Navigation top bar covers. The
+ * glossary and content team forms keep their buttons at the bottom.
+ */
+function meck_canvas_gin_ignore_sticky_form_actions(): array {
+  return ['meck_canvas_glossary', 'meck_canvas_content_team'];
+}

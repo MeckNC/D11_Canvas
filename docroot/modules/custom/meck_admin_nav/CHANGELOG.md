@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 – Dec. 20, 2026
+
+- Phones: Drupal's Navigation top bar wraps and the Edit button shows its icon only below 600px, so the page no longer scrolls sideways for signed-in staff.
+
 ## 1.6.1 – Dec. 19, 2026
 
 - Fixed the warning 'Undefined array key "route_name"' that came with hiding the Pages tab: Views changed the tab after it was removed. The change now runs last.

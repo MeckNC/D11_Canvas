@@ -72,3 +72,13 @@ function meck_global_alerts_theme(): array {
     ],
   ];
 }
+
+/**
+ * Implements hook_gin_ignore_sticky_form_actions().
+ *
+ * 1.2.3 (QA, Dec. 20, 2026): Save stays at the bottom of the alert form
+ * (Gin's fixed top bar sat under Drupal's Navigation top bar).
+ */
+function meck_global_alerts_gin_ignore_sticky_form_actions(): array {
+  return ['meck_global_alert_add_form', 'meck_global_alert_edit_form'];
+}
