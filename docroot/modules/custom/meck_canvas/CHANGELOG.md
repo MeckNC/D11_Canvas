@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 – Dec. 20, 2026
+
+- Batch translation for whole sites with Azure OpenAI (BatchTranslate): `drush meck-canvas:batch-prepare` (with `--dry-run` for counts and a cost estimate), `batch-submit`, `batch-status` and `batch-apply`. One request per page per language, with the County rules and that language's glossary; reviewed text is never sent and is kept. Results are saved through the same path as the queue; pages changed since they were prepared, missing or malformed answers, and answers that add a link are queued for the normal translation instead. Settings and key go in the secrets file (`$settings['meck_canvas_azure_batch']`), for a US "Data Zone Batch" deployment.
+- The County translation rules are shared by AI Translate and batch runs (Glossary::rules()); AI Translate's prompt text is unchanged.
+- AutoTranslate::saveTranslations(): the queue and batch runs save translations the same way.
+
 ## 0.35.2 – Dec. 20, 2026
 
 - Meck Global pages are created on www (the parent site) only. Everywhere else Meck Global is not in the Create menu, Add content or the page layouts, and its add form is refused. Existing Meck Global pages can still be edited.

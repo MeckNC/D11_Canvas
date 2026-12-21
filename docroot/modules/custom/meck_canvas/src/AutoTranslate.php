@@ -368,12 +368,10 @@ final class AutoTranslate implements DestructableInterface {
     $source = $node->getUntranslated();
     /** @var \Drupal\ai_translate\EntityTranslationOrchestratorInterface $orchestrator */
     $orchestrator = \Drupal::service('ai_translate.translation_orchestrator');
-    /** @var \Drupal\ai_translate\TextExtractorInterface $extractor */
-    $extractor = \Drupal::service('ai_translate.text_extractor');
     $from = $source->language();
     $context = class_exists('Drupal\ai_translate\AiTranslateEntityContext') ? \Drupal\ai_translate\AiTranslateEntityContext::toContext($source) : [];
     $pieces = $orchestrator->extractTextMetadata($source);
-    $report = [];
+    $doneByCode = [];
     foreach ($this->languages() as $code) {
       if ($code === $from->getId()) {
         continue;
@@ -416,19 +414,47 @@ final class AutoTranslate implements DestructableInterface {
         // English text; the run stops here, since the next page would fail too.
         throw new SuspendQueueException("AI translation into $code failed for $failed pieces (likely the AI service's rate limit); the page stays queued. Run the queue again in a few minutes.");
       }
+      $doneByCode[$code] = $done;
+    }
+    return $this->saveTranslations($node, $doneByCode, 'Machine translation (AI)');
+  }
+
+  /**
+   * Saves translated text into a page's translations and publishes them.
+   *
+   * 0.36.0: shared by the queue (translatePage) and batch runs
+   * (BatchTranslate), so both follow the English page, publish and queue
+   * photo alt texts the same way.
+   *
+   * @param array<string, array> $doneByCode
+   *   Translated pieces (AI Translate's text metadata) by language code.
+   * @param string $how
+   *   Start of the revision log message.
+   *
+   * @return array<string, string>
+   *   Language => what happened.
+   */
+  public function saveTranslations(NodeInterface $node, array $doneByCode, string $how): array {
+    $source = $node->getUntranslated();
+    $from = $source->language();
+    /** @var \Drupal\ai_translate\TextExtractorInterface $extractor */
+    $extractor = \Drupal::service('ai_translate.text_extractor');
+    $report = [];
+    foreach ($doneByCode as $code => $done) {
       $translation = $node->hasTranslation($code) ? $node->getTranslation($code) : $node->addTranslation($code, $source->toArray());
       $this->follow($source, $translation);
       $extractor->insertTextMetadata($translation, $done);
       $this->publish($source, $translation);
-      $report[$code] = ($failed ? "translated, $failed pieces kept in English" : 'translated');
+      $report[$code] = 'translated';
     }
     if ($report) {
+      $nid = (int) $node->id();
       $this->queuePhotoAlts($source, array_keys($report));
       self::$saving[$nid] = TRUE;
       try {
         if ($node instanceof RevisionLogInterface) {
           $node->setNewRevision(TRUE);
-          $node->setRevisionLogMessage('Machine translation (AI) from ' . $from->getName() . ': ' . implode(', ', array_keys($report)) . '.');
+          $node->setRevisionLogMessage($how . ' from ' . $from->getName() . ': ' . implode(', ', array_keys($report)) . '.');
           $node->setRevisionCreationTime(\Drupal::time()->getRequestTime());
         }
         $node->save();

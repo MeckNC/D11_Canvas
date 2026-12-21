@@ -68,3 +68,7 @@ services:
     arguments: ['@current_route_match', '@current_user', '@meck_canvas.page_templates']
     tags:
       - { name: event_subscriber }
+  # 0.36.0: whole-site translation with Azure OpenAI batch jobs.
+  meck_canvas.batch_translate:
+    class: Drupal\meck_canvas\BatchTranslate
+    arguments: ['@meck_canvas.auto_translate']
