@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.6 – Dec. 20, 2026
+
+- Translations write dates in the target language ("6 de agosto de 2026", "ngày 6 tháng 8 năm 2026"), never English AP dates such as "Aug. 6, 2026". The prompt had said to keep dates exactly as written.
+- Update hook saves the new prompt and queues every page whose translation still holds an English date; "drush meck-canvas:translate-now" works the queue. Reviewed text is kept.
+
 ## 0.33.5 – Dec. 20, 2026
 
 - When Canvas shows its "unexpected error" box, our "+ Add" buttons, trail and toolbars hide, so they no longer cover the "Try again" button.

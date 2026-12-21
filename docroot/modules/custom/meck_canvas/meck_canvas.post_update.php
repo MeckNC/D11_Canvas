@@ -162,3 +162,38 @@ function meck_canvas_post_update_shared_content_component(): string {
   $report = \Drupal::service('meck_canvas.library')->sort(TRUE);
   return 'Library sorted: ' . count($report['folders']) . ' folders.';
 }
+
+/**
+ * Translated dates (0.33.6, Mike, Dec. 20, 2026).
+ *
+ * Saves the translation prompt with the new date rule, then queues every page
+ * with a translation that still holds an English date ("Aug. 6, 2026",
+ * "July 15, 2026") so it is translated again. Run
+ * "drush meck-canvas:translate-now" (or wait for cron) to work the queue.
+ * Text a person marked as reviewed keeps their translation.
+ */
+function meck_canvas_post_update_translated_dates(): string {
+  $applied = \Drupal\meck_canvas\Glossary::apply();
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nids = $storage->getQuery()->accessCheck(FALSE)->execute();
+  $queue = \Drupal::queue(\Drupal\meck_canvas\AutoTranslate::QUEUE);
+  $queued = [];
+  foreach (array_chunk($nids, 50) as $chunk) {
+    foreach ($storage->loadMultiple($chunk) as $node) {
+      $default = $node->getUntranslated()->language()->getId();
+      $languages = [];
+      foreach ($node->getTranslationLanguages(FALSE) as $code => $language) {
+        $text = json_encode($node->getTranslation($code)->toArray(), JSON_UNESCAPED_UNICODE);
+        if (\Drupal\meck_canvas\Glossary::hasEnglishDate((string) $text)) {
+          $languages[] = $code;
+        }
+      }
+      if ($languages && $default === 'en') {
+        $queue->createItem(['nid' => (int) $node->id(), 'languages' => $languages]);
+        $queued[] = $node->id() . ' (' . implode(', ', $languages) . ')';
+      }
+    }
+    $storage->resetCache($chunk);
+  }
+  return $applied . ' ' . ($queued ? count($queued) . ' pages queued to translate again: ' . implode('; ', $queued) . '.' : 'No translations with English dates.');
+}

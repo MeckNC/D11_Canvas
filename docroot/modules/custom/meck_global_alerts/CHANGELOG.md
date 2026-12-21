@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.4 – Dec. 20, 2026
+
+- Alert translations write dates in the target language, not as English AP dates.
+
 ## 1.2.3 – Dec. 20, 2026
 
 - Save stays at the bottom of the alert form (Gin's fixed button bar sat under Drupal's top bar).

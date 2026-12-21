@@ -8,8 +8,10 @@ namespace Drupal\meck_ai_core;
  * The County writing style every agent prompt starts from (Dec. 19, 2026).
  *
  * All English text the agents write follows AP style, as County staff do.
- * Translations (A02) keep the meaning, numbers and dates of the English and
- * follow the target language's own conventions.
+ * Translations (A02) keep the meaning and numbers of the English and follow
+ * the target language's own conventions. Dates are written in the target
+ * language, never left as English AP dates (Mike, Dec. 20, 2026; see
+ * \Drupal\meck_canvas\Glossary::DATE_RULE).
  */
 final class Style {
 
