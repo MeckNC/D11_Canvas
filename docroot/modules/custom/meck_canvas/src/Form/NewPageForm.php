@@ -35,6 +35,14 @@ final class NewPageForm extends FormBase {
     $form['#attached']['library'][] = 'meck_canvas/new_page';
     $form['#attributes']['class'][] = 'meck-new-page';
     $available = $this->templates->available($this->currentUser());
+    // 0.35.1: from a content type in the Create menu, only its layouts.
+    $bundle = (string) $this->getRequest()->query->get('type', '');
+    $type = $bundle !== '' ? \Drupal::entityTypeManager()->getStorage('node_type')->load($bundle) : NULL;
+    if ($type) {
+      $available = $this->templates->forBundle($this->currentUser(), $bundle);
+      $form['#title'] = $this->t('New @type', ['@type' => $type->label()]);
+      $form['type'] = ['#type' => 'value', '#value' => $bundle];
+    }
     if ($available === []) {
       $form['none'] = ['#markup' => '<p>' . $this->t('No page templates are ready on this site for your account. Ask a web administrator, or use <a href=":url">Add content</a>.', [':url' => Url::fromRoute('node.add_page')->toString()]) . '</p>'];
       return $form;
@@ -73,7 +81,15 @@ final class NewPageForm extends FormBase {
       '#value' => $this->t('Create and open in Canvas'),
       '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
     ];
-    if (\Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess('meck_news', $this->currentUser())) {
+    if ($type) {
+      $form['actions']['classic'] = [
+        '#type' => 'link',
+        '#title' => $this->t('Use the full @type form instead', ['@type' => $type->label()]),
+        '#url' => Url::fromRoute('node.add', ['node_type' => $bundle], ['query' => ['classic' => 1]]),
+        '#attributes' => ['class' => ['meck-new-page__news']],
+      ];
+    }
+    elseif (\Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess('meck_news', $this->currentUser())) {
       $form['actions']['news'] = [
         '#type' => 'link',
         '#title' => $this->t('Writing a news story? Use the news form'),
