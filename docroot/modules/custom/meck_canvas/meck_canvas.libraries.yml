@@ -76,7 +76,7 @@ settings_assist:
 
 page_check:
   # The page check, and the check before publishing (0.28.0).
-  version: 0.33.0
+  version: 0.33.4
   css:
     theme:
       css/page-check.css: {}
