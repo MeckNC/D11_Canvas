@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 – Dec. 20, 2026
+
+- Content list: the Language filter starts on English, so each page shows once (translations were each their own row). Pick another language or "- Any -" to see translations. Post update content_list_english; config/default updated to match.
+
 ## 1.6.2 – Dec. 20, 2026
 
 - Phones: Drupal's Navigation top bar wraps and the Edit button shows its icon only below 600px, so the page no longer scrolls sideways for signed-in staff.
