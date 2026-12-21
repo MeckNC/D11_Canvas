@@ -245,3 +245,14 @@ meck_canvas.content_review:
     _permission: 'access content overview'
   options:
     _admin_route: TRUE
+
+# 0.34.0: new page from a template (NewPageForm, PageTemplates).
+meck_canvas.new_page:
+  path: '/admin/content/new-page'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\NewPageForm'
+    _title: 'New page from a template'
+  requirements:
+    _permission: 'access content overview'
+  options:
+    _admin_route: TRUE

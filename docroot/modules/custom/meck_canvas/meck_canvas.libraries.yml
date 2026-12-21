@@ -112,3 +112,10 @@ content_tools:
       css/content-tools.css: {}
   js:
     js/compare.js: {}
+
+new_page:
+  # New page from a template (0.34.0).
+  version: 0.34.0
+  css:
+    theme:
+      css/new-page.css: {}

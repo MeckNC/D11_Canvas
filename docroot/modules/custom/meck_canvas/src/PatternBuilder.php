@@ -214,6 +214,32 @@ final class PatternBuilder {
   }
 
   /**
+   * The sections of one pattern, or [] (0.34.0, page templates).
+   *
+   * @return \Drupal\layout_builder\Section[]
+   */
+  public function sections(string $id): array {
+    return $this->definitions()[$id][1] ?? [];
+  }
+
+  /**
+   * The label of one pattern, or the ID.
+   */
+  public function label(string $id): string {
+    return $this->definitions()[$id][0] ?? $id;
+  }
+
+  /**
+   * An opening section: a heading and a paragraph to replace (0.34.0).
+   */
+  public function intro(string $heading, string $html): \Drupal\layout_builder\Section {
+    return $this->section('meck_one_column', [], ['column_one' => [
+      $this->heading($heading),
+      $this->text($html),
+    ]]);
+  }
+
+  /**
    * A Layout Builder section.
    *
    * @param array<string, array<array{0: string, 1: array}>> $regions
