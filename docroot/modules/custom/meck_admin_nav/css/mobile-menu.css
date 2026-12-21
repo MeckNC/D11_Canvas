@@ -18,3 +18,35 @@
     padding-block-end: calc(var(--admin-toolbar-space-16, 1rem) + 9rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* 1.6.2 (QA, Dec. 20, 2026): Drupal's Navigation top bar (page title, state,
+   Edit and more-actions buttons) ran 85px past a 375px phone screen, so the
+   whole page scrolled sideways for signed-in staff. On narrow screens it may
+   wrap, the page name shortens, and the Edit button shows its icon only. */
+@media (max-width: 600px) {
+  .top-bar .top-bar__content {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .top-bar .top-bar__tools,
+  .top-bar .top-bar__context,
+  .top-bar .top-bar__actions {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .top-bar .top-bar__context {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-bar .toolbar-button--icon--pen .toolbar-button__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

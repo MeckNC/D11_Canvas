@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4 – Dec. 20, 2026
+
+- "An error occurred while searching, try again later." (search server unreachable) shows only to people who manage search; visitors no longer see it. Search API Solr logs the details.
+
 
 
 

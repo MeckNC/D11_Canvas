@@ -207,8 +207,25 @@ final class AutoTranslate implements DestructableInterface {
     if ($this->pending === []) {
       return;
     }
+    $nids = array_keys($this->pending);
     $this->pending = [];
-    $this->runQueue(240);
+    // 0.33.3 (QA): the pages just published go first. The queue runs oldest
+    // first, and after drush meck-canvas:translate-site it can hold every
+    // page of the site, so a new page waited behind all of them (and with
+    // no cron, as on the IDE, for good). Their queue items stay; a later run
+    // finds nothing changed.
+    $start = time();
+    $storage = $this->entityTypeManager->getStorage('node');
+    foreach ($nids as $nid) {
+      $node = $storage->load($nid);
+      if ($node instanceof NodeInterface && time() - $start < 200) {
+        $this->translateOne($node);
+      }
+    }
+    $left = 240 - (time() - $start);
+    if ($left > 20) {
+      $this->runQueue($left);
+    }
   }
 
   /**

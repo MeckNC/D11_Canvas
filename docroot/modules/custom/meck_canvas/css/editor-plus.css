@@ -281,3 +281,11 @@ form:not(.meck-more-open) [data-meck-advanced] {
   font: 400 0.875rem/1.4 system-ui, sans-serif;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
+.meck-missing-page {
+  margin: 0.5rem 0 0;
+  font: 400 0.875rem/1.45 system-ui, sans-serif;
+  color: #1b1b1b;
+}
+.meck-missing-page a {
+  font-weight: 600;
+}

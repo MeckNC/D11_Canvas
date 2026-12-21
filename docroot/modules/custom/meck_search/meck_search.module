@@ -282,3 +282,25 @@ function meck_search_preprocess_facets_result_item(array &$variables): void {
   $variables['value'] = preg_replace('/^Meck /i', '', $label);
 }
 
+
+/**
+ * Implements hook_preprocess_HOOK() for status_messages.
+ *
+ * 1.9.4 (QA, Dec. 20, 2026): when the search server cannot be reached (as on
+ * an IDE without the SearchStax token), Search API showed every visitor "An
+ * error occurred while searching, try again later." on pages that list
+ * content from the index. Only people who manage search see it now; Search
+ * API Solr has already logged the details.
+ */
+function meck_search_preprocess_status_messages(array &$variables): void {
+  if (empty($variables['message_list']['error']) || \Drupal::currentUser()->hasPermission('administer search_api')) {
+    return;
+  }
+  $variables['message_list']['error'] = array_values(array_filter(
+    $variables['message_list']['error'],
+    static fn($message): bool => !str_contains((string) $message, 'An error occurred while searching'),
+  ));
+  if ($variables['message_list']['error'] === []) {
+    unset($variables['message_list']['error']);
+  }
+}

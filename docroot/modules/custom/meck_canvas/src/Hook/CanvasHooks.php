@@ -165,6 +165,26 @@ final class CanvasHooks {
    * site's Image media), so photos already on pages stay valid. New photos
    * come from the DAM only: see damOnlyPicker() (0.23.0).
    */
+  /**
+   * Shows Summary in Canvas's Page data (0.33.3, QA).
+   *
+   * For pages built from a content template, Canvas hides every content
+   * field in Page data ("edited in Drupal's own form"), so the summary under
+   * the title, which visitors and search see, could not be set or fixed in
+   * Canvas, and the page check's "No summary" and "Draft with AI" had nothing
+   * to work on.
+   */
+  #[Hook('form_alter', order: Order::Last)]
+  public function pageDataSummary(array &$form, FormStateInterface $form_state): void {
+    if (!\str_starts_with((string) $this->routeMatch->getRouteName(), 'canvas.api.')) {
+      return;
+    }
+    if (isset($form['field_summary']) && \is_array($form['field_summary']) && ($form['field_summary']['#access'] ?? TRUE) === FALSE) {
+      $form['field_summary']['#access'] = TRUE;
+      $form['field_summary']['#weight'] = (float) ($form['title']['#weight'] ?? -5) + 0.5;
+    }
+  }
+
   #[Hook('canvas_storable_prop_shape_alter', order: Order::Last)]
   public function meckPickers(CandidateStorablePropShape $storable_prop_shape): void {
     $schema = $storable_prop_shape->shape->schema;
