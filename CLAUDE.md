@@ -37,6 +37,11 @@ settings forms), new or changed.
   `ApDate` helpers ("Oct. 6, 2026", "9 a.m.", "noon"), never PHP `date()`
   patterns like "October 6th" or "9:00 AM". Agent prompts start from
   `Drupal\meck_ai_core\Style::AP`.
+- Translations write dates the way the target language does, with the month
+  in that language ("6 de agosto de 2026", "ngày 6 tháng 8 năm 2026"); never
+  leave an English AP date like "Aug. 6, 2026" in a translation (Mike's rule,
+  Dec. 20, 2026). Every AI translation prompt uses
+  `\Drupal\meck_canvas\Glossary::DATE_RULE`.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.
