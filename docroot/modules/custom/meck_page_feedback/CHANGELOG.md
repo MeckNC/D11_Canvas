@@ -5,6 +5,8 @@
 
 - Phones: the widget is centered again, with the same space on both sides. It sat against the left
   edge with a gap on the right.
+- The accent bar under the question and the thank-you starts under the heading's first letter. It
+  sat at the left edge of the card while the heading was centered.
 
 ## 1.4.2 – Dec. 17, 2026
 
