@@ -72,3 +72,32 @@ Each MEO site has its own database, so these run once per site
   searching"); needs a Dev token. Not related to translation.
 - Whether GTM-N2WXR4H also loads Recite Me on production (outside Drupal).
 - The accessibility test report (13 items) and approval before any merge.
+
+## Whole-site translation with Azure batch jobs (meck_canvas 0.36.0)
+
+For the first translation of each site into the approved languages, at batch
+prices and with data processed in the US. Day-to-day translation stays on the
+queue (translate on publish). Per site:
+
+1. Azure (once, County subscription): an Azure OpenAI resource in a US region
+   with a **Data Zone Batch** deployment of the translation model. In
+   `/mnt/files/<group>.<env>/secrets.settings.php` (never in git):
+   ```php
+   $settings['meck_canvas_azure_batch'] = [
+     'endpoint' => 'https://RESOURCE.openai.azure.com',
+     'deployment' => 'DEPLOYMENT-NAME',
+     'api_key' => '...',
+   ];
+   ```
+2. Languages: make the site's languages active on the County languages page.
+3. Estimate: `drush meck-canvas:batch-prepare --languages=all --dry-run`
+   (pages, requests, tokens, estimated cost; writes nothing).
+4. Pilot first: `drush meck-canvas:batch-prepare --languages=es,vi --nids=1,2,3`.
+5. `drush meck-canvas:batch-prepare --languages=all` writes the job and
+   prints its name; `drush meck-canvas:batch-submit <job>` starts it.
+6. `drush meck-canvas:batch-status <job>` until every batch is `completed`
+   (Azure aims for 24 hours), then `drush meck-canvas:batch-apply <job>`.
+7. `drush meck-canvas:translate-now` for anything batch-apply queued.
+8. Site text (menus, header, footer): `drush meck-canvas:translate-site`
+   as before.
+

@@ -662,6 +662,118 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
+   * Batch translation, step 1: writes the requests and estimates the cost.
+   *
+   * 0.36.0 (Mike, Dec. 20, 2026): for translating a whole site at batch
+   * prices with Azure OpenAI in the US (see BatchTranslate). --dry-run only
+   * counts pages, requests, tokens and the estimated cost.
+   */
+  #[CLI\Command(name: 'meck-canvas:batch-prepare')]
+  #[CLI\Option(name: 'languages', description: 'Comma separated codes, or "all" for every active County language except English.')]
+  #[CLI\Option(name: 'nids', description: 'Only these page IDs, comma separated (for a pilot).')]
+  #[CLI\Option(name: 'dry-run', description: 'Only count and estimate; write nothing.')]
+  public function batchPrepare(array $options = ['languages' => 'all', 'nids' => '', 'dry-run' => FALSE]): int {
+    $targets = \Drupal::service('meck_canvas.languages')->targets();
+    $asked = (string) $options['languages'];
+    $codes = $asked === 'all' || $asked === '' ? $targets : array_values(array_filter(array_map('trim', explode(',', $asked))));
+    $off = array_diff($codes, $targets);
+    if ($off) {
+      $this->logger()->error('Not active County languages on this site: ' . implode(', ', $off) . '.');
+      return self::EXIT_FAILURE;
+    }
+    $codes = array_values(array_diff($codes, ['en']));
+    if (!$options['dry-run'] && \Drupal\meck_canvas\BatchTranslate::settings() === NULL) {
+      $this->logger()->warning('Azure batch is not set up yet ($settings[\'meck_canvas_azure_batch\']); the files are written, but batch-submit will refuse until it is.');
+    }
+    $nids = array_values(array_filter(array_map('intval', explode(',', (string) $options['nids']))));
+    $report = \Drupal::service('meck_canvas.batch_translate')->prepare($codes, $nids, !$options['dry-run'], fn(string $line) => $this->logger()->info($line));
+    $this->output()->writeln(sprintf(
+      "%s%d pages, %d requests in %d languages (%s). About %s input and %s output tokens: about \$%s at the estimate rates. %d pages skipped (unpublished or not translatable).",
+      $report['job'] ? "Job {$report['job']}: " : 'Dry run: ',
+      $report['pages'], $report['requests'], count($codes), implode(', ', $codes),
+      number_format($report['inputTokens']), number_format($report['outputTokens']), number_format($report['cost'], 2), $report['skipped'],
+    ));
+    foreach ($report['files'] as $file) {
+      $this->output()->writeln("  {$file['path']}: {$file['lines']} requests");
+    }
+    if ($report['job']) {
+      $this->output()->writeln("Next: drush meck-canvas:batch-submit {$report['job']}");
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Batch translation, step 2: uploads the files and starts the Azure jobs.
+   */
+  #[CLI\Command(name: 'meck-canvas:batch-submit')]
+  #[CLI\Argument(name: 'job', description: 'The job from batch-prepare, for example 20270115-093000.')]
+  public function batchSubmit(string $job): int {
+    try {
+      $ids = \Drupal::service('meck_canvas.batch_translate')->submit($job);
+    }
+    catch (\Throwable $e) {
+      $this->logger()->error($e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    $this->output()->writeln('Started: ' . implode(', ', $ids) . ". Azure aims to finish within 24 hours. Check with: drush meck-canvas:batch-status $job");
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Batch translation, step 3: where the jobs stand. No job: lists them.
+   */
+  #[CLI\Command(name: 'meck-canvas:batch-status')]
+  #[CLI\Argument(name: 'job', description: 'The job; leave out to list this site\'s jobs.')]
+  public function batchStatus(string $job = ''): int {
+    $batch = \Drupal::service('meck_canvas.batch_translate');
+    if ($job === '') {
+      foreach ($batch->jobs() as $id => $data) {
+        $states = array_count_values(array_map(static fn($b) => (string) ($b['status'] ?? '?'), $data['batches'] ?: [['status' => 'not submitted']]));
+        $this->output()->writeln("$id  " . implode(', ', $data['codes'] ?? []) . '  ' . http_build_query($states, '', ', '));
+      }
+      return self::EXIT_SUCCESS;
+    }
+    try {
+      foreach ($batch->status($job) as $b) {
+        $c = $b['counts'] ?? [];
+        $this->output()->writeln(sprintf('%s  %s  %s of %s done, %s failed%s', $b['id'], $b['status'], $c['completed'] ?? '?', $c['total'] ?? '?', $c['failed'] ?? 0, !empty($b['applied']) ? ', applied' : ''));
+      }
+    }
+    catch (\Throwable $e) {
+      $this->logger()->error($e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    $this->output()->writeln("When every batch is completed: drush meck-canvas:batch-apply $job");
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Batch translation, step 4: saves the finished results.
+   *
+   * Pages that changed since they were prepared, and answers that are
+   * missing, malformed or add a link, are queued for the normal translation
+   * instead (run drush meck-canvas:translate-now afterward).
+   */
+  #[CLI\Command(name: 'meck-canvas:batch-apply')]
+  #[CLI\Argument(name: 'job', description: 'The job.')]
+  public function batchApply(string $job): int {
+    $batch = \Drupal::service('meck_canvas.batch_translate');
+    try {
+      $batch->status($job);
+      $result = $batch->apply($job, fn(string $line) => $this->output()->writeln($line));
+    }
+    catch (\Throwable $e) {
+      $this->logger()->error($e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    foreach (array_slice($result['notes'], 0, 50) as $note) {
+      $this->output()->writeln("  $note");
+    }
+    $this->output()->writeln(sprintf('%d page translations saved, %d queued for the normal translation%s.', $result['saved'], $result['queued'], $result['queued'] ? ' (run drush meck-canvas:translate-now)' : ''));
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
    * Translates the site's own text: menus, the department name, the theme's
    * and components' fixed text, footer blocks and site settings.
    *
