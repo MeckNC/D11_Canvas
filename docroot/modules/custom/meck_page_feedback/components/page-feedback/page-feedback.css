@@ -64,7 +64,10 @@
  * theme centers a highlight bar too). The follow-up form's heading, reasons,
  * note and comment box stay left-aligned for easier reading.
  */
-.mpf .mpf__step--center .mpf__title { text-align: center; }
+/* 1.4.3: the heading box is as wide as its text and centered as a whole, so
+   the H2 accent bar starts under the first letter. */
+.mpf .mpf__step--center .mpf__title,
+.mpf .mpf__thanks .mpf__title { width: fit-content; max-width: 100%; margin-inline: auto; text-align: start; }
 .mpf .mpf__thanks > div { text-align: center; }
 .mpf__thanks p { margin: 0; }
 .mpf__ico--ok { width: 28px; height: 28px; color: #3f5a00; }
@@ -124,7 +127,9 @@
   .mpf.mpf--size-small, .mpf.mpf--size-medium { padding: 1rem; }
 }
 @media (max-width: 767px) {
-  .mpf { padding: 1.125rem 1rem; margin: 1.5rem 0; }
+  /* 1.4.3: auto side margins, as on wide screens. The theme makes the card two
+     gutters narrower than the page, so 0 pushed it against the left edge. */
+  .mpf { padding: 1.125rem 1rem; margin: 1.5rem auto; }
   .mpf .mpf__yn .usa-button { flex: 1 1 0; min-width: 0; }
   .mpf__btns .usa-button { flex: 1 1 auto; }
 }
