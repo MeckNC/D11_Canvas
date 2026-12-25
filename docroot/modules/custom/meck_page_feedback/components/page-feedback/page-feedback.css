@@ -124,7 +124,9 @@
   .mpf.mpf--size-small, .mpf.mpf--size-medium { padding: 1rem; }
 }
 @media (max-width: 767px) {
-  .mpf { padding: 1.125rem 1rem; margin: 1.5rem 0; }
+  /* 1.4.3: auto side margins, as on wide screens. The theme makes the card two
+     gutters narrower than the page, so 0 pushed it against the left edge. */
+  .mpf { padding: 1.125rem 1rem; margin: 1.5rem auto; }
   .mpf .mpf__yn .usa-button { flex: 1 1 0; min-width: 0; }
   .mpf__btns .usa-button { flex: 1 1 auto; }
 }

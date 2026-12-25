@@ -1,6 +1,11 @@
 # Changelog
 
 
+## 1.4.3 – Dec. 25, 2026
+
+- Phones: the widget is centered again, with the same space on both sides. It sat against the left
+  edge with a gap on the right.
+
 ## 1.4.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.
