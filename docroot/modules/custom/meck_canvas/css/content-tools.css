@@ -84,3 +84,53 @@
 .meck-status-dot--urgent {
   background: #b50909;
 }
+
+/* Content review on a phone: each page is a card, so the reasons and the
+   Review button are in view without scrolling sideways (0.37.1). */
+@media (max-width: 47.99em) {
+  .meck-review-table,
+  .meck-review-table tbody,
+  .meck-review-table tr,
+  .meck-review-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .meck-review-table {
+    min-width: 0;
+  }
+  .meck-review-table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .meck-review-table tr {
+    height: auto;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid #b4b2a9;
+  }
+  .meck-review-table td {
+    height: auto;
+    padding: 0.25rem 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .meck-review-table td:first-child {
+    font-weight: 600;
+  }
+  .meck-review-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+  }
+  .meck-review-table td .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0.25rem 0;
+    padding: 0 1.25rem;
+    font-size: 0.875rem;
+  }
+}

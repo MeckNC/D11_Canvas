@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 – Dec. 26, 2026
+
+- With no search server, the search row counts this site's own events instead of saying "No results," and the search error is only logged.
+
 ## 1.8.0 – Dec. 19, 2026
 
 - When the search server fails or Search API aborts the query (no SearchStax

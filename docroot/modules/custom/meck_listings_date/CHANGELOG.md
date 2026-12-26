@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 – Dec. 26, 2026
+
+- Counts for lists shown from this site's own database, for news and events.
+
 ## 1.2.0 – Dec. 19, 2026
 
 - Dates on pages in another language use that language

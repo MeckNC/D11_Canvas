@@ -139,6 +139,31 @@ final class ListingSearch {
   }
 
   /**
+   * Takes Search API's own error off the page when a listing shows this
+   * site's items instead. The failure stays in the log.
+   */
+  public static function clearServerError(): void {
+    $messenger = \Drupal::messenger();
+    $errors = $messenger->messagesByType('error');
+    $keep = array_filter($errors, static fn($m) => !str_contains((string) $m, 'error occurred while searching'));
+    if (count($keep) !== count($errors)) {
+      $messenger->deleteByType('error');
+      foreach ($keep as $message) {
+        $messenger->addError($message);
+      }
+    }
+  }
+
+  /**
+   * The range for a page of items that did not come from a view.
+   */
+  public static function localRange(int $total, int $shown, int $size, bool $pager): array {
+    $page = $pager ? (int) (\Drupal::service('pager.manager')->getPager()?->getCurrentPage() ?? 0) : 0;
+    $start = $shown ? $page * $size + 1 : 0;
+    return ['start' => $start, 'end' => $shown ? $start + $shown - 1 : 0, 'total' => max($total, $shown)];
+  }
+
+  /**
    * A plain-text summary: tags removed, whitespace collapsed, length capped.
    */
   public static function summary(?string $text, int $max = 300): string {

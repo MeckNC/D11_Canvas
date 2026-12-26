@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_core;
 
+use Drupal\ai\Dto\HostnameFilterDto;
 use Drupal\ai\OperationType\Chat\ChatInput;
 use Drupal\ai\OperationType\Chat\ChatMessage;
 use Drupal\ai\OperationType\GenericType\ImageFile;
@@ -42,8 +43,10 @@ class Model {
    *   When the gate refuses.
    * @throws \RuntimeException
    *   When no chat provider is set up.
+   *
+   * With $json, links in the reply are not filtered yet: use json().
    */
-  public function chat(string $agent, string $system, string $user, array $context = []): string {
+  public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE): string {
     $this->gate->require($agent, 'model.chat', $context);
     if (!$this->available()) {
       throw new \RuntimeException('No AI chat provider is set up (Administration > Configuration > AI).');
@@ -58,7 +61,27 @@ class Model {
     if (method_exists($input, 'setSystemPrompt')) {
       $input->setSystemPrompt($system);
     }
-    $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
+    if ($json) {
+      // OpenAI and Azure OpenAI then return valid JSON, also when a value
+      // holds HTML with quotation marks.
+      $provider->setConfiguration(['response_format' => ['type' => 'json_object']]);
+      // On a page request the AI module reads the reply as a stream and runs
+      // its link filter on pieces of it as HTML, which breaks JSON that holds
+      // links. The reply comes through as sent, and json() runs the same
+      // filter on each finished value.
+      $input->setHostnameFilter(new HostnameFilterDto(fullTrust: TRUE));
+    }
+    try {
+      $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
+    }
+    catch (\Exception $e) {
+      if (!$json || !str_contains($e->getMessage(), 'response_format')) {
+        throw $e;
+      }
+      // A model without JSON mode: the prompt alone asks for JSON.
+      $provider->setConfiguration([]);
+      $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
+    }
     return trim((string) $output->getNormalized()->getText());
   }
 
@@ -102,13 +125,22 @@ class Model {
    *   When the reply is not a JSON object.
    */
   public function json(string $agent, string $system, string $user, array $context = []): array {
-    $text = $this->chat($agent, $system . "\n\nReply with one JSON object only, no other text.", $user, $context);
+    $text = $this->chat($agent, $system . "\n\nReply with one JSON object only, no other text.", $user, $context, TRUE);
     $text = preg_replace('/^```(?:json)?\s*|\s*```$/', '', trim($text));
     $data = json_decode((string) $text, TRUE);
-    if (!is_array($data)) {
-      throw new \UnexpectedValueException('The model did not return the expected JSON.');
+    if (!is_array($data) && preg_match('/\{.*\}/s', (string) $text, $m)) {
+      // Words before or after the object.
+      $data = json_decode($m[0], TRUE);
     }
-    return $data;
+    if (!is_array($data)) {
+      throw new \UnexpectedValueException(sprintf('The model did not return the expected JSON (%d characters, %s).', strlen((string) $text), json_last_error_msg()));
+    }
+    // The AI module's link filter, value by value (see chat()).
+    $safe = json_decode(\Drupal::service('ai.hostname_filter_service')->filterText((string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)), TRUE);
+    if (!is_array($safe)) {
+      throw new \UnexpectedValueException('The model reply did not pass the link filter.');
+    }
+    return $safe;
   }
 
 }

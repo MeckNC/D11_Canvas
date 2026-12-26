@@ -75,15 +75,15 @@ final class PageStatus extends FieldPluginBase implements DependentWithRemovalPl
       in_array($reason, self::URGENT, TRUE) => 'urgent',
       default => 'soon',
     };
-    $more = count($page['reasons']) - 1;
-    $words = $reason === '' ? $this->t('Good') : ContentHealth::reasonLabels($page)[$reason];
+    $labels = ContentHealth::reasonLabels($page);
+    $words = $reason === '' ? $this->t('Good') : array_shift($labels);
     $build['dot'] = ['#type' => 'html_tag', '#tag' => 'span', '#value' => '', '#attributes' => ['class' => ['meck-status-dot', "meck-status-dot--$level"], 'aria-hidden' => 'true']];
     $url = Url::fromRoute('meck_canvas.review', ['node' => $node->id()]);
     $build['words'] = $reason !== '' && $url->access()
       ? ['#type' => 'link', '#title' => $words, '#url' => $url]
       : ['#plain_text' => (string) $words];
-    if ($more > 0) {
-      $build['more'] = ['#plain_text' => ' ' . $this->t('and @count more', ['@count' => $more])];
+    if ($labels) {
+      $build['more'] = ['#theme' => 'item_list', '#items' => array_values($labels), '#attributes' => ['class' => ['meck-review-why']]];
     }
     return $build;
   }

@@ -46,6 +46,8 @@ final class ContentReviewController {
 
     $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple(array_column($pages, 'nid'));
     $names = self::names($owners);
+    // On a phone each row is a card, and each value carries its heading.
+    $label = static fn(mixed $data, mixed $heading): array => ['data' => $data, 'data-label' => $heading];
     $rows = [];
     foreach ($pages as $p) {
       $node = $nodes[$p['nid']];
@@ -53,11 +55,11 @@ final class ContentReviewController {
       $grade = array_key_exists($p['nid'], $grades) ? $grades[$p['nid']] : ContentHealth::updateGrade($node);
       $rows[] = [
         ['data' => $node->toLink()->toRenderable()],
-        $node->type->entity ? $node->type->entity->label() : $p['type'],
-        $names[$p['owner']] ?? '',
-        ['data' => self::reasons($p)],
-        ApDate::date($p['due']),
-        is_numeric($grade) ? (string) $grade : '–',
+        $label($node->type->entity ? $node->type->entity->label() : $p['type'], t('Type')),
+        $label($names[$p['owner']] ?? '', t('Owner')),
+        $label(self::reasons($p), t('Why it is listed')),
+        $label(ApDate::date($p['due']), t('Review by')),
+        $label(is_numeric($grade) ? (string) $grade : '–', t('Reading grade')),
         ['data' => self::reviewLink($p)],
       ];
     }
@@ -68,6 +70,7 @@ final class ContentReviewController {
       'count' => ['#markup' => '<p>' . \Drupal::translation()->formatPlural($total, '1 page', '@count pages') . '</p>'],
       'table' => [
         '#type' => 'table',
+        '#attributes' => ['class' => ['meck-review-table']],
         '#header' => [t('Page'), t('Type'), t('Owner'), t('Why it is listed'), t('Review by'), t('Reading grade'), t('Action')],
         '#rows' => $rows,
         '#empty' => t('No pages match.'),
@@ -117,7 +120,7 @@ final class ContentReviewController {
     foreach (array_slice($pages, 0, self::MINE, TRUE) as $p) {
       $rows[] = [
         ['data' => ['#type' => 'link', '#title' => $p['title'], '#url' => Url::fromRoute('entity.node.canonical', ['node' => $p['nid']])]],
-        ['data' => self::reasons($p)],
+        ['data' => self::reasons($p), 'data-label' => t('Why it is listed')],
         ['data' => self::reviewLink($p)],
       ];
     }
@@ -133,6 +136,7 @@ final class ContentReviewController {
     }
     $build['table'] = [
       '#type' => 'table',
+      '#attributes' => ['class' => ['meck-review-table']],
       '#header' => [t('Page'), t('Why it is listed'), t('Action')],
       '#rows' => $rows,
     ];

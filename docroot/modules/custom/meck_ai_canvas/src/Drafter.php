@@ -7,6 +7,7 @@ namespace Drupal\meck_ai_canvas;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\Xss;
 use Drupal\layout_builder\Section;
+use Drupal\meck_ai_core\GateDeniedException;
 use Drupal\meck_ai_core\Model;
 use Drupal\meck_ai_core\Style;
 use Drupal\meck_canvas\LayoutConverter;
@@ -24,8 +25,13 @@ use Drupal\meck_canvas\PatternBuilder;
 final class Drafter {
 
   public const AGENT = 'A03';
-  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.0';
+  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.1';
   public const MAX_SECTIONS = 10;
+
+  /**
+   * Sections written in one AI call.
+   */
+  private const PER_CALL = 3;
 
   /**
    * Page types an editor can draft: PageTemplates ID => what it is for.
@@ -140,29 +146,51 @@ TXT;
       . 'HTML may use only p, ul, ol, li, strong, em, a, br and h3. Never center text. Link text says where it goes; never "click here".' . "\n"
       . 'Return {"sections": [one object for each section asked for, each with "n" (its number) and its fields]}. Fields by component:' . "\n" . self::shapes();
 
-    $blocks = $notes = $errors = [];
+    $whole = '';
+    foreach ($outline as $i => $o) {
+      $whole .= ($i + 1) . ". {$o['heading']}\n";
+    }
+    $blocks = $notes = $errors = $why = [];
     $ask = array_filter($outline, static fn($o) => !isset(self::LISTINGS[$o['component']]));
+    $failed = NULL;
     for ($try = 1; $try <= 2 && $ask; $try++) {
-      $list = '';
-      foreach ($ask as $i => $o) {
-        $list .= ($i + 1) . ". component {$o['component']}, heading \"{$o['heading']}\": {$o['purpose']}" . (isset($errors[$i]) ? ' FIX: ' . implode('; ', $errors[$i]) : '') . "\n";
-      }
-      $data = $this->model->json(self::AGENT, $system, "$user\nSECTIONS TO WRITE:\n$list");
-      $replies = [];
-      foreach ((array) ($data['sections'] ?? []) as $reply) {
-        if (is_array($reply) && is_numeric($reply['n'] ?? NULL)) {
-          $replies[(int) $reply['n'] - 1] = $reply;
+      // A few sections at a time: a long reply can run into the AI service's
+      // time limit, and one bad reply must not lose the whole page.
+      foreach (array_chunk($ask, self::PER_CALL, TRUE) as $chunk) {
+        $list = '';
+        foreach ($chunk as $i => $o) {
+          $list .= ($i + 1) . ". component {$o['component']}, heading \"{$o['heading']}\": {$o['purpose']}" . (isset($errors[$i]) ? ' FIX: ' . implode('; ', $errors[$i]) : '') . "\n";
+        }
+        try {
+          $data = $this->model->json(self::AGENT, $system, "$user\nWHOLE OUTLINE, for context:\n$whole\nSECTIONS TO WRITE NOW:\n$list");
+        }
+        catch (GateDeniedException $e) {
+          throw $e;
+        }
+        catch (\Throwable $e) {
+          $failed = $e;
+          if (stripos($e->getMessage(), 'rate limit') !== FALSE && $try === 1) {
+            sleep(3);
+          }
+          foreach (array_keys($chunk) as $i) {
+            $errors[$i] = ['no usable reply came back'];
+          }
+          continue;
+        }
+        $replies = self::replies($data, array_keys($chunk));
+        foreach ($chunk as $i => $o) {
+          $sectionNotes = [];
+          [$clean, $errors[$i]] = isset($replies[$i]) ? self::clean($o['component'], $replies[$i], $links, $facts, $sectionNotes) : [[], ['it was missing']];
+          if ($errors[$i] === []) {
+            $blocks[$i] = $clean;
+            $notes[$i] = $sectionNotes;
+            unset($ask[$i]);
+          }
         }
       }
-      foreach ($ask as $i => $o) {
-        $sectionNotes = [];
-        [$clean, $errors[$i]] = isset($replies[$i]) ? self::clean($o['component'], $replies[$i], $links, $facts, $sectionNotes) : [[], ['it was missing']];
-        if ($errors[$i] === []) {
-          $blocks[$i] = $clean;
-          $notes[$i] = $sectionNotes;
-          unset($ask[$i]);
-        }
-      }
+    }
+    if ($ask && !$blocks && $failed) {
+      throw $failed;
     }
 
     $tree = $out = [];
@@ -173,6 +201,7 @@ TXT;
         : (isset($blocks[$i]) ? $this->build($o['component'], $blocks[$i]) : []);
       $result = $sections ? $this->converter->convertSections($sections) : ['tree' => [], 'problems' => ['not written']];
       if ($result['problems'] !== [] || $result['tree'] === []) {
+        $why[] = "$name ({$o['component']}): " . implode('; ', [...($errors[$i] ?? []), ...$result['problems']]);
         $out[] = Html::decodeEntities((string) t('The section "@name" was left out because it could not be built. Add it from the library.', ['@name' => $name]));
         continue;
       }
@@ -182,9 +211,31 @@ TXT;
       }
     }
     if ($tree === []) {
-      throw new \UnexpectedValueException('No section could be built.');
+      throw new \UnexpectedValueException('No section could be built. ' . implode(' | ', $why));
+    }
+    if ($why) {
+      \Drupal::logger('meck_ai_canvas')->notice('A03 left out sections: @why', ['@why' => implode(' | ', $why)]);
     }
     return ['tree' => $tree, 'title' => $facts->check($title), 'notes' => $out];
+  }
+
+  /**
+   * The sections of a reply by their place in the outline.
+   *
+   * Models sometimes leave out or restart the numbers; when the count is
+   * right, the order decides.
+   *
+   * @return array<int, array>
+   */
+  private static function replies(array $data, array $wanted): array {
+    $list = array_values(array_filter((array) ($data['sections'] ?? (isset($data[0]) ? $data : [])), 'is_array'));
+    $out = [];
+    foreach ($list as $reply) {
+      if (is_numeric($reply['n'] ?? NULL) && in_array((int) $reply['n'] - 1, $wanted, TRUE)) {
+        $out[(int) $reply['n'] - 1] = $reply;
+      }
+    }
+    return count($out) < count($wanted) && count($list) === count($wanted) ? array_combine($wanted, $list) : $out;
   }
 
   /**
