@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 25, 2026
+
+- Translation notice on every translated page (Mike, Dec. 25): "Some content was translated using AI. Questions or issues? Contact us | View in English". One light blue row in the alerts strip, under any alerts. It does not count toward the three alerts and is not in www's feed.
+- "Contact us" goes to the address in the page feedback settings (CharMeck 311 by default). "View in English" opens the same page in English, also for visitors who saved another language. Closing the notice hides it for that visit.
+- New text: run `drush meck-canvas:translate-site` to translate it at once; otherwise cron does.
+
 ## 1.2.4 – Dec. 20, 2026
 
 - Alert translations write dates in the target language, not as English AP dates.

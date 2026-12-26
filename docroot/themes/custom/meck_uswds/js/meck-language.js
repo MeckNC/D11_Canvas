@@ -40,13 +40,39 @@
     }
   };
 
+  const ENGLISH = 'meck.language.english';
+
+  /**
+   * Whether this page was opened with "View in English" (this tab only).
+   */
+  const english = (current) => {
+    try {
+      const page = window.sessionStorage.getItem(ENGLISH);
+      if (!page) {
+        return false;
+      }
+      if (page === window.location.pathname || (page === '*' && current && current.dataset.meckLangCode === 'en')) {
+        window.sessionStorage.setItem(ENGLISH, window.location.pathname);
+        return true;
+      }
+      window.sessionStorage.removeItem(ENGLISH);
+    }
+    catch (e) {
+      // Storage blocked: nothing was remembered either.
+    }
+    return false;
+  };
+
   Drupal.behaviors.meckLanguageSelect = {
     attach(context) {
       once('meck-lang', '[data-meck-lang-panel]', context).forEach((panel) => {
         // Open the remembered language if this page is published in it.
         const remembered = stored();
         const current = panel.querySelector('[data-meck-lang-browse] [aria-current="true"]');
-        if (remembered && current && current.dataset.meckLangCode !== remembered) {
+        // 1.0.187: "View in English" in the translation notice
+        // (meck_global_alerts) was picked for this page: stay on it.
+        const stay = english(current);
+        if (!stay && remembered && current && current.dataset.meckLangCode !== remembered) {
           const target = panel.querySelector(`[data-meck-lang-browse] [data-meck-lang-code="${CSS.escape(remembered)}"]`);
           if (target && target.href && target.href !== window.location.href) {
             window.location.replace(target.href);

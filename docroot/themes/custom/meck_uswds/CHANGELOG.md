@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.187 – Dec. 25, 2026
+
+- Language select: a page opened with "View in English" in the translation notice stays in English for visitors who saved another language. Other pages still open in their language.
+
 ## 1.0.186 – Dec. 20, 2026
 
 - Any wide table in a page (pasted HTML, embeds), not only in Text blocks, scrolls inside its own box, so the page never scrolls sideways on a phone.

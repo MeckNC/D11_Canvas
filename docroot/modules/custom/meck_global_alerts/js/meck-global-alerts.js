@@ -6,9 +6,29 @@
  * (1.1.0) stay beside them. A visitor's "close" is
  * remembered on their device until the alert changes. Red alerts cannot be
  * closed.
+ *
+ * 1.3.0: the translation notice (data-mga-notice, translated pages only) is
+ * printed by the server and stays the last row when the alerts are redrawn.
+ * "Close" hides it for this visit (this tab). "View in English" tells the
+ * language select (meck_uswds, meck-language.js) not to send a visitor with
+ * a remembered language straight back.
  */
 ((Drupal, once) => {
   const KEY = 'meck-global-alerts-closed';
+  const NOTICE_KEY = 'meck-translation-notice-closed';
+  const ENGLISH_KEY = 'meck.language.english';
+
+  const visit = (key, value) => {
+    try {
+      if (value === undefined) {
+        return window.sessionStorage.getItem(key);
+      }
+      window.sessionStorage.setItem(key, value);
+    } catch (e) {
+      // Storage blocked: it applies to this page only.
+    }
+    return null;
+  };
 
   const closed = () => {
     try {
@@ -138,7 +158,7 @@
       const isClosed = !el.classList.contains('mga__alert--red') && String(list[el.dataset.mgaId]) === String(el.dataset.mgaVersion);
       el.hidden = isClosed;
     });
-    root.hidden = !root.querySelector('[data-mga-id]:not([hidden])');
+    root.hidden = !root.querySelector('[data-mga-id]:not([hidden]), [data-mga-notice]:not([hidden])');
   };
 
   /**
@@ -168,7 +188,21 @@
   Drupal.behaviors.meckGlobalAlerts = {
     attach(context) {
       once('meck-global-alerts', '[data-mga]', context).forEach((root) => {
+        const notice = root.querySelector('[data-mga-notice]');
+        if (notice && visit(NOTICE_KEY) === '1') {
+          notice.hidden = true;
+        }
         root.addEventListener('click', (event) => {
+          if (notice && event.target.closest('[data-mga-english]')) {
+            visit(ENGLISH_KEY, '*');
+            return;
+          }
+          if (notice && event.target.closest('[data-mga-notice-close]')) {
+            visit(NOTICE_KEY, '1');
+            notice.hidden = true;
+            tidy(root);
+            return;
+          }
           const button = event.target.closest('[data-mga-close]');
           if (!button) {
             return;
@@ -188,7 +222,7 @@
             if (!data || !Array.isArray(data.alerts)) {
               return;
             }
-            root.replaceChildren(...merge(data.alerts, siteAlerts(root)).map(build));
+            root.replaceChildren(...merge(data.alerts, siteAlerts(root)).map(build), ...(notice ? [notice] : []));
             tidy(root);
           })
           .catch(() => {
