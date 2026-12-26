@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4 – Dec. 26, 2026
+
+- A rewrite that drops a link or an "[Add …]" note for a missing fact is refused. Links to pages on the site keep the page's ID.
+
 ## 0.6.3 – Dec. 20, 2026
 
 - AI actions work: this Drupal's CKEditor names the live range class ModelLiveRange, and LiveRange was undefined, so remembering the selection always failed and every action said "Select some text first" (found testing on the IDE).

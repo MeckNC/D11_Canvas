@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.1 – Dec. 26, 2026
+
+- Suggest (AI) works on formatted text in the Canvas settings panel. Clicking a suggestion changes the text on the page, and links and formatting are kept.
+
 ## 0.38.0 – Dec. 26, 2026
 
 - Unpublish: a tab on each live page and a choice in the Operations menu. It takes the page down in every language and keeps any newer draft. Nothing is deleted.
