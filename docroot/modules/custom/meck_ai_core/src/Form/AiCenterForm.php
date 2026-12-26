@@ -188,7 +188,6 @@ final class AiCenterForm extends FormBase {
           ['data' => ['#type' => 'link', '#title' => $r->page_url, '#url' => Url::fromUri(str_starts_with($r->page_url, 'http') ? $r->page_url : 'internal:' . $r->page_url)]],
           mb_strimwidth((string) $r->target, 0, 80, '…'),
           $r->status === 'fixed_draft' ? $this->t('Fixed in a draft') : $this->t('Open'),
-          $r->ticket,
           date('M j, g:i a', (int) $r->last_seen),
         ];
       }
@@ -197,7 +196,7 @@ final class AiCenterForm extends FormBase {
     }
     return [
       '#type' => 'table',
-      '#header' => [$this->t('Agent'), $this->t('Rule'), $this->t('Severity'), $this->t('Page'), $this->t('Target'), $this->t('Status'), $this->t('Ticket'), $this->t('Last seen')],
+      '#header' => [$this->t('Agent'), $this->t('Rule'), $this->t('Severity'), $this->t('Page'), $this->t('Target'), $this->t('Status'), $this->t('Last seen')],
       '#rows' => $rows,
       '#empty' => $this->t('No open findings. Run drush meck-ai:scan.'),
     ];

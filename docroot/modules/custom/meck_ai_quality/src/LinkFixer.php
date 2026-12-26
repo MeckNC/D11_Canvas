@@ -11,11 +11,10 @@ use Drupal\node\NodeInterface;
 /**
  * Saves an evidence-backed link replacement as a draft revision (A10, A2).
  *
- * Dec. 19, 2026 (Mike): A10 makes the update, describes it in Monday, and a
- * person publishes. So the change goes into a new draft revision through
+ * Dec. 19, 2026 (Mike): A10 makes the update and a person publishes. So the change goes into a new draft revision through
  * the editorial workflow; the published page does not change. It is not
  * applied when the page already has an unpublished draft (someone is
- * working on it) or has no draft workflow; the ticket says so.
+ * working on it) or has no draft workflow; the finding says so.
  */
 final class LinkFixer {
 

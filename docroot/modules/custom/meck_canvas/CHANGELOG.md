@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.36.0 – Dec. 26, 2026
+
+- "My content to review" is at the top of the page staff land on after signing in (their account page or the Moderation Dashboard). It lists their own pages that are overdue for review, have broken links, have not been updated in two years or are due in the next 30 days, with a Review link. A page drops off when it is fixed or marked reviewed.
+- Content review moved from the seal menu to Content. It opens on the pages that need attention, says why each one is listed, and filters by owner and problem.
+- Links and photos are rechecked daily, 50 pages at a time: pages with broken ones first, then the pages checked longest ago. Rechecks send no email.
+- "Save" on a page's Review tab no longer counts as a review; only "Mark reviewed" does.
+- Overdue pages no longer create Monday.com items. Owners still get the email.
+
 ## 0.35.3 – Dec. 25, 2026
 
 - Translating site text (translate-site and cron) also clears Drupal's saved script lists. They still named the old translated script file, so signed-in staff saw a "Warning: file_get_contents(assets://languages/vi_...js)" message, on English pages too.

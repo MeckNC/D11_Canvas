@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\meck_canvas\Hook;
 
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Url;
 use Drupal\meck_canvas\ContentHealth;
+use Drupal\meck_canvas\Controller\ContentReviewController;
 use Drupal\node\NodeInterface;
 
 /**
@@ -49,6 +51,21 @@ final class ContentHealthHooks {
     }
   }
 
+  /**
+   * "My content to review" where staff land after signing in: their account
+   * page, or the Moderation Dashboard. Their own only.
+   */
+  #[Hook('user_view')]
+  public function myContent(array &$build, EntityInterface $account, EntityViewDisplayInterface $display, string $view_mode): void {
+    if (!in_array($view_mode, ['full', 'moderation_dashboard'], TRUE) || (int) $account->id() !== (int) \Drupal::currentUser()->id()) {
+      return;
+    }
+    $list = ContentReviewController::mine((int) $account->id());
+    if ($list) {
+      $build['meck_content_review'] = $list + ['#weight' => -60];
+    }
+  }
+
   #[Hook('cron')]
   public function cron(): void {
     $state = \Drupal::state();
@@ -56,6 +73,7 @@ final class ContentHealthHooks {
     if ($now - (int) $state->get('meck_canvas.review_reminders', 0) >= 86400) {
       $state->set('meck_canvas.review_reminders', $now);
       ContentHealth::remind();
+      ContentHealth::queueChecks();
     }
   }
 

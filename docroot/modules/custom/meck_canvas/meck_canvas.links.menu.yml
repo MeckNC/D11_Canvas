@@ -13,13 +13,12 @@ meck_canvas.glossary:
   parent: system.themes_page
   weight: 23
 
-# 0.30.0: on the seal menu, beside News photos missing alt text.
+# 0.30.0; under Content since 0.36.0.
 meck_canvas.content_review:
   title: 'Content review'
-  description: 'Pages due for review, their owners and how hard they are to read.'
+  description: 'Pages that need attention: overdue for review, not updated in two years or with broken links.'
   route_name: meck_canvas.content_review
-  parent: admin_toolbar_tools.help
-  menu_name: admin
+  parent: system.admin_content
   weight: 14
 
 # 0.31.0: on the seal menu, beside Blocks.

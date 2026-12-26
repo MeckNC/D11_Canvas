@@ -7,13 +7,12 @@ namespace Drupal\Tests\meck_ai_quality\Kernel;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
-use Drupal\meck_ai_quality\Monday;
 use Drupal\meck_ai_quality\Optimize;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 
 /**
- * Monthly Optimize tickets: one item per page, no duplicates; justified
+ * Monthly Optimize findings: one per page, no duplicates; files; justified
  * text removed on save.
  *
  * @group meck_ai_quality
@@ -21,11 +20,6 @@ use Drupal\node\Entity\NodeType;
 final class OptimizeSyncKernelTest extends KernelTestBase {
 
   protected static $modules = ['system', 'user', 'node', 'field', 'text', 'filter', 'meck_ai_core', 'meck_ai_quality', 'meck_component_base'];
-
-  /**
-   * Monday calls: [item, name].
-   */
-  public static array $calls = [];
 
   /**
    * What the fake Optimize reports.
@@ -41,43 +35,44 @@ final class OptimizeSyncKernelTest extends KernelTestBase {
     $gate = $this->container->get('meck_ai_core.gate');
     $gate->setEnabled('A10', TRUE);
     $gate->setEnabled('A05', TRUE);
-    self::$calls = [];
   }
 
   public function register($container): void {
     parent::register($container);
     $container->register('meck_ai_quality.optimize', FakeOptimize::class)->addArgument(new \Symfony\Component\DependencyInjection\Reference('http_client'));
-    $container->register('meck_ai_quality.monday', FakeMonday::class)
-      ->addArgument(new \Symfony\Component\DependencyInjection\Reference('http_client'))
-      ->addArgument(new \Symfony\Component\DependencyInjection\Reference('meck_ai_core.gate'))
-      ->addArgument(new \Symfony\Component\DependencyInjection\Reference('logger.factory'));
   }
 
-  public function testNoDuplicates(): void {
-    $sync = fn() => $this->container->get('meck_ai_quality.optimize_sync')->run(TRUE);
+  public function testFindings(): void {
+    $sync = fn(bool $save = TRUE) => $this->container->get('meck_ai_quality.optimize_sync')->run($save);
+    $rows = fn() => \Drupal::database()->select('meck_ai_finding', 'f')->fields('f', ['page_url', 'status'])->orderBy('page_url')->execute()->fetchAllKeyed();
     self::$dead = [
       ['id' => 1, 'url' => 'https://old.example.com/a', 'status_code' => 404, 'pages' => ['https://www.mecknc.gov/parks', 'https://www.mecknc.gov/jobs']],
       ['id' => 2, 'url' => 'https://old.example.com/b', 'status_code' => 410, 'pages' => ['https://www.mecknc.gov/parks']],
     ];
-    $r = $sync();
-    $creates = array_filter(self::$calls, static fn($c) => $c[0] === '');
-    $this->assertCount(2, $creates, 'One item per page (parks, jobs), not per link. ' . $r['summary']);
-    $this->assertStringContainsString('(2)', array_values($creates)[0][1], 'Parks has both links in one item.');
-
-    // Same report next month: nothing sent.
-    self::$calls = [];
-    $sync();
-    $this->assertSame([], self::$calls);
+    $sync(FALSE);
+    $this->assertSame([], $rows(), 'Report only saves nothing.');
+    $this->assertStringContainsString('2 new', $sync()['summary'], 'One finding per page, not per link.');
+    $this->assertStringContainsString('2 unchanged', $sync()['summary']);
+    $this->assertSame(['/jobs' => 'open', '/parks' => 'open'], $rows());
 
     // One link fixed on parks, jobs fixed entirely.
     self::$dead = [['id' => 2, 'url' => 'https://old.example.com/b', 'status_code' => 410, 'pages' => ['https://www.mecknc.gov/parks']]];
-    self::$calls = [];
-    $r = $sync();
-    $this->assertCount(2, self::$calls, 'An update on parks and a "no longer reported" note on jobs. ' . $r['summary']);
-    foreach (self::$calls as $c) {
-      $this->assertNotSame('', $c[0], 'Existing items are updated, none created.');
-    }
-    $this->assertStringContainsString('1 resolved', $r['summary']);
+    $summary = $sync()['summary'];
+    $this->assertStringContainsString('1 changed', $summary);
+    $this->assertStringContainsString('1 resolved', $summary);
+    $this->assertSame(['/jobs' => 'resolved', '/parks' => 'open'], $rows());
+  }
+
+  /**
+   * PDFs and photos have no Drupal route but are not broken links.
+   */
+  public function testFilesAreNotBroken(): void {
+    $links = $this->container->get('meck_ai_quality.links');
+    $page = 'http://localhost/parks';
+    $this->assertSame('ok', $links->check('/core/misc/druplicon.png', $page)['status']);
+    $this->assertSame('ok', $links->check('/core/misc/druplicon.png?itok=1', $page)['status']);
+    $this->assertSame('broken', $links->check('/core/misc/no-such-file.pdf', $page)['status']);
+    $this->assertSame('broken', $links->check('/core/misc/../../../composer.json', $page)['status']);
   }
 
   public function testJustifyRemovedOnSave(): void {
@@ -119,20 +114,6 @@ class FakeOptimize extends Optimize {
 
   public function accessibilityChecks(): array {
     return [];
-  }
-
-}
-
-/**
- * Fake Monday: records calls, hands out item IDs.
- */
-class FakeMonday extends Monday {
-
-  private static int $next = 100;
-
-  public function upsert(string $existing, string $name, string $body, array $context = [], string $agent = 'A10'): array {
-    OptimizeSyncKernelTest::$calls[] = [$existing, $name, $body];
-    return ['ok' => TRUE, 'item' => $existing !== '' ? $existing : (string) self::$next++, 'note' => ''];
   }
 
 }

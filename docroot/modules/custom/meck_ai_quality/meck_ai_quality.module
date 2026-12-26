@@ -3,7 +3,7 @@
 /**
  * @file
  * Page check on save, justified text removed, monthly Acquia Optimize
- * tickets (Dec. 19, 2026).
+ * findings (Dec. 19, 2026).
  */
 
 declare(strict_types=1);
@@ -228,7 +228,7 @@ function _meck_ai_quality_result_build(?array $result, NodeInterface $node): arr
  * Implements hook_cron().
  *
  * The first Sunday of each month: Acquia Optimize broken links and
- * accessibility errors to Monday.com (OptimizeSync, once a month).
+ * accessibility errors to the County AI Center (OptimizeSync, once a month).
  */
 function meck_ai_quality_cron(): void {
   $sync = \Drupal::service('meck_ai_quality.optimize_sync');
@@ -237,9 +237,9 @@ function meck_ai_quality_cron(): void {
   }
   try {
     $report = $sync->run(TRUE);
-    \Drupal::logger('meck_ai_quality')->info('Acquia Optimize monthly tickets: @s', ['@s' => $report['summary']]);
+    \Drupal::logger('meck_ai_quality')->info('Acquia Optimize monthly findings: @s', ['@s' => $report['summary']]);
   }
   catch (\Throwable $e) {
-    \Drupal::logger('meck_ai_quality')->error('Acquia Optimize monthly tickets failed: @m', ['@m' => $e->getMessage()]);
+    \Drupal::logger('meck_ai_quality')->error('Acquia Optimize monthly findings failed: @m', ['@m' => $e->getMessage()]);
   }
 }

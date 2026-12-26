@@ -78,7 +78,7 @@ final class Agents {
       'priority' => 'P1',
       'owner' => 'Accessibility lead, Web Services',
       'mode' => 'Scheduled scan with findings',
-      'tools' => ['site.read' => 'A0', 'findings.write' => 'A1', 'model.chat' => 'A1', 'optimize.read' => 'A0', 'ticket.write' => 'A1'],
+      'tools' => ['site.read' => 'A0', 'findings.write' => 'A1', 'model.chat' => 'A1', 'optimize.read' => 'A0'],
       'tags' => [],
       'built' => TRUE,
     ],
@@ -119,10 +119,10 @@ final class Agents {
       'built' => FALSE,
     ],
     'A10' => [
-      'label' => 'Website QA and Monday.com ticketing',
+      'label' => 'Website QA',
       'priority' => 'P1',
       'owner' => 'Web Services operations',
-      'mode' => 'Scheduled scan, draft fixes, tickets',
+      'mode' => 'Scheduled scan, draft fixes',
       'tools' => [
         'site.read' => 'A0',
         'links.check' => 'A0',
@@ -131,7 +131,6 @@ final class Agents {
         // Dec. 19, 2026 (Mike): evidence-backed link replacements saved as
         // draft revisions; a person publishes.
         'content.draft' => 'A2',
-        'ticket.write' => 'A3',
         'model.chat' => 'A1',
       ],
       'tags' => [],

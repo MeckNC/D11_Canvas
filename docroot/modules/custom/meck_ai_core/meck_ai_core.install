@@ -2,7 +2,7 @@
 
 /**
  * @file
- * The audit log, findings and ticket tables.
+ * The audit log and findings tables.
  */
 
 declare(strict_types=1);
@@ -46,7 +46,6 @@ function meck_ai_core_schema(): array {
       'target' => ['type' => 'varchar', 'length' => 2048, 'not null' => TRUE, 'default' => ''],
       'evidence' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE],
       'fix' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE, 'description' => 'JSON: what was changed, where.'],
-      'ticket' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => '', 'description' => 'Monday.com item ID, or a local note.'],
       'first_seen' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
       'last_seen' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
     ],
@@ -55,4 +54,14 @@ function meck_ai_core_schema(): array {
     'indexes' => ['agent_status' => ['agent', 'status'], 'nid' => ['nid']],
   ];
   return $schema;
+}
+
+/**
+ * Findings are tracked in Drupal only: drops the unused ticket column.
+ */
+function meck_ai_core_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if ($schema->fieldExists('meck_ai_finding', 'ticket')) {
+    $schema->dropField('meck_ai_finding', 'ticket');
+  }
 }

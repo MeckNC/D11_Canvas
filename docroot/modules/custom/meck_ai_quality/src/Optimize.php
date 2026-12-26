@@ -17,7 +17,6 @@ use GuzzleHttp\ClientInterface;
  *   'token' => '...',              // API user token (Optimize > Admin > API users).
  *   'domain_id' => '12345',        // This site's domain in Optimize.
  *   'base_url' => 'https://app1.us.monsido.com/api',  // Optional; region.
- *   'max_tickets' => 100,          // Optional; per monthly run.
  * ];
  * @endcode
  *

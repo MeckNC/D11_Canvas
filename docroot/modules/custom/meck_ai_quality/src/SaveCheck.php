@@ -19,8 +19,8 @@ use Drupal\node\NodeInterface;
  * fraction of a second, and the editor sees the result right away. Links
  * (A10) are checked after the response has gone to the browser, so saving
  * stays fast. Results are kept per node (key-value "meck_ai_quality_check")
- * and shown in "Page check" on the edit form. Nothing here changes content
- * or makes tickets; the scheduled scans do that.
+ * and shown in "Page check" on the edit form. Nothing here changes content;
+ * the scheduled scans save findings.
  */
 final class SaveCheck implements DestructableInterface {
 
