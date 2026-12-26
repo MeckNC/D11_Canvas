@@ -122,18 +122,22 @@ final class ContentHealth {
     if ($alias !== '/node/' . $nid) {
       $paths[] = $alias;
     }
+    // Component settings may be stored as JSON with escaped slashes.
+    foreach ($paths as $path) {
+      $paths[] = str_replace('/', '\\/', $path);
+    }
     $db = \Drupal::database();
     $pages = [];
     $fields = \Drupal::service('entity_field.manager')->getFieldStorageDefinitions('node');
     $mapping = \Drupal::entityTypeManager()->getStorage('node')->getTableMapping();
     foreach ($fields as $name => $storage) {
-      if (!in_array($storage->getType(), ['text', 'text_long', 'text_with_summary', 'string_long', 'component_tree', 'link'], TRUE) || $storage->isBaseField()) {
+      if (!in_array($storage->getType(), ['text', 'text_long', 'text_with_summary', 'string_long', 'component_tree', 'link', 'layout_section'], TRUE) || $storage->isBaseField()) {
         continue;
       }
       try {
         $table = $mapping->getDedicatedDataTableName($storage);
         $columns = [];
-        foreach (['value', 'inputs', 'uri', 'summary'] as $property) {
+        foreach (['value', 'inputs', 'uri', 'summary', 'section'] as $property) {
           if (isset($storage->getColumns()[$property])) {
             $columns[] = $mapping->getFieldColumnName($storage, $property);
           }
@@ -146,8 +150,9 @@ final class ContentHealth {
             foreach (['"', "'", '?', '#', '<', '\\"'] as $end) {
               $or->condition($column, '%' . $db->escapeLike($path . $end) . '%', 'LIKE');
             }
-            $or->condition($column, '%' . $db->escapeLike('entity:node/' . $nid), 'LIKE');
           }
+          $or->condition($column, '%' . $db->escapeLike('entity:node/' . $nid), 'LIKE');
+          $or->condition($column, '%' . $db->escapeLike('entity:node/' . $nid . '"') . '%', 'LIKE');
           foreach ($query->condition($or)->condition('entity_id', $nid, '<>')->execute()->fetchCol() as $id) {
             $pages[(int) $id] = '';
           }
@@ -266,6 +271,10 @@ final class ContentHealth {
    * Overdue reviews: one email each. Daily (cron).
    */
   public static function remind(int $limit = 50): int {
+    if (Upkeep::on() && \Drupal::state()->get(Upkeep::MONTHLY, FALSE)) {
+      // The monthly email lists overdue pages instead.
+      return 0;
+    }
     $now = \Drupal::time()->getRequestTime();
     $storage = \Drupal::entityTypeManager()->getStorage('node');
     $ids = $storage->getQuery()->accessCheck(FALSE)->condition('status', 1)->sort('changed')->range(0, 2000)->execute();
@@ -273,7 +282,7 @@ final class ContentHealth {
     foreach (array_chunk($ids, 100) as $chunk) {
       foreach ($storage->loadMultiple($chunk) as $node) {
         $review = self::review($node);
-        if ($review['due'] > $now || $review['notified'] >= $review['due']) {
+        if (in_array($node->bundle(), Upkeep::RECORDS, TRUE) || $review['due'] > $now || $review['notified'] >= $review['due']) {
           continue;
         }
         $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
@@ -292,28 +301,56 @@ final class ContentHealth {
   }
 
   /**
+   * Every reason a page can be listed, most urgent first.
+   */
+  private const URGENCY = ['overdue', 'broken', 'dated', 'duplicate', 'noowner', 'stale', 'similar', 'orphan', 'hard', 'soon', ''];
+
+  /**
    * Why a page needs attention.
    *
    * @param array $review
    *   Owner and dates, as from review(), plus "changed".
    * @param array $broken
    *   Broken links and photos from the last check.
+   * @param bool $record
+   *   News, events and ordinances: their age is not a problem.
+   * @param array $upkeep
+   *   What A08 found: dated, orphan, pairs, noowner, hard (Upkeep).
    *
    * @return string[]
-   *   Any of: overdue, broken, stale, soon. Empty when nothing is due.
+   *   From URGENCY, most urgent first. Empty when nothing is wrong.
    */
-  public static function reasons(array $review, array $broken, int $now): array {
+  public static function reasons(array $review, array $broken, int $now, bool $record = FALSE, array $upkeep = []): array {
     $reasons = [];
-    if ($review['due'] < $now) {
+    if (!$record && $review['due'] < $now) {
       $reasons[] = 'overdue';
     }
     if ($broken) {
       $reasons[] = 'broken';
     }
-    if (max($review['changed'], $review['reviewed']) < $now - 2 * self::YEAR) {
+    if (!empty($upkeep['dated'])) {
+      $reasons[] = 'dated';
+    }
+    $matches = array_column($upkeep['pairs'] ?? [], 'match');
+    if ($matches && max($matches) >= Upkeep::DUPLICATE) {
+      $reasons[] = 'duplicate';
+    }
+    if (!empty($upkeep['noowner'])) {
+      $reasons[] = 'noowner';
+    }
+    if (!$record && max($review['changed'], $review['reviewed']) < $now - 2 * self::YEAR) {
       $reasons[] = 'stale';
     }
-    if ($review['due'] >= $now && $review['due'] < $now + 30 * 86400) {
+    if ($matches && min($matches) < Upkeep::DUPLICATE) {
+      $reasons[] = 'similar';
+    }
+    if (!empty($upkeep['orphan'])) {
+      $reasons[] = 'orphan';
+    }
+    if (!empty($upkeep['hard'])) {
+      $reasons[] = 'hard';
+    }
+    if (!$record && $review['due'] >= $now && $review['due'] < $now + 30 * 86400) {
       $reasons[] = 'soon';
     }
     return $reasons;
@@ -326,17 +363,24 @@ final class ContentHealth {
    *
    * @param int|null $owner
    *   Only this person's pages.
+   * @param bool $access
+   *   FALSE for the monthly emails, which cron sends as nobody.
    *
-   * @return array<int, array{nid: int, title: string, type: string, owner: int, due: int, changed: int, reviewed: int, broken: array, reasons: string[]}>
+   * @return array<int, array{nid: int, title: string, type: string, owner: int, due: int, changed: int, reviewed: int, broken: array, upkeep: array, reasons: string[]}>
    */
-  public static function pages(?int $owner = NULL): array {
-    $visible = array_flip(\Drupal::entityTypeManager()->getStorage('node')->getQuery()->accessCheck(TRUE)->condition('status', 1)->execute());
+  public static function pages(?int $owner = NULL, bool $access = TRUE): array {
+    $visible = array_flip(\Drupal::entityTypeManager()->getStorage('node')->getQuery()->accessCheck($access)->condition('status', 1)->execute());
     $rows = \Drupal::database()->select('node_field_data', 'n')
       ->fields('n', ['nid', 'title', 'type', 'uid', 'changed'])
       ->condition('status', 1)->condition('default_langcode', 1)
       ->execute();
     $reviews = \Drupal::keyValue(self::REVIEW)->getAll();
     $checks = \Drupal::keyValue(self::CHECKS)->getAll();
+    $on = Upkeep::on();
+    $upkeep = $on ? \Drupal::keyValue(Upkeep::STORE)->getAll() : [];
+    $pairs = $on ? Upkeep::pairs() : [];
+    $grades = $on ? \Drupal::keyValue(self::GRADE)->getAll() : [];
+    $accounts = $on ? \Drupal::database()->select('users_field_data', 'u')->fields('u', ['uid', 'name', 'status'])->condition('default_langcode', 1)->execute()->fetchAllAssoc('uid') : [];
     $now = \Drupal::time()->getRequestTime();
     $pages = [];
     foreach ($rows as $row) {
@@ -347,12 +391,25 @@ final class ContentHealth {
       }
       $broken = (array) ($checks[$nid]['broken'] ?? []);
       $review['changed'] = (int) $row->changed;
+      $record = in_array($row->type, Upkeep::RECORDS, TRUE);
+      $found = [];
+      if ($on) {
+        $account = $accounts[$review['owner']] ?? NULL;
+        $found = [
+          'dated' => (array) ($upkeep[$nid]['dated'] ?? []),
+          'orphan' => !empty($upkeep[$nid]['orphan']),
+          // Only pages that are still published count.
+          'pairs' => array_intersect_key($pairs[$nid] ?? [], $visible),
+          'noowner' => !$account || !Upkeep::usableOwner((string) $account->name, (bool) $account->status),
+          'hard' => !$record && (float) ($grades[$nid] ?? 0) > Upkeep::HARD ? (float) $grades[$nid] : 0,
+        ];
+      }
       $pages[$nid] = [
         'nid' => $nid, 'title' => (string) $row->title, 'type' => (string) $row->type,
-        'broken' => $broken, 'reasons' => self::reasons($review, $broken, $now),
+        'broken' => $broken, 'upkeep' => $found, 'reasons' => self::reasons($review, $broken, $now, $record, $found),
       ] + $review;
     }
-    $rank = static fn(array $p) => array_search($p['reasons'][0] ?? '', ['overdue', 'broken', 'stale', 'soon', ''], TRUE);
+    $rank = static fn(array $p) => array_search($p['reasons'][0] ?? '', self::URGENCY, TRUE);
     uasort($pages, static fn($a, $b) => [$rank($a), $a['due'], $a['title']] <=> [$rank($b), $b['due'], $b['title']]);
     return $pages;
   }
@@ -368,6 +425,12 @@ final class ContentHealth {
       $labels[$reason] = match ($reason) {
         'overdue' => t('Review overdue since @date', ['@date' => ApDate::date($page['due'])]),
         'broken' => \Drupal::translation()->formatPlural(count($page['broken']), '1 broken link or photo', '@count broken links or photos'),
+        'dated' => \Drupal::translation()->formatPlural(count($page['upkeep']['dated']), '1 date that has passed', '@count dates that have passed'),
+        'duplicate' => t('Repeats another page'),
+        'noowner' => t('No owner: the account is closed or shared'),
+        'similar' => t('Covers the same topic as another page'),
+        'orphan' => t('No page or menu links to it'),
+        'hard' => t('Hard to read: grade @grade', ['@grade' => $page['upkeep']['hard']]),
         'stale' => t('Not updated since @date', ['@date' => ApDate::date($page['changed'])]),
         'soon' => t('Review due @date', ['@date' => ApDate::date($page['due'])]),
       };
@@ -381,14 +444,20 @@ final class ContentHealth {
    */
   public static function queueChecks(int $limit = 50): int {
     $queue = \Drupal::queue(self::QUEUE);
-    if (!\Drupal::hasService('meck_ai_quality.links') || $queue->numberOfItems() >= $limit) {
+    if ((!\Drupal::hasService('meck_ai_quality.links') && !Upkeep::on()) || $queue->numberOfItems() >= $limit) {
       return 0;
     }
     $now = \Drupal::time()->getRequestTime();
     $checks = \Drupal::keyValue(self::CHECKS)->getAll();
+    $upkeep = Upkeep::on() ? \Drupal::keyValue(Upkeep::STORE)->getAll() : NULL;
     $first = $later = [];
     foreach (\Drupal::entityTypeManager()->getStorage('node')->getQuery()->accessCheck(FALSE)->condition('status', 1)->execute() as $nid) {
       $time = (int) ($checks[$nid]['time'] ?? 0);
+      if ($upkeep !== NULL) {
+        // Checked for links before A08 was turned on: still to do.
+        $done = (int) ($upkeep[$nid]['time'] ?? 0);
+        $time = \Drupal::hasService('meck_ai_quality.links') ? min($time, $done) : $done;
+      }
       if (!empty($checks[$nid]['broken'])) {
         $first[$nid] = $time;
       }

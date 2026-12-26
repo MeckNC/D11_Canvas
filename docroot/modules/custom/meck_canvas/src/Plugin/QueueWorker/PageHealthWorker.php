@@ -8,6 +8,7 @@ use Drupal\Core\Queue\Attribute\QueueWorker;
 use Drupal\Core\Queue\QueueWorkerBase;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_canvas\ContentHealth;
+use Drupal\meck_canvas\Upkeep;
 use Drupal\node\NodeInterface;
 
 /**
@@ -24,6 +25,7 @@ final class PageHealthWorker extends QueueWorkerBase {
     $node = \Drupal::entityTypeManager()->getStorage('node')->load((int) ($data['nid'] ?? 0));
     if ($node instanceof NodeInterface && $node->isPublished()) {
       ContentHealth::checkPage($node, empty($data['recheck']));
+      Upkeep::check($node);
     }
   }
 

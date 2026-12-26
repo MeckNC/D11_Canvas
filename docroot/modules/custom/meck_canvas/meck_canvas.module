@@ -16,3 +16,16 @@ declare(strict_types=1);
 function meck_canvas_gin_ignore_sticky_form_actions(): array {
   return ['meck_canvas_glossary', 'meck_canvas_content_team'];
 }
+
+/**
+ * Implements hook_views_data_alter().
+ *
+ * "Page status" (0.37.0): the most urgent problem from Content review.
+ */
+function meck_canvas_views_data_alter(array &$data): void {
+  $data['node_field_data']['meck_page_status'] = [
+    'title' => t('Page status'),
+    'help' => t('Good, or the most urgent problem from Content review, linked to the page\'s Review tab.'),
+    'field' => ['id' => 'meck_canvas_page_status', 'click sortable' => FALSE],
+  ];
+}

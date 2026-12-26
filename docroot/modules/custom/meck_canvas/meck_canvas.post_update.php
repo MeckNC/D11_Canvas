@@ -197,3 +197,11 @@ function meck_canvas_post_update_translated_dates(): string {
   }
   return $applied . ' ' . ($queued ? count($queued) . ' pages queued to translate again: ' . implode('; ', $queued) . '.' : 'No translations with English dates.');
 }
+
+/**
+ * Adds the "Page status" column to the Content page (0.37.0).
+ */
+function meck_canvas_post_update_page_status_column(): string {
+  \Drupal::service('views.views_data')->clear();
+  return \Drupal\meck_canvas\Plugin\views\field\PageStatus::addColumn();
+}

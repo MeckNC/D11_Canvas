@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\meck_canvas\Kernel;
 
+use Drupal\Component\Serialization\Yaml;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Test\AssertMailTrait;
 use Drupal\meck_canvas\ContentHealth;
 use Drupal\meck_canvas\Controller\ContentReviewController;
 use Drupal\meck_canvas\Form\ReviewForm;
+use Drupal\meck_canvas\Plugin\views\field\PageStatus;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\canvas\Kernel\CanvasKernelTestBase;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\views\Entity\View;
+use Drupal\views\Views;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,7 +40,7 @@ class ContentReviewTest extends CanvasKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['node', 'field', 'taxonomy', 'layout_discovery', 'layout_builder', 'meck_lb_hide'];
+  protected static $modules = ['node', 'field', 'taxonomy', 'layout_discovery', 'layout_builder', 'meck_lb_hide', 'views'];
 
   /**
    * {@inheritdoc}
@@ -120,6 +124,41 @@ class ContentReviewTest extends CanvasKernelTestBase {
 
     // Someone who owns nothing sees no panel.
     $this->assertSame([], ContentReviewController::mine((int) $this->createUser($edit, 'Cal')->id()));
+  }
+
+  /**
+   * The Page status column on the Content page.
+   */
+  public function testStatusColumn(): void {
+    $path = \Drupal::service('extension.list.module')->getPath('node') . '/config/optional/views.view.content.yml';
+    if (!View::load('content')) {
+      View::create(Yaml::decode(file_get_contents($path)))->save();
+    }
+    $this->assertStringContainsString('Added', PageStatus::addColumn());
+    $this->assertStringContainsString('already', PageStatus::addColumn());
+    $fields = array_keys(View::load('content')->getDisplay('default')['display_options']['fields']);
+    $this->assertSame(array_search('status', $fields, TRUE) + 1, array_search('meck_page_status', $fields, TRUE));
+
+    $ann = $this->createUser(['access content', 'access content overview', 'edit any meck_page content'], 'Ann');
+    $overdue = $this->node('Overdue page', $ann->id(), 400);
+    $this->node('Fresh page', $ann->id(), 5);
+    $this->node('Draft page', $ann->id(), 400, 0);
+    $this->setCurrentUser($ann);
+    $view = Views::getView('content');
+    $view->setDisplay('page_1');
+    $view->execute();
+    $view->render();
+    $cells = [];
+    foreach ($view->result as $i => $row) {
+      $cells[$row->_entity->label()] = (string) $view->style_plugin->getField($i, 'meck_page_status');
+    }
+    $this->assertStringContainsString('Good', $cells['Fresh page']);
+    $this->assertStringContainsString('meck-status-dot--urgent', $cells['Overdue page']);
+    $this->assertStringContainsString('/node/' . $overdue->id() . '/review', $cells['Overdue page']);
+    $this->assertStringContainsString('Review overdue since', $cells['Overdue page']);
+    if (isset($cells['Draft page'])) {
+      $this->assertStringNotContainsString('meck-status-dot', $cells['Draft page']);
+    }
   }
 
   public function testRechecks(): void {

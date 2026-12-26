@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\meck_canvas\ContentHealth;
+use Drupal\meck_canvas\Upkeep;
 use Drupal\meck_component_base\ApDate;
 use Drupal\node\NodeInterface;
 
@@ -36,6 +37,7 @@ final class ReviewForm extends FormBase {
         . ($review['due'] < $now ? $this->t('Review overdue since @date.', ['@date' => ApDate::date($review['due'])]) : $this->t('Review by @date.', ['@date' => ApDate::date($review['due'])]))
         . '</p>',
     ];
+    $form['why'] = $this->why($node);
     $form['owner'] = [
       '#type' => 'entity_autocomplete',
       '#target_type' => 'user',
@@ -81,6 +83,41 @@ final class ReviewForm extends FormBase {
       $form['health']['broken'] = ['#theme' => 'item_list', '#title' => $this->t('Broken'), '#items' => array_map(static fn($b) => ($b['kind'] === 'photo' ? 'Photo: ' : 'Link: ') . $b['url'], $check['broken'])];
     }
     return $form;
+  }
+
+  /**
+   * What A08 found on this page, with the evidence.
+   */
+  private function why(NodeInterface $node): array {
+    if (!Upkeep::on()) {
+      return [];
+    }
+    $page = ContentHealth::pages()[(int) $node->id()] ?? NULL;
+    $items = [];
+    foreach ($page['upkeep']['dated'] ?? [] as $sentence) {
+      $items[] = $this->t('This date has passed: "@text"', ['@text' => $sentence]);
+    }
+    foreach ($page['upkeep']['pairs'] ?? [] as $nid => $pair) {
+      $other = \Drupal::entityTypeManager()->getStorage('node')->load($nid);
+      if (!$other?->access('view')) {
+        continue;
+      }
+      $url = Url::fromRoute('meck_canvas.merge', ['node' => $node->id(), 'other' => $nid]);
+      $items[] = [
+        '#markup' => $this->t('@percent% of the text matches "@title". @note', ['@percent' => (int) round($pair['match'] * 100), '@title' => $other->label(), '@note' => $pair['note']]) . ' ',
+        'compare' => $url->access() ? ['#type' => 'link', '#title' => $this->t('Compare the two pages'), '#url' => $url] : [],
+      ];
+    }
+    if (!empty($page['upkeep']['noowner'])) {
+      $items[] = $this->t('Pick an owner below: the current one is a closed or shared account.');
+    }
+    if (!empty($page['upkeep']['orphan'])) {
+      $items[] = $this->t('No page or menu on this site links to this page. Link to it from a page people use, or unpublish it.');
+    }
+    if (!empty($page['upkeep']['hard'])) {
+      $items[] = $this->t('The text reads at grade @grade. Aim for 8 or lower. The plain-language review on the edit form can help.', ['@grade' => $page['upkeep']['hard']]);
+    }
+    return $items ? ['#theme' => 'item_list', '#title' => $this->t('What to fix'), '#items' => $items] : [];
   }
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {

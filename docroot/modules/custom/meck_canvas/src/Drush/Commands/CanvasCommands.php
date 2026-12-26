@@ -689,6 +689,41 @@ final class CanvasCommands extends DrushCommands {
   }
 
   /**
+   * Runs the A08 content upkeep checks now (cron does 50 pages a day).
+   */
+  #[CLI\Command(name: 'meck-canvas:upkeep')]
+  #[CLI\Option(name: 'limit', description: 'At most this many pages (longest unchecked first).')]
+  public function upkeep(array $options = ['limit' => 0]): int {
+    if (!\Drupal\meck_canvas\Upkeep::on()) {
+      $this->logger()->error('A08 is off. Turn it on with: drush meck-ai:enable A08');
+      return self::EXIT_FAILURE;
+    }
+    $storage = $this->entityTypeManager->getStorage('node');
+    $times = array_map(static fn($d) => (int) ($d['time'] ?? 0), \Drupal::keyValue(\Drupal\meck_canvas\Upkeep::STORE)->getAll());
+    $nids = $storage->getQuery()->accessCheck(FALSE)->condition('status', 1)->execute();
+    usort($nids, static fn($a, $b) => ($times[$a] ?? 0) <=> ($times[$b] ?? 0));
+    if ((int) $options['limit'] > 0) {
+      $nids = array_slice($nids, 0, (int) $options['limit']);
+    }
+    foreach (array_chunk($nids, 50) as $i => $chunk) {
+      foreach ($storage->loadMultiple($chunk) as $node) {
+        \Drupal\meck_canvas\ContentHealth::updateGrade($node);
+        \Drupal\meck_canvas\Upkeep::check($node);
+      }
+      $storage->resetCache($chunk);
+      $this->output()->writeln(sprintf('%d of %d pages checked.', min(($i + 1) * 50, count($nids)), count($nids)));
+    }
+    $counts = array_count_values(array_merge(...array_column(\Drupal\meck_canvas\ContentHealth::pages(NULL, FALSE), 'reasons') ?: [[]]));
+    foreach (\Drupal\meck_canvas\Controller\ContentReviewController::problems() as $key => $label) {
+      if (!in_array($key, ['any', 'all'], TRUE)) {
+        $this->output()->writeln(sprintf('%-32s %d', $label, $counts[$key] ?? 0));
+      }
+    }
+    $this->output()->writeln('See Content > Content review.');
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
    * Gives the roles their Canvas permissions (see \Drupal\meck_canvas\Roles).
    */
   #[CLI\Command(name: 'meck-canvas:roles')]

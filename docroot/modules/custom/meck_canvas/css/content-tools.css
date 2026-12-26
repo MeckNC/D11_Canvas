@@ -60,3 +60,27 @@
   margin-bottom: 2rem;
   overflow-x: auto;
 }
+.meck-merge__text {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid #b4b2a9;
+  text-align: left;
+}
+/* "Page status" on the Content page: the words beside it say the same. */
+.meck-status-dot {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.4em;
+  border-radius: 50%;
+}
+.meck-status-dot--good {
+  background: #2e7d32;
+}
+.meck-status-dot--soon {
+  background: #b26a00;
+}
+.meck-status-dot--urgent {
+  background: #b50909;
+}

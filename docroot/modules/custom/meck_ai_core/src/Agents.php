@@ -104,10 +104,10 @@ final class Agents {
       'label' => 'Content lifecycle and governance',
       'priority' => 'P2',
       'owner' => 'Web Services, department PIOs',
-      'mode' => 'Scheduled read-only analysis',
-      'tools' => [],
+      'mode' => 'Daily checks, lists for page owners',
+      'tools' => ['site.read' => 'A0', 'model.chat' => 'A1'],
       'tags' => [],
-      'built' => FALSE,
+      'built' => TRUE,
     ],
     'A09' => [
       'label' => 'Search intelligence',
