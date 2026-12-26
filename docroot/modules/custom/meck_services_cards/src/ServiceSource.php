@@ -9,6 +9,7 @@ use Drupal\Component\Utility\Unicode;
 use Drupal\Component\Utility\Xss;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\TypedData\ComplexDataInterface;
+use Drupal\meck_listings_date\ListingSearch;
 use Drupal\meck_news_listing\CardImage;
 use Drupal\views\ResultRow;
 use Drupal\views\Views;
@@ -378,8 +379,11 @@ class ServiceSource {
       }
       catch (\Throwable $e) {
         \Drupal::logger('meck_services_cards')->warning('Services listing view failed: @m', ['@m' => $e->getMessage()]);
+        ListingSearch::clearServerError();
         return $rows;
       }
+      // The search server is down (or the IDE has none): log only.
+      ListingSearch::clearServerError();
       array_push($rows, ...array_values($view->result));
       if (count($view->result) < self::PAGE_SIZE) {
         break;

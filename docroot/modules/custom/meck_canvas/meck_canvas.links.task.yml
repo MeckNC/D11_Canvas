@@ -21,3 +21,9 @@ meck_canvas.review:
   route_name: meck_canvas.review
   base_route: entity.node.canonical
   weight: 42
+# 0.38.0.
+meck_canvas.unpublish:
+  title: 'Unpublish'
+  route_name: meck_canvas.unpublish
+  base_route: entity.node.canonical
+  weight: 90

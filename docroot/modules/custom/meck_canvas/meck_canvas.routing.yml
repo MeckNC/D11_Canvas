@@ -275,3 +275,18 @@ meck_canvas.new_page:
     _permission: 'access content overview'
   options:
     _admin_route: TRUE
+
+# 0.38.0: takes a published page down in every language.
+meck_canvas.unpublish:
+  path: '/node/{node}/unpublish'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\UnpublishForm'
+    _title: 'Unpublish'
+  requirements:
+    _custom_access: '\Drupal\meck_canvas\Form\UnpublishForm::access'
+    node: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: entity:node

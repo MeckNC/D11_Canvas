@@ -184,6 +184,7 @@ class EventSource {
     }
     catch (\Throwable $e) {
       \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m. Showing this site\'s own events instead.', ['@m' => $e->getMessage()]);
+      ListingSearch::clearServerError();
       return $this->localPage($args, $max, FALSE, $images, $keys)['items'];
     }
     $out = [];

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2 – Dec. 26, 2026
+
+- The grid view also keeps the search error off the page when the search server cannot be reached.
+
 ## 1.8.1 – Dec. 26, 2026
 
 - With no search server, the search row counts this site's own events instead of saying "No results," and the search error is only logged.

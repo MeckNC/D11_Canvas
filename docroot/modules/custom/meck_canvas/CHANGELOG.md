@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.0 – Dec. 26, 2026
+
+- Unpublish: a tab on each live page and a choice in the Operations menu. It takes the page down in every language and keeps any newer draft. Nothing is deleted.
+- "Unpublish content" on the Content page works for pages in the workflow.
+- When an English page is archived, its translations come down too.
+- The edit form says that Draft leaves the live page up.
+
 ## 0.37.2 – Dec. 26, 2026
 
 - Content review and My content to review no longer scroll sideways on phones.
