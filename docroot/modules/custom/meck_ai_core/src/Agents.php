@@ -60,9 +60,10 @@ final class Agents {
       'priority' => 'P2',
       'owner' => 'Content editors, Web Services',
       'mode' => 'Interactive tool-using agent',
-      'tools' => ['model.chat' => 'A1', 'draft.propose' => 'A1'],
-      'tags' => ['canvas_ai', 'ai_agents'],
-      'built' => FALSE,
+      'tools' => ['model.chat' => 'A1', 'draft.propose' => 'A1', 'content.draft' => 'A2'],
+      // Canvas's own assistant is not A03: see A04.
+      'tags' => [],
+      'built' => TRUE,
     ],
     'A04' => [
       'label' => 'Component design and developer assistant',
@@ -70,7 +71,9 @@ final class Agents {
       'owner' => 'Web Services developers',
       'mode' => 'Development only',
       'tools' => [],
-      'tags' => [],
+      // Canvas's own AI assistant can write components in code. It stays
+      // refused, also when A03 is on, because A04 is not built.
+      'tags' => ['canvas_ai', 'ai_agents'],
       'built' => FALSE,
     ],
     'A05' => [

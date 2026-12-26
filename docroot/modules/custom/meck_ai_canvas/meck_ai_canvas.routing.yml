@@ -1,0 +1,9 @@
+meck_ai_canvas.draft:
+  path: '/admin/content/draft-with-ai'
+  defaults:
+    _form: '\Drupal\meck_ai_canvas\Form\DraftPageForm'
+    _title: 'Draft a page with AI'
+  requirements:
+    _permission: 'draft pages with meck ai'
+  options:
+    _admin_route: TRUE

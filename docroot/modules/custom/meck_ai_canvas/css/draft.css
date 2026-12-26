@@ -1,0 +1,9 @@
+/* Draft a page with AI (A03). */
+.meck-ai-draft {
+  max-width: 64rem;
+  text-align: left;
+}
+.meck-ai-draft textarea,
+.meck-ai-draft table input[type="text"] {
+  width: 100%;
+}

@@ -1,0 +1,7 @@
+services:
+  meck_ai_canvas.drafter:
+    class: Drupal\meck_ai_canvas\Drafter
+    arguments: ['@meck_ai_core.model', '@meck_canvas.pattern_builder', '@meck_canvas.layout_converter']
+  meck_ai_canvas.sources:
+    class: Drupal\meck_ai_canvas\Sources
+    arguments: ['@http_client', '@entity_type.manager', '@path_alias.manager', '@request_stack']

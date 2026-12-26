@@ -1,0 +1,8 @@
+meck_ai_canvas.draft_action:
+  route_name: meck_ai_canvas.draft
+  title: 'Draft with AI'
+  weight: -9
+  appears_on:
+    - system.admin_content
+    - node.add_page
+    - meck_canvas.new_page
