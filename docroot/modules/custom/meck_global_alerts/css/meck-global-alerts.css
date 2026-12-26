@@ -137,3 +137,122 @@
     font-size: 1.25rem;
   }
 }
+
+/* 1.3.0: translation notice (Mike's redesign, Dec. 25, 2026): one light blue
+   row, text at the start, links and close at the end. */
+.mga__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 0.375rem;
+  padding-inline: 1.5rem 3.5rem;
+  border-bottom: 1px solid #BFD7F2;
+  background: #DCEDFD;
+  color: #05134D;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.mga__notice[hidden] {
+  display: none;
+}
+
+.mga__notice p {
+  margin: 0;
+}
+
+.mga__notice-icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentColor;
+}
+
+.mga__notice-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mga__notice-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mga__notice-links a,
+.mga__notice-links a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.5rem;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mga__notice-links a span {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.mga__notice-links a:hover span {
+  text-decoration-thickness: 2px;
+}
+
+.mga__notice-links a + a {
+  margin-inline-start: 0.875rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 1px solid currentColor;
+}
+
+.mga__notice-info {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+.mga__notice-close {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0.5rem;
+}
+
+@media (max-width: 47.99em) {
+  .mga__notice {
+    align-items: flex-start;
+    column-gap: 0.625rem;
+    padding-block: 0.5rem;
+    padding-inline: 1rem 3rem;
+  }
+
+  .mga__notice-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .mga__notice-text {
+    flex-basis: calc(100% - 2.125rem);
+  }
+
+  .mga__notice-links {
+    column-gap: 1.5rem;
+    padding-block-start: 0.25rem;
+    padding-inline-start: 2.125rem;
+  }
+
+  /* No divider: the links may wrap to two lines. */
+  .mga__notice-links a + a {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .mga__notice-close {
+    inset-inline-end: 0.125rem;
+  }
+}

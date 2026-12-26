@@ -182,6 +182,52 @@ class GlobalAlertsTest extends KernelTestBase {
   }
 
   /**
+   * The translation notice (1.3.0): translated pages only, under the alerts.
+   */
+  public function testTranslationNotice(): void {
+    $this->enableModules(['language']);
+    $this->installConfig(['language']);
+    \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode('es')->save();
+    $this->config('language.negotiation')->set('url.prefixes', ['en' => '', 'es' => 'es'])->save();
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $this->alert(['label' => 'Red', 'tone' => 'red']);
+    $render = function (string $path): string {
+      $request = \Symfony\Component\HttpFoundation\Request::create($path);
+      $request->setSession(new \Symfony\Component\HttpFoundation\Session\Session(new \Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage()));
+      $this->container->get('request_stack')->push($request);
+      $manager = $this->container->get('language_manager');
+      $manager->reset();
+      $manager->setConfigOverrideLanguage($manager->getLanguage('en'));
+      $page_top = [];
+      meck_global_alerts_page_top($page_top);
+      return (string) $this->container->get('renderer')->renderInIsolation($page_top);
+    };
+    $this->assertStringNotContainsString('data-mga-notice', $render('/user/login'));
+
+    $spanish = $this->container->get('language_manager')->getLanguage('es');
+    $manager = $this->createMock(\Drupal\Core\Language\LanguageManagerInterface::class);
+    $manager->method('isMultilingual')->willReturn(TRUE);
+    $manager->method('getDefaultLanguage')->willReturn($this->container->get('language_manager')->getLanguage('en'));
+    $manager->method('getCurrentLanguage')->willReturn($spanish);
+    $this->container->set('language_manager', $manager);
+    $cache = new \Drupal\Core\Render\BubbleableMetadata();
+    $notice = \Drupal\meck_global_alerts\TranslationNotice::build($cache);
+    $this->assertSame('https://www.mecknc.gov/CharMeck311', $notice['contact']);
+    $this->assertStringNotContainsString('/es', $notice['english']);
+    $this->assertContains('url.path', $cache->getCacheContexts());
+
+    $build = [
+      '#theme' => 'meck_global_alerts',
+      '#alerts' => [],
+      '#notice' => $notice,
+    ];
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('Some content was translated using AI.', $html);
+    $this->assertStringContainsString('data-mga-english', $html);
+    $this->assertDoesNotMatchRegularExpression('/data-mga [^>]* hidden/', $html);
+  }
+
+  /**
    * The add form: color, icon picker, message limited to the alert format.
    */
   public function testForm(): void {

@@ -22,3 +22,8 @@ a message with bold, italic and links, and an optional button.
   so switching one on or off reaches every site within about a minute.
   Cron keeps a copy on each site for visitors without JavaScript. Alerts
   that are switched off are never published to other sites.
+- **Translation notice (1.3.0):** pages shown in another language have a
+  light blue row under the alerts: "Some content was translated using AI.
+  Questions or issues? Contact us | View in English". It is not an alert,
+  does not count toward the three, and can be closed for the visit. "Contact
+  us" uses the address in the page feedback settings.
