@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 – Dec. 26, 2026
+
+- Every section in the approved outline is in the draft, in order. The AI must answer in a fixed shape, and replies with the fields a level down are read too. A section it still does not write keeps its heading and gets a placeholder.
+- A section without a heading takes the one from the outline.
+- Long placeholders also stop a page from being published. Names in the Layers panel no longer do.
+- The full reason shows when a draft fails.
+
 ## 0.1.1 – Dec. 26, 2026
 
 - Drafts with links no longer fail when the page is written (fixed in meck_ai_core 0.5.1).

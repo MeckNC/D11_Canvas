@@ -410,7 +410,7 @@ final class DraftPageForm extends FormBase {
     $this->logger('meck_ai_canvas')->warning('A03: @type: @m', ['@type' => get_class($e), '@m' => $message]);
     $this->messenger()->addError($e instanceof GateDeniedException
       ? $this->t('AI drafting cannot run now: @reason. A web administrator can change this in the County AI Center.', ['@reason' => $e->getMessage()])
-      : $this->t('@why Nothing was saved, and what you entered is still here. Reason: @reason', ['@why' => $this->why($e), '@reason' => mb_strimwidth($message, 0, 300, '…')]));
+      : $this->t('@why Nothing was saved, and what you entered is still here. Reason: @reason', ['@why' => $this->why($e), '@reason' => mb_strimwidth($message, 0, 4000, '…')]));
   }
 
   /**

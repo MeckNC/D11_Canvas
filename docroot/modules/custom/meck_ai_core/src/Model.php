@@ -46,7 +46,7 @@ class Model {
    *
    * With $json, links in the reply are not filtered yet: use json().
    */
-  public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE): string {
+  public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE, array $schema = []): string {
     $this->gate->require($agent, 'model.chat', $context);
     if (!$this->available()) {
       throw new \RuntimeException('No AI chat provider is set up (Administration > Configuration > AI).');
@@ -65,6 +65,9 @@ class Model {
       // OpenAI and Azure OpenAI then return valid JSON, also when a value
       // holds HTML with quotation marks.
       $provider->setConfiguration(['response_format' => ['type' => 'json_object']]);
+      if ($schema && method_exists($input, 'setChatStructuredJsonSchema')) {
+        $input->setChatStructuredJsonSchema(['name' => 'reply', 'strict' => TRUE, 'schema' => $schema]);
+      }
       // On a page request the AI module reads the reply as a stream and runs
       // its link filter on pieces of it as HTML, which breaks JSON that holds
       // links. The reply comes through as sent, and json() runs the same
@@ -80,6 +83,9 @@ class Model {
       }
       // A model without JSON mode: the prompt alone asks for JSON.
       $provider->setConfiguration([]);
+      if ($schema) {
+        $input->setChatStructuredJsonSchema([]);
+      }
       $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
     }
     return trim((string) $output->getNormalized()->getText());
@@ -121,11 +127,15 @@ class Model {
   /**
    * A chat call whose reply must be one JSON object; returns it decoded.
    *
+   * With a JSON schema (every property required, no others allowed), models
+   * that support it can only answer in that shape. The prompt must describe
+   * the shape too, for models that do not.
+   *
    * @throws \UnexpectedValueException
    *   When the reply is not a JSON object.
    */
-  public function json(string $agent, string $system, string $user, array $context = []): array {
-    $text = $this->chat($agent, $system . "\n\nReply with one JSON object only, no other text.", $user, $context, TRUE);
+  public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
+    $text = $this->chat($agent, $system . "\n\nReply with one JSON object only, no other text.", $user, $context, TRUE, $schema);
     $text = preg_replace('/^```(?:json)?\s*|\s*```$/', '', trim($text));
     $data = json_decode((string) $text, TRUE);
     if (!is_array($data) && preg_match('/\{.*\}/s', (string) $text, $m)) {

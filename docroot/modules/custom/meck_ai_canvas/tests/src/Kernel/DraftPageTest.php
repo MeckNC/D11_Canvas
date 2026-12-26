@@ -196,11 +196,11 @@ class DraftPageTest extends CanvasKernelTestBase {
     foreach (['6 weeks', '704-555-0100', 'evil.example', 'script', 'alert(', 'onclick', 'text-align'] as $bad) {
       $this->assertStringNotContainsString($bad, $text);
     }
-    $this->assertEqualsCanonicalizing(['[Add time frame]', '[Add phone number]', '[Add mail rules]', '[Add who can ask]'], array_values(array_unique(Placeholders::in($node))));
+    $this->assertEqualsCanonicalizing(['[Add time frame]', '[Add phone number]', '[Add mail rules]', '[Add who can ask]', '[Add text for this section]'], array_values(array_unique(Placeholders::in($node))));
     $build = $form->buildForm([], $state);
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('[Add phone number]', $html);
-    $this->assertStringContainsString('The section &quot;Bad&quot; was left out', $html);
+    $this->assertStringContainsString('In &quot;Bad&quot;: AI did not write this section.', $html);
     $this->assertStringContainsString('/canvas/editor/node/' . $node->id(), $html);
 
     $this->assertStringNotContainsString('&amp;quot;', $html, 'Notes are escaped once.');
@@ -244,6 +244,58 @@ class DraftPageTest extends CanvasKernelTestBase {
     ScriptedModel::$replies = [$bad, $bad, $bad, $bad];
     $this->expectExceptionObject($bad);
     $drafter->write('service', 'T', 'R', '', [], $outline, []);
+  }
+
+  /**
+   * Fields a level down are read, and nothing in the outline is dropped.
+   */
+  public function testEverySectionIsKept(): void {
+    $drafter = \Drupal::service('meck_ai_canvas.drafter');
+    $outline = [];
+    foreach (['hero', 'text', 'text', 'faq', 'cards', 'text'] as $i => $c) {
+      $outline[] = ['component' => $c, 'heading' => 'Part ' . 'abcdef'[$i], 'purpose' => 'x'];
+    }
+    $words = static fn(array $draft): string => json_encode(array_map(static fn($i) => is_string($i['inputs']) ? json_decode($i['inputs'], TRUE) : $i['inputs'], $draft['tree']), JSON_UNESCAPED_SLASHES);
+    // The ways models answer: by key, nested by component or in "fields".
+    ScriptedModel::$replies = [
+      ['sections' => [
+        ['n' => 1, 'hero' => ['heading' => 'Hero words', 'text' => 'Intro', 'buttons' => []]],
+        ['n' => 2, 'component' => 'text', 'fields' => ['heading' => 'Nested', 'html' => '<p>Nested words.</p>']],
+        ['n' => 3, 'content' => '<p>No heading came back.</p>'],
+      ]],
+      ['s4' => ['heading' => 'Part d', 'items' => [['question' => 'Only one?', 'answer' => '<p>Yes.</p>']]], 's5' => ['heading' => 'Part e'], 's6' => ['heading' => 'Part f', 'html' => '<p>Last words.</p>']],
+      ['s4' => ['heading' => 'Part d', 'items' => [['question' => 'Only one?', 'answer' => '<p>Yes.</p>']]], 's5' => ['heading' => '', 'cards' => []]],
+    ];
+    $draft = $drafter->write('service', 'T', 'R', '', [], $outline, []);
+    $text = $words($draft);
+    $at = -1;
+    foreach (['Hero words', 'Nested words.', 'No heading came back.', 'Only one?', '[Add text for this section]', 'Last words.'] as $part) {
+      $next = strpos($text, $part);
+      $this->assertNotFalse($next, "$part is there.");
+      $this->assertGreaterThan($at, $next, "$part is in outline order.");
+      $at = $next;
+    }
+    foreach (['Part c', 'Part d', 'Part e'] as $heading) {
+      $this->assertStringContainsString($heading, $text);
+    }
+    $this->assertCount(2, $draft['notes']);
+    $node = Node::create(['type' => 'meck_page', 'title' => 'All', 'status' => 0, TemplateBuilder::FIELD => $draft['tree']]);
+    $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
+    // Filled in: nothing is left, though the Layers panel keeps its names.
+    $this->assertSame(['[Add text for this section]'], Placeholders::in($node));
+    $tree = $node->get(TemplateBuilder::FIELD)->getValue();
+    foreach ($tree as &$item) {
+      $item['inputs'] = is_string($item['inputs']) ? str_replace('[Add text for this section]', 'Words', $item['inputs']) : json_decode(str_replace('[Add text for this section]', 'Words', json_encode($item['inputs'])), TRUE);
+    }
+    unset($item);
+    $node->set(TemplateBuilder::FIELD, $tree);
+    $this->assertSame([], Placeholders::in($node));
+    // The schema is strict: every key required, no others.
+    $this->assertSame(['s1', 's2', 's3'], ScriptedModel::$schemas[0]['required']);
+    $this->assertSame(['heading', 'html'], ScriptedModel::$schemas[0]['properties']['s2']['required']);
+    $this->assertFalse(ScriptedModel::$schemas[0]['properties']['s2']['additionalProperties']);
+    // A long placeholder counts as a missing fact.
+    $this->assertSame(1, preg_match(\Drupal\meck_ai_canvas\Facts::PLACEHOLDER, '[Add who can request a birth certificate copy and any limits on applying for someone else.]'));
   }
 
   /**
@@ -311,6 +363,7 @@ class ScriptedModel extends Model {
 
   public static array $replies = [];
   public static array $asked = [];
+  public static array $schemas = [];
 
   private $realGate;
 
@@ -319,11 +372,12 @@ class ScriptedModel extends Model {
     $this->realGate = $gate;
   }
 
-  public function json(string $agent, string $system, string $user, array $context = []): array {
+  public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
     if (\Drupal::currentUser()->isAuthenticated() && str_contains($user, 'birth')) {
       $this->realGate->require($agent, 'model.chat', $context);
     }
     self::$asked[] = $user;
+    self::$schemas[] = $schema;
     $reply = array_shift(self::$replies) ?? [];
     if ($reply instanceof \Throwable) {
       throw $reply;

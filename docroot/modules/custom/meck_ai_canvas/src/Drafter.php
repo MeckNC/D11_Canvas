@@ -25,7 +25,7 @@ use Drupal\meck_canvas\PatternBuilder;
 final class Drafter {
 
   public const AGENT = 'A03';
-  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.1';
+  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.2';
   public const MAX_SECTIONS = 10;
 
   /**
@@ -144,13 +144,13 @@ TXT;
     $system = Style::AP . "\n" . self::RULES . "\nTask: write the sections of a page. Page type: " . self::TYPES[$type] . ".\n"
       . 'Link only to the pages listed, by code: "link": "L1", or <a href="L1">words</a> in HTML. When no listed page fits, use "link": "". Never write a web address. '
       . 'HTML may use only p, ul, ol, li, strong, em, a, br and h3. Never center text. Link text says where it goes; never "click here".' . "\n"
-      . 'Return {"sections": [one object for each section asked for, each with "n" (its number) and its fields]}. Fields by component:' . "\n" . self::shapes();
+      . 'Reply with exactly the keys shown under REPLY, one for each section, and put the finished words in place of each description. Every section needs its heading and its text. When you lack the facts for a section, write what you can and use placeholders such as [Add hours]. Never leave a heading or text empty.';
 
     $whole = '';
     foreach ($outline as $i => $o) {
       $whole .= ($i + 1) . ". {$o['heading']}\n";
     }
-    $blocks = $notes = $errors = $why = [];
+    $blocks = $notes = $errors = $why = $partial = $seen = [];
     $ask = array_filter($outline, static fn($o) => !isset(self::LISTINGS[$o['component']]));
     $failed = NULL;
     for ($try = 1; $try <= 2 && $ask; $try++) {
@@ -158,11 +158,15 @@ TXT;
       // time limit, and one bad reply must not lose the whole page.
       foreach (array_chunk($ask, self::PER_CALL, TRUE) as $chunk) {
         $list = '';
+        $reply = $schema = [];
         foreach ($chunk as $i => $o) {
           $list .= ($i + 1) . ". component {$o['component']}, heading \"{$o['heading']}\": {$o['purpose']}" . (isset($errors[$i]) ? ' FIX: ' . implode('; ', $errors[$i]) : '') . "\n";
+          $shape = self::COMPONENTS[$o['component']][2];
+          $reply['s' . ($i + 1)] = self::example($shape);
+          $schema['s' . ($i + 1)] = self::schema($shape);
         }
         try {
-          $data = $this->model->json(self::AGENT, $system, "$user\nWHOLE OUTLINE, for context:\n$whole\nSECTIONS TO WRITE NOW:\n$list");
+          $data = $this->model->json(self::AGENT, $system, "$user\nWHOLE OUTLINE, for context:\n$whole\nSECTIONS TO WRITE NOW:\n$list\nREPLY:\n" . json_encode($reply, JSON_UNESCAPED_SLASHES), [], self::object($schema));
         }
         catch (GateDeniedException $e) {
           throw $e;
@@ -180,7 +184,22 @@ TXT;
         $replies = self::replies($data, array_keys($chunk));
         foreach ($chunk as $i => $o) {
           $sectionNotes = [];
-          [$clean, $errors[$i]] = isset($replies[$i]) ? self::clean($o['component'], $replies[$i], $links, $facts, $sectionNotes) : [[], ['it was missing']];
+          if (isset($replies[$i])) {
+            $seen[$i] = implode(',', array_keys($replies[$i]));
+            $fields = self::unwrap(self::COMPONENTS[$o['component']][2], $replies[$i]);
+            if (isset(self::COMPONENTS[$o['component']][2]['heading']) && self::plain($fields['heading'] ?? '') === '') {
+              $fields['heading'] = $o['heading'];
+            }
+            [$clean, $errors[$i]] = self::clean($o['component'], $fields, $links, $facts, $sectionNotes);
+            $partial[$i] = $clean;
+            if ($try === 2 && !preg_grep('/ is over \d+ characters$/', $errors[$i], PREG_GREP_INVERT)) {
+              // Only too long, twice: the editor can shorten it.
+              $errors[$i] = [];
+            }
+          }
+          else {
+            $errors[$i] = ['it was missing'];
+          }
           if ($errors[$i] === []) {
             $blocks[$i] = $clean;
             $notes[$i] = $sectionNotes;
@@ -189,19 +208,35 @@ TXT;
         }
       }
     }
-    if ($ask && !$blocks && $failed) {
-      throw $failed;
+    $words = array_filter($partial, static fn(array $s): bool => self::words($s) !== '');
+    if ($ask && !$blocks && !$words) {
+      throw $failed ?? new \UnexpectedValueException('The AI wrote none of the sections. ' . self::why($outline, $errors, $seen));
     }
 
     $tree = $out = [];
     foreach ($outline as $i => $o) {
       $name = $o['heading'] !== '' ? $o['heading'] : self::COMPONENTS[$o['component']][0];
-      $sections = isset(self::LISTINGS[$o['component']])
+      $listing = isset(self::LISTINGS[$o['component']]);
+      $sections = $listing
         ? $this->patterns->sections(self::LISTINGS[$o['component']])
         : (isset($blocks[$i]) ? $this->build($o['component'], $blocks[$i]) : []);
       $result = $sections ? $this->converter->convertSections($sections) : ['tree' => [], 'problems' => ['not written']];
+      if (!$listing && ($result['problems'] !== [] || $result['tree'] === [])) {
+        // The outline is the editor's: a section is never dropped. It keeps
+        // its place, its heading and any words that did come back.
+        $errors[$i] = [...($errors[$i] ?? []), ...$result['problems']];
+        $why[$i] = $i;
+        $html = self::words($partial[$i] ?? []);
+        $hero = $o['component'] === 'hero';
+        $notes[$i] = [Html::decodeEntities((string) ($html !== '' ? t('AI did not finish this section. Its words are there as plain text. Check them.') : t('AI did not write this section. Its heading is there with a placeholder. Write it or delete the section.')))];
+        $heading = $facts->check($name);
+        $result = $this->converter->convertSections($hero
+          ? $this->build('hero', ['heading' => $heading, 'text' => ($partial[$i]['text'] ?? '') ?: '[Add a short introduction]', 'buttons' => []])
+          : $this->build('text', ['heading' => $heading, 'html' => $html !== '' ? $html : '<p>[Add text for this section]</p>']));
+      }
       if ($result['problems'] !== [] || $result['tree'] === []) {
-        $why[] = "$name ({$o['component']}): " . implode('; ', [...($errors[$i] ?? []), ...$result['problems']]);
+        $why[$i] = $i;
+        $errors[$i] = $result['problems'];
         $out[] = Html::decodeEntities((string) t('The section "@name" was left out because it could not be built. Add it from the library.', ['@name' => $name]));
         continue;
       }
@@ -211,12 +246,51 @@ TXT;
       }
     }
     if ($tree === []) {
-      throw new \UnexpectedValueException('No section could be built. ' . implode(' | ', $why));
+      throw new \UnexpectedValueException('No section could be built. ' . self::why($outline, $errors, $seen));
     }
     if ($why) {
-      \Drupal::logger('meck_ai_canvas')->notice('A03 left out sections: @why', ['@why' => implode(' | ', $why)]);
+      \Drupal::logger('meck_ai_canvas')->notice('A03 sections the AI did not finish: @why', ['@why' => self::why(array_intersect_key($outline, $why), $errors, $seen)]);
     }
     return ['tree' => $tree, 'title' => $facts->check($title), 'notes' => $out];
+  }
+
+  /**
+   * What went wrong with each section, with the keys that came back.
+   */
+  private static function why(array $outline, array $errors, array $seen): string {
+    $out = [];
+    foreach ($outline as $i => $o) {
+      if (!empty($errors[$i])) {
+        $out[] = "{$o['heading']} ({$o['component']}): " . implode('; ', $errors[$i]) . (isset($seen[$i]) ? " [reply had: {$seen[$i]}]" : '');
+      }
+    }
+    return implode(' | ', $out);
+  }
+
+  /**
+   * The words of an unfinished section as simple HTML, or ''.
+   */
+  private static function words(array $s): string {
+    $out = '';
+    foreach (['', 'left_', 'right_', 'after_'] as $side) {
+      $html = $s[$side . 'html'] ?? '';
+      if (trim(strip_tags($html)) !== '') {
+        $out .= (($s[$side . 'heading'] ?? '') !== '' && $side !== '' ? '<h3>' . Html::escape($s[$side . 'heading']) . '</h3>' : '') . $html;
+      }
+    }
+    $out .= ($s['intro'] ?? '') !== '' ? '<p>' . Html::escape($s['intro']) . '</p>' : '';
+    foreach ($s['items'] ?? [] as $item) {
+      if ($item['question'] !== '') {
+        $out .= '<h3>' . Html::escape($item['question']) . '</h3>' . (trim(strip_tags($item['answer'])) !== '' ? $item['answer'] : '<p>[Add answer]</p>');
+      }
+    }
+    $cards = '';
+    foreach ($s['cards'] ?? [] as $card) {
+      if ($card['title'] !== '') {
+        $cards .= '<li><strong>' . Html::escape($card['title']) . '</strong>' . ($card['text'] !== '' ? ': ' . Html::escape($card['text']) : '') . '</li>';
+      }
+    }
+    return $out . ($cards !== '' ? "<ul>$cards</ul>" : '');
   }
 
   /**
@@ -228,14 +302,46 @@ TXT;
    * @return array<int, array>
    */
   private static function replies(array $data, array $wanted): array {
-    $list = array_values(array_filter((array) ($data['sections'] ?? (isset($data[0]) ? $data : [])), 'is_array'));
+    $keyed = is_array($data['sections'] ?? NULL) && !array_is_list($data['sections']) ? $data['sections'] : $data;
     $out = [];
+    foreach ($wanted as $i) {
+      if (is_array($keyed['s' . ($i + 1)] ?? NULL)) {
+        $out[$i] = $keyed['s' . ($i + 1)];
+      }
+    }
+    if ($out) {
+      return $out;
+    }
+    $list = array_values(array_filter((array) ($data['sections'] ?? (isset($data[0]) ? $data : [])), 'is_array'));
     foreach ($list as $reply) {
       if (is_numeric($reply['n'] ?? NULL) && in_array((int) $reply['n'] - 1, $wanted, TRUE)) {
         $out[(int) $reply['n'] - 1] = $reply;
       }
     }
     return count($out) < count($wanted) && count($list) === count($wanted) ? array_combine($wanted, $list) : $out;
+  }
+
+  /**
+   * The fields of a section, also when the model put them a level down.
+   *
+   * Seen: {"n": 1, "hero": {"heading": ...}} and {"fields": {...}}.
+   */
+  private static function unwrap(array $shape, array $reply): array {
+    $flat = array_filter(array_intersect_key($reply, $shape), static fn($v) => $v !== '' && $v !== NULL);
+    foreach ($reply as $key => $value) {
+      if (!isset($shape[$key]) && is_array($value) && $value && !array_is_list($value)) {
+        $flat += self::unwrap($shape, $value);
+      }
+    }
+    if (isset($shape['html']) && !isset($flat['html'])) {
+      foreach (['body', 'content', 'text'] as $other) {
+        if (is_string($reply[$other] ?? NULL) && trim($reply[$other]) !== '') {
+          $flat['html'] = $reply[$other];
+          break;
+        }
+      }
+    }
+    return $flat;
   }
 
   /**
@@ -401,28 +507,26 @@ TXT;
   }
 
   /**
-   * The fields of each component, for the prompt.
+   * A component's fields with a description in place of each value.
    */
-  private static function shapes(): string {
-    $show = static function (array $shape) use (&$show): string {
-      $out = [];
-      foreach ($shape as $key => $kind) {
-        $out[] = "\"$key\": " . match (TRUE) {
-          is_array($kind) => '[' . $show($kind) . ']',
-          $kind === 'link' => 'code or ""',
-          $kind === 'html' => 'HTML',
-          default => "text, at most $kind characters",
-        };
-      }
-      return '{' . implode(', ', $out) . '}';
-    };
-    $lines = '';
-    foreach (self::COMPONENTS as $id => [, $use, $shape]) {
-      if ($shape) {
-        $lines .= "- $id ($use): " . $show($shape) . "\n";
-      }
-    }
-    return $lines;
+  private static function example(array $shape): array {
+    return array_map(static fn(mixed $kind): mixed => match (TRUE) {
+      is_array($kind) => [self::example($kind)],
+      $kind === 'link' => 'a code such as L1, or empty',
+      $kind === 'html' => 'HTML',
+      default => "text, at most $kind characters",
+    }, $shape);
+  }
+
+  /**
+   * The same as a JSON schema.
+   */
+  private static function schema(array $shape): array {
+    return self::object(array_map(static fn(mixed $kind): array => is_array($kind) ? ['type' => 'array', 'items' => self::schema($kind)] : ['type' => 'string'], $shape));
+  }
+
+  private static function object(array $properties): array {
+    return ['type' => 'object', 'properties' => $properties, 'required' => array_keys($properties), 'additionalProperties' => FALSE];
   }
 
   /**
