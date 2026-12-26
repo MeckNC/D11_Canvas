@@ -6,6 +6,7 @@ namespace Drupal\meck_canvas;
 
 use Drupal\Core\Url;
 use Drupal\meck_canvas\Form\TranslationReviewForm;
+use Drupal\meck_component_base\ApDate;
 use Drupal\node\NodeInterface;
 
 /**
@@ -13,8 +14,11 @@ use Drupal\node\NodeInterface;
  *
  * - Review by: every page has an owner (its author until someone picks
  *   another) and a review-by date (a year after its last change until
- *   someone sets one). Overdue pages get one Monday ticket and one email to
- *   the owner, and are listed on Content review.
+ *   someone sets one). The owner of an overdue page gets one email.
+ * - Needs attention (0.36.0): pages that are overdue, not updated in two
+ *   years or have broken links are listed on Content > Content review and,
+ *   for their owner, on the page they land on after signing in. A page drops
+ *   off its list when it is fixed or reviewed; there are no tasks to close.
  * - After publishing: the page's links and photos are checked in the
  *   background; the owner gets an email listing any that are broken.
  * - Who links here: pages and menu links that point at a page.
@@ -33,16 +37,22 @@ final class ContentHealth {
   /**
    * Owner and review-by date, with the defaults filled in.
    *
-   * @return array{owner: int, due: int, interval: int, ticket: string, notified: int, set: bool}
+   * @return array{owner: int, due: int, interval: int, reviewed: int, notified: int, set: bool}
    */
   public static function review(NodeInterface $node): array {
-    $saved = (array) (\Drupal::keyValue(self::REVIEW)->get((string) $node->id()) ?? []);
+    return self::defaults((array) (\Drupal::keyValue(self::REVIEW)->get((string) $node->id()) ?? []), (int) $node->getOwnerId(), (int) $node->getChangedTime());
+  }
+
+  /**
+   * Saved review values with the defaults filled in.
+   */
+  private static function defaults(array $saved, int $author, int $changed): array {
     $interval = (int) ($saved['interval'] ?? 12);
     return [
-      'owner' => (int) ($saved['owner'] ?? $node->getOwnerId()),
-      'due' => (int) ($saved['due'] ?? ((int) $node->getChangedTime() + $interval * 2628000)),
+      'owner' => (int) ($saved['owner'] ?? $author),
+      'due' => (int) ($saved['due'] ?? ($changed + $interval * 2628000)),
       'interval' => $interval,
-      'ticket' => (string) ($saved['ticket'] ?? ''),
+      'reviewed' => (int) ($saved['reviewed'] ?? 0),
       'notified' => (int) ($saved['notified'] ?? 0),
       'set' => isset($saved['due']),
     ];
@@ -165,11 +175,15 @@ final class ContentHealth {
   }
 
   /**
-   * Checks a published page's links and photos; emails the owner if broken.
+   * Checks a published page's links and photos.
+   *
+   * @param bool $email
+   *   Whether to email the owner about broken ones (after publishing, not on
+   *   the daily rechecks).
    *
    * @return array{broken: array<int, array{url: string, kind: string, code: int}>}
    */
-  public static function checkPage(NodeInterface $node): array {
+  public static function checkPage(NodeInterface $node, bool $email = TRUE): array {
     $result = ['broken' => []];
     if (!\Drupal::hasService('meck_ai_quality.pages') || !\Drupal::hasService('meck_ai_quality.links')) {
       return $result;
@@ -198,7 +212,7 @@ final class ContentHealth {
       }
     }
     \Drupal::keyValue(self::CHECKS)->set((string) $node->id(), $result + ['time' => \Drupal::time()->getRequestTime()]);
-    if ($result['broken']) {
+    if ($email && $result['broken']) {
       $lines = array_map(static fn($b) => ($b['kind'] === 'photo' ? 'Missing photo: ' : 'Broken link: ') . $b['url'] . ($b['code'] ? ' (' . $b['code'] . ')' : ''), $result['broken']);
       self::mail($node, 'broken', [
         'subject' => 'Broken links or photos on ' . $node->label(),
@@ -249,7 +263,7 @@ final class ContentHealth {
   }
 
   /**
-   * Overdue reviews: one Monday ticket and one email each. Daily (cron).
+   * Overdue reviews: one email each. Daily (cron).
    */
   public static function remind(int $limit = 50): int {
     $now = \Drupal::time()->getRequestTime();
@@ -263,16 +277,11 @@ final class ContentHealth {
           continue;
         }
         $url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
-        $ticket = $review['ticket'];
-        if (\Drupal::hasService('meck_ai_quality.monday')) {
-          $monday = \Drupal::service('meck_ai_quality.monday')->upsert($ticket, 'Review page: ' . $node->label(), "This page is due for review.\n$url\nReview it, then use Review › Mark reviewed on the page.", ['entity_type' => 'node', 'entity_id' => (string) $node->id()]);
-          $ticket = $monday['ok'] ? $monday['item'] : $ticket;
-        }
         self::mail($node, 'review', [
           'subject' => 'Time to review: ' . $node->label(),
           'body' => ["The page \"" . $node->label() . "\" is due for review.", '', "Check that it is still right, then open its Review tab and click Mark reviewed.", $url],
         ]);
-        self::saveReview($node, ['notified' => $now, 'ticket' => $ticket]);
+        self::saveReview($node, ['notified' => $now]);
         if (++$sent >= $limit) {
           return $sent;
         }
@@ -280,6 +289,123 @@ final class ContentHealth {
       $storage->resetCache($chunk);
     }
     return $sent;
+  }
+
+  /**
+   * Why a page needs attention.
+   *
+   * @param array $review
+   *   Owner and dates, as from review(), plus "changed".
+   * @param array $broken
+   *   Broken links and photos from the last check.
+   *
+   * @return string[]
+   *   Any of: overdue, broken, stale, soon. Empty when nothing is due.
+   */
+  public static function reasons(array $review, array $broken, int $now): array {
+    $reasons = [];
+    if ($review['due'] < $now) {
+      $reasons[] = 'overdue';
+    }
+    if ($broken) {
+      $reasons[] = 'broken';
+    }
+    if (max($review['changed'], $review['reviewed']) < $now - 2 * self::YEAR) {
+      $reasons[] = 'stale';
+    }
+    if ($review['due'] >= $now && $review['due'] < $now + 30 * 86400) {
+      $reasons[] = 'soon';
+    }
+    return $reasons;
+  }
+
+  /**
+   * Every published page with its owner, dates and problems, worst first.
+   *
+   * Reads the page table and the saved checks without loading each page.
+   *
+   * @param int|null $owner
+   *   Only this person's pages.
+   *
+   * @return array<int, array{nid: int, title: string, type: string, owner: int, due: int, changed: int, reviewed: int, broken: array, reasons: string[]}>
+   */
+  public static function pages(?int $owner = NULL): array {
+    $visible = array_flip(\Drupal::entityTypeManager()->getStorage('node')->getQuery()->accessCheck(TRUE)->condition('status', 1)->execute());
+    $rows = \Drupal::database()->select('node_field_data', 'n')
+      ->fields('n', ['nid', 'title', 'type', 'uid', 'changed'])
+      ->condition('status', 1)->condition('default_langcode', 1)
+      ->execute();
+    $reviews = \Drupal::keyValue(self::REVIEW)->getAll();
+    $checks = \Drupal::keyValue(self::CHECKS)->getAll();
+    $now = \Drupal::time()->getRequestTime();
+    $pages = [];
+    foreach ($rows as $row) {
+      $nid = (int) $row->nid;
+      $review = self::defaults((array) ($reviews[$nid] ?? []), (int) $row->uid, (int) $row->changed);
+      if (!isset($visible[$nid]) || ($owner !== NULL && $review['owner'] !== $owner)) {
+        continue;
+      }
+      $broken = (array) ($checks[$nid]['broken'] ?? []);
+      $review['changed'] = (int) $row->changed;
+      $pages[$nid] = [
+        'nid' => $nid, 'title' => (string) $row->title, 'type' => (string) $row->type,
+        'broken' => $broken, 'reasons' => self::reasons($review, $broken, $now),
+      ] + $review;
+    }
+    $rank = static fn(array $p) => array_search($p['reasons'][0] ?? '', ['overdue', 'broken', 'stale', 'soon', ''], TRUE);
+    uasort($pages, static fn($a, $b) => [$rank($a), $a['due'], $a['title']] <=> [$rank($b), $b['due'], $b['title']]);
+    return $pages;
+  }
+
+  /**
+   * The problems of a page from pages(), in words.
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup[]
+   */
+  public static function reasonLabels(array $page): array {
+    $labels = [];
+    foreach ($page['reasons'] as $reason) {
+      $labels[$reason] = match ($reason) {
+        'overdue' => t('Review overdue since @date', ['@date' => ApDate::date($page['due'])]),
+        'broken' => \Drupal::translation()->formatPlural(count($page['broken']), '1 broken link or photo', '@count broken links or photos'),
+        'stale' => t('Not updated since @date', ['@date' => ApDate::date($page['changed'])]),
+        'soon' => t('Review due @date', ['@date' => ApDate::date($page['due'])]),
+      };
+    }
+    return $labels;
+  }
+
+  /**
+   * Queues link rechecks (daily): pages with broken links, so a page drops
+   * off the list once they work again, then the pages checked longest ago.
+   */
+  public static function queueChecks(int $limit = 50): int {
+    $queue = \Drupal::queue(self::QUEUE);
+    if (!\Drupal::hasService('meck_ai_quality.links') || $queue->numberOfItems() >= $limit) {
+      return 0;
+    }
+    $now = \Drupal::time()->getRequestTime();
+    $checks = \Drupal::keyValue(self::CHECKS)->getAll();
+    $first = $later = [];
+    foreach (\Drupal::entityTypeManager()->getStorage('node')->getQuery()->accessCheck(FALSE)->condition('status', 1)->execute() as $nid) {
+      $time = (int) ($checks[$nid]['time'] ?? 0);
+      if (!empty($checks[$nid]['broken'])) {
+        $first[$nid] = $time;
+      }
+      elseif ($time < $now - 30 * 86400) {
+        $later[$nid] = $time;
+      }
+    }
+    asort($first);
+    asort($later);
+    // Half of the places at most for pages already known to be broken, so
+    // the others still get their turn.
+    $first = array_slice(array_keys($first), 0, max(intdiv($limit, 2), $limit - count($later)));
+    $nids = array_slice([...$first, ...array_keys($later)], 0, $limit);
+    foreach ($nids as $nid) {
+      $queue->createItem(['nid' => (int) $nid, 'recheck' => TRUE]);
+    }
+    return count($nids);
   }
 
 }

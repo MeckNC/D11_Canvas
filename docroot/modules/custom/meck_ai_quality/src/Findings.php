@@ -50,7 +50,7 @@ final class Findings {
       $this->database->update('meck_ai_finding')->fields($fields)->condition('issue_key', $key)->execute();
     }
     else {
-      $fields += ['issue_key' => $key, 'status' => 'open', 'first_seen' => $now, 'fix' => NULL, 'ticket' => ''];
+      $fields += ['issue_key' => $key, 'status' => 'open', 'first_seen' => $now, 'fix' => NULL];
       $this->database->insert('meck_ai_finding')->fields($fields)->execute();
     }
     return $this->database->select('meck_ai_finding', 'f')->fields('f')->condition('issue_key', $key)->execute()->fetchAssoc();

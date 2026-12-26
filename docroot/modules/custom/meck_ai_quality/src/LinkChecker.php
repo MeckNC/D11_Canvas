@@ -72,6 +72,13 @@ final class LinkChecker {
       $out['code'] = 200;
       return $out;
     }
+    // PDFs, photos and other files are served by the web server and have no
+    // Drupal route, so the router says nothing about them.
+    if ($this->isFile($path)) {
+      $out['status'] = 'ok';
+      $out['code'] = 200;
+      return $out;
+    }
     $out['status'] = 'broken';
     $out['code'] = 404;
     $out['error'] = 'No page at this address on this site';
@@ -91,6 +98,19 @@ final class LinkChecker {
       }
     }
     return $out;
+  }
+
+  /**
+   * Whether a path is a file in the web root, such as a PDF or a photo.
+   */
+  private function isFile(string $path): bool {
+    $path = rawurldecode($path);
+    $base = rtrim(base_path(), '/');
+    if ($base !== '' && str_starts_with($path, $base . '/')) {
+      $path = substr($path, strlen($base));
+    }
+    return !str_contains($path, "\0") && !in_array('..', explode('/', $path), TRUE)
+      && is_file(\Drupal::root() . $path);
   }
 
   /**

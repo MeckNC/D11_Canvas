@@ -35,26 +35,24 @@ final class QualityCommands extends DrushCommands {
    * Scans published pages for broken links (A10) and accessibility (A05).
    *
    * Findings go to the County AI Center. With --fix, evidence-backed link
-   * replacements are saved as draft revisions (a person publishes). With
-   * --ticket, each problem link gets one Monday.com item. The agents must be
-   * turned on (drush meck-ai:enable A05,A10).
+   * replacements are saved as draft revisions (a person publishes). The
+   * agents must be turned on (drush meck-ai:enable A05,A10).
    */
   #[CLI\Command(name: 'meck-ai:scan')]
   #[CLI\Option(name: 'links', description: 'Check links (A10).')]
   #[CLI\Option(name: 'a11y', description: 'Run the accessibility checks (A05).')]
   #[CLI\Option(name: 'fix', description: 'Save evidence-backed link replacements as drafts (A10).')]
-  #[CLI\Option(name: 'ticket', description: 'Create Monday.com items (needs the token in the secrets file).')]
   #[CLI\Option(name: 'nids', description: 'Only these node IDs, comma separated.')]
   #[CLI\Option(name: 'types', description: 'Only these content types, comma separated.')]
   #[CLI\Option(name: 'limit', description: 'At most this many pages (most recently changed first).')]
   #[CLI\Usage(name: 'drush meck-ai:scan --links --a11y --limit=20', description: 'Report only.')]
-  #[CLI\Usage(name: 'drush meck-ai:scan --links --fix --ticket', description: 'Fix in drafts and ticket.')]
-  public function scan(array $options = ['links' => FALSE, 'a11y' => FALSE, 'fix' => FALSE, 'ticket' => FALSE, 'nids' => '', 'types' => '', 'limit' => 0]): int {
+  #[CLI\Usage(name: 'drush meck-ai:scan --links --fix', description: 'Fix in drafts.')]
+  public function scan(array $options = ['links' => FALSE, 'a11y' => FALSE, 'fix' => FALSE, 'nids' => '', 'types' => '', 'limit' => 0]): int {
     if (!$options['links'] && !$options['a11y']) {
       $options['links'] = $options['a11y'] = TRUE;
     }
-    if (($options['fix'] || $options['ticket']) && !$options['links']) {
-      $this->logger()->error('--fix and --ticket go with --links.');
+    if ($options['fix'] && !$options['links']) {
+      $this->logger()->error('--fix goes with --links.');
       return self::EXIT_FAILURE;
     }
     $list = static fn(string $v) => array_values(array_filter(array_map('trim', explode(',', $v))));
@@ -76,23 +74,22 @@ final class QualityCommands extends DrushCommands {
       }
       $storage->resetCache($chunk);
     }
-    $this->output()->writeln(sprintf('Done: %d accessibility findings, %d broken, %d redirecting, %d errors, %d fixed in drafts, %d ticket(s). See /admin/config/meck-ai.',
-      $totals['a11y'] ?? 0, $totals['broken'] ?? 0, $totals['redirect'] ?? 0, $totals['error'] ?? 0, $totals['fixed'] ?? 0, $totals['tickets'] ?? 0));
+    $this->output()->writeln(sprintf('Done: %d accessibility findings, %d broken, %d redirecting, %d errors, %d fixed in drafts. See /admin/config/meck-ai.',
+      $totals['a11y'] ?? 0, $totals['broken'] ?? 0, $totals['redirect'] ?? 0, $totals['error'] ?? 0, $totals['fixed'] ?? 0));
     return self::EXIT_SUCCESS;
   }
 
   /**
-   * Acquia Optimize broken links and accessibility errors to Monday.com.
+   * Acquia Optimize broken links and accessibility errors as findings.
    *
-   * Runs on its own the first Sunday of each month (cron). One item per page
-   * and kind; unchanged pages get nothing, changed pages get an update.
-   * Without --ticket, only reports what it would do.
+   * Runs on its own the first Sunday of each month (cron). One finding per
+   * page and kind, in the County AI Center. Without --save, only reports.
    */
   #[CLI\Command(name: 'meck-ai:optimize')]
-  #[CLI\Option(name: 'ticket', description: 'Write the Monday.com items (otherwise report only).')]
-  #[CLI\Usage(name: 'drush meck-ai:optimize', description: 'What would be ticketed.')]
-  public function optimize(array $options = ['ticket' => FALSE]): int {
-    $this->optimizeSync->run((bool) $options['ticket'], fn(string $l) => $this->output()->writeln($l));
+  #[CLI\Option(name: 'save', description: 'Save the findings (otherwise report only).')]
+  #[CLI\Usage(name: 'drush meck-ai:optimize', description: 'What would be saved.')]
+  public function optimize(array $options = ['save' => FALSE]): int {
+    $this->optimizeSync->run((bool) $options['save'], fn(string $l) => $this->output()->writeln($l));
     return self::EXIT_SUCCESS;
   }
 

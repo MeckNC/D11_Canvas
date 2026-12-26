@@ -4,4 +4,4 @@ administer meck ai:
   restrict access: true
 view meck ai center:
   title: 'View the County AI Center'
-  description: 'See agents, findings, tickets and the audit log, without changing settings.'
+  description: 'See agents, findings and the audit log, without changing settings.'

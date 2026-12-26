@@ -11,7 +11,7 @@ use Drupal\meck_canvas\ContentHealth;
 use Drupal\node\NodeInterface;
 
 /**
- * Checks a just-published page's links and photos (0.30.0).
+ * Checks a page's links and photos: just published, or a daily recheck.
  */
 #[QueueWorker(
   id: 'meck_canvas_page_health',
@@ -23,7 +23,7 @@ final class PageHealthWorker extends QueueWorkerBase {
   public function processItem($data): void {
     $node = \Drupal::entityTypeManager()->getStorage('node')->load((int) ($data['nid'] ?? 0));
     if ($node instanceof NodeInterface && $node->isPublished()) {
-      ContentHealth::checkPage($node);
+      ContentHealth::checkPage($node, empty($data['recheck']));
     }
   }
 

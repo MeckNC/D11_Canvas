@@ -38,3 +38,25 @@
   color: #b50909;
   font-weight: 600;
 }
+
+/* Content review and "My content to review" (0.36.0). */
+.meck-review-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+.meck-review-filter .form-item,
+.meck-review-filter .form-actions {
+  margin-block: 0;
+}
+.meck-review-why,
+.item-list .meck-review-why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meck-my-content {
+  margin-bottom: 2rem;
+  overflow-x: auto;
+}
