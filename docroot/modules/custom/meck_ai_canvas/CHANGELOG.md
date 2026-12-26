@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 – Dec. 26, 2026
+
+- A news, events or services list with nothing to show gets its heading and a placeholder.
+- A link or button with no page to go to is marked in its section, such as "[Add link: Other vital records]," instead of being left out. A banner button is still left out, with a note.
+- More of the site's pages are offered as links: the outline counts too.
+- AI adds links only when a page fits or the editor asked.
+
 ## 0.1.2 – Dec. 26, 2026
 
 - Every section in the approved outline is in the draft, in order. The AI must answer in a fixed shape, and replies with the fields a level down are read too. A section it still does not write keeps its heading and gets a placeholder.

@@ -103,7 +103,8 @@ class DraftPageTest extends CanvasKernelTestBase {
       $reply = array_map(static fn($s) => ['n' => $s['n'] - $first] + $s, array_slice($sections, $first, count($chunk)));
       ScriptedModel::$replies = array_map(static fn($part) => ['sections' => $part], array_chunk($reply, 3));
       $draft = $drafter->write('service', 'Title', 'Request', '', [], array_values($chunk), $links);
-      $this->assertSame([], $draft['notes']);
+      // This test site has no news, events or services to list.
+      $this->assertSame([], preg_grep('/ list has nothing to show/', $draft['notes'], PREG_GREP_INVERT));
       $node = Node::create(['type' => 'meck_page', 'title' => 'All', 'status' => 0, TemplateBuilder::FIELD => $draft['tree']]);
       $violations = $node->get(TemplateBuilder::FIELD)->validate();
       $this->assertCount(0, $violations, $violations->count() ? $violations->get(0)->getPropertyPath() . ' ' . $violations->get(0)->getMessage() : '');
@@ -296,6 +297,35 @@ class DraftPageTest extends CanvasKernelTestBase {
     $this->assertFalse(ScriptedModel::$schemas[0]['properties']['s2']['additionalProperties']);
     // A long placeholder counts as a missing fact.
     $this->assertSame(1, preg_match(\Drupal\meck_ai_canvas\Facts::PLACEHOLDER, '[Add who can request a birth certificate copy and any limits on applying for someone else.]'));
+  }
+
+  /**
+   * Empty lists and links with no page are marked, not left blank or dropped.
+   */
+  public function testListsAndMissingLinks(): void {
+    $drafter = \Drupal::service('meck_ai_canvas.drafter');
+    $outline = [];
+    foreach (['services' => 'Our services', 'events' => 'Coming up', 'text_links' => 'Related pages', 'actions' => 'Take action', 'text_links ' => 'No links'] as $c => $heading) {
+      $outline[] = ['component' => trim($c), 'heading' => $heading, 'purpose' => 'x'];
+    }
+    ScriptedModel::$replies = [[
+      's3' => ['heading' => 'Related pages', 'html' => '<p>See these.</p>', 'links' => [['text' => 'Permits', 'link' => 'L1'], ['text' => 'Other vital records', 'link' => ''], ['text' => '[Add waste help page]', 'link' => '']]],
+      's4' => ['heading' => 'Take action', 'cards' => [['title' => 'Apply', 'text' => 'Start now.', 'button' => 'Apply', 'link' => 'L1'], ['title' => 'Share a concern', 'text' => 'Tell us.', 'button' => 'Get help', 'link' => '']]],
+      's5' => ['heading' => 'No links', 'html' => '<p>Only words.</p>', 'links' => []],
+    ]];
+    $draft = $drafter->write('department', 'T', 'R', '', [], $outline, ['L1' => ['title' => 'Permits', 'url' => '/node/1', 'href' => '/permits']]);
+    $node = Node::create(['type' => 'meck_page', 'title' => 'All', 'status' => 0, TemplateBuilder::FIELD => $draft['tree']]);
+    $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
+    $this->assertEqualsCanonicalizing([
+      '[Add services, or pick a department for the list below]', '[Add events, or delete this section]',
+      '[Add link: Other vital records]', '[Add waste help page]', '[Add link: Get help]',
+    ], array_values(array_unique(Placeholders::in($node))));
+    $text = json_encode($draft['tree'], JSON_UNESCAPED_SLASHES);
+    foreach (['Our services', 'Coming up', 'Share a concern', 'Only words.', 'base:node/1'] as $part) {
+      $this->assertStringContainsString($part, $text);
+    }
+    $this->assertCount(5, $draft['notes']);
+    $this->assertStringContainsString('meck_events_listing', $text);
   }
 
   /**

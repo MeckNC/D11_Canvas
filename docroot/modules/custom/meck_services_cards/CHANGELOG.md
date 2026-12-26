@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.5 – Dec. 26, 2026
+
+- A search server that cannot be reached is logged, not shown to visitors.
+
 ## 1.7.4 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

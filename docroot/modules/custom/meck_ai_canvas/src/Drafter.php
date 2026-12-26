@@ -25,7 +25,7 @@ use Drupal\meck_canvas\PatternBuilder;
 final class Drafter {
 
   public const AGENT = 'A03';
-  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.2';
+  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.3';
   public const MAX_SECTIONS = 10;
 
   /**
@@ -68,9 +68,9 @@ final class Drafter {
   ];
 
   /**
-   * Sections that fill themselves in: ID => pattern.
+   * Sections that fill themselves in: ID => block.
    */
-  private const LISTINGS = ['news' => 'meck_latest_news', 'events' => 'meck_upcoming_events', 'services' => 'meck_services'];
+  private const LISTINGS = ['news' => 'meck_news_listing', 'events' => 'meck_events_listing', 'services' => 'meck_services_cards'];
 
   private const TAGS = ['p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br', 'h3'];
 
@@ -142,7 +142,7 @@ TXT;
       $user .= "$code: {$link['title']}\n";
     }
     $system = Style::AP . "\n" . self::RULES . "\nTask: write the sections of a page. Page type: " . self::TYPES[$type] . ".\n"
-      . 'Link only to the pages listed, by code: "link": "L1", or <a href="L1">words</a> in HTML. When no listed page fits, use "link": "". Never write a web address. '
+      . 'Link only to the pages listed, by code: "link": "L1", or <a href="L1">words</a> in HTML. Add a button, a card link or a quick link only when a listed page fits it or the editor asked for that link; otherwise leave the list empty. When the editor asked for a link and no listed page fits, use "link": "". Never write a web address. '
       . 'HTML may use only p, ul, ol, li, strong, em, a, br and h3. Never center text. Link text says where it goes; never "click here".' . "\n"
       . 'Reply with exactly the keys shown under REPLY, one for each section, and put the finished words in place of each description. Every section needs its heading and its text. When you lack the facts for a section, write what you can and use placeholders such as [Add hours]. Never leave a heading or text empty.';
 
@@ -216,9 +216,10 @@ TXT;
     $tree = $out = [];
     foreach ($outline as $i => $o) {
       $name = $o['heading'] !== '' ? $o['heading'] : self::COMPONENTS[$o['component']][0];
+      $notes[$i] ??= [];
       $listing = isset(self::LISTINGS[$o['component']]);
       $sections = $listing
-        ? $this->patterns->sections(self::LISTINGS[$o['component']])
+        ? $this->listing($o['component'], $facts->check($name), $type, $notes[$i])
         : (isset($blocks[$i]) ? $this->build($o['component'], $blocks[$i]) : []);
       $result = $sections ? $this->converter->convertSections($sections) : ['tree' => [], 'problems' => ['not written']];
       if (!$listing && ($result['problems'] !== [] || $result['tree'] === [])) {
@@ -252,6 +253,50 @@ TXT;
       \Drupal::logger('meck_ai_canvas')->notice('A03 sections the AI did not finish: @why', ['@why' => self::why(array_intersect_key($outline, $why), $errors, $seen)]);
     }
     return ['tree' => $tree, 'title' => $facts->check($title), 'notes' => $out];
+  }
+
+  /**
+   * A list that fills itself in, under the outline's heading.
+   *
+   * When the list has nothing to show, visitors would see a bare heading, so
+   * a placeholder says what is missing.
+   *
+   * @return \Drupal\layout_builder\Section[]
+   */
+  private function listing(string $id, string $heading, string $type, array &$notes): array {
+    $p = $this->patterns;
+    $full = static fn(array $blocks): array => [$p->section('meck_full_width', [], ['column_one' => $blocks])];
+    $settings = $id === 'events' ? ['title' => $heading] : [];
+    if ($this->listingIsEmpty($id)) {
+      $notes[] = (string) match ($id) {
+        'services' => t('The services list has nothing to show. Pick a department in its settings or write about the services.'),
+        'events' => t('The events list has nothing to show. Add events, change its filters or delete the section.'),
+        default => t('The news list has nothing to show. Add news, change its filters or delete the section.'),
+      };
+      $words = ['services' => '[Add services, or pick a department for the list below]', 'events' => '[Add events, or delete this section]', 'news' => '[Add news, or delete this section]'][$id];
+      return $full([$p->heading($heading), $p->text("<p>$words</p>"), [self::LISTINGS[$id], $id === 'events' ? ['display_title' => FALSE, 'title' => ''] : []]]);
+    }
+    if ($type === 'department') {
+      $notes[] = (string) t('This list shows items from every department until you pick one in its settings.');
+    }
+    return $full([...($id === 'events' ? [] : [$p->heading($heading)]), [self::LISTINGS[$id], $settings]]);
+  }
+
+  /**
+   * Whether a list would show nothing now.
+   */
+  private function listingIsEmpty(string $id): bool {
+    $all = ['all', 'all', 'all', 'all'];
+    try {
+      return match ($id) {
+        'services' => \Drupal::service('meck_services_cards.source')->cards($all, 1) === [],
+        'events' => \Drupal::service('meck_events_listing.source')->page($all, 1, FALSE)['items'] === [],
+        default => \Drupal::service('meck_news_listing.source')->page('block_2', $all)['items'] === [],
+      };
+    }
+    catch (\Throwable) {
+      return TRUE;
+    }
   }
 
   /**
@@ -358,18 +403,27 @@ TXT;
         $errors[] = "\"$required\" is empty";
       }
     }
-    $needed = ['faq' => ['items', 2, 8, 'question'], 'cards' => ['cards', 2, 6, 'title'], 'actions' => ['cards', 1, 6, 'title'], 'call_to_action' => ['buttons', 0, 2, 'text'], 'hero' => ['buttons', 0, 2, 'text'], 'text_links' => ['links', 1, 8, 'text']][$component] ?? NULL;
+    $needed = ['faq' => ['items', 2, 8, 'question'], 'cards' => ['cards', 2, 6, 'title'], 'actions' => ['cards', 1, 6, 'title'], 'call_to_action' => ['buttons', 0, 2, 'text'], 'hero' => ['buttons', 0, 2, 'text'], 'text_links' => ['links', 0, 8, 'text']][$component] ?? NULL;
     if ($needed) {
       [$key, $min, $max, $name] = $needed;
       $linked = in_array($component, ['actions', 'call_to_action', 'hero', 'text_links'], TRUE);
-      $items = [];
+      $items = $unlinked = [];
       foreach ($clean[$key] as $item) {
         if ($item[$name] === '' || ($component === 'faq' && trim(strip_tags($item['answer'])) === '')) {
           continue;
         }
         if ($linked && $item['link'] === '') {
-          // A button or quick link does not work without an address.
-          $notes[] = Html::decodeEntities((string) t('"@text" needs a link, so it was left out. Pick the page and add it.', ['@text' => $item['button'] ?? '' ?: $item[$name]]));
+          // A button or quick link does not work without an address. The
+          // words stay in the section as a placeholder (a banner has no
+          // room for one).
+          $label = trim(str_replace(['[', ']'], '', ($item['button'] ?? '') ?: $item[$name]));
+          $notes[] = Html::decodeEntities((string) ($component === 'hero'
+            ? t('"@text" needs a page to link to, so it was left out. Pick the page and add it.', ['@text' => $label])
+            : t('"@text" needs a page to link to. It is marked in the section: add the link or delete it.', ['@text' => $label])));
+          $todo = '[Add ' . (preg_match('/^Add (.+)/s', $label, $m) ? $m[1] : "link: $label") . ']';
+          $unlinked[] = $component === 'actions'
+            ? '<li><strong>' . Html::escape($item['title']) . '</strong>' . ($item['text'] !== '' ? ': ' . Html::escape($item['text']) : '') . ' ' . Html::escape($todo) . '</li>'
+            : '<li>' . Html::escape($todo) . '</li>';
           continue;
         }
         $items[] = $item;
@@ -377,9 +431,14 @@ TXT;
       if (count($linked ? $clean[$key] : $items) < $min) {
         $errors[] = "\"$key\" needs at least $min complete items";
       }
-      if ($component === 'actions' && $items === []) {
-        // No page to send people to yet: keep the words as a list.
-        $clean['list'] = '<ul>' . implode('', array_map(static fn($i) => '<li><strong>' . Html::escape($i['title']) . '</strong>' . ($i['text'] !== '' ? ': ' . Html::escape($i['text']) : '') . '</li>', $clean[$key])) . '</ul>';
+      if ($unlinked && $component !== 'hero') {
+        $list = '<ul>' . implode('', $unlinked) . '</ul>';
+        if ($component === 'actions') {
+          $clean['list'] = $list;
+        }
+        elseif (trim(strip_tags($clean['html'])) !== '') {
+          $clean['html'] .= $list;
+        }
       }
       $clean[$key] = array_slice($items, 0, $max);
     }
@@ -497,7 +556,7 @@ TXT;
         'columns' => count($s['cards']) % 3 === 0 ? '3' : '2',
         'heading_level' => '3',
         'cards' => array_map(static fn(array $c): array => ['heading' => $c['title'], 'text' => $c['text'], 'button_text' => $c['button'] !== '' ? $c['button'] : $c['title'], 'link' => $c['link']], $s['cards']),
-      ]]]] : [$p->text($s['list'])])]),
+      ]]]] : []), ...(isset($s['list']) ? [$p->text($s['list'])] : [])]),
       'call_to_action' => $full([$p->heading($s['heading']), $p->text($s['html']), ...($s['buttons'] ? [$buttons($s['buttons'])] : [])]),
       'alert' => $p->section('meck_one_column', [], ['column_one' => [
         ['meck_page_alert', ['type' => 'info', 'heading' => $s['heading'], 'text' => ['value' => $s['html'], 'format' => 'simple']]],

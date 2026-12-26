@@ -331,7 +331,9 @@ final class DraftPageForm extends FormBase {
     // A number in a title the AI wrote is not a fact the editor gave.
     $request = $given['request'] . ($title !== $plan['ai_title'] ? "\n$title" : '');
     try {
-      $draft = $this->drafter->write($given['type'], $title, $request, $source, $answers, $this->approved($form_state), $this->sources->links("$title\n$request\n$source\n" . implode("\n", $answers)));
+      $outline = $this->approved($form_state);
+      $about = implode("\n", array_map(static fn(array $o): string => $o['heading'] . ' ' . $o['purpose'], $outline));
+      $draft = $this->drafter->write($given['type'], $title, $request, $source, $answers, $outline, $this->sources->links("$title\n$request\n$source\n" . implode("\n", $answers) . "\n$about"));
       $this->gate->require(Drafter::AGENT, 'content.draft');
       $node = \Drupal::entityTypeManager()->getStorage('node')->create([
         'type' => $definition['bundle'],
