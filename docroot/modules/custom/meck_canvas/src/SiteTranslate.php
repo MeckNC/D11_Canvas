@@ -168,7 +168,11 @@ final class SiteTranslate {
       }
     }
 
-    Cache::invalidateTags(['rendered', 'locale']);
+    // 0.35.3: "library_info" too. Drupal writes each language's script text to
+    // a new file and deletes the old one, but its saved script lists keep the
+    // old file's name, and pages then showed "Warning: file_get_contents(
+    // assets://languages/vi_...js)".
+    Cache::invalidateTags(['rendered', 'locale', 'library_info']);
     return $done;
   }
 
