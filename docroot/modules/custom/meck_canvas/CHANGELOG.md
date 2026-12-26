@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.3 – Dec. 25, 2026
+
+- Translating site text (translate-site and cron) also clears Drupal's saved script lists. They still named the old translated script file, so signed-in staff saw a "Warning: file_get_contents(assets://languages/vi_...js)" message, on English pages too.
+
 ## 0.35.2 – Dec. 20, 2026
 
 - Meck Global pages are created on www (the parent site) only. Everywhere else Meck Global is not in the Create menu, Add content or the page layouts, and its add form is refused. Existing Meck Global pages can still be edited.
