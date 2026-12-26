@@ -28,3 +28,13 @@ meck_global_alerts.feed:
   requirements:
     # Open on purpose: only alerts that are showing now, which are public.
     _access: 'TRUE'
+# The notice at the top of translated pages, inside Global alerts (1.4.0).
+meck_global_alerts.translation_notice:
+  path: '/admin/content/global-alerts/translation-notice'
+  defaults:
+    _form: '\Drupal\meck_global_alerts\Form\TranslationNoticeForm'
+    _title: 'Translation notice'
+  requirements:
+    _permission: 'post global alerts'
+  options:
+    _admin_route: TRUE

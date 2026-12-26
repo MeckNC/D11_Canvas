@@ -25,5 +25,7 @@ a message with bold, italic and links, and an optional button.
 - **Translation notice (1.3.0):** pages shown in another language have a
   light blue row under the alerts: "Some content was translated using AI.
   Questions or issues? Contact us | View in English". It is not an alert,
-  does not count toward the three, and can be closed for the visit. "Contact
-  us" uses the address in the page feedback settings.
+  does not count toward the three, and can be closed for the visit. Set it
+  up in Content > Global alerts > Translation notice (1.4.0): on or off,
+  wording, contact address (blank uses the page feedback form's) and
+  translations. www's settings apply to every site, read only there.

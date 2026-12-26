@@ -110,6 +110,25 @@ class AlertListBuilder extends EntityListBuilder {
         ? $this->t('Alerts across the top of every page on every county site. Switching one on or off shows or hides it everywhere within about a minute. Up to three show at once, red first. Keep ready-made alerts here switched off and switch them on when needed.')
         : $this->t('<strong>Site alerts</strong> show across the top of every page on <strong>this site only</strong>, beside any global alerts from the County site (www). Up to three show at once, red first, then the global ones before this site’s. Alerts for every county site are posted on www.')) . '</p>',
     ];
+    // 1.4.0: the translation notice is set up here too.
+    $notice = TranslationNotice::settings();
+    $build['notice'] = [
+      '#type' => 'table',
+      '#caption' => $this->t('Translation notice'),
+      '#header' => [$this->t('Text'), $this->t('Shows on'), $this->t('Status'), $this->t('Operations')],
+      '#rows' => [[
+        $notice['text'] . ' ' . $notice['question'],
+        $this->t('Every page not in English, under any alerts'),
+        $notice['status'] ? $this->t('On') : $this->t('Off'),
+        ['data' => [
+          '#type' => 'link',
+          '#title' => TranslationNotice::copied() === NULL ? $this->t('Edit') : $this->t('View (managed on www)'),
+          '#url' => Url::fromRoute('meck_global_alerts.translation_notice'),
+          '#attributes' => ['class' => ['button', 'button--small'], 'aria-label' => $this->t('Edit the translation notice')],
+        ]],
+      ]],
+      '#cache' => ['tags' => ['config:' . TranslationNotice::CONFIG, AlertData::COPY_TAG]],
+    ];
     return $build + parent::render();
   }
 

@@ -3,7 +3,7 @@ type: module
 description: 'Alerts across the top of every page on every county site (Figma Global Alert: red, blue, green, yellow, Font Awesome icon). Written only on www by the global alert team; switching one on or off shows or hides it everywhere within about a minute.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
-version: '1.3.0'
+version: '1.4.0'
 configure: entity.meck_global_alert.collection
 dependencies:
   - drupal:filter
