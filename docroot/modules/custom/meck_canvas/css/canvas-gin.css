@@ -250,6 +250,7 @@
 }
 .meck-ai-card {
   appearance: none;
+  box-sizing: border-box;
   display: block;
   width: 100%;
   padding: 8px 10px;
@@ -268,6 +269,12 @@
   border-color: #001e62;
   box-shadow: inset 3px 0 0 #001e62;
   background: #f0f4fa;
+}
+.meck-ai-card__block {
+  display: block;
+}
+.meck-ai-card__block + .meck-ai-card__block {
+  margin-top: 6px;
 }
 .meck-ai-card__flag {
   display: block;

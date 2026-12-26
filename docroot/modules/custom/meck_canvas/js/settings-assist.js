@@ -52,6 +52,58 @@
     el.dispatchEvent(new Event('change', { bubbles: true }));
   };
 
+  // 0.38.1: formatted text. The field with the name is a hidden copy behind
+  // the editor; Canvas only sees changes made in the editor itself. Looked up
+  // each time, because Canvas can rebuild the editor.
+  const editorOf = (input) => {
+    const live = (input.name && document.getElementsByName(input.name)[0]) || input;
+    let host = live.parentElement;
+    for (let i = 0; host && i < 5; i++, host = host.parentElement) {
+      const found = host.querySelectorAll('.ck-editor__editable');
+      if (found.length) {
+        return found.length === 1 ? found[0].ckeditorInstance || null : null;
+      }
+    }
+    return null;
+  };
+  const read = (input) => { const editor = editorOf(input); return editor ? editor.getData() : input.value; };
+  const write = (input, value) => {
+    const editor = editorOf(input);
+    if (editor) {
+      // Undo in the editor's toolbar works.
+      editor.data.set(value, { batchType: { isUndoable: true } });
+    }
+    else {
+      setValue(input, value);
+    }
+  };
+  // The suggestion with its formatting, as inline elements for a button:
+  // links are underlined words there, not links.
+  const preview = (html) => {
+    const out = document.createElement('span');
+    const copy = (from, to) => {
+      from.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          to.append(node.textContent);
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          return;
+        }
+        const tag = node.tagName.toLowerCase();
+        const el = document.createElement({ strong: 'strong', em: 'em', a: 'u', br: 'br' }[tag] || 'span');
+        if (tag === 'p' || tag === 'li') {
+          el.className = 'meck-ai-card__block';
+          el.append(tag === 'li' ? '• ' : '');
+        }
+        copy(node, el);
+        to.append(el);
+      });
+    };
+    copy(new DOMParser().parseFromString(html, 'text/html').body, out);
+    return out;
+  };
+
   const uuidOf = (name) => (name.match(/^canvas_component_props\[([^\]]+)\]/) || [])[1];
   const field = (uuid, prop) => document.querySelector(`[name="${PREFIX}${uuid}][${prop}][0][value]"]`);
   const wrapperOf = (el) => el.closest('.js-form-item, .form-item, [class*="formElement"]') || el.parentElement;
@@ -180,9 +232,16 @@
     cards.setAttribute('aria-live', 'polite');
     let original = null;
     button.addEventListener('click', async () => {
-      const text = input.value.trim();
+      const text = read(input).trim();
+      // Also HTML in a plain box (a text format with no editor).
+      const rich = !!editorOf(input) || /<(p|a|ul|ol|strong|em|br)\b/i.test(text);
       if (!text) {
         cards.textContent = 'Type something first, then ask for suggestions.';
+        return;
+      }
+      // A rewrite of the whole field keeps only simple formatting.
+      if (rich && /<(?!\/?(p|ul|ol|li|strong|em|a|br)\b)[a-z]/i.test(text)) {
+        cards.textContent = 'This text has headings, a table, a photo or other formatting that a full rewrite would lose. Select the part to change, then use the AI button on the toolbar.';
         return;
       }
       button.disabled = true;
@@ -191,9 +250,18 @@
         const uuid = uuidOf(input.name);
         const context = ['title', 'tag', 'text'].map((p) => field(uuid, p)).filter((f) => f && f !== input).map((f) => f.value).join(' — ');
         const max = Number(input.getAttribute('maxlength')) || 0;
-        const result = await post('/meck-canvas/ai/text', { text, label: labelOf(input), context, max });
+        let result;
+        if (rich) {
+          // The same checked rewrite as the AI menu on the editor's toolbar:
+          // it keeps links, numbers and notes for missing facts.
+          const reply = await post('/meck-ai/rewrite', { html: text, action: 'simplify', context: '' });
+          result = { options: reply.html ? [{ text: reply.html }] : [] };
+        }
+        else {
+          result = await post('/meck-canvas/ai/text', { text, label: labelOf(input), context, max });
+        }
         cards.textContent = '';
-        original = input.value;
+        original = read(input);
         if (!result.options || !result.options.length) {
           cards.textContent = 'No better wording to suggest. It already reads well.';
         }
@@ -202,7 +270,12 @@
           card.type = 'button';
           card.className = 'meck-ai-card';
           card.setAttribute('aria-pressed', 'false');
-          card.textContent = option.text;
+          if (rich) {
+            card.append(preview(option.text));
+          }
+          else {
+            card.textContent = option.text;
+          }
           if (option.flags && option.flags.length) {
             const flag = document.createElement('span');
             flag.className = 'meck-ai-card__flag';
@@ -213,10 +286,10 @@
             const on = card.getAttribute('aria-pressed') === 'true';
             cards.querySelectorAll('.meck-ai-card').forEach((c) => c.setAttribute('aria-pressed', 'false'));
             if (on) {
-              setValue(input, original);
+              write(input, original);
             }
             else {
-              setValue(input, option.text);
+              write(input, option.text);
               card.setAttribute('aria-pressed', 'true');
             }
           });

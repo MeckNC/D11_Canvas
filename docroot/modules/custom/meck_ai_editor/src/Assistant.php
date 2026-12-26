@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_editor;
 
+use Drupal\Component\Utility\Xss;
 use Drupal\meck_ai_core\Model;
 use Drupal\meck_ai_core\Style;
 
@@ -36,7 +37,7 @@ final class Assistant {
 
   private const STYLE = Style::AP . "\n" . <<<'TXT'
 You help Mecklenburg County government web writers. Use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; no marketing language.
-Never invent facts, numbers, dates, eligibility rules, quotes or services. Never change a number, date, time, dollar amount, phone number, email address, street address or web address. If something is unclear or unsupported, say so instead of guessing.
+Never invent facts, numbers, dates, eligibility rules, quotes or services. Never change a number, date, time, dollar amount, phone number, email address, street address or web address. Keep a note in square brackets, such as [Add phone number], exactly as written. If something is unclear or unsupported, say so instead of guessing.
 TXT;
 
   public function __construct(
@@ -204,7 +205,7 @@ TXT;
    * @return array{html: string, notes: string[], error: string}
    */
   public static function checkRewrite(string $source, string $proposed, array $notes = []): array {
-    $proposed = trim(\Drupal\Component\Utility\Xss::filter($proposed, self::REWRITE_TAGS));
+    $proposed = trim(Xss::filter($proposed, self::REWRITE_TAGS));
     $out = ['html' => '', 'notes' => $notes, 'error' => ''];
     if (trim(self::plain($proposed)) === '') {
       $out['error'] = 'The AI returned no text. Try again.';
@@ -222,6 +223,17 @@ TXT;
       $out['error'] = 'The suggestion added a link that was not in your text, so it was not used.';
       return $out;
     }
+    if (array_diff(self::hrefs($source), self::hrefs($proposed))) {
+      $out['error'] = 'The suggestion left out a link, so it was not used. Try again or edit by hand.';
+      return $out;
+    }
+    // Links keep what the editor stored with them (such as the page's ID).
+    preg_match_all('~<a\b[^>]*>~i', Xss::filter($source, self::REWRITE_TAGS), $tags);
+    $own = [];
+    foreach ($tags[0] as $tag) {
+      $own[self::hrefs($tag)[0] ?? ''] ??= $tag;
+    }
+    $proposed = (string) preg_replace_callback('~<a\b[^>]*>~i', static fn(array $m): string => $own[self::hrefs($m[0])[0] ?? ''] ?? $m[0], $proposed);
     $out['html'] = $proposed;
     return $out;
   }
@@ -256,12 +268,12 @@ TXT;
 
   /**
    * Values that must not change: numbers, dates, times, money, phones,
-   * emails and web addresses.
+   * emails, web addresses and "[Add …]" notes for missing facts.
    *
    * @return string[]
    */
   public static function protectedValues(string $text): array {
-    preg_match_all('~https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\b\d{1,2}:\d{2}\b|\$?\d[\d,]*(?:\.\d+)?%?~u', $text, $m);
+    preg_match_all('~\[Add [^\[\]]{2,400}\]|https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|\b\d{1,2}:\d{2}\b|\$?\d[\d,]*(?:\.\d+)?%?~u', $text, $m);
     $values = array_map(static fn($v) => rtrim($v, '.,;:)'), $m[0]);
     return array_values(array_unique(array_filter($values, static fn($v) => $v !== '')));
   }

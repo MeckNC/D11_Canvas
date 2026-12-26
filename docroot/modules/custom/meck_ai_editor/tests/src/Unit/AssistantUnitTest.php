@@ -89,6 +89,12 @@ final class AssistantUnitTest extends UnitTestCase {
     $this->assertSame('', $changed['html']);
     $link = Assistant::checkRewrite('<p>Apply soon.</p>', '<p>Apply soon at <a href="https://example.com">this site</a>.</p>');
     $this->assertNotSame('', $link['error']);
+    // Links to pages on this site, and notes for missing facts, are kept.
+    $source2 = '<p>See <a href="/Services/Public-Records-Requests" data-entity-uuid="abc">requests</a>. [Add details about records.]</p>';
+    $kept = Assistant::checkRewrite($source2, '<p>Read <a href="/Services/Public-Records-Requests">requests</a>. [Add details about records.]</p>');
+    $this->assertSame('<p>Read <a href="/Services/Public-Records-Requests" data-entity-uuid="abc">requests</a>. [Add details about records.]</p>', $kept['html']);
+    $this->assertStringContainsString('left out a link', Assistant::checkRewrite($source2, '<p>Read requests. [Add details about records.]</p>')['error']);
+    $this->assertStringContainsString('[Add details about records.]', Assistant::checkRewrite($source2, '<p>Read <a href="/Services/Public-Records-Requests">requests</a>.</p>')['error']);
     $empty = Assistant::checkRewrite($source, '   ');
     $this->assertNotSame('', $empty['error']);
   }
