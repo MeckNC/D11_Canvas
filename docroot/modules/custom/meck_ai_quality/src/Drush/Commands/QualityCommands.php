@@ -7,6 +7,7 @@ namespace Drupal\meck_ai_quality\Drush\Commands;
 use Drupal\meck_ai_quality\OptimizeSync;
 use Drupal\meck_ai_quality\SaveCheck;
 use Drupal\meck_ai_quality\Scanner;
+use Drupal\meck_ai_quality\Speed;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -90,6 +91,35 @@ final class QualityCommands extends DrushCommands {
   #[CLI\Usage(name: 'drush meck-ai:optimize', description: 'What would be saved.')]
   public function optimize(array $options = ['save' => FALSE]): int {
     $this->optimizeSync->run((bool) $options['save'], fn(string $l) => $this->output()->writeln($l));
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Checks page speed with Google PageSpeed Insights (A12).
+   *
+   * Each page takes 15 to 60 seconds. Cron does up to 50 pages a day.
+   */
+  #[CLI\Command(name: 'meck-ai:speed')]
+  #[CLI\Option(name: 'limit', description: 'How many pages (longest unchecked first).')]
+  #[CLI\Option(name: 'nids', description: 'Only these node IDs, comma separated.')]
+  public function speed(array $options = ['limit' => 5, 'nids' => '']): int {
+    $speed = \Drupal::service('meck_ai_quality.speed');
+    $nids = array_filter(array_map('intval', explode(',', (string) $options['nids']))) ?: $speed->due(max(1, (int) $options['limit']));
+    $this->output()->writeln('Live site: ' . ($speed->host() ?: 'none'));
+    foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple($nids) as $node) {
+      try {
+        $r = $speed->check($node);
+      }
+      catch (\GuzzleHttp\Exception\GuzzleException) {
+        $this->output()->writeln(sprintf('  no answer  %s', $node->label()));
+        continue;
+      }
+      catch (\RuntimeException $e) {
+        $this->logger()->error('Stopped: ' . $e->getMessage());
+        return self::EXIT_FAILURE;
+      }
+      $this->output()->writeln(sprintf('  %-9s  %s%s', Speed::label($r['level']), $node->label(), $r['note'] !== '' ? " ({$r['note']})" : ''));
+    }
     return self::EXIT_SUCCESS;
   }
 

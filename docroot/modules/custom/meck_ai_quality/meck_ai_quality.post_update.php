@@ -36,3 +36,11 @@ function meck_ai_quality_post_update_no_justify(): string {
   }
   return $changed ? 'Justify removed from: ' . implode(', ', $changed) . '.' : 'No text format offered Justify.';
 }
+
+/**
+ * Adds the "Speed" column to the Content page (A12).
+ */
+function meck_ai_quality_post_update_speed_column(): string {
+  \Drupal::service('views.views_data')->clear();
+  return \Drupal\meck_ai_quality\Plugin\views\field\PageSpeed::addColumn();
+}

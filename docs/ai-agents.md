@@ -6,7 +6,7 @@ for the Public Information IDE. Nothing here publishes; people publish.
 | Module | What it does |
 | --- | --- |
 | `meck_ai_core` 0.1.0 | The 15-agent catalog (tiers A0-A4, tools, owners), the gate every AI action passes, the audit log, monthly budgets, a stop-all switch, the County AI Center (`/admin/config/meck-ai`), and a subscriber that puts every Drupal AI module call (AI CKEditor, AI Image Alt Text, AI Translate, Canvas AI) through the gate |
-| `meck_ai_quality` 0.3.0 | A10 link checks, evidence-backed fixes saved as draft revisions; A05 deterministic accessibility checks |
+| `meck_ai_quality` 0.4.0 | A10 link checks, evidence-backed fixes saved as draft revisions; A05 deterministic accessibility checks |
 | `meck_ai_editor` 0.2.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; A01 "Draft the summary from the full text" in the Plain Language Summary component (plain_language 1.3.0); the County A06 alt-text prompt |
 
 `meck_ai_canvas` 0.1.0: A03, Content > Draft with AI. Canvas's own AI assistant
@@ -68,6 +68,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A07 Metadata | A1 | 3 titles (70), summary (300), description (155) with counted lengths; numbers not in the page are flagged | Save or publish |
 | A08 Content upkeep | A0/A1 | Daily checks (50 pages): passed dates, repeated pages, no usable owner, nothing links to it, hard to read. AI compares similar pages only. Listed on Content review and each owner's list | Change, unpublish, merge or delete a page; let anyone dismiss a problem |
 | A10 QA | A0-A3 | Check links on published pages; save evidence-backed replacements as a draft revision; one finding per issue | Publish, invent a URL, change a page that already has an open draft |
+| A12 Performance | A0 | Page speed: Google PageSpeed Insights for each page's live address, up to 50 a day; Speed column on the Content page | Change anything; test the IDE or Stage (Google opens public pages only) |
 
 A10 fixes (Mike, Dec. 19, 2026): a replacement is made only with evidence:
 a chain of permanent redirects (301/308) ending on a working page on the
@@ -93,6 +94,7 @@ drush meck-ai:agents
 drush meck-ai:scan --limit=20                # report only (links and accessibility)
 drush meck-ai:scan --links --fix             # fix in drafts
 drush meck-canvas:upkeep                     # A08 content checks, every page now
+drush meck-ai:speed --limit=5               # A12 page speed, 15 to 60 seconds a page
 drush meck-ai:stop                           # stop all AI at once
 ```
 
@@ -103,6 +105,7 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A04, A09, A11-A15. A05's AI layer
+A04, A09, A11, A13-A15. A12's daily checks of connections, logs, updates and
+certificates. A05's AI layer
 (explanations) and Monsido import. A01/A07 inside the Canvas editor (today
 they work on content-form fields such as News Details and Summary).
