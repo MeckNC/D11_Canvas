@@ -73,6 +73,11 @@ class Speed {
       return $saved;
     }
     $request = \Drupal::request()->getHost();
+    if (str_ends_with($request, '.ahdev.cloud')) {
+      // An Acquia Cloud IDE: its name is an ID, not a site. It holds a copy
+      // of the County's main site.
+      return 'www.mecknc.gov';
+    }
     $host = class_exists('\Drupal\meck_optimize\LiveSite') ? (string) \Drupal\meck_optimize\LiveSite::host($request) : '';
     if ($host === '' && \Drupal::hasService('meck_keys.store') && \Drupal::service('meck_keys.store')->isParent()) {
       // The parent site is the County's main site.
