@@ -1,0 +1,44 @@
+meck_global_alerts.notice:
+  type: config_object
+  label: 'Translation notice'
+  mapping:
+    status:
+      type: boolean
+      label: 'Show the notice on translated pages'
+    text:
+      type: string
+      label: 'Notice'
+    question:
+      type: string
+      label: 'Question'
+    contact:
+      type: string
+      label: 'Contact link text'
+    english:
+      type: string
+      label: 'English link text'
+    contact_url:
+      type: string
+      label: 'Contact address'
+    translations:
+      type: sequence
+      label: 'Translations'
+      sequence:
+        type: mapping
+        label: 'Language'
+        mapping:
+          hash:
+            type: string
+            label: 'The English text it translates'
+          text:
+            type: string
+            label: 'Notice'
+          question:
+            type: string
+            label: 'Question'
+          contact:
+            type: string
+            label: 'Contact link text'
+          english:
+            type: string
+            label: 'English link text'

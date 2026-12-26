@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 – Dec. 25, 2026
+
+- The translation notice is managed in Content > Global alerts (Mike, Dec. 25): on or off, the English wording, the contact address and every translation, in one form.
+- New English wording is translated by AI (A02) on save. A person's corrections stay until the English changes. The starting wording keeps the translations it already has.
+- www's settings travel in its alerts feed and apply to every site, read only there. Until www publishes them, a site uses its own.
+
 ## 1.3.0 – Dec. 25, 2026
 
 - Translation notice on every translated page (Mike, Dec. 25): "Some content was translated using AI. Questions or issues? Contact us | View in English". One light blue row in the alerts strip, under any alerts. It does not count toward the three alerts and is not in www's feed.

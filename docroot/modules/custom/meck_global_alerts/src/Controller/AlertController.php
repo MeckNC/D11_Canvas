@@ -9,6 +9,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\meck_global_alerts\AlertData;
 use Drupal\meck_global_alerts\Entity\GlobalAlert;
+use Drupal\meck_global_alerts\TranslationNotice;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,7 +35,7 @@ final class AlertController extends ControllerBase {
    * an alert off hides it everywhere within the cache time (60 seconds).
    */
   public function feed(): Response {
-    $meta = (new CacheableMetadata())->addCacheTags([AlertData::CACHE_TAG, 'config:meck_fontawesome.settings']);
+    $meta = (new CacheableMetadata())->addCacheTags([AlertData::CACHE_TAG, 'config:meck_fontawesome.settings', 'config:' . TranslationNotice::CONFIG, 'config:meck_page_feedback.settings']);
     if (!$this->alerts->isSource()) {
       $response = new CacheableJsonResponse(['format' => AlertData::FORMAT, 'error' => 'This site is not www.'], 404);
       $response->addCacheableDependency($meta->setCacheMaxAge(300));
@@ -45,6 +46,8 @@ final class AlertController extends ControllerBase {
     $response = new CacheableJsonResponse([
       'format' => AlertData::FORMAT,
       'alerts' => $this->alerts->showing($now),
+      // 1.4.0: the translation notice, for every site.
+      'notice' => TranslationNotice::feed(\Drupal::request()->getSchemeAndHttpHost()),
     ]);
     $response->setPublic();
     $response->setMaxAge($max_age);

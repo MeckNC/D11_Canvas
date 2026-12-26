@@ -28,10 +28,10 @@
   {% if notice %}
     <section class="mga__notice" data-mga-notice aria-label="{{ 'Translation notice'|t }}">
       <svg class="mga__notice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
-      <p class="mga__notice-text"><strong>{{ 'Some content was translated using AI.'|t }}</strong> {{ 'Questions or issues?'|t }}</p>
+      <p class="mga__notice-text"><strong>{{ notice.text ?: 'Some content was translated using AI.'|t }}</strong> {{ notice.question ?: 'Questions or issues?'|t }}</p>
       <p class="mga__notice-links">
-        <a href="{{ notice.contact }}"><svg class="mga__notice-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 7h2v2h-2V7zm0 4h2v6h-2v-6zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg><span>{{ 'Contact us'|t }}</span></a>
-        <a href="{{ notice.english }}" hreflang="en" data-mga-english><span>{{ 'View in English'|t }}</span></a>
+        <a href="{{ notice.contact_url }}"><svg class="mga__notice-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 7h2v2h-2V7zm0 4h2v6h-2v-6zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg><span>{{ notice.contact ?: 'Contact us'|t }}</span></a>
+        <a href="{{ notice.english_url }}" hreflang="en" data-mga-english><span>{{ notice.english ?: 'View in English'|t }}</span></a>
       </p>
       <button type="button" class="mga__close mga__notice-close" data-mga-notice-close aria-label="{{ 'Close this notice'|t }}"><span aria-hidden="true">&times;</span></button>
     </section>

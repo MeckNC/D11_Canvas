@@ -353,9 +353,11 @@ class AlertData {
         throw new \RuntimeException('the alerts were not in the expected format');
       }
       $alerts = array_values(array_filter(array_map([static::class, 'clean'], array_slice($data['alerts'], 0, self::MAX_SHOWN))));
+      // 1.4.0: www's translation notice settings (none from an older www).
+      $notice = is_array($data['notice'] ?? NULL) ? TranslationNotice::clean($data['notice']) : NULL;
       $old = $this->state->get(self::STATE_COPY);
-      $this->state->set(self::STATE_COPY, ['alerts' => $alerts, 'fetched' => $this->time->getCurrentTime()]);
-      if (($old['alerts'] ?? NULL) !== $alerts) {
+      $this->state->set(self::STATE_COPY, ['alerts' => $alerts, 'notice' => $notice, 'fetched' => $this->time->getCurrentTime()]);
+      if (($old['alerts'] ?? NULL) !== $alerts || ($old['notice'] ?? NULL) !== $notice) {
         $this->invalidator->invalidateTags([self::COPY_TAG]);
       }
       return TRUE;

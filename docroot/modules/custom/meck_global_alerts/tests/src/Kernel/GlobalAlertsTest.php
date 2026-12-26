@@ -212,8 +212,8 @@ class GlobalAlertsTest extends KernelTestBase {
     $this->container->set('language_manager', $manager);
     $cache = new \Drupal\Core\Render\BubbleableMetadata();
     $notice = \Drupal\meck_global_alerts\TranslationNotice::build($cache);
-    $this->assertSame('https://www.mecknc.gov/CharMeck311', $notice['contact']);
-    $this->assertStringNotContainsString('/es', $notice['english']);
+    $this->assertSame('https://www.mecknc.gov/CharMeck311', $notice['contact_url']);
+    $this->assertStringNotContainsString('/es', $notice['english_url']);
     $this->assertContains('url.path', $cache->getCacheContexts());
 
     $build = [
@@ -225,6 +225,77 @@ class GlobalAlertsTest extends KernelTestBase {
     $this->assertStringContainsString('Some content was translated using AI.', $html);
     $this->assertStringContainsString('data-mga-english', $html);
     $this->assertDoesNotMatchRegularExpression('/data-mga [^>]* hidden/', $html);
+    $this->config(\Drupal\meck_global_alerts\TranslationNotice::CONFIG)->set('status', FALSE)->save();
+    $this->assertNull(\Drupal\meck_global_alerts\TranslationNotice::build(new \Drupal\Core\Render\BubbleableMetadata()));
+  }
+
+  /**
+   * Notice settings (1.4.0): the form, translations, www's feed and a copy.
+   */
+  public function testNoticeSettings(): void {
+    $this->enableModules(['language']);
+    $this->installConfig(['language']);
+    \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode('es')->save();
+    \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode('vi')->save();
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $notice = \Drupal\meck_global_alerts\TranslationNotice::class;
+    $this->assertTrue($notice::own()['status']);
+    $this->setUpCurrentUser([], ['post global alerts']);
+    $list = $this->container->get('entity_type.manager')->getListBuilder('meck_global_alert')->render();
+    $html = (string) $this->container->get('renderer')->renderInIsolation($list);
+    $this->assertStringContainsString('Some content was translated using AI. Questions or issues?', $html);
+    $this->assertStringContainsString('/admin/content/global-alerts/translation-notice', $html);
+    $this->assertSame('meck_global_alerts.translation_notice', \Drupal::service('router.no_access_checks')->match('/admin/content/global-alerts/translation-notice')['_route']);
+    $this->assertSame(['text' => '', 'question' => '', 'contact' => '', 'english' => ''], $notice::words($notice::own(), 'es'));
+
+    $submit = function (array $values): array {
+      $state = (new \Drupal\Core\Form\FormState())->setValues($values);
+      $this->container->get('form_builder')->submitForm(\Drupal\meck_global_alerts\Form\TranslationNoticeForm::class, $state);
+      return $state->getErrors();
+    };
+    $values = [
+      'status' => 1,
+      'text' => 'Translated <b>using</b> AI.',
+      'question' => 'Questions or issues?',
+      'contact' => 'Contact us',
+      'english' => 'View in English',
+      'contact_url' => '/contact',
+      'translations' => ['es' => ['text' => 'Traducido con IA.', 'question' => '¿Preguntas?', 'contact' => 'Contáctenos', 'english' => 'Ver en inglés']],
+    ];
+    $this->assertNotEmpty($submit(['contact_url' => 'javascript:alert(1)'] + $values));
+    $this->assertSame([], $submit($values));
+    $own = $notice::own();
+    $this->assertSame('Translated using AI.', $own['text']);
+    $this->assertSame('Traducido con IA.', $notice::words($own, 'es')['text']);
+    // Not translated (no AI here): the English wording shows.
+    $this->assertSame('Translated using AI.', $notice::words($own, 'vi')['text']);
+
+    // Saved again unchanged, the Spanish stays; new English drops only the
+    // words that no longer match it.
+    $submit($values);
+    $this->assertSame('Traducido con IA.', $notice::words($notice::own(), 'es')['text']);
+    $submit(['text' => 'New words.'] + $values);
+    $this->assertSame('New words.', $notice::words($notice::own(), 'es')['text']);
+    $this->assertSame('¿Preguntas?', $notice::words($notice::own(), 'es')['question']);
+
+    $body = json_decode((string) AlertController::create($this->container)->feed()->getContent(), TRUE);
+    $this->assertSame('New words.', $body['notice']['text']);
+    $this->assertSame('http://localhost/contact', $body['notice']['contact_url']);
+
+    // Another site copies it and cannot change it.
+    $this->setSetting('meck_fontawesome_role', 'subscriber');
+    $this->setSetting('meck_fontawesome_source_url', 'https://www.example.gov');
+    $body['notice']['text'] = 'From www<script>x</script>';
+    $body['notice']['contact_url'] = 'javascript:x';
+    $this->container->set('http_client', new Client(['handler' => HandlerStack::create(new MockHandler([new Response(200, [], json_encode($body))]))]));
+    $this->container->set('meck_global_alerts.data', NULL);
+    $this->assertNull($notice::copied());
+    $this->assertTrue($this->container->get('meck_global_alerts.data')->refreshCopy());
+    $this->assertSame('From wwwx', $notice::settings()['text']);
+    $this->assertSame('', $notice::settings()['contact_url']);
+    $submit($values);
+    $this->assertSame('From wwwx', $notice::settings()['text']);
+    $this->assertSame('New words.', $notice::own()['text']);
   }
 
   /**
