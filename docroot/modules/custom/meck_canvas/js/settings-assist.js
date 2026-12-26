@@ -104,6 +104,31 @@
     return out;
   };
 
+  // 0.38.2: Canvas holds a change back while it believes a Drupal request is
+  // running ("ajaxing") and sends it when that request reports that it ended.
+  // A request that never reports leaves the field changed and the page not.
+  // When a change is held and nothing is running, end the wait; when the page
+  // still does not take it, say so.
+  const pageTookIt = (tries = 0) => new Promise((resolve) => {
+    setTimeout(() => {
+      const held = document.body.hasAttribute('data-canvas-layout-request-in-progress')
+        && !(window.drupalSettings?.canvas?.canvasLayoutRequestInProgress || []).length;
+      const instances = (window.Drupal?.ajax?.instances || []).filter((i) => i && i.ajaxing);
+      if (!held || !instances.length) {
+        resolve(true);
+        return;
+      }
+      if (!window.jQuery || !window.jQuery.active) {
+        instances.forEach((i) => { i.ajaxing = false; });
+        document.dispatchEvent(new CustomEvent('drupalAjaxStop'));
+        resolve(true);
+        return;
+      }
+      resolve(tries < 12 ? pageTookIt(tries + 1) : false);
+    }, 900);
+  });
+  const NOT_TAKEN = 'The page has not updated yet. Save the draft and reload Canvas, then check this text.';
+
   const uuidOf = (name) => (name.match(/^canvas_component_props\[([^\]]+)\]/) || [])[1];
   const field = (uuid, prop) => document.querySelector(`[name="${PREFIX}${uuid}][${prop}][0][value]"]`);
   const wrapperOf = (el) => el.closest('.js-form-item, .form-item, [class*="formElement"]') || el.parentElement;
@@ -196,6 +221,7 @@
         else if (result.alt) {
           const before = input.value;
           setValue(input, result.alt);
+          pageTookIt();
           status.textContent = 'Suggestion filled in. Check it: AI can be wrong. ';
           const undo = document.createElement('button');
           undo.type = 'button';
@@ -292,6 +318,15 @@
               write(input, option.text);
               card.setAttribute('aria-pressed', 'true');
             }
+            pageTookIt().then((ok) => {
+              cards.querySelector('.meck-ai-late')?.remove();
+              if (!ok) {
+                const late = document.createElement('p');
+                late.className = 'meck-ai-help meck-ai-late';
+                late.textContent = NOT_TAKEN;
+                cards.append(late);
+              }
+            });
           });
           cards.appendChild(card);
         });

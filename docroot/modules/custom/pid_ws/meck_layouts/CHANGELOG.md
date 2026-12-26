@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.56 – Dec. 26, 2026
+
+- Canvas headings, text, buttons, questions and cards placed straight in a Full width section get the site gutter instead of touching the edge of the page. Heroes stay edge to edge.
+- Action cards line up with the heading above them.
+
 ## 2.0.55 – Dec. 19, 2026
 
 - Canvas: content inside One, Two, Three and Four column sections can be

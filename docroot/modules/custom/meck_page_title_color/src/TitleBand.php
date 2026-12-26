@@ -237,6 +237,18 @@ final class TitleBand implements TrustedCallbackInterface {
     if (!$crumb instanceof \DOMElement) {
       return;
     }
+    // 1.7.6 (Mike, Dec. 26, 2026): a Meck Hero is the title band of its page,
+    // so the breadcrumb goes inside it, above the H1, as on other pages.
+    if ($hero->parentNode instanceof \DOMElement && self::hasClass($hero->parentNode, 'meck-hero__inner')) {
+      $row = $hero->ownerDocument->createElement('div');
+      $row->setAttribute('class', 'meck-hero__breadcrumb');
+      foreach (iterator_to_array($crumb->childNodes) as $child) {
+        $row->appendChild($child);
+      }
+      $crumb->parentNode->removeChild($crumb);
+      $hero->parentNode->insertBefore($row, $hero);
+      return;
+    }
     $anchor = NULL;
     $outer = NULL;
     for ($element = $hero->parentNode; $element instanceof \DOMElement && $element !== $main; $element = $element->parentNode) {

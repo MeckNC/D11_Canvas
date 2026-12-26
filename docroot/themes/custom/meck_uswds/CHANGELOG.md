@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.188 – Dec. 26, 2026
+
+- Styles for the breadcrumb inside a hero banner. That hero starts right under the header.
+
 ## 1.0.187 – Dec. 25, 2026
 
 - Language select: a page opened with "View in English" in the translation notice stays in English for visitors who saved another language. Other pages still open in their language.

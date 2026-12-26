@@ -292,6 +292,32 @@
   }
 }
 
+/* 2.0.56 (Mike, Dec. 26, 2026): Canvas headings, text, buttons, questions and
+ * cards placed straight in a Full width section touched the edge of the
+ * page. A section that holds them gets the site gutter, lined up with the
+ * navigation bar and with One column sections. Heroes stay edge to edge.
+ * Layout Builder blocks have their own wrapper and are not affected. */
+.meck-section--full-width.meck-section--inner-remove:not(:has(.meck-hero, .usa-hero, .meck-full-bleed)):has(> .meck-section__inner > .meck-section__columns > .meck-section__region > :is(.meck-heading, .meck-text, .meck-button-block, .meck-accordion, .meck-cta, .mitc)) > .meck-section__inner {
+  padding-inline: var(--meck-layout-gutter, 1rem);
+}
+.meck-section--full-width.meck-section--inner-remove:not(:has(.meck-hero, .usa-hero, .meck-full-bleed)):has(> .meck-section__inner > .meck-section__columns > .meck-section__region > :is(.meck-heading, .meck-text, .meck-button-block, .meck-accordion, .meck-cta, .mitc)) > .meck-section__inner .meck-gutter {
+  margin-inline: 0;
+}
+@media (min-width: 64em) {
+  .meck-section--full-width.meck-section--inner-remove:not(:has(.meck-hero, .usa-hero, .meck-full-bleed)):has(> .meck-section__inner > .meck-section__columns > .meck-section__region > :is(.meck-heading, .meck-text, .meck-button-block, .meck-accordion, .meck-cta, .mitc)) > .meck-section__inner {
+    --meck-section-side: var(--meck-navbar-gutter, 2rem);
+    padding-inline: max(
+      var(--meck-section-side),
+      calc((100% - var(--meck-navbar-max-width, 90rem)) / 2 + var(--meck-section-side))
+    );
+  }
+}
+/* Action cards line up with the heading above them when they have the row
+ * to themselves (they keep a small side margin next to other columns). */
+:is(.meck-section--full-width, .meck-section--one-column) > .meck-section__inner > .meck-section__columns > .meck-section__region > .meck-cta {
+  margin-inline: 0;
+}
+
 /* Columns. */
 .meck-section__columns {
   display: grid;

@@ -25,7 +25,7 @@ use Drupal\meck_canvas\PatternBuilder;
 final class Drafter {
 
   public const AGENT = 'A03';
-  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.3';
+  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.4';
   public const MAX_SECTIONS = 10;
 
   /**
@@ -265,7 +265,7 @@ TXT;
    */
   private function listing(string $id, string $heading, string $type, array &$notes): array {
     $p = $this->patterns;
-    $full = static fn(array $blocks): array => [$p->section('meck_full_width', [], ['column_one' => $blocks])];
+    $full = static fn(array $blocks): array => [$p->section('meck_one_column', [], ['column_one' => $blocks])];
     $settings = $id === 'events' ? ['title' => $heading] : [];
     if ($this->listingIsEmpty($id)) {
       $notes[] = (string) match ($id) {
@@ -514,7 +514,8 @@ TXT;
    */
   private function build(string $component, array $s): array {
     $p = $this->patterns;
-    $full = static fn(array $blocks): Section => $p->section('meck_full_width', [], ['column_one' => $blocks]);
+    // Only the banner runs edge to edge; the rest keeps the page's margins.
+    $full = static fn(array $blocks): Section => $p->section($component === 'hero' ? 'meck_full_width' : 'meck_one_column', [], ['column_one' => $blocks]);
     $buttons = static fn(array $list): array => ['meck_button_block', [
       'buttons' => array_map(static fn(array $b, int $i): array => ['text' => $b['text'], 'link' => $b['link'], 'style' => $i ? 'white' : 'solid', 'tone' => 'blue'], $list, array_keys($list)),
       'align' => 'left',

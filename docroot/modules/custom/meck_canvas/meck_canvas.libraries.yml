@@ -69,7 +69,7 @@ panel_save:
 
 settings_assist:
   # Alt text choice and AI suggestions in the settings panel (0.24.0).
-  version: 0.38.1
+  version: 0.38.2
   js:
     js/settings-assist.js: {}
   dependencies:

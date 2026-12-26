@@ -12,7 +12,7 @@ admin:
 sections:
   # Public output: sections and block padding/background (2.0.0: every size
   # from the settings, printed as custom properties by the module).
-  version: 2.0.29
+  version: 2.0.56
   css:
     layout:
       css/meck-sections.css: {}

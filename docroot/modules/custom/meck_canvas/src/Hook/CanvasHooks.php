@@ -116,6 +116,46 @@ final class CanvasHooks {
   }
 
   /**
+   * Implements hook_element_info_alter().
+   *
+   * @see \Drupal\meck_canvas\HeroBreadcrumb
+   */
+  #[Hook('element_info_alter')]
+  public function heroBreadcrumb(array &$info): void {
+    if (isset($info['page'])) {
+      $info['page']['#post_render'][] = [\Drupal\meck_canvas\HeroBreadcrumb::class, 'apply'];
+    }
+  }
+
+  /**
+   * Implements hook_ENTITY_TYPE_presave() for nodes.
+   *
+   * A new page that opens with a hero: the hero has the page's H1, so the
+   * page's own title band is hidden (Hide page title on the Edit form).
+   */
+  #[Hook('node_presave')]
+  public function heroIsTheTitle(NodeInterface $node): void {
+    $field = 'field_page_title_color';
+    if (!$node->isNew() || $node->isSyncing() || !$node->hasField($field) || !$node->hasField(TemplateBuilder::FIELD)) {
+      return;
+    }
+    foreach ($node->get(TemplateBuilder::FIELD)->getValue() as $item) {
+      $id = (string) ($item['component_id'] ?? '');
+      if (!str_starts_with($id, 'sdc.meck_canvas.')) {
+        // The section around the first component.
+        continue;
+      }
+      $inputs = $item['inputs'] ?? [];
+      $inputs = is_string($inputs) ? (array) json_decode($inputs, TRUE) : (array) $inputs;
+      if ($id === 'sdc.meck_canvas.hero' && ($inputs['heading_level'] ?? '1') === '1') {
+        $value = $node->get($field)->first()?->getValue() ?? [];
+        $node->set($field, ['hide_title' => 1] + $value);
+      }
+      return;
+    }
+  }
+
+  /**
    * Implements hook_entity_presave().
    *
    * Names each Canvas item after its own text for the Layers panel.

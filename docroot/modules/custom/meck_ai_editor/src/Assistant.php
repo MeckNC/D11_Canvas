@@ -211,6 +211,11 @@ TXT;
       $out['error'] = 'The AI returned no text. Try again.';
       return $out;
     }
+    // A selection inside a paragraph has no <p> of its own. The AI adds one,
+    // which would split the paragraph.
+    if (!preg_match('~<(?:p|ul|ol)\b~i', $source) && preg_match('~^<p\b[^>]*>((?:(?!</?p\b).)*)</p>$~is', $proposed, $m)) {
+      $proposed = trim($m[1]);
+    }
     // The same words in the same shape: nothing to choose.
     $same = static fn(string $html): string => trim((string) preg_replace(['~<(/?\w+)[^>]*>~', '~[\s\x{00A0}]+~u', '~\s*(</?(?:p|ul|ol|li|br)>)\s*~'], ['<$1>', ' ', '$1'], html_entity_decode($html, ENT_QUOTES | ENT_HTML5)));
     if ($same($proposed) === $same(Xss::filter($source, self::REWRITE_TAGS))) {

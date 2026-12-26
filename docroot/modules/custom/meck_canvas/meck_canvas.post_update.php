@@ -205,3 +205,48 @@ function meck_canvas_post_update_page_status_column(): string {
   \Drupal::service('views.views_data')->clear();
   return \Drupal\meck_canvas\Plugin\views\field\PageStatus::addColumn();
 }
+
+/**
+ * Ready-made patterns keep the page's margins (0.38.2, Mike, Dec. 26, 2026).
+ *
+ * Changes only the section around each pattern, from Full width to One
+ * column, so words and settings the team changed stay as they are.
+ */
+function meck_canvas_post_update_patterns_page_margins(): string {
+  $builder = \Drupal::service('meck_canvas.pattern_builder');
+  $converter = \Drupal::service('meck_canvas.layout_converter');
+  $storage = \Drupal::entityTypeManager()->getStorage('pattern');
+  $one = 'sdc.meck_layouts.meck_one_column';
+  $done = [];
+  foreach (array_keys($builder->definitions()) as $id) {
+    $pattern = $storage->load($id);
+    $version = NULL;
+    foreach ($converter->convertSections($builder->sections($id))['tree'] as $item) {
+      if ($item['component_id'] === $one && empty($item['parent_uuid'])) {
+        $version = $item['component_version'];
+      }
+    }
+    if (!$pattern || !$version) {
+      continue;
+    }
+    $tree = $pattern->getComponentTree()->getValue();
+    $changed = FALSE;
+    foreach ($tree as &$item) {
+      if ($item['component_id'] === 'sdc.meck_layouts.meck_full_width' && empty($item['parent_uuid'])) {
+        $item['component_id'] = $one;
+        $item['component_version'] = $version;
+        $changed = TRUE;
+      }
+    }
+    unset($item);
+    if (!$changed) {
+      continue;
+    }
+    $pattern->setComponentTree($tree);
+    if (count($pattern->getTypedData()->validate()) === 0) {
+      $pattern->save();
+      $done[] = $id;
+    }
+  }
+  return $done ? 'Patterns updated: ' . implode(', ', $done) . '.' : 'No patterns to update.';
+}

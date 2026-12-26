@@ -2698,3 +2698,35 @@ body .meck-main .meck-node-title__summary {
 .meck-breadcrumb .usa-breadcrumb__link:active {
   text-decoration-thickness: 3px;
 }
+
+/* 1.0.188 (Mike, Dec. 26, 2026): on a page that opens with a Meck Hero the
+   breadcrumb sits in the hero, above the title, in the hero's text color. */
+.meck-hero__breadcrumb {
+  margin-block-end: 1rem;
+}
+.meck-hero__breadcrumb .meck-breadcrumb.usa-breadcrumb {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+.meck-hero .meck-hero__breadcrumb :is(.usa-breadcrumb, .usa-breadcrumb__list-item, .usa-current, .usa-breadcrumb__link, .usa-breadcrumb__link span) {
+  background: transparent;
+  color: inherit !important;
+}
+.meck-hero .meck-hero__breadcrumb .usa-breadcrumb__link:is(:link, :visited, :hover, :active) {
+  color: inherit !important;
+  text-decoration: underline;
+}
+.meck-hero .meck-hero__breadcrumb .usa-breadcrumb__link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.meck-hero .meck-hero__breadcrumb .usa-breadcrumb__list-item:not(:last-child)::after,
+.meck-hero .meck-hero__breadcrumb .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link::before {
+  background-color: currentColor;
+}
+/* That hero starts right under the header, as the title band does. */
+.meck-section.meck-section--full-width:not(#meck-section-full-width):has(.meck-hero__breadcrumb) {
+  padding-block-start: 0;
+}
