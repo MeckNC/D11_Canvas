@@ -72,6 +72,18 @@ final class SpeedKernelTest extends KernelTestBase {
     return new Response(200, [], json_encode($data));
   }
 
+  /**
+   * The IDE's host name is an ID: it stands for the County's main site.
+   */
+  public function testIdeAddress(): void {
+    \Drupal::requestStack()->push(\Symfony\Component\HttpFoundation\Request::create('https://f3f36719-1854-45b9-a3ab-a651163ea487.web.ahdev.cloud/'));
+    $speed = \Drupal::service('meck_ai_quality.speed');
+    $this->assertSame('www.mecknc.gov', $speed->host());
+    $this->setSetting('meck_keys', [Speed::HOST => 'parks.mecknc.gov']);
+    $this->assertSame('parks.mecknc.gov', $speed->host(), 'A saved address wins.');
+    \Drupal::requestStack()->pop();
+  }
+
   public function testSpeed(): void {
     $nodes = [];
     foreach (['Visits good', 'Test slow', 'Site numbers only', 'Not live', 'Never checked'] as $title) {
