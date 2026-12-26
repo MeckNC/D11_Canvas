@@ -28,6 +28,15 @@ final class Placeholders {
   public static function in(NodeInterface $node): array {
     $found = [];
     $values = $node->toArray();
+    // A Canvas component's name in the Layers panel is copied from its first
+    // words and is not page text.
+    foreach ($values as $field => $items) {
+      foreach (is_array($items) ? $items : [] as $delta => $item) {
+        if (is_array($item) && isset($item['component_id'])) {
+          unset($values[$field][$delta]['label']);
+        }
+      }
+    }
     array_walk_recursive($values, static function (mixed $value) use (&$found): void {
       if (is_string($value) && str_contains($value, '[Add ')) {
         preg_match_all(Facts::PLACEHOLDER, $value, $m);

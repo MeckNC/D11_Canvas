@@ -70,7 +70,7 @@ final class GateKernelTest extends KernelTestBase {
 
       public string $reply = '';
 
-      public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE): string {
+      public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE, array $schema = []): string {
         return $this->reply;
       }
 

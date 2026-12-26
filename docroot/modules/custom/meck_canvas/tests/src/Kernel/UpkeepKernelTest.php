@@ -177,7 +177,7 @@ class UpkeepFakeModel extends Model {
   public static bool $same = TRUE;
   public static int $calls = 0;
 
-  public function json(string $agent, string $system, string $user, array $context = []): array {
+  public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
     self::$calls++;
     return ['same_topic' => self::$same, 'difference' => 'One adds a section.'];
   }

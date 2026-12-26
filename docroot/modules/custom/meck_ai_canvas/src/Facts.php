@@ -32,7 +32,7 @@ final class Facts {
   /**
    * A placeholder, ours or one the AI wrote.
    */
-  public const PLACEHOLDER = '/\[Add [^\[\]<>]{2,80}\]/u';
+  public const PLACEHOLDER = '/\[Add [^\[\]<>]{2,400}\]/u';
 
   private const MONTHS = ['jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4, 'may' => 5, 'jun' => 6, 'jul' => 7, 'aug' => 8, 'sep' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12];
 
@@ -96,7 +96,7 @@ final class Facts {
    *   Plain text (never HTML: use html()).
    */
   public function check(string $text): string {
-    $pattern = '~(?<keep>\[Add [^\[\]<>]{2,80}\])'
+    $pattern = '~(?<keep>\[Add [^\[\]<>]{2,400}\])'
       . '|(?<email>[\w.+-]+@[\w-]+(?:\.[\w-]+)+)'
       . '|(?<url>(?:https?://|www\.)[^\s<>"]+|\b[\w-]+(?:\.[\w-]+)*\.(?:gov|com|org|net|edu|us)\b(?:/[^\s<>"]*)?)'
       . '|(?<phone>(?:\+?1[\s.-])?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\b\d{3}-\d{4}\b)'

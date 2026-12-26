@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.2 – Dec. 26, 2026
+
+- Content review and My content to review no longer scroll sideways on phones.
+
 ## 0.37.1 – Dec. 26, 2026
 
 - Content review and My content to review show each page as a card on phones, with no sideways scrolling.
