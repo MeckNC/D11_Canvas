@@ -27,3 +27,6 @@ services:
   meck_ai_quality.optimize_sync:
     class: Drupal\meck_ai_quality\OptimizeSync
     arguments: ['@meck_ai_quality.optimize', '@meck_ai_quality.findings', '@meck_ai_core.gate', '@database', '@state', '@path.validator', '@datetime.time']
+  meck_ai_quality.speed:
+    class: Drupal\meck_ai_quality\Speed
+    arguments: ['@http_client', '@database', '@meck_ai_core.gate', '@entity_type.manager', '@path_alias.manager', '@datetime.time']

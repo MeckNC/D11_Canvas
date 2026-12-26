@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * @file
+ * The page speed table (A12).
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function meck_ai_quality_schema(): array {
+  $schema['meck_ai_speed'] = [
+    'description' => 'Last PageSpeed Insights result for each page (A12).',
+    'fields' => [
+      'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'checked' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'level' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0, 'description' => '1 slow, 2 fair, 3 good, 0 no data.'],
+      'score' => ['type' => 'int', 'not null' => FALSE, 'description' => 'Test score, 0 to 100.'],
+      'data' => ['type' => 'text', 'size' => 'normal', 'not null' => FALSE, 'description' => 'JSON: url, source, measures, causes, note.'],
+    ],
+    'primary key' => ['nid'],
+    'indexes' => ['checked' => ['checked'], 'level' => ['level']],
+  ];
+  return $schema;
+}
+
+/**
+ * Adds the page speed table (A12).
+ */
+function meck_ai_quality_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('meck_ai_speed')) {
+    $schema->createTable('meck_ai_speed', meck_ai_quality_schema()['meck_ai_speed']);
+  }
+}

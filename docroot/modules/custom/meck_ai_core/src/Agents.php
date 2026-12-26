@@ -153,9 +153,10 @@ final class Agents {
       'priority' => 'P2',
       'owner' => 'Platform engineers',
       'mode' => 'Scheduled read-only analysis',
-      'tools' => [],
+      // Page speed so far; the daily checks of connections and logs are next.
+      'tools' => ['speed.read' => 'A0'],
       'tags' => [],
-      'built' => FALSE,
+      'built' => TRUE,
     ],
     'A13' => [
       'label' => 'Emergency communications assistant',

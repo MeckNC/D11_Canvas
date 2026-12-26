@@ -1,0 +1,17 @@
+/* "Speed" on the Content page: the word beside the dot says the same. */
+.meck-speed-dot {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.4em;
+  border-radius: 50%;
+}
+.meck-speed-dot--3 {
+  background: #2e7d32;
+}
+.meck-speed-dot--2 {
+  background: #b26a00;
+}
+.meck-speed-dot--1 {
+  background: #b50909;
+}

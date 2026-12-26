@@ -17,6 +17,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_ai_quality\Justify;
 use Drupal\meck_ai_quality\SaveCheck;
+use Drupal\meck_ai_quality\Speed;
 use Drupal\node\NodeInterface;
 
 /**
@@ -227,10 +228,12 @@ function _meck_ai_quality_result_build(?array $result, NodeInterface $node): arr
 /**
  * Implements hook_cron().
  *
- * The first Sunday of each month: Acquia Optimize broken links and
- * accessibility errors to the County AI Center (OptimizeSync, once a month).
+ * Daily: the next pages for the A12 speed check. The first Sunday of each
+ * month: Acquia Optimize broken links and accessibility errors to the County
+ * AI Center (OptimizeSync, once a month).
  */
 function meck_ai_quality_cron(): void {
+  _meck_ai_quality_queue_speed();
   $sync = \Drupal::service('meck_ai_quality.optimize_sync');
   if (!$sync->due()) {
     return;
@@ -241,5 +244,84 @@ function meck_ai_quality_cron(): void {
   }
   catch (\Throwable $e) {
     \Drupal::logger('meck_ai_quality')->error('Acquia Optimize monthly findings failed: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Queues up to 50 pages a day for the speed check, each about once a month.
+ */
+function _meck_ai_quality_queue_speed(): void {
+  $config = \Drupal::config('meck_ai_core.settings');
+  $now = \Drupal::time()->getRequestTime();
+  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Speed::AGENT]) || $now - (int) \Drupal::state()->get('meck_ai_quality.speed_queued', 0) < 86400) {
+    return;
+  }
+  $speed = \Drupal::service('meck_ai_quality.speed');
+  $queue = \Drupal::queue(Speed::QUEUE);
+  if (!$speed->configured() || $queue->numberOfItems() || !\Drupal::database()->schema()->tableExists(Speed::TABLE)) {
+    return;
+  }
+  \Drupal::state()->set('meck_ai_quality.speed_queued', $now);
+  foreach ($speed->due(50, $now - 28 * 86400) as $nid) {
+    $queue->createItem(['nid' => $nid]);
+  }
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_ai_quality_meck_keys_info(): array {
+  return [
+    Speed::KEY => [
+      'title' => t('Google PageSpeed Insights key'),
+      'description' => t('Used to check how fast pages load (A12). In Google Cloud, turn on the PageSpeed Insights API, make an API key and limit it to that API. Do not limit it to web addresses: the server uses it, not the browser.'),
+      'secret' => TRUE,
+      'group' => t('Page speed'),
+      'validate' => [Speed::class, 'validateKey'],
+    ],
+    Speed::HOST => [
+      'title' => t('Live address (optional)'),
+      'description' => t('The public site to test, such as www.mecknc.gov. Leave it empty to use this site\'s own live address. A value saved on the parent site is used by every site, so set it only while testing.'),
+      'secret' => FALSE,
+      'group' => t('Page speed'),
+      'validate' => [Speed::class, 'validateHost'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for node.
+ */
+function meck_ai_quality_node_delete(NodeInterface $node): void {
+  \Drupal::service('meck_ai_quality.speed')->forget((int) $node->id());
+}
+
+/**
+ * Implements hook_views_data_alter().
+ */
+function meck_ai_quality_views_data_alter(array &$data): void {
+  $data['node_field_data']['meck_page_speed'] = [
+    'title' => t('Speed'),
+    'help' => t('Good, Fair or Slow on phones, from Google PageSpeed Insights, linked to the page\'s Review tab.'),
+    'field' => ['id' => 'meck_ai_quality_speed', 'click sortable' => TRUE],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the page's Review tab.
+ */
+function meck_ai_quality_form_meck_canvas_review_alter(array &$form, FormStateInterface $form_state): void {
+  $nid = (int) $form_state->get('nid');
+  $result = \Drupal::service('meck_ai_quality.speed')->results([$nid])[$nid] ?? NULL;
+  $form['speed'] = [
+    '#type' => 'details',
+    '#title' => t('Page speed'),
+    '#open' => $result && $result['level'] === Speed::SLOW,
+    '#weight' => 50,
+    '#attributes' => ['id' => 'page-speed'],
+    'list' => ['#theme' => 'item_list', '#items' => $result ? Speed::explain($result) : [t('Not checked yet.')]],
+  ];
+  if (isset($form['actions'])) {
+    $form['actions']['#weight'] = 100;
   }
 }

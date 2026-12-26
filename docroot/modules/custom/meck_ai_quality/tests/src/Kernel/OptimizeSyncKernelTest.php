@@ -19,7 +19,7 @@ use Drupal\node\Entity\NodeType;
  */
 final class OptimizeSyncKernelTest extends KernelTestBase {
 
-  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'filter', 'meck_ai_core', 'meck_ai_quality', 'meck_component_base'];
+  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'filter', 'path_alias', 'meck_ai_core', 'meck_ai_quality', 'meck_component_base'];
 
   /**
    * What the fake Optimize reports.
@@ -30,6 +30,7 @@ final class OptimizeSyncKernelTest extends KernelTestBase {
     parent::setUp();
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
+    $this->installEntitySchema('path_alias');
     $this->installSchema('meck_ai_core', ['meck_ai_audit', 'meck_ai_finding']);
     $this->installConfig(['filter', 'node', 'meck_ai_core']);
     $gate = $this->container->get('meck_ai_core.gate');

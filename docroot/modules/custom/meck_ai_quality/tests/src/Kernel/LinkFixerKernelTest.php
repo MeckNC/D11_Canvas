@@ -20,7 +20,7 @@ final class LinkFixerKernelTest extends KernelTestBase {
 
   use ContentModerationTestTrait;
 
-  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'filter', 'workflows', 'content_moderation', 'meck_ai_core', 'meck_ai_quality'];
+  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'filter', 'path_alias', 'workflows', 'content_moderation', 'meck_ai_core', 'meck_ai_quality'];
 
   protected function setUp(): void {
     parent::setUp();
