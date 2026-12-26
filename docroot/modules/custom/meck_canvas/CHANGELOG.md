@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.1 – Dec. 26, 2026
+
+- Content review and My content to review show each page as a card on phones, with no sideways scrolling.
+- The buttons on Content review, Review and Compare two pages stay in the form instead of moving to the top bar.
+- Page status on the Content page lists every reason instead of "and 1 more."
+
 ## 0.37.0 – Dec. 26, 2026
 
 - A08, content upkeep. When it is turned on in the County AI Center, Content review and "My content to review" also list pages with dates that have passed, pages that repeat another page (85% or more of the text), pages on the same topic (60% to 85%, compared by AI, which adds one sentence on the difference), pages with no usable owner, pages nothing links to and pages above a 10th-grade reading level. The Review tab shows the evidence for each.

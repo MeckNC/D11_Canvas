@@ -157,6 +157,7 @@ class NewsSource {
       // 1.6.0: the search server is down or unreachable (the IDE has no
       // SearchStax token): this site's own published news from the
       // database, so the list is not empty.
+      ListingSearch::clearServerError();
       return $this->localPage($display, $args, $images, $keys, $sort, $per_page);
     }
     $out = [];
@@ -254,7 +255,7 @@ class NewsSource {
           $items[] = $card;
         }
       }
-      return ['items' => $items, 'total' => $total, 'pager' => $pager];
+      return ['items' => $items, 'total' => $total, 'pager' => $pager, 'range' => ListingSearch::localRange($total, count($items), $size, $pager)];
     }
     catch (\Throwable $e) {
       \Drupal::logger('meck_news_listing')->warning('Local news fallback failed: @m', ['@m' => $e->getMessage()]);

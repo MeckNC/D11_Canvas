@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_news_listing\Kernel;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_listings_date\ListingSearch;
 use Drupal\meck_news_listing\NewsSource;
 use Drupal\meck_news_listing\Plugin\Block\MeckNewsListingBlock;
 use Drupal\taxonomy\Entity\Term;
@@ -518,6 +519,19 @@ class MeckNewsListingKernelTest extends KernelTestBase {
       $block->blockSubmit([], $form_state);
       $this->assertSame($expected, $block->getConfiguration()['show_link']);
     }
+  }
+
+  /**
+   * With no search server: the count is right and there is no stray error.
+   */
+  public function testLocalRange(): void {
+    $this->assertSame(['start' => 1, 'end' => 4, 'total' => 9], ListingSearch::localRange(9, 4, 4, FALSE));
+    $this->assertSame(['start' => 0, 'end' => 0, 'total' => 0], ListingSearch::localRange(0, 0, 4, FALSE));
+    $messenger = \Drupal::messenger();
+    $messenger->addError('An error occurred while searching, try again later.');
+    $messenger->addError('Something else.');
+    ListingSearch::clearServerError();
+    $this->assertSame(['Something else.'], array_map('strval', $messenger->messagesByType('error')));
   }
 
 }

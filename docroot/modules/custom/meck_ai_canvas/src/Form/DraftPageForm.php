@@ -7,6 +7,8 @@ namespace Drupal\meck_ai_canvas\Form;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
+use Drupal\ai\Exception\AiQuotaException;
+use Drupal\ai\Exception\AiRateLimitException;
 use Drupal\meck_ai_canvas\Drafter;
 use Drupal\meck_ai_canvas\Placeholders;
 use Drupal\meck_ai_canvas\Sources;
@@ -63,6 +65,7 @@ final class DraftPageForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
+    $this->restore($form_state);
     $form['#attached']['library'][] = 'meck_ai_canvas/draft';
     $form['#attributes']['class'][] = 'meck-ai-draft';
     return match ($form_state->get('step') ?? 'describe') {
@@ -70,6 +73,37 @@ final class DraftPageForm extends FormBase {
       'done' => $this->done($form, $form_state),
       default => $this->describe($form, $form_state),
     };
+  }
+
+  /**
+   * Keeps what the editor has so far, for the browser's Back button.
+   *
+   * Drupal forgets a step once it is submitted. A page the browser goes back
+   * to sends its "draft" ID, and the step is put together again from here.
+   */
+  private function remember(FormStateInterface $form_state): void {
+    $id = $form_state->get('draft') ?: \Drupal::service('uuid')->generate();
+    $form_state->set('draft', $id);
+    \Drupal::service('tempstore.private')->get('meck_ai_canvas')->set($id, [
+      'given' => $form_state->get('given'),
+      'page' => $form_state->get('page'),
+      'plan' => $form_state->get('plan'),
+    ]);
+  }
+
+  /**
+   * Brings back a step Drupal has forgotten.
+   */
+  private function restore(FormStateInterface $form_state): void {
+    $input = $form_state->getUserInput();
+    $id = $input['draft'] ?? '';
+    if ($form_state->get('step') !== NULL || !is_string($id) || $id === '' || !isset($input['outline'])) {
+      return;
+    }
+    $kept = \Drupal::service('tempstore.private')->get('meck_ai_canvas')->get($id);
+    if (is_array($kept) && !empty($kept['plan'])) {
+      $form_state->set('draft', $id)->set('given', $kept['given'])->set('page', $kept['page'])->set('plan', $kept['plan'])->set('step', 'outline');
+    }
   }
 
   /**
@@ -118,8 +152,11 @@ final class DraftPageForm extends FormBase {
       '#maxlength' => 500,
     ];
     $form['actions'] = ['#type' => 'actions'];
-    $form['actions']['plan'] = $this->button($this->t('Make an outline'), 'plan') + ['#submit' => ['::submitPlan'], '#validate' => ['::validatePlan']];
-    $form['actions']['wait'] = ['#markup' => '<span>' . $this->t('This can take up to a minute.') . '</span>'];
+    if ($form_state->get('plan')) {
+      $form['actions']['resume'] = ['#type' => 'submit', '#name' => 'resume', '#value' => $this->t('Return to my outline'), '#submit' => ['::submitResume'], '#limit_validation_errors' => []];
+    }
+    $form['actions']['plan'] = $this->button($form_state->get('plan') ? $this->t('Make a new outline') : $this->t('Make an outline'), 'plan') + ['#submit' => ['::submitPlan'], '#validate' => ['::validatePlan']];
+    $form['actions']['wait'] = ['#markup' => '<span>' . ($form_state->get('plan') ? $this->t('Your outline is saved. A new one replaces it and can take up to a minute.') : $this->t('This can take up to a minute.')) . '</span>'];
     return $form;
   }
 
@@ -152,7 +189,17 @@ final class DraftPageForm extends FormBase {
     }
     // Page fields from step 1 must not show up as step 2 input.
     $form_state->setUserInput([]);
-    $form_state->set('plan', $plan)->set('step', 'outline');
+    foreach ($plan['outline'] as $i => $row) {
+      $plan['outline'][$i] += ['keep' => TRUE, 'edited' => FALSE];
+    }
+    // The AI's own title: a number in it is not a fact the editor gave.
+    $form_state->set('plan', $plan + ['answers' => [], 'ai_title' => $plan['title']])->set('step', 'outline');
+    $this->remember($form_state);
+  }
+
+  public function submitResume(array &$form, FormStateInterface $form_state): void {
+    $form_state->setUserInput([]);
+    $form_state->set('step', 'outline')->setRebuild();
   }
 
   /**
@@ -160,6 +207,7 @@ final class DraftPageForm extends FormBase {
    */
   private function outline(array $form, FormStateInterface $form_state): array {
     $plan = $form_state->get('plan');
+    $form['draft'] = ['#type' => 'hidden', '#value' => $form_state->get('draft')];
     $form['title'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Page title'),
@@ -170,7 +218,7 @@ final class DraftPageForm extends FormBase {
     if ($plan['questions']) {
       $form['answers'] = ['#type' => 'fieldset', '#title' => $this->t('Missing facts'), '#tree' => TRUE, '#description' => $this->t('Leave one blank if you do not know. The draft will show a placeholder.')];
       foreach ($plan['questions'] as $i => $question) {
-        $form['answers'][$i] = ['#type' => 'textfield', '#title' => $question, '#maxlength' => 500];
+        $form['answers'][$i] = ['#type' => 'textfield', '#title' => $question, '#default_value' => $plan['answers'][$i] ?? '', '#maxlength' => 500];
       }
     }
     $components = array_map(static fn(array $c): string => $c[0], Drafter::COMPONENTS);
@@ -180,7 +228,7 @@ final class DraftPageForm extends FormBase {
       '#header' => [$this->t('Heading'), $this->t('Component'), $this->t('What it covers'), $this->t('Keep'), $this->t('Order')],
       '#tabledrag' => [['action' => 'order', 'relationship' => 'sibling', 'group' => 'meck-ai-draft-weight']],
     ];
-    $rows = [...$plan['outline'], ...array_fill(0, 2, ['component' => '', 'heading' => '', 'purpose' => ''])];
+    $rows = [...$plan['outline'], ...array_fill(0, 2, ['component' => '', 'heading' => '', 'purpose' => '', 'keep' => TRUE])];
     foreach ($rows as $i => $row) {
       $n = ['@n' => $i + 1];
       $new = $row['component'] === '';
@@ -190,7 +238,7 @@ final class DraftPageForm extends FormBase {
         'heading' => ['#type' => 'textfield', '#title' => $this->t('Heading of section @n', $n), '#title_display' => 'invisible', '#default_value' => $row['heading'], '#maxlength' => 80, '#size' => 30],
         'component' => ['#type' => 'select', '#title' => $this->t('Component of section @n', $n), '#title_display' => 'invisible', '#options' => ($new ? ['' => $this->t('Add a section')] : []) + $components, '#default_value' => $row['component']],
         'purpose' => ['#type' => 'textfield', '#title' => $this->t('What section @n covers', $n), '#title_display' => 'invisible', '#default_value' => $row['purpose'], '#maxlength' => 250, '#size' => 40],
-        'keep' => ['#type' => 'checkbox', '#title' => $this->t('Keep section @n', $n), '#title_display' => 'invisible', '#default_value' => TRUE],
+        'keep' => ['#type' => 'checkbox', '#title' => $this->t('Keep section @n', $n), '#title_display' => 'invisible', '#default_value' => $row['keep']],
         'weight' => ['#type' => 'weight', '#title' => $this->t('Order of section @n', $n), '#title_display' => 'invisible', '#default_value' => $i, '#delta' => 20, '#attributes' => ['class' => ['meck-ai-draft-weight']]],
       ];
     }
@@ -201,7 +249,34 @@ final class DraftPageForm extends FormBase {
     return $form;
   }
 
+  /**
+   * Back keeps the outline as the editor left it.
+   */
   public function submitBack(array &$form, FormStateInterface $form_state): void {
+    $input = $form_state->getUserInput();
+    $plan = $form_state->get('plan');
+    $text = static fn(mixed $value, int $max): string => is_string($value) ? mb_substr(trim($value), 0, $max) : '';
+    $plan['title'] = $text($input['title'] ?? '', 255) ?: $plan['title'];
+    foreach (array_keys($plan['questions']) as $i) {
+      $plan['answers'][$i] = $text($input['answers'][$i] ?? '', 500);
+    }
+    $rows = [];
+    foreach (is_array($input['outline'] ?? NULL) ? $input['outline'] : [] as $i => $row) {
+      $component = is_array($row) ? $text($row['component'] ?? '', 40) : '';
+      if (!isset(Drafter::COMPONENTS[$component])) {
+        continue;
+      }
+      $before = $plan['outline'][$i] ?? NULL;
+      $item = ['component' => $component, 'heading' => $text($row['heading'] ?? '', 80), 'purpose' => $text($row['purpose'] ?? '', 250), 'keep' => !empty($row['keep'])];
+      $item['edited'] = !$before || !empty($before['edited']) || $before['heading'] !== $item['heading'] || $before['purpose'] !== $item['purpose'];
+      $rows[] = [(int) ($row['weight'] ?? 0), $item];
+    }
+    if ($rows) {
+      usort($rows, static fn($a, $b) => $a[0] <=> $b[0]);
+      $plan['outline'] = array_column($rows, 1);
+    }
+    $form_state->set('plan', $plan);
+    $this->remember($form_state);
     $form_state->setUserInput([]);
     $form_state->set('step', 'describe')->setRebuild();
   }
@@ -220,7 +295,7 @@ final class DraftPageForm extends FormBase {
       }
       $item = ['component' => $row['component'], 'heading' => trim((string) $row['heading']), 'purpose' => trim((string) $row['purpose'])];
       // Facts the editor typed here count; the AI's own outline does not.
-      $item['edited'] = !isset($before[$i]) || $before[$i]['heading'] !== $item['heading'] || $before[$i]['purpose'] !== $item['purpose'];
+      $item['edited'] = !isset($before[$i]) || !empty($before[$i]['edited']) || $before[$i]['heading'] !== $item['heading'] || $before[$i]['purpose'] !== $item['purpose'];
       $out[] = $item;
     }
     return $out;
@@ -238,6 +313,8 @@ final class DraftPageForm extends FormBase {
 
   public function submitWrite(array &$form, FormStateInterface $form_state): void {
     $form_state->setRebuild();
+    // Several AI calls of up to a minute each.
+    @set_time_limit(600);
     $given = $form_state->get('given');
     $plan = $form_state->get('plan');
     $definition = $this->types()[$given['type']] ?? NULL;
@@ -252,7 +329,7 @@ final class DraftPageForm extends FormBase {
     $title = trim((string) $form_state->getValue('title'));
     $source = $this->source($form_state);
     // A number in a title the AI wrote is not a fact the editor gave.
-    $request = $given['request'] . ($title !== $plan['title'] ? "\n$title" : '');
+    $request = $given['request'] . ($title !== $plan['ai_title'] ? "\n$title" : '');
     try {
       $draft = $this->drafter->write($given['type'], $title, $request, $source, $answers, $this->approved($form_state), $this->sources->links("$title\n$request\n$source\n" . implode("\n", $answers)));
       $this->gate->require(Drafter::AGENT, 'content.draft');
@@ -327,10 +404,28 @@ final class DraftPageForm extends FormBase {
    * Says why nothing was drafted. Nothing has been saved.
    */
   private function failed(\Throwable $e): void {
-    $this->logger('meck_ai_canvas')->warning('A03: @m', ['@m' => $e->getMessage()]);
+    $message = $e->getMessage();
+    // Never an API key, if a service ever quotes one.
+    $message = (string) preg_replace('/\bsk-[\w-]{8,}/', '[key]', $message);
+    $this->logger('meck_ai_canvas')->warning('A03: @type: @m', ['@type' => get_class($e), '@m' => $message]);
     $this->messenger()->addError($e instanceof GateDeniedException
       ? $this->t('AI drafting cannot run now: @reason. A web administrator can change this in the County AI Center.', ['@reason' => $e->getMessage()])
-      : $this->t('The AI service did not return a usable draft. Nothing was saved. Try again in a minute.'));
+      : $this->t('@why Nothing was saved, and what you entered is still here. Reason: @reason', ['@why' => $this->why($e), '@reason' => mb_strimwidth($message, 0, 300, '…')]));
+  }
+
+  /**
+   * What went wrong and what to do, for the editor.
+   */
+  private function why(\Throwable $e): string {
+    $m = $e->getMessage();
+    return (string) match (TRUE) {
+      $e instanceof AiQuotaException || str_contains($m, 'quota') => $this->t('The AI account has no credit left. Tell a web administrator.'),
+      $e instanceof AiRateLimitException || stripos($m, 'rate limit') !== FALSE => $this->t('The AI service is busy, or the AI account is out of credit. Wait a minute, then try again.'),
+      (bool) preg_match('/timed? ?out|cURL error 28/i', $m) => $this->t('The AI service took too long. Try again, or remove a section or two.'),
+      (bool) preg_match('/API key|No AI chat provider|401/i', $m) => $this->t('The AI service is not set up correctly. Tell a web administrator.'),
+      $e instanceof \UnexpectedValueException => $this->t('The AI service answered, but the page could not be built from it. Try again.'),
+      default => $this->t('Something went wrong while making the draft. If it happens again, tell a web administrator.'),
+    };
   }
 
 }

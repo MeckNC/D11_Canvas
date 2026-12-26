@@ -101,7 +101,7 @@ class DraftPageTest extends CanvasKernelTestBase {
     foreach (array_chunk($outline, Drafter::MAX_SECTIONS, TRUE) as $offset => $chunk) {
       $first = array_key_first($chunk);
       $reply = array_map(static fn($s) => ['n' => $s['n'] - $first] + $s, array_slice($sections, $first, count($chunk)));
-      ScriptedModel::$replies = [['sections' => $reply]];
+      ScriptedModel::$replies = array_map(static fn($part) => ['sections' => $part], array_chunk($reply, 3));
       $draft = $drafter->write('service', 'Title', 'Request', '', [], array_values($chunk), $links);
       $this->assertSame([], $draft['notes']);
       $node = Node::create(['type' => 'meck_page', 'title' => 'All', 'status' => 0, TemplateBuilder::FIELD => $draft['tree']]);
@@ -154,8 +154,8 @@ class DraftPageTest extends CanvasKernelTestBase {
         ['n' => 1, 'heading' => 'Cost', 'html' => '<p style="text-align:center" onclick="x()">A copy costs $24 and takes 6 weeks. <a href="L1">Visit the office</a> or <a href="https://evil.example/">order</a>.</p><script>alert(1)</script>'],
         ['n' => 2, 'heading' => 'How to reach us', 'html' => '<p>Call 704-555-0100 from 9 a.m. to 5 p.m.</p>'],
         ['n' => 3, 'heading' => 'Questions', 'items' => [['question' => 'Only one?', 'answer' => '<p>Yes.</p>']]],
-        ['n' => 4, 'heading' => 'Bad'],
       ]],
+      ['sections' => [['n' => 4, 'heading' => 'Bad']]],
       ['sections' => [
         ['n' => 3, 'heading' => 'Questions', 'items' => [['question' => 'Can I order by mail?', 'answer' => '<p>[Add mail rules]</p>'], ['question' => 'Who can ask?', 'answer' => '<p>[Add who can ask]</p>']]],
         ['n' => 4, 'heading' => 'Bad'],
@@ -168,7 +168,7 @@ class DraftPageTest extends CanvasKernelTestBase {
 
     $rows = [];
     foreach ($state->get('plan')['outline'] as $i => $row) {
-      $rows[$i] = $row + ['keep' => $row['heading'] !== 'Removed', 'weight' => $i];
+      $rows[$i] = ['keep' => $row['heading'] !== 'Removed', 'weight' => $i] + $row;
     }
     $rows[] = ['component' => '', 'heading' => '', 'purpose' => '', 'keep' => 1, 'weight' => 9];
     $state->setValues(['title' => 'Get a birth certificate', 'answers' => ['', '9 a.m. to 5 p.m.'], 'outline' => $rows]);
@@ -179,8 +179,8 @@ class DraftPageTest extends CanvasKernelTestBase {
     $this->assertSame('done', $state->get('step'));
 
     // Only the two bad sections went back, once.
-    $this->assertCount(3, ScriptedModel::$asked);
-    $again = substr(ScriptedModel::$asked[2], strpos(ScriptedModel::$asked[2], 'SECTIONS TO WRITE'));
+    $this->assertCount(4, ScriptedModel::$asked);
+    $again = substr(ScriptedModel::$asked[3], strpos(ScriptedModel::$asked[3], 'SECTIONS TO WRITE'));
     $this->assertStringNotContainsString('1. component', $again);
     $this->assertStringContainsString('3. component faq', $again);
     $this->assertStringContainsString('4. component cards', $again);
@@ -222,6 +222,77 @@ class DraftPageTest extends CanvasKernelTestBase {
   }
 
   /**
+   * One bad reply costs its own sections at most, never the draft.
+   */
+  public function testBadReplies(): void {
+    $drafter = \Drupal::service('meck_ai_canvas.drafter');
+    $outline = array_map(static fn($i) => ['component' => 'text', 'heading' => "Part $i", 'purpose' => 'x'], range(1, 5));
+    $say = static fn(int ...$n) => ['sections' => array_map(static fn($i) => ['n' => $i, 'heading' => "Part $i", 'html' => '<p>Words.</p>'], $n)];
+    $bad = new \UnexpectedValueException('The model did not return the expected JSON.');
+
+    // The first group fails once, then comes back.
+    ScriptedModel::$replies = [$bad, $say(4, 5), $say(1, 2, 3)];
+    $this->assertSame([], $drafter->write('service', 'T', 'R', '', [], $outline, [])['notes']);
+    $this->assertCount(3, ScriptedModel::$asked);
+    // Numbers that start over: the order decides.
+    ScriptedModel::$replies = [$say(1, 2, 3), $say(1, 2)];
+    $this->assertSame([], $drafter->write('service', 'T', 'R', '', [], $outline, [])['notes']);
+    // It never comes back: the others are kept, with a note for each.
+    ScriptedModel::$replies = [$bad, $say(4, 5), $bad];
+    $this->assertCount(3, $drafter->write('service', 'T', 'R', '', [], $outline, [])['notes']);
+    // Nothing usable at all: the real reason comes through.
+    ScriptedModel::$replies = [$bad, $bad, $bad, $bad];
+    $this->expectExceptionObject($bad);
+    $drafter->write('service', 'T', 'R', '', [], $outline, []);
+  }
+
+  /**
+   * Back keeps the edits, and a page from the browser's history still works.
+   */
+  public function testBackKeepsTheOutline(): void {
+    \Drupal::service('meck_ai_core.gate')->setEnabled('A03', TRUE);
+    $this->config('meck_ai_core.settings')->set('budgets.A03', 500)->save();
+    ScriptedModel::$replies = [['title' => 'Birth', 'questions' => ['Phone?'], 'outline' => [
+      ['component' => 'text', 'heading' => 'One', 'purpose' => 'x'],
+      ['component' => 'text', 'heading' => 'Two', 'purpose' => 'x'],
+    ]]];
+    $form = DraftPageForm::create($this->container);
+    $state = new FormState();
+    $build = $form->buildForm([], $state);
+    $state->setValues(['type' => 'service', 'request' => 'A birth page.', 'source' => '', 'address' => '']);
+    $form->submitPlan($build, $state);
+    $id = $state->get('draft');
+
+    $state->setUserInput(['title' => 'My title', 'answers' => ['704-555-0100'], 'outline' => [
+      ['component' => 'text', 'heading' => 'One, edited', 'purpose' => 'x', 'keep' => '1', 'weight' => '5'],
+      ['component' => 'faq', 'heading' => 'Two', 'purpose' => 'x', 'weight' => '1'],
+      ['component' => 'made_up', 'heading' => 'No', 'purpose' => 'x', 'weight' => '2'],
+    ]]);
+    $form->submitBack($build, $state);
+    $this->assertSame('describe', $state->get('step'));
+    $build = $form->buildForm([], $state);
+    $this->assertArrayHasKey('resume', $build['actions']);
+    $form->submitResume($build, $state);
+    $build = $form->buildForm([], $state);
+    $this->assertSame('My title', $build['title']['#default_value']);
+    $this->assertSame('704-555-0100', $build['answers'][0]['#default_value']);
+    $this->assertSame(['Two', 'One, edited'], [$build['outline'][0]['heading']['#default_value'], $build['outline'][1]['heading']['#default_value']]);
+    $this->assertFalse($build['outline'][0]['keep']['#default_value']);
+
+    // The browser's Back button: a fresh form state and only the draft's ID.
+    $fresh = new FormState();
+    $fresh->setUserInput(['draft' => $id, 'outline' => []]);
+    $form->buildForm([], $fresh);
+    $this->assertSame('outline', $fresh->get('step'));
+    // Someone else's ID, or a made-up one, is worth nothing.
+    $this->setCurrentUser($this->createUser(['draft pages with meck ai']));
+    $other = new FormState();
+    $other->setUserInput(['draft' => $id, 'outline' => []]);
+    $form->buildForm([], $other);
+    $this->assertNull($other->get('step'));
+  }
+
+  /**
    * Canvas's own assistant, which can write code, is still refused.
    */
   public function testCanvasAssistantStaysOff(): void {
@@ -253,7 +324,11 @@ class ScriptedModel extends Model {
       $this->realGate->require($agent, 'model.chat', $context);
     }
     self::$asked[] = $user;
-    return array_shift(self::$replies) ?? [];
+    $reply = array_shift(self::$replies) ?? [];
+    if ($reply instanceof \Throwable) {
+      throw $reply;
+    }
+    return $reply;
   }
 
 }

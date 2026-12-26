@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_ai_core\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_ai_core\Agents;
 use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Model;
 
 /**
  * The gate: deny by default, tools, tiers, budgets, stop switch, audit.
@@ -58,6 +59,31 @@ final class GateKernelTest extends KernelTestBase {
     $this->assertTrue($gate->check('A07', 'draft.propose')[0]);
     $totals = $gate->monthTotals();
     $this->assertSame(1, $totals['A07']['denied']);
+  }
+
+  /**
+   * JSON replies keep their structure, and links to unknown sites are removed.
+   */
+  public function testJsonReplies(): void {
+    $this->enableModules(['key', 'ai']);
+    $model = new class($this->container->get('meck_ai_core.gate')) extends Model {
+
+      public string $reply = '';
+
+      public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE): string {
+        return $this->reply;
+      }
+
+    };
+    $model->reply = 'Here it is: {"html":"<p>Lệ phí $10. <a href=\"https://evil.example/x?d=1\">Pay</a> or <a href=\"/permits\">permits</a></p>","list":["é",3,true]} Done.';
+    $data = $model->json('A03', '', '');
+    $this->assertStringNotContainsString('evil.example', $data['html']);
+    $this->assertStringContainsString('Lệ phí $10.', $data['html']);
+    $this->assertStringContainsString('<a href="/permits">permits</a>', $data['html']);
+    $this->assertSame(['é', 3, TRUE], $data['list']);
+    $model->reply = '{"html":"<p>cut o';
+    $this->expectException(\UnexpectedValueException::class);
+    $model->json('A03', '', '');
   }
 
   public function testTagsToAgents(): void {

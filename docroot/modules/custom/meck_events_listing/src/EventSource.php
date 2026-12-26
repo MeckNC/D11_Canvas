@@ -143,6 +143,7 @@ class EventSource {
       \Drupal::logger('meck_events_listing')->warning('Event listing view failed: @m. Showing this site\'s own events instead.', ['@m' => $e->getMessage()]);
       // 1.8.0: the search server is down or unreachable (the IDE has no
       // SearchStax token): this site's own upcoming events.
+      ListingSearch::clearServerError();
       return $this->localPage($args, $items, $pager, $images, $keys);
     }
     $out = [];
@@ -284,10 +285,12 @@ class EventSource {
       if ($pager) {
         \Drupal::service('pager.manager')->createPager($total, max(1, $items));
       }
+      $shown = array_column(array_slice($cards, $offset, max(1, $items)), 1);
       return [
-        'items' => array_column(array_slice($cards, $offset, max(1, $items)), 1),
+        'items' => $shown,
         'total' => $total,
         'pager' => $pager,
+        'range' => ListingSearch::localRange($total, count($shown), max(1, $items), $pager),
       ];
     }
     catch (\Throwable $e) {

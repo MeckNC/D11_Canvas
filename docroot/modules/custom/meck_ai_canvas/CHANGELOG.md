@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 – Dec. 26, 2026
+
+- Drafts with links no longer fail when the page is written (fixed in meck_ai_core 0.5.1).
+- Sections are written three at a time. One bad reply no longer loses the whole draft.
+- Back keeps the edited outline, and Return to my outline brings it back. The browser's Back button works too.
+- When a draft fails, the message says why.
+- The buttons stay in the form instead of moving to the top bar.
+
 ## 0.1.0 – Dec. 26, 2026
 
 - A03, the page builder. Content > Draft with AI (also in the Create menu): describe a page, answer up to three questions, approve the outline and get an unpublished Canvas draft made of County components.

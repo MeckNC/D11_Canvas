@@ -112,15 +112,18 @@ final class Sources {
     }
     $words = self::words($request);
     $scores = $titles = [];
-    $rows = $this->entityTypeManager->getStorage('node')->getAggregateQuery()->accessCheck(TRUE)
+    $visible = $this->entityTypeManager->getStorage('node')->getQuery()->accessCheck(TRUE)
       ->condition('status', 1)->condition('type', ['meck_news', 'news', 'meck_event', 'ordinance'], 'NOT IN')
-      ->groupBy('nid')->groupBy('title')->execute();
-    foreach ($rows as $row) {
-      $title = self::words((string) $row['title']);
+      ->execute();
+    $rows = $visible ? \Drupal::database()->select('node_field_data', 'n')->fields('n', ['nid', 'title'])
+      ->condition('nid', array_values($visible), 'IN')->condition('default_langcode', 1)
+      ->execute()->fetchAllKeyed() : [];
+    foreach ($rows as $nid => $label) {
+      $title = self::words((string) $label);
       $score = $title ? count(array_intersect_key($title, $words)) / sqrt(count($title)) : 0;
       if ($score > 0) {
-        $scores[(int) $row['nid']] = $score;
-        $titles[(int) $row['nid']] = (string) $row['title'];
+        $scores[(int) $nid] = $score;
+        $titles[(int) $nid] = (string) $label;
       }
     }
     arsort($scores);

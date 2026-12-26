@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 – Dec. 26, 2026
+
+- With no search server, the search row counts this site's own news instead of saying "No results," and the search error is only logged.
+
 ## 1.7.2 – Dec. 20, 2026
 
 - The DAM warning count comes from the photos with no preview (Acquia DAM's raw warnings are now logged, not shown).

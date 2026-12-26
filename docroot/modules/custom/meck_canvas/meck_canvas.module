@@ -11,10 +11,11 @@ declare(strict_types=1);
  *
  * 0.33.3 (QA, Dec. 20, 2026): Gin moves a form's buttons into a fixed bar at
  * the top of the window, which Drupal's Navigation top bar covers. The
- * glossary and content team forms keep their buttons at the bottom.
+ * glossary and content team forms keep their buttons at the bottom. So do the
+ * Content review filter, Review and Compare forms (0.37.1).
  */
 function meck_canvas_gin_ignore_sticky_form_actions(): array {
-  return ['meck_canvas_glossary', 'meck_canvas_content_team'];
+  return ['meck_canvas_glossary', 'meck_canvas_content_team', 'meck_canvas_content_review_filter', 'meck_canvas_review', 'meck_canvas_merge'];
 }
 
 /**

@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * A03, the page builder.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_gin_ignore_sticky_form_actions().
+ *
+ * Gin moves a form's buttons into its top bar, out of reading and Tab order.
+ * This form has one button for each choice, in place.
+ */
+function meck_ai_canvas_gin_ignore_sticky_form_actions(): array {
+  return ['meck_ai_canvas_draft'];
+}
