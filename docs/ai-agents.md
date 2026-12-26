@@ -62,6 +62,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A05 Accessibility | A0/A1 | Deterministic checks: lang, alt missing, link and button names, vague links, headings, tables, frames, form labels, duplicate referenced ids | Claim compliance; contrast, keyboard and screen reader checks need a person or a browser scanner |
 | A06 Media | A1 | Alt-text suggestion on request (AI Image Alt Text) with the County prompt: no identities or personal traits, DECORATIVE for decorative images | Write alt text automatically or change the DAM |
 | A07 Metadata | A1 | 3 titles (70), summary (300), description (155) with counted lengths; numbers not in the page are flagged | Save or publish |
+| A08 Content upkeep | A0/A1 | Daily checks (50 pages): passed dates, repeated pages, no usable owner, nothing links to it, hard to read. AI compares similar pages only. Listed on Content review and each owner's list | Change, unpublish, merge or delete a page; let anyone dismiss a problem |
 | A10 QA | A0-A3 | Check links on published pages; save evidence-backed replacements as a draft revision; one finding per issue | Publish, invent a URL, change a page that already has an open draft |
 
 A10 fixes (Mike, Dec. 19, 2026): a replacement is made only with evidence:
@@ -87,6 +88,7 @@ drush meck-ai:agents
 ```
 drush meck-ai:scan --limit=20                # report only (links and accessibility)
 drush meck-ai:scan --links --fix             # fix in drafts
+drush meck-canvas:upkeep                     # A08 content checks, every page now
 drush meck-ai:stop                           # stop all AI at once
 ```
 
@@ -97,6 +99,6 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A03 Canvas page builder, A04, A08, A09, A11-A15. A05's AI layer
+A03 Canvas page builder, A04, A09, A11-A15. A05's AI layer
 (explanations) and Monsido import. A01/A07 inside the Canvas editor (today
 they work on content-form fields such as News Details and Summary).

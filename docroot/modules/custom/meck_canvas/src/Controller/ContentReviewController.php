@@ -8,6 +8,7 @@ use Drupal\Core\Url;
 use Drupal\meck_canvas\ContentHealth;
 use Drupal\meck_canvas\Form\ContentReviewFilterForm;
 use Drupal\meck_canvas\Form\ContentTeamForm;
+use Drupal\meck_canvas\Upkeep;
 use Drupal\meck_component_base\ApDate;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -84,11 +85,20 @@ final class ContentReviewController {
    * The problem filter.
    */
   public static function problems(): array {
+    $upkeep = Upkeep::on() ? [
+      'dated' => t('Dates that have passed'),
+      'duplicate' => t('Repeats another page'),
+      'similar' => t('Same topic as another page'),
+      'noowner' => t('No owner'),
+      'orphan' => t('Nothing links to it'),
+      'hard' => t('Hard to read'),
+    ] : [];
     return [
       'any' => t('Needs attention'),
       'overdue' => t('Overdue for review'),
       'broken' => t('Broken links or photos'),
       'stale' => t('Not updated in two years'),
+    ] + $upkeep + [
       'soon' => t('Review due in 30 days'),
       'all' => t('All pages'),
     ];

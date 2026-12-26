@@ -11,6 +11,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Url;
 use Drupal\meck_canvas\ContentHealth;
 use Drupal\meck_canvas\Controller\ContentReviewController;
+use Drupal\meck_canvas\Upkeep;
 use Drupal\node\NodeInterface;
 
 /**
@@ -20,7 +21,7 @@ final class ContentHealthHooks {
 
   #[Hook('mail')]
   public function mail(string $key, array &$message, array $params): void {
-    if (in_array($key, ['broken', 'review'], TRUE)) {
+    if (in_array($key, ['broken', 'review', 'upkeep'], TRUE)) {
       $message['subject'] = (string) ($params['subject'] ?? '');
       $message['body'] = array_map('strval', (array) ($params['body'] ?? []));
     }
@@ -34,6 +35,23 @@ final class ContentHealthHooks {
   #[Hook('node_update')]
   public function update(EntityInterface $node): void {
     $this->saved($node);
+    if (!$node instanceof NodeInterface || !$node->isDefaultRevision() || $node->isPublished() || !$node->getOriginal()?->isPublished()) {
+      return;
+    }
+    // Unpublished after a merge: offer to send its visitors to the page kept.
+    $nid = (int) $node->id();
+    $others = Upkeep::pairs()[$nid] ?? [];
+    if ($others && \Drupal::moduleHandler()->moduleExists('redirect')) {
+      $url = Url::fromRoute('meck_canvas.merge', ['node' => $nid, 'other' => array_key_first($others)]);
+      if ($url->access()) {
+        \Drupal::messenger()->addStatus(t('"@title" is unpublished. <a href=":url">Send its visitors to the page you kept</a>.', ['@title' => $node->label(), ':url' => $url->toString()]));
+      }
+    }
+  }
+
+  #[Hook('node_delete')]
+  public function delete(EntityInterface $node): void {
+    Upkeep::forget((int) $node->id());
   }
 
   private function saved(EntityInterface $node): void {
@@ -74,6 +92,9 @@ final class ContentHealthHooks {
       $state->set('meck_canvas.review_reminders', $now);
       ContentHealth::remind();
       ContentHealth::queueChecks();
+    }
+    if (Upkeep::monthlyDue($now)) {
+      Upkeep::monthly();
     }
   }
 

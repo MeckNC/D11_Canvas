@@ -246,6 +246,25 @@ meck_canvas.content_review:
   options:
     _admin_route: TRUE
 
+# 0.37.0: two pages that repeat each other, side by side (A08).
+meck_canvas.merge:
+  path: '/node/{node}/compare-with/{other}'
+  defaults:
+    _form: '\Drupal\meck_canvas\Form\MergeForm'
+    _title: 'Compare two pages'
+  requirements:
+    _entity_access: 'node.update'
+    _custom_access: '\Drupal\meck_canvas\Form\MergeForm::access'
+    node: '\d+'
+    other: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+      other:
+        type: 'entity:node'
+
 # 0.34.0: new page from a template (NewPageForm, PageTemplates).
 meck_canvas.new_page:
   path: '/admin/content/new-page'

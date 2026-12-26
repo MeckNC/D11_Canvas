@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.37.0 – Dec. 26, 2026
+
+- A08, content upkeep. When it is turned on in the County AI Center, Content review and "My content to review" also list pages with dates that have passed, pages that repeat another page (85% or more of the text), pages on the same topic (60% to 85%, compared by AI, which adds one sentence on the difference), pages with no usable owner, pages nothing links to and pages above a 10th-grade reading level. The Review tab shows the evidence for each.
+- Compare two pages: both side by side, and once one is unpublished, a button that sends its visitors to the other.
+- "Page status" column on the Content page: a dot with "Good" or the page's most urgent problem, linked to its Review tab.
+- Monthly emails, off by default: one email per owner on the first working day of the month and a summary to the team address. They replace the separate overdue emails.
+- News, events and ordinances are no longer listed or emailed as overdue or not updated. They are records.
+- "Who links here" also finds links in Layout Builder sections.
+- "drush meck-canvas:upkeep" checks every page now.
+
 ## 0.36.0 – Dec. 26, 2026
 
 - "My content to review" is at the top of the page staff land on after signing in (their account page or the Moderation Dashboard). It lists their own pages that are overdue for review, have broken links, have not been updated in two years or are due in the next 30 days, with a Review link. A page drops off when it is fixed or marked reviewed.
