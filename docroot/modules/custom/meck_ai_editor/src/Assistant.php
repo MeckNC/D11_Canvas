@@ -211,6 +211,12 @@ TXT;
       $out['error'] = 'The AI returned no text. Try again.';
       return $out;
     }
+    // The same words in the same shape: nothing to choose.
+    $same = static fn(string $html): string => trim((string) preg_replace(['~<(/?\w+)[^>]*>~', '~[\s\x{00A0}]+~u', '~\s*(</?(?:p|ul|ol|li|br)>)\s*~'], ['<$1>', ' ', '$1'], html_entity_decode($html, ENT_QUOTES | ENT_HTML5)));
+    if ($same($proposed) === $same(Xss::filter($source, self::REWRITE_TAGS))) {
+      $out['error'] = 'No better wording to suggest. It already reads well.';
+      return $out;
+    }
     $before = self::protectedValues(self::plain($source) . ' ' . implode(' ', self::hrefs($source)));
     $after = self::protectedValues(self::plain($proposed) . ' ' . implode(' ', self::hrefs($proposed)));
     $lost = array_diff($before, $after);

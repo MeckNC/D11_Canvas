@@ -95,6 +95,9 @@ final class AssistantUnitTest extends UnitTestCase {
     $this->assertSame('<p>Read <a href="/Services/Public-Records-Requests" data-entity-uuid="abc">requests</a>. [Add details about records.]</p>', $kept['html']);
     $this->assertStringContainsString('left out a link', Assistant::checkRewrite($source2, '<p>Read requests. [Add details about records.]</p>')['error']);
     $this->assertStringContainsString('[Add details about records.]', Assistant::checkRewrite($source2, '<p>Read <a href="/Services/Public-Records-Requests">requests</a>.</p>')['error']);
+    // A suggestion that changes nothing is not offered; a new shape is.
+    $this->assertStringContainsString('already reads well', Assistant::checkRewrite($source2, "<p>See&nbsp;<a href=\"/Services/Public-Records-Requests\">requests</a>.  [Add details about records.] </p>\n")['error']);
+    $this->assertSame('', Assistant::checkRewrite('<p>Bring your ID.</p>', '<ul><li>Bring your ID.</li></ul>')['error']);
     $empty = Assistant::checkRewrite($source, '   ');
     $this->assertNotSame('', $empty['error']);
   }
