@@ -55,7 +55,7 @@ final class PatternBuilder {
         ]]),
       ]],
       'meck_heading_cards' => ['Heading and cards', [
-        $this->section('meck_full_width', [], ['column_one' => [
+        $this->section('meck_one_column', [], ['column_one' => [
           ['meck_image_text_card', ['data' => [
             'heading' => 'Section heading',
             'intro' => '',
@@ -69,7 +69,7 @@ final class PatternBuilder {
         ]]),
       ]],
       'meck_call_to_action' => ['Call to action: heading, text and buttons', [
-        $this->section('meck_full_width', [], ['column_one' => [
+        $this->section('meck_one_column', [], ['column_one' => [
           $this->heading('Ask visitors to act'),
           $this->text('<p>Say what they get and what happens next, in a sentence or two.</p>'),
           ['meck_button_block', [
@@ -82,7 +82,7 @@ final class PatternBuilder {
         ]]),
       ]],
       'meck_faq_accordion' => ['Questions and answers (accordion)', [
-        $this->section('meck_full_width', ['bg_color' => self::BAND], ['column_one' => [
+        $this->section('meck_one_column', ['bg_color' => self::BAND], ['column_one' => [
           $this->heading('Frequently asked questions'),
           ['meck_accordion', ['data' => [
             'panels' => array_map(fn(int $n): array => [
@@ -99,19 +99,19 @@ final class PatternBuilder {
         ]]),
       ]],
       'meck_latest_news' => ['Latest news', [
-        $this->section('meck_full_width', [], ['column_one' => [
+        $this->section('meck_one_column', [], ['column_one' => [
           $this->heading('Latest news'),
           ['meck_news_listing', []],
         ]]),
       ]],
       // 0.15.6: upcoming events (the listing prints its own heading).
       'meck_upcoming_events' => ['Upcoming events', [
-        $this->section('meck_full_width', [], ['column_one' => [
+        $this->section('meck_one_column', [], ['column_one' => [
           ['meck_events_listing', ['title' => 'Upcoming Events']],
         ]]),
       ]],
       'meck_services' => ['Services', [
-        $this->section('meck_full_width', [], ['column_one' => [
+        $this->section('meck_one_column', [], ['column_one' => [
           $this->heading('Services'),
           ['meck_services_cards', []],
         ]]),
@@ -149,7 +149,7 @@ final class PatternBuilder {
         ]]),
       ]],
       'meck_cta_cards' => ['Action cards', [
-        $this->section('meck_full_width', [], ['column_one' => [
+        $this->section('meck_one_column', [], ['column_one' => [
           $this->heading('What would you like to do?'),
           ['meck_cta', ['data' => [
             'columns' => '3',

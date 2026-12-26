@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 – Dec. 26, 2026
+
+- Only the banner of a draft runs edge to edge. Headings, cards, questions and lists keep the page's margins.
+
 ## 0.1.3 – Dec. 26, 2026
 
 - A news, events or services list with nothing to show gets its heading and a placeholder.

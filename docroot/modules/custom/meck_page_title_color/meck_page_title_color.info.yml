@@ -3,7 +3,7 @@ type: module
 description: 'Lets editors choose a Meck palette background color for the page title. Supports the color and hide-title props of Meck page title, a core Single Directory Component listed in Drupal Canvas.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.7.5'
+version: '1.7.6'
 dependencies:
   - drupal:node
   - meck_colors:meck_colors (>=1.1.4)

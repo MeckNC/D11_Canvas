@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.6 – Dec. 26, 2026
+
+- With the title hidden under a Meck Hero, the breadcrumb goes inside the hero, above the title, instead of below it. Other heroes are unchanged.
+
 ## 1.7.5 – Dec. 11, 2026
 
 - Meck Facility pages get the Page title color field and the page default band color, like Meck

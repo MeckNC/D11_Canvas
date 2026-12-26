@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.6 – Dec. 26, 2026
+
+- One selected sentence stays in its paragraph after Replace, and a suggestion with the same words says "It already reads well."
+
 ## 0.6.5 – Dec. 26, 2026
 
 - When the AI returns the same words, editors see "It already reads well" instead of a suggestion that changes nothing.

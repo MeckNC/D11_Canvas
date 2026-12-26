@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.2 – Dec. 26, 2026
+
+- On a page that opens with a hero banner, the breadcrumb sits in the banner, above the title. New pages that open with a banner hide the page's own title band, so there is one title.
+- Ready-made patterns keep the page's margins. Only the hero banner runs edge to edge. Saved patterns are updated in place.
+- Suggest (AI): when Canvas holds a change back, it is released, so the page changes along with the field.
+
 ## 0.38.1 – Dec. 26, 2026
 
 - Suggest (AI) works on formatted text in the Canvas settings panel. Clicking a suggestion changes the text on the page, and links and formatting are kept.

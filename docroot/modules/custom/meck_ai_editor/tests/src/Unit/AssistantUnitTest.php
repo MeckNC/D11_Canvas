@@ -98,6 +98,10 @@ final class AssistantUnitTest extends UnitTestCase {
     // A suggestion that changes nothing is not offered; a new shape is.
     $this->assertStringContainsString('already reads well', Assistant::checkRewrite($source2, "<p>See&nbsp;<a href=\"/Services/Public-Records-Requests\">requests</a>.  [Add details about records.] </p>\n")['error']);
     $this->assertSame('', Assistant::checkRewrite('<p>Bring your ID.</p>', '<ul><li>Bring your ID.</li></ul>')['error']);
+    // One sentence selected inside a paragraph stays inside it.
+    $this->assertStringContainsString('already reads well', Assistant::checkRewrite('Ask for records.', '<p>Ask for records.</p>')['error']);
+    $this->assertSame('Request <strong>records</strong>.', Assistant::checkRewrite('Ask for records.', '<p>Request <strong>records</strong>.</p>')['html']);
+    $this->assertSame('<p>One.</p><p>Two.</p>', Assistant::checkRewrite('One and two.', '<p>One.</p><p>Two.</p>')['html']);
     $empty = Assistant::checkRewrite($source, '   ');
     $this->assertNotSame('', $empty['error']);
   }
