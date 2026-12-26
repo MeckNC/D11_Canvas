@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 – Dec. 26, 2026
+
+- A03, the page builder. Content > Draft with AI (also in the Create menu): describe a page, answer up to three questions, approve the outline and get an unpublished Canvas draft made of County components.
+- Phone numbers, emails, web addresses, dates, times, amounts, percentages, numbers and time frames that the editor did not give become placeholders, such as [Add phone number]. The page cannot be published until they are filled in.
+- Links go only to pages that exist on the site or that the editor gave. A button with no page to go to is left out, with a note.
+- A section that does not fit its component goes back to the AI once and is then left out, with a note.
+- Facility pages are not offered: their layout is made of address, hours and map fields.
+- Needs the "Draft pages with AI" permission, A03 turned on and a monthly budget (it starts at $0).

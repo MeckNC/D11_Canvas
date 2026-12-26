@@ -1,0 +1,7 @@
+# In the Create menu of the admin navigation.
+meck_ai_canvas.draft_menu:
+  title: 'Draft with AI'
+  route_name: meck_ai_canvas.draft
+  menu_name: content
+  parent: navigation.create
+  weight: -20

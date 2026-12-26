@@ -245,7 +245,7 @@ final class PatternBuilder {
    * @param array<string, array<array{0: string, 1: array}>> $regions
    *   Blocks by region: [plugin ID, settings].
    */
-  private function section(string $layout, array $settings, array $regions): Section {
+  public function section(string $layout, array $settings, array $regions): Section {
     $components = [];
     foreach ($regions as $region => $blocks) {
       $weight = 0;
@@ -262,14 +262,14 @@ final class PatternBuilder {
   /**
    * A Meck Heading block.
    */
-  private function heading(string $text, string $level = '2'): array {
+  public function heading(string $text, string $level = '2'): array {
     return ['meck_heading', ['heading' => $text, 'heading_level' => $level]];
   }
 
   /**
    * A Meck Text block.
    */
-  private function text(string $html): array {
+  public function text(string $html): array {
     return ['meck_text', ['data' => ['text' => ['value' => $html, 'format' => 'filtered_html']]]];
   }
 
