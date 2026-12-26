@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5 – Dec. 26, 2026
+
+- When the AI returns the same words, editors see "It already reads well" instead of a suggestion that changes nothing.
+
 ## 0.6.4 – Dec. 26, 2026
 
 - A rewrite that drops a link or an "[Add …]" note for a missing fact is refused. Links to pages on the site keep the page's ID.
