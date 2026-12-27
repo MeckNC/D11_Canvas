@@ -129,6 +129,9 @@
   });
   const NOT_TAKEN = 'The page has not updated yet. Save the draft and reload Canvas, then check this text.';
 
+  // For "AI suggestions" and the page check (0.39.0).
+  window.meckAssist = { read, write, setValue, post, pageTookIt };
+
   const uuidOf = (name) => (name.match(/^canvas_component_props\[([^\]]+)\]/) || [])[1];
   const field = (uuid, prop) => document.querySelector(`[name="${PREFIX}${uuid}][${prop}][0][value]"]`);
   const wrapperOf = (el) => el.closest('.js-form-item, .form-item, [class*="formElement"]') || el.parentElement;

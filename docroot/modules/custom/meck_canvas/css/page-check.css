@@ -97,3 +97,71 @@
   padding: 0.5rem 1rem;
   background: #faf3e3;
 }
+
+/* AI suggestions for the whole page (0.39.0). */
+.meck-ideas__body {
+  overflow-y: auto;
+  padding: 0.75rem 1rem 1rem;
+}
+.meck-check.meck-ideas button:not(.meck-check__close) {
+  box-sizing: border-box;
+}
+/* Beside the settings, so the field that changes can be seen. */
+@media (min-width: 75em) {
+  .meck-check.meck-ideas {
+    right: 21rem;
+  }
+}
+.meck-ideas__body > button {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+.meck-ideas h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.meck-ideas .meck-ideas__group .meck-ai-card {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.4rem;
+  padding: 0.5rem 0.7rem;
+  color: #1b1b1b;
+  text-align: left;
+}
+.meck-ideas .meck-ai-card[aria-pressed="true"] {
+  border-width: 2px;
+  background: #e7f2f5;
+}
+.meck-ideas .meck-ai-card__meta,
+.meck-ideas .meck-ai-card__flag {
+  display: block;
+  margin-top: 0.2rem;
+  color: #4a4a47;
+  font-size: 0.8125rem;
+}
+.meck-ideas .meck-ai-card__flag {
+  color: #8b0a03;
+}
+.meck-ideas__old {
+  margin: 0 0 0.25rem;
+  color: #4a4a47;
+  text-decoration: line-through;
+}
+.meck-ideas__status:empty {
+  display: none;
+}
+.meck-ideas__status {
+  margin: 0.4rem 0 0;
+}
+.meck-check button:not(.meck-check__close) + button {
+  margin-left: 0.3rem;
+}
+.meck-ideas__body > button + button {
+  margin-left: 0;
+}
+/* Four buttons: Save draft, Undo changes, AI suggestions, Check page. */
+.meck-panel-save__row {
+  flex-wrap: wrap;
+}

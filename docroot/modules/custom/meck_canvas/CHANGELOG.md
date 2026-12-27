@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0 – Dec. 27, 2026
+
+- "AI suggestions" beside "Check page" in Canvas: ideas for the title, summary and search description, and a plain-language review of the whole page. A click uses a suggestion and another click undoes it. Nothing is saved until the editor saves.
+- "Explain (AI)" on accessibility problems in the page check: who has trouble because of it, what to do, and better words when they are certain.
+- "Show me" in the page check selects the right item when the preview is zoomed.
+- Page data no longer shows the regular form's AI suggestions and page check, which could not see the page's text.
+
 ## 0.38.6 – Dec. 27, 2026
 
 - Content review lists pages that had fewer than 12 visitors on the live site in a year (A08, from Google Analytics). Pages younger than a year and pages Google does not know are left out.

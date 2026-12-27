@@ -91,7 +91,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A02 Translation | A1/A3 | Existing meck_canvas translation, now gated, logged and budgeted | Translate drafts |
 | A03 Page builder | A1/A2 | From a description: questions, an outline to approve, then an unpublished Canvas draft from County components (`meck_ai_canvas`) | Publish, change an existing page, invent facts or links, write components or code |
 | A04 Canvas AI | A1 | Write a component in Canvas for a developer to review, with County colors, buttons and rules | Be used by editors; publish a component; pass a component that breaks a County rule |
-| A05 Accessibility | A0/A1 | Deterministic checks: lang, alt missing, link and button names, vague links, headings, tables, frames, form labels, duplicate referenced ids | Claim compliance; contrast, keyboard and screen reader checks need a person or a browser scanner |
+| A05 Accessibility | A0/A1 | Deterministic checks: lang, alt missing, link and button names, vague links, headings, tables, frames, form labels, duplicate referenced ids. On request, AI explains each problem: who has trouble, what to do, and words to try that pass the same check (page check on the edit form, Review tab, Canvas's Check page) | Claim compliance; contrast, keyboard and screen reader checks need a person or a browser scanner |
 | A06 Media | A1 | Alt-text suggestion on request (AI Image Alt Text) with the County prompt: no identities or personal traits, DECORATIVE for decorative images | Write alt text automatically or change the DAM |
 | A07 Metadata | A1 | 3 titles (70), summary (300), description (155) with counted lengths; numbers not in the page are flagged | Save or publish |
 | A08 Content upkeep | A0/A1 | Daily checks (50 pages): passed dates, repeated pages, no usable owner, nothing links to it, few visitors in a year, hard to read. AI compares similar pages only. Listed on Content review and each owner's list | Change, unpublish, merge or delete a page; let anyone dismiss a problem |
@@ -108,6 +108,13 @@ up on this site for an internal path. The change goes into a new draft
 revision with a revision log message; the live page keeps the old link until
 a person publishes. Pages without the editorial workflow, or with an open
 draft, are not changed; the finding says so.
+
+## In the Canvas editor
+
+"AI suggestions" beside "Check page" (`page-ideas.js`): A07 ideas for the
+title, summary and search description, and an A01 review of the whole page.
+"Use it" changes the sentence in the settings of the item it is in, and "Put
+it back" undoes that. The editor saves. Ordinances and policies are refused.
 
 ## Set-up on a site
 
@@ -142,6 +149,4 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A13-A15. A05's AI layer
-(explanations) and Monsido import. A01/A07 inside the Canvas editor (today
-they work on content-form fields such as News Details and Summary).
+Phase 3: A13-A15.

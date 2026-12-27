@@ -8,3 +8,15 @@ meck_ai_quality.health_now:
     _csrf_token: 'TRUE'
   options:
     no_cache: TRUE
+
+# 0.7.0: AI explains one problem from the page check in Canvas (A05).
+meck_ai_quality.explain:
+  path: '/meck-ai/explain'
+  defaults:
+    _controller: '\Drupal\meck_ai_quality\Controller\ExplainController::explain'
+  methods: [POST]
+  requirements:
+    _permission: 'use meck ai editor'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    no_cache: TRUE

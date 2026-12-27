@@ -53,3 +53,15 @@ function meck_ai_quality_post_update_health_column(): string {
   \Drupal::service('plugin.manager.views.field')->clearCachedDefinitions();
   return \Drupal\meck_ai_quality\Plugin\views\field\HealthColumn::addColumn();
 }
+
+/**
+ * Forgets page checks that skipped the content for staff with quick-edit links.
+ *
+ * They could say "0 errors" about a page nobody had looked at. Cron checks the
+ * pages again, or run drush meck-ai:check-pages.
+ */
+function meck_ai_quality_post_update_recheck_pages(): string {
+  \Drupal::keyValue('meck_ai_quality_check')->deleteAll();
+  \Drupal::state()->delete('meck_ai_quality.checks_queued');
+  return 'Earlier page checks were removed. Run "drush meck-ai:check-pages" to check every page now.';
+}
