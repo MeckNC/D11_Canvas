@@ -127,7 +127,9 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $text = \Drupal::service('meck_ai_documents.drafts')->text($rows['credit guide'], []);
     $this->assertCount(1, $text['parts']);
     $plain = \Drupal\meck_ai_documents\Converter::plain(\Drupal\meck_ai_documents\Converter::without($text['parts'][0], 'Stormwater fee credit guide'));
-    ScriptedDocumentModel::$replies = [['html' => str_replace('$75', '$85', $plain)], ['html' => str_replace('<p>Who can apply', '<h2>Who can apply</h2><p>', $plain)]];
+    DocumentForm::$pause = 0;
+    // The connection drops once first.
+    ScriptedDocumentModel::$replies = [NULL, ['html' => str_replace('$75', '$85', $plain)], ['html' => str_replace('<p>Who can apply', '<h2>Who can apply</h2><p>', $plain)]];
     $context = ['results' => [], 'sandbox' => [], 'finished' => 1];
     $id = (int) $rows['credit guide']['id'];
     for ($i = 0; $i < 10; $i++) {
@@ -138,7 +140,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
       }
     }
     $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
-    $this->assertStringContainsString('Your last answer changed the text', ScriptedDocumentModel::$asked[1]);
+    $this->assertStringContainsString('Your last answer changed the text', ScriptedDocumentModel::$asked[2]);
     $node = Node::load($context['results']['nid']);
     $this->assertFalse($node->isPublished());
     $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
@@ -191,6 +193,10 @@ final class ScriptedDocumentModel extends Model {
 
   public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
     self::$asked[] = $user;
+    if (self::$replies && self::$replies[0] === NULL) {
+      array_shift(self::$replies);
+      throw new \RuntimeException('Connection refused');
+    }
     return array_shift(self::$replies) ?? ['html' => ''];
   }
 

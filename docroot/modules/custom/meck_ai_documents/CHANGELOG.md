@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 – Dec. 27, 2026
+
+- PDF check: an empty list says when there are PDFs that no page links to.
+- Fixed: one dropped connection to the AI service ended a draft and lost the finished parts. That part is now tried up to three more times.
+- Fixed: drafts of longer PDFs ran past the AI module's 60-second limit. Parts are smaller.
+- Fixed: the AI module's link filter took web and email addresses out of the answers, so those parts lost their headings and lists. AI no longer gets the addresses; code puts them back as links.
+- Drafting says about how long it takes.
+
 ## 0.1.2 – Dec. 27, 2026
 
 - Fixed: words were split or joined in PDFs that use built-in fonts (Helvetica, Times, Courier) without letter widths.

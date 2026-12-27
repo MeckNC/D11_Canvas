@@ -25,9 +25,10 @@ class Converter {
   public const MAX_TEXT = 150000;
 
   /**
-   * Letters in one request.
+   * Letters in one request. The AI module stops a request after 60 seconds;
+   * twice this did not always finish in time.
    */
-  private const PART = 6000;
+  private const PART = 2500;
 
   private const TAGS = ['h2' => [], 'h3' => [], 'h4' => [], 'p' => [], 'ul' => [], 'ol' => [], 'li' => [], 'table' => [], 'caption' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => ['scope'], 'td' => [], 'a' => ['href'], 'strong' => [], 'em' => [], 'br' => []];
 
@@ -128,12 +129,16 @@ class Converter {
       . "Return JSON: {\"html\": \"...\"}\n"
       . "- Keep every word, number and punctuation mark exactly as it is, in the same order. Never add, remove, correct, shorten, translate or explain anything.\n"
       . "- Join the lines of a paragraph. Join a word that is split at the end of a line.\n"
-      . "- Use only these tags: h2, h3, h4, p, ul, ol, li, table, caption, thead, tbody, tr, th, td, strong, em, a.\n"
+      . "- Use only these tags: h2, h3, h4, p, ul, ol, li, table, caption, thead, tbody, tr, th, td, strong, em.\n"
       . "- h2 is a main section and h3 is a section inside it. Mark a heading only when the text has one. Never write a heading of your own.\n"
       . "- Use ul or ol for lists. Leave out the typed bullet or number of an item.\n"
       . "- Use table only for real rows and columns, with th scope=\"col\" in thead, and th scope=\"row\" for a first column that names the row.\n"
-      . "- Use a only for a web address or email address that is in the text.\n"
+      . "- A word such as ADDRESSQ1Q stands for a web or email address. Copy it exactly where it is.\n"
       . ($first ? "- The document is called \"$title\". When the text starts with that title, leave the title out. It is already on the page.\n" : "- This is a later part of the document. It may start or stop in the middle of a section.\n");
+    // The AI module takes addresses out of answers, so AI never gets them.
+    // Code puts them back, as links.
+    $addresses = [];
+    $text = self::hide($text, $addresses);
     $schema = ['type' => 'object', 'additionalProperties' => FALSE, 'required' => ['html'], 'properties' => ['html' => ['type' => 'string']]];
     $check = $first ? self::without($text, $title) : $text;
     $ask = $text;
@@ -148,11 +153,33 @@ class Converter {
       $html = self::sanitize(is_string($reply['html'] ?? NULL) ? $reply['html'] : '', $text);
       $diff = self::compare($check, $html);
       if ($diff['ok']) {
-        return ['html' => $html, 'plain' => FALSE, 'missing' => $diff['missing'], 'added' => $diff['added']];
+        return ['html' => self::show($html, $addresses), 'plain' => FALSE, 'missing' => $diff['missing'], 'added' => $diff['added']];
       }
       $ask = "Your last answer changed the text. Words left out: " . (implode(', ', array_slice($diff['missing'], 0, 30)) ?: 'none') . '. Words added: ' . (implode(', ', array_slice($diff['added'], 0, 30)) ?: 'none') . ". Do it again and keep every word.\n\n" . $text;
     }
-    return ['html' => self::plain($check), 'plain' => TRUE, 'missing' => [], 'added' => []];
+    return ['html' => self::show(self::plain($check), $addresses), 'plain' => TRUE, 'missing' => [], 'added' => []];
+  }
+
+  /**
+   * Puts a stand-in word in place of each web and email address.
+   */
+  public static function hide(string $text, array &$addresses): string {
+    $web = '(?:https?:\/\/|www\.)[^\s<>"\']+[^\s<>"\'.,;:!?)\]]|(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:com|gov|org|net|edu|us)(?:\/[^\s<>"\',;]*[^\s<>"\'.,;:!?)\]])?(?![\w@])';
+    return (string) preg_replace_callback('/[\w.+-]+@[\w-]+(?:\.[\w-]+)+|' . $web . '/iu', static function (array $m) use (&$addresses): string {
+      $addresses[] = $m[0];
+      return 'ADDRESSQ' . count($addresses) . 'Q';
+    }, $text);
+  }
+
+  /**
+   * Puts the addresses back, as links.
+   */
+  public static function show(string $html, array $addresses): string {
+    return (string) preg_replace_callback('/ADDRESSQ(\d+)Q/i', static function (array $m) use ($addresses): string {
+      $address = $addresses[(int) $m[1] - 1] ?? '';
+      $href = str_contains($address, '@') && !str_contains($address, '/') ? 'mailto:' . $address : (preg_match('~^https?://~i', $address) ? $address : 'https://' . $address);
+      return $address === '' ? '' : '<a href="' . htmlspecialchars($href) . '">' . htmlspecialchars($address) . '</a>';
+    }, $html);
   }
 
   /**
@@ -225,7 +252,7 @@ class Converter {
   private static function words(string $text): array {
     $text = mb_strtolower(strtr($text, ['’' => "'", '‘' => "'"]));
     $text = (string) preg_replace('/(?<=\d),(?=\d{3})/', '', $text);
-    preg_match_all('/\d+(?:\.\d+)?|[\p{L}\p{M}]+(?:\'\p{L}+)?/u', $text, $m);
+    preg_match_all('/addressq\d+q|\d+(?:\.\d+)?|[\p{L}\p{M}]+(?:\'\p{L}+)?/u', $text, $m);
     return $m[0];
   }
 

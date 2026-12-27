@@ -83,7 +83,7 @@ final class DocumentTest extends UnitTestCase {
     $this->assertSame(['Mecklenburg County | Rules', 'Page 1 of 4'], $dropped);
     // A short document keeps its lines.
     $this->assertSame([['Fee schedule', 'Fee schedule'], []], Converter::clean(['Fee schedule', 'Fee schedule']));
-    $this->assertCount(3, Converter::parts([str_repeat("Some words here.\n\n", 800)]));
+    $this->assertCount(6, Converter::parts([str_repeat("Some words here.\n\n", 800)]));
   }
 
   public function testCompare(): void {
@@ -105,6 +105,16 @@ final class DocumentTest extends UnitTestCase {
     }
     $this->assertTrue(Samples::allowed('ide'));
     $this->assertTrue(Samples::allowed(FALSE));
+  }
+
+  public function testAddresses(): void {
+    $text = "Visit www.mecknc.gov/tax. Email tax@mecknc.gov, or see https://a.gov/x?a=1&b=2 (or erieinsurance.com/support-center) by Oct. 6 at 9 a.m.";
+    $kept = [];
+    $hidden = Converter::hide($text, $kept);
+    $this->assertSame('Visit ADDRESSQ1Q. Email ADDRESSQ2Q, or see ADDRESSQ3Q (or ADDRESSQ4Q) by Oct. 6 at 9 a.m.', $hidden);
+    $this->assertTrue(Converter::compare($hidden, "<p>$hidden</p>")['ok']);
+    $this->assertFalse(Converter::compare($hidden, '<p>' . str_replace('ADDRESSQ2Q', 'ADDRESSQ1Q', $hidden) . '</p>')['ok']);
+    $this->assertSame('Visit <a href="https://www.mecknc.gov/tax">www.mecknc.gov/tax</a>. Email <a href="mailto:tax@mecknc.gov">tax@mecknc.gov</a>, or see <a href="https://a.gov/x?a=1&amp;b=2">https://a.gov/x?a=1&amp;b=2</a> (or <a href="https://erieinsurance.com/support-center">erieinsurance.com/support-center</a>) by Oct. 6 at 9 a.m.', Converter::show($hidden, $kept));
   }
 
   public function testSanitize(): void {
