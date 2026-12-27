@@ -27,7 +27,6 @@ function meck_ai_documents_cron(): void {
   $now = \Drupal::time()->getCurrentTime();
   try {
     if ($now - (int) $state->get('meck_ai_documents.found', 0) > 86400 - 1800) {
-      $state->set('meck_ai_documents.found', $now);
       $documents->find();
     }
     $documents->readPages(40, 25);

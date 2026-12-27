@@ -110,6 +110,7 @@ drush meck-canvas:upkeep                     # A08 content checks, every page no
 drush meck-ai:speed --limit=5               # A12 page speed, 15 to 60 seconds a page
 drush meck-ai:health                        # A12 health checks, changes nothing
 drush meck-ai:documents                     # A16 find and check PDFs, no AI, changes nothing
+drush meck-ai:documents-samples             # made-up PDFs for testing; --remove deletes them; not on Stage or live
 drush meck-ai:stop                           # stop all AI at once
 ```
 

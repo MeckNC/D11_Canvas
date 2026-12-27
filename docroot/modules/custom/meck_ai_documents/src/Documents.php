@@ -66,6 +66,7 @@ class Documents {
    */
   public function find(): int {
     $this->gate->require(self::AGENT, 'documents.read');
+    \Drupal::state()->set('meck_ai_documents.found', $this->time->getCurrentTime());
     $new = 0;
     $titles = [];
     if ($this->entityTypeManager->hasDefinition('media') && class_exists(DocumentListMedia::class) && $this->moduleHandler->moduleExists('document_list')) {
