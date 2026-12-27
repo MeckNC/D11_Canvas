@@ -3,11 +3,12 @@ type: module
 description: 'Ordinance content type for ordinances.mecknc.gov: one accessible HTML page per ordinance (In plain words summary, sticky Contents, filter within the ordinance, deep links, cross-reference links, Back to top, Print) and an ordinance card list block with full-text search across the ordinances on this site. Single site only; no cross-site search integration.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.4.0'
+version: '1.4.1'
 configure: meck_ordinance.settings
 dependencies:
   - meck_component_base:meck_component_base (>=1.5.1)
   - meck_colors:meck_colors (>=1.0.2)
+  - meck_fontawesome:meck_fontawesome
   - drupal:node
   - drupal:taxonomy
   - drupal:field

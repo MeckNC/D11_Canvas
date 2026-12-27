@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 – Dec. 27, 2026
+
+- Icons show again: the Contents arrows, Copy link, Print, Filter and Back to top.
+- No red line beside the "Contents" title.
+
 ## 1.4.0 – Dec. 27, 2026
 
 - New Policy content type (Meck Policy). It works the same way as Ordinance: same fields, page, Contents, filter, section links, Print and list. Only the words differ, and numbers show as the policy writes them. Policies have their own topics and official version note (blank until someone writes it).
