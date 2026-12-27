@@ -107,6 +107,22 @@ final class DocumentTest extends UnitTestCase {
     $this->assertTrue(Samples::allowed(FALSE));
   }
 
+  /**
+   * A value must stay in its column, even next to an empty cell.
+   */
+  public function testColumns(): void {
+    $text = (new Pdf(self::fixture('columns')))->text(0);
+    $this->assertSame("Coverage | Basic | Plus | Extra\nWater backup |  |  | $50,000\nBoats and | $1,500 | $2,500 | $2,500\ntrailers |  |  | \nLock change |  | $500 | $500", $text);
+    $row = static fn(string ...$c) => '<tr><td>' . implode('</td><td>', $c) . '</td></tr>';
+    $good = '<table>' . $row('Coverage', 'Basic', 'Plus', 'Extra') . $row('Water backup', '', '', '$50,000') . $row('Boats and trailers', '$1,500', '$2,500', '$2,500') . $row('Lock change', '', '$500', '$500') . '</table>';
+    $bad = str_replace($row('Water backup', '', '', '$50,000'), $row('Water backup', '$50,000', '', ''), $good);
+    $this->assertSame([], Converter::moved($text, $good));
+    $this->assertTrue(Converter::compare($text, $bad)['ok']);
+    $this->assertSame(['Water backup |  |  | $50,000'], Converter::moved($text, $bad));
+    $this->assertSame([], Converter::moved($text, Converter::plain($text)));
+    $this->assertFalse(Converter::compare('*Quarterly (Plan D)', '<p>Quarterly (Plan D)</p>')['ok']);
+  }
+
   public function testAddresses(): void {
     $text = "Visit www.mecknc.gov/tax. Email tax@mecknc.gov, or see https://a.gov/x?a=1&b=2 (or erieinsurance.com/support-center) by Oct. 6 at 9 a.m.";
     $kept = [];

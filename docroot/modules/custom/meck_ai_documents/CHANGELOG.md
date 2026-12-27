@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 – Dec. 27, 2026
+
+- Fixed: a value in a table with empty cells could land in the wrong column, and the word check did not see it. Code now works out the columns from where the text is printed, AI gets the empty cells, and code checks that each value is in its column. When AI moves one twice, code makes the table.
+- A mark such as "*Quarterly" that points to a footnote can no longer be dropped.
+
 ## 0.1.3 – Dec. 27, 2026
 
 - PDF check: an empty list says when there are PDFs that no page links to.

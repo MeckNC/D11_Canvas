@@ -85,9 +85,13 @@ final class BodyTables {
     $caption = trim((string) preg_replace('/\s+/u', ' ', (string) $xpath->query('./caption', $table)->item(0)?->textContent));
     $hidden = $caption === '';
     if ($hidden) {
-      // The heading above names the table for people who use a screen reader.
-      $heading = $xpath->query('(./preceding::*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6])[last()]', $table)->item(0);
-      $caption = trim((string) preg_replace('/\s+/u', ' ', (string) $heading?->textContent));
+      // The heading right above names the table for people who use a screen
+      // reader. One further up may be about something else.
+      $before = $xpath->query('./preceding-sibling::*[1]', $table)->item(0);
+      if ($before && $before->nodeName === 'p') {
+        $before = $xpath->query('./preceding-sibling::*[1]', $before)->item(0);
+      }
+      $caption = $before && preg_match('/^h[1-6]$/', $before->nodeName) ? trim((string) preg_replace('/\s+/u', ' ', $before->textContent)) : '';
     }
     return [
       'caption' => $caption,

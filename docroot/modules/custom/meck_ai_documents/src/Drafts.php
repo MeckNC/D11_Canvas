@@ -163,7 +163,7 @@ class Drafts {
     foreach ($done as $i => $part) {
       if ($part['plain']) {
         $words = implode(' ', array_slice(preg_split('/\s+/', trim(strip_tags(str_replace('<', ' <', $part['html'])))), 0, 8));
-        $notes[] = (string) $this->t('The part that starts with "@words" has only plain paragraphs, because AI changed its words. Add the headings, lists and tables.', ['@words' => $words]);
+        $notes[] = (string) $this->t('The part that starts with "@words" has only plain paragraphs and tables made by code, because AI changed its words or moved a value. Add the headings and lists.', ['@words' => $words]);
       }
     }
     $missing = array_merge(...array_column($done, 'missing'));
@@ -180,6 +180,9 @@ class Drafts {
     }
     if (!empty($row['facts']['fields'])) {
       $notes[] = (string) $this->t('The PDF is a form that people fill in. A web page cannot collect their answers. Consider a web form.');
+    }
+    if (array_filter($done, static fn($part) => str_contains($part['html'], '<table'))) {
+      $notes[] = (string) $this->t('Compare each table with the PDF. Code checks the columns it can see, but not every PDF shows them clearly.');
     }
     if ($updated !== '') {
       $notes[] = (string) $this->t('The "Updated" date on the page is the date the PDF was last saved. Correct it if the content is older.');
