@@ -66,7 +66,7 @@ final class DocumentRules {
     if ($f['lang'] === '') {
       $trouble[] = 'It does not say what language it is in.';
     }
-    if ($f['title'] === '' || preg_match('/^(?:untitled|microsoft (?:word|powerpoint|excel)\b.*|.*\.(?:pdf|docx?|pptx?|xlsx?|indd))$/i', $f['title'])) {
+    if ($f['title'] === '' || !preg_match('/\p{L}/u', $f['title']) || preg_match('/^\S*[_\d]\S*$/u', $f['title']) || preg_match('/^(?:untitled|microsoft (?:word|powerpoint|excel)\b.*|.*\.(?:pdf|docx?|pptx?|xlsx?|indd))$/i', $f['title'])) {
       $trouble[] = 'It has no real title.';
     }
     elseif (!$f['shows_title']) {

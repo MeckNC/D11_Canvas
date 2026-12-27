@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 – Dec. 27, 2026
+
+- Fixed: words were split or joined in PDFs that use built-in fonts (Helvetica, Times, Courier) without letter widths.
+- A title such as "CombinedPrint_73686643" no longer counts as a real title.
+
 ## 0.1.1 – Dec. 27, 2026
 
 - PDF check: a "Check now" button, the date of the last look, and a clear message when the site has no PDFs.
