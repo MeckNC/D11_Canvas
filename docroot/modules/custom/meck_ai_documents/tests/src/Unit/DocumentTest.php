@@ -47,7 +47,7 @@ final class DocumentTest extends UnitTestCase {
    */
   public function testStandardFonts(): void {
     $pdf = new Pdf(self::fixture('standard-fonts'));
-    $this->assertSame(array_fill(0, 3, 'Members of illwill committees may Willow'), array_values(array_filter(explode("\n", $pdf->text(0)))));
+    $this->assertSame(['Members of illwill committees may Willow', '# Members of illwill committees may Willow', 'Members of illwill committees may Willow'], array_values(array_filter(explode("\n", $pdf->text(0)))));
     $this->assertContains('It has no real title.', DocumentRules::check($pdf->facts())['problems']);
   }
 
@@ -135,8 +135,24 @@ final class DocumentTest extends UnitTestCase {
     ]);
     $html = '<h3>Fees</h3><p>A</p><h4>Shelters</h4><p>See <a href="https://erie.com/support-center">erie.com/support-center</a>, the center.</p><h2>County</h2><p>Cabarrus</p><p><a href="http://www.a.gov/">http://www.a.gov/</a> <a href="https://www.b.gov">www.b.gov</a> <a href="mailto:x@a.gov">x@a.gov</a></p>';
     $out = (new Converter($model))->finish($html, 'Guide');
-    $this->assertSame('<h2>Fees</h2><p>A</p><h3>Shelters</h3><p>See <a href="https://erie.com/support-center">Erie support center</a>, the center.</p><p><strong>County</strong></p><p>Cabarrus</p><p><a href="http://www.a.gov/">www.a.gov</a> <a href="https://www.b.gov">www.b.gov</a> <a href="mailto:x@a.gov">x@a.gov</a></p>', $out['html']);
+    $this->assertSame('<h2>Fees</h2><p>A</p><h3>Shelters</h3><p>See <a href="https://erie.com/support-center">Erie support center</a>, the center.</p><p><strong>County</strong><br>Cabarrus</p><p><a href="http://www.a.gov/">www.a.gov</a> <a href="https://www.b.gov">www.b.gov</a> <a href="mailto:x@a.gov">x@a.gov</a></p>', $out['html']);
     $this->assertSame(['Erie support center: https://erie.com/support-center'], $out['links']);
+  }
+
+  /**
+   * Tables without header cells, and print size as a sign of a heading.
+   */
+  public function testStructure(): void {
+    $model = $this->createMock(\Drupal\meck_ai_core\Model::class);
+    $model->method('json')->willReturn([]);
+    $converter = new Converter($model);
+    $this->assertSame('<table><tr><th scope="row">Plan A</th><td>One payment</td></tr></table>', $converter->finish('<table><tr><td>Plan A</td><td>One payment</td></tr></table>', 'x', FALSE)['html']);
+    $this->assertSame('<ul><li>A</li><li>B</li><li>C</li><li>D</li><li>E</li></ul>', $converter->finish('<table><tr><td>A</td><td>C</td><td>D</td></tr><tr><td>B</td><td></td><td>E</td></tr></table>', 'x', FALSE)['html']);
+    $this->assertStringContainsString('<table>', $converter->finish('<table><tr><td>A</td><td>1</td><td>2</td></tr></table>', 'x', FALSE)['html']);
+    $this->assertSame("<h2>Fees</h2>\n<p><strong>Changes</strong></p>\n<p>Pay now.</p>", Converter::plain("## Fees\n# Changes\nPay now."));
+    $pdf = new Pdf((string) file_get_contents(dirname(__DIR__, 2) . '/samples/sample-shelter-guide.pdf'));
+    $this->assertStringContainsString("## How to reserve\n", $pdf->text(1));
+    $this->assertStringContainsString("# Refunds\n", $pdf->text(1));
   }
 
   public function testFurniture(): void {

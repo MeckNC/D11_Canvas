@@ -150,7 +150,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $this->assertStringContainsString('credit-guide.pdf', $saved);
     $row = $documents->load($id);
     $this->assertSame((int) $node->id(), (int) $row['nid']);
-    $this->assertStringContainsString('has a picture', $row['notes'][0]);
+    $this->assertStringContainsString('has a picture', implode(' ', $row['notes']));
 
     // The accessibility checks are in the list.
     $check = new \ReflectionMethod(\Drupal\meck_ai_documents\Drafts::class, 'check');

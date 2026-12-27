@@ -90,6 +90,13 @@ class Converter {
   }
 
   /**
+   * A line without the sign for large or bold print.
+   */
+  private static function bare(string $line): string {
+    return (string) preg_replace('/^##? /', '', trim($line));
+  }
+
+  /**
    * Takes out "Page 2 of 6" and the form number printed with it, anywhere.
    */
   private static function furniture(array $pages): array {
@@ -98,7 +105,7 @@ class Converter {
     $code = '(?=[^a-z]*\d)[A-Z0-9][A-Z0-9 .+\/-]{3,39}';
     $codes = [];
     foreach ($pages as $text) {
-      $lines = array_values(array_filter(array_map('trim', explode("\n", $text)), static fn($l) => $l !== ''));
+      $lines = array_values(array_filter(array_map(self::bare(...), explode("\n", $text)), static fn($l) => $l !== ''));
       foreach ($lines as $i => $line) {
         if (preg_match("/^(?i:$page)\s+($code)$|^($code)\s+(?i:$page)$/", $line, $m)) {
           $codes[trim(end($m))] = TRUE;
@@ -112,7 +119,7 @@ class Converter {
     foreach ($pages as $i => $text) {
       $lines = explode("\n", $text);
       foreach ($lines as $n => $line) {
-        $t = trim($line);
+        $t = self::bare($line);
         if (isset($codes[$t]) || preg_match("/^(?i:$page)$/", $t) || preg_match("/^(?:(?i:$page)\s+$code|$code\s+(?i:$page))$/", $t)) {
           $dropped[preg_replace('/\d+/', '#', $t)] ??= $t;
           $lines[$n] = '';
@@ -171,8 +178,9 @@ class Converter {
       . "- Keep every word, number and punctuation mark exactly as it is, in the same order. Never add, remove, correct, shorten, translate or explain anything.\n"
       . "- Join the lines of a paragraph. Join a word that is split at the end of a line.\n"
       . "- Use only these tags: h2, h3, h4, p, ul, ol, li, table, caption, thead, tbody, tr, th, td, strong, em, br.\n"
-      . "- h2 is a main section and h3 is a section inside it. Mark a heading only when the text has one. Never write a heading of your own.\n"
-      . "- Words printed in capitals only for looks, such as names, street names and labels, get normal capitals: JAMES TAYLOR becomes James Taylor. Keep abbreviations and codes, such as NC, PDF, LLC and VIN numbers.\n"
+      . "- A line that starts with \"## \" is printed larger than the text, and one that starts with \"# \" is all in bold. Never write these signs. A line in larger print is nearly always a heading. A line in bold is a heading when a section follows it, or else a label: then use strong.\n"
+      . "- h2 is a main section and h3 is a section inside it. Mark a heading only when the text has one. Never write a heading, a table header or any other word of your own.\n"
+      . "- A whole line in capitals, such as a name, an address or a title, gets normal capitals: JAMES TAYLOR becomes James Taylor. Keep abbreviations and codes, such as NC, PDF, LLC and VIN numbers. Never change capitals inside a sentence or a table.\n"
       . "- An address, or a name with its contact lines, is one p with br between the lines.\n"
       . "- Use ul or ol for lists. Leave out the typed bullet or number of an item.\n"
       . "- Lines with \" | \" are rows of a table, and \" | \" stands between its columns. Make a table of them with the same number of columns. Never write the sign |. Nothing between two signs is an empty cell: keep it empty, and never move a value to another column. A row with text in one column only can be the rest of the cell above it: then join it to that cell. When the text is a plain list set in columns, use ul.\n"
@@ -186,6 +194,7 @@ class Converter {
     $schema = ['type' => 'object', 'additionalProperties' => FALSE, 'required' => ['html'], 'properties' => ['html' => ['type' => 'string']]];
     $check = $first ? self::without($text, $title) : $text;
     $ask = $text;
+    $close = NULL;
     for ($try = 0; $try < 3; $try++) {
       try {
         $reply = $this->model->json(self::AGENT, $system, $ask, $context, $schema);
@@ -198,10 +207,21 @@ class Converter {
       $diff = self::compare($check, $html);
       $moved = self::moved($text, $html);
       if ($diff['ok'] && !$moved) {
-        return ['html' => self::show($html, $addresses), 'plain' => FALSE, 'missing' => $diff['missing'], 'added' => $diff['added']];
+        $result = ['html' => self::show($html, $addresses), 'plain' => FALSE, 'missing' => $diff['missing'], 'added' => $diff['added']];
+        $off = count($diff['missing']) + count($diff['added']);
+        if (!$off) {
+          return $result;
+        }
+        // Nearly right: used only when no try is exact.
+        if (!$close || $off < $close[0]) {
+          $close = [$off, $result];
+        }
       }
       $ask = ($moved ? 'In your last answer these rows have a value in the wrong column: ' . implode(' / ', array_slice($moved, 0, 8)) . ". Keep the empty cells.\n" : '')
         . 'Your last answer changed the text. Words left out: ' . (implode(', ', array_slice($diff['missing'], 0, 30)) ?: 'none') . '. Words added: ' . (implode(', ', array_slice($diff['added'], 0, 30)) ?: 'none') . ". Do it again and keep every word.\n\n" . $text;
+    }
+    if ($close) {
+      return $close[1];
     }
     return ['html' => self::show(self::plain($check), $addresses), 'plain' => TRUE, 'missing' => [], 'added' => []];
   }
@@ -294,6 +314,17 @@ class Converter {
       }
     }
     $want = array_column(array_filter((array) ($reply['headings'] ?? []), 'is_array'), 'level', 'n');
+    // Headings with the same words get the level that most of them have.
+    $votes = [];
+    foreach ($headings as $i => $h) {
+      $votes[mb_strtolower($one($h->textContent))][] = $want[$i + 1] ?? $h->nodeName;
+    }
+    foreach ($headings as $i => $h) {
+      $count = array_count_values($votes[mb_strtolower($one($h->textContent))]);
+      arsort($count);
+      $want[$i + 1] = array_key_first($count);
+    }
+    self::headers($dom, $xpath, $root);
     $last = 1;
     foreach ($headings as $i => $h) {
       $level = $want[$i + 1] ?? $h->nodeName;
@@ -311,6 +342,16 @@ class Converter {
         $inner->appendChild($h->firstChild);
       }
       $h->parentNode->replaceChild($new, $h);
+    }
+    // A label goes in one paragraph with its value, so it is not taken for a
+    // heading.
+    foreach (iterator_to_array($xpath->query('.//p[count(node()) = 1 and strong]', $root)) as $p) {
+      $next = $xpath->query('./following-sibling::*[1]', $p)->item(0);
+      if ($next && $next->nodeName === 'p' && !$xpath->query('self::*[count(node()) = 1 and strong]', $next)->length) {
+        $next->insertBefore($dom->createElement('br'), $next->firstChild);
+        $next->insertBefore($p->firstChild, $next->firstChild);
+        $p->parentNode->removeChild($p);
+      }
     }
     $names = array_column(array_filter((array) ($reply['links'] ?? []), 'is_array'), 'name', 'n');
     $used = $named = [];
@@ -330,6 +371,49 @@ class Converter {
       $out .= $dom->saveHTML($child);
     }
     return ['html' => trim($out), 'links' => $named];
+  }
+
+  /**
+   * Gives a table with no header cells some, or makes it a list.
+   */
+  private static function headers(\DOMDocument $dom, \DOMXPath $xpath, \DOMElement $root): void {
+    foreach (iterator_to_array($xpath->query('.//table[not(.//th)]', $root)) as $table) {
+      $rows = [];
+      foreach ($xpath->query('.//tr', $table) as $tr) {
+        $rows[] = iterator_to_array($xpath->query('./td', $tr));
+      }
+      $text = static fn($cell): string => trim(str_replace("\u{00A0}", ' ', $cell->textContent));
+      $labels = array_map(static fn($row) => $row ? $text($row[0]) : '', $rows);
+      if (max([0, ...array_map('count', $rows)]) === 2 && !in_array('', $labels, TRUE)) {
+        // A label and its value: the label is the header of its row.
+        foreach ($rows as $row) {
+          $th = $dom->createElement('th');
+          $th->setAttribute('scope', 'row');
+          while ($row[0]->firstChild) {
+            $th->appendChild($row[0]->firstChild);
+          }
+          $row[0]->parentNode->replaceChild($th, $row[0]);
+        }
+        continue;
+      }
+      if (preg_match('/\d/', $table->textContent)) {
+        // May be real data. The accessibility check tells the person.
+        continue;
+      }
+      // Words set in columns: a list, column by column.
+      $list = $dom->createElement('ul');
+      for ($c = 0; $c < max(array_map('count', $rows)); $c++) {
+        foreach ($rows as $row) {
+          if (isset($row[$c]) && $text($row[$c]) !== '') {
+            $li = $list->appendChild($dom->createElement('li'));
+            while ($row[$c]->firstChild) {
+              $li->appendChild($row[$c]->firstChild);
+            }
+          }
+        }
+      }
+      $table->parentNode->replaceChild($list, $table);
+    }
   }
 
   /**
@@ -594,7 +678,12 @@ class Converter {
         }
         $out .= self::table($rows);
         $rows = [];
-        if ($line !== NULL) {
+        if ($line !== NULL && preg_match('/^(##?) (.+)$/', trim($line), $m)) {
+          $out .= self::paragraph($lines);
+          $lines = [];
+          $out .= $m[1] === '##' ? '<h2>' . htmlspecialchars($m[2], ENT_NOQUOTES) . "</h2>\n" : '<p><strong>' . htmlspecialchars($m[2], ENT_NOQUOTES) . "</strong></p>\n";
+        }
+        elseif ($line !== NULL) {
           $lines[] = trim($line);
         }
       }

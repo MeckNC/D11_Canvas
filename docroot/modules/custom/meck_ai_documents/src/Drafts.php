@@ -200,7 +200,7 @@ class Drafts {
     foreach ($done as $i => $part) {
       if ($part['plain']) {
         $words = implode(' ', array_slice(preg_split('/\s+/', trim(strip_tags(str_replace('<', ' <', $part['html'])))), 0, 8));
-        $notes[] = (string) $this->t('The part that starts with "@words" has only plain paragraphs and tables made by code, because AI changed its words or moved a value. Add the headings and lists.', ['@words' => $words]);
+        $notes[] = (string) $this->t('The part that starts with "@words" was marked up by code alone, because AI changed its words or moved a value. Check its headings and lists.', ['@words' => $words]);
       }
     }
     $missing = array_merge(...array_column($done, 'missing'));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7 – Dec. 27, 2026
+
+- AI is told which lines are printed larger or in bold, so real headings are found.
+- Headings with the same words get the same level.
+- A table with no header cells gets row headers when it is a label and a value; words set in columns become a list.
+- AI gets another try when it adds or drops even one word.
+- Capitals inside sentences and tables stay as they are.
+
 ## 0.1.6 – Dec. 27, 2026
 
 - Every new draft goes through the County accessibility checks, and what they find is in its "Check these first" list.
