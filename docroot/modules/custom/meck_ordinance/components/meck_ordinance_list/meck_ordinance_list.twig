@@ -7,7 +7,7 @@
  * controls stay hidden.
  */
 #}
-<div class="meck-ord meck-ord--list"{% if bar_style %} style="{{ bar_style }}"{% endif %} data-meck-ord-list{% if search_url %} data-search-url="{{ search_url }}"{% endif %}>
+<div class="meck-ord meck-ord--list"{% if bar_style %} style="{{ bar_style }}"{% endif %} data-meck-ord-list data-one="{{ words.one }}" data-many="{{ words.many }}"{% if search_url %} data-search-url="{{ search_url }}"{% endif %}>
   {% if heading %}
     {% if heading_style == 'banner' %}
       <div class="meck-ord__banner"><{{ heading_level }} class="meck-ord__banner-title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_level }}>{% if intro %}<p>{{ intro }}</p>{% endif %}</div>
@@ -18,9 +18,9 @@
   {% if cards %}
   <div class="meck-ord__lctl" hidden>
     <div class="meck-ord__ctl">
-      <label for="{{ list_id }}-filter">{{ 'Filter ordinances'|t }}</label>
+      <label for="{{ list_id }}-filter">{{ words.filter_list }}</label>
       <div class="meck-ord__fbox"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="{{ list_id }}-filter" class="meck-ord__q" type="text" autocomplete="off" aria-describedby="{{ list_id }}-hint" aria-controls="{{ list_id }}"><button class="meck-ord__clear" type="button" hidden>{{ 'Clear filter'|t }}</button></div>
-      <p id="{{ list_id }}-hint" class="visually-hidden">{{ 'Narrows the list as you type. Matches titles, descriptions, topics and, from 3 letters, the full text of every ordinance.'|t }}</p>
+      <p id="{{ list_id }}-hint" class="visually-hidden">{{ words.filter_hint }}</p>
     </div>
     <div class="meck-ord__ctl">
       <label for="{{ list_id }}-sort">{{ 'Sort'|t }}</label>
@@ -36,18 +36,18 @@
     </ul>
     <div class="meck-ord__fade" aria-hidden="true" hidden></div>
   </div>
-  <div class="meck-ord__more-wrap" hidden><button class="usa-button usa-button--outline meck-ord__more" type="button" aria-controls="{{ list_id }}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i> {{ 'Show more ordinances'|t }} <span class="meck-ord__n"></span></button></div>
+  <div class="meck-ord__more-wrap" hidden><button class="usa-button usa-button--outline meck-ord__more" type="button" aria-controls="{{ list_id }}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i> {{ words.show_more }} <span class="meck-ord__n"></span></button></div>
   <div class="meck-ord__nomatch" hidden>
-    <{{ card_level }}>{{ 'No ordinances match'|t }} “<span class="meck-ord__qterm"></span>”</{{ card_level }}>
+    <{{ card_level }}>{{ words.no_match }} “<span class="meck-ord__qterm"></span>”</{{ card_level }}>
     <p>{{ 'Nothing in the titles, descriptions or full text matched. Check the spelling or try a shorter word.'|t }}</p>
     <button class="usa-button usa-button--outline meck-ord__clear2" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ 'Clear filter'|t }}</button>
   </div>
   {% else %}
-  <p>{{ 'No ordinances have been published yet.'|t }}</p>
+  <p>{{ words.none_yet }}</p>
   {% endif %}
   {% if (show_how and how_text) or (show_official and official_note) %}
   <div class="meck-ord__grid2">
-    {% if show_how and how_text %}<div class="usa-alert usa-alert--info meck-ord__how"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div><{{ box_level }}>{{ 'How to read the code'|t }}</{{ box_level }}><p>{{ how_text }}</p></div></div>{% endif %}
+    {% if show_how and how_text %}<div class="usa-alert usa-alert--info meck-ord__how"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div><{{ box_level }}>{{ words.how_title }}</{{ box_level }}><p>{{ how_text }}</p></div></div>{% endif %}
     {% if show_official and official_note %}<div class="usa-alert meck-ord__official" role="region" aria-label="{{ 'Official version'|t }}"><i class="fa-solid fa-landmark" aria-hidden="true"></i><div><{{ box_level }}>{{ 'Official version'|t }}</{{ box_level }}><p>{{ official_note }}</p></div></div>{% endif %}
   </div>
   {% endif %}

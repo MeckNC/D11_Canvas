@@ -7,6 +7,7 @@ namespace Drupal\meck_ordinance\Controller;
 use Drupal\Core\Cache\CacheableJsonResponse;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\meck_ordinance\DocumentType;
 use Drupal\meck_ordinance\OrdinanceMarkup;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -26,18 +27,18 @@ final class OrdinanceSearchController extends ControllerBase {
   /**
    * JSON callback.
    */
-  public function search(Request $request): CacheableJsonResponse {
+  public function search(Request $request, string $type = DocumentType::ORDINANCE): CacheableJsonResponse {
     $q = trim((string) preg_replace('/\s+/u', ' ', (string) $request->query->get('q', '')));
     $q = mb_substr($q, 0, 100);
     $cache = (new CacheableMetadata())
       ->addCacheContexts(['url.query_args:q', 'user.permissions'])
-      ->addCacheTags(['node_list:ordinance']);
+      ->addCacheTags(['node_list:' . $type]);
     $results = [];
     if (mb_strlen($q) >= 3) {
       $needle = mb_strtolower($q);
       $storage = $this->entityTypeManager()->getStorage('node');
       $ids = $storage->getQuery()->accessCheck(TRUE)
-        ->condition('type', 'ordinance')->condition('status', 1)->execute();
+        ->condition('type', $type)->condition('status', 1)->execute();
       foreach ($storage->loadMultiple($ids) as $node) {
         $access = $node->access('view', NULL, TRUE);
         $cache->addCacheableDependency($access);
@@ -56,7 +57,7 @@ final class OrdinanceSearchController extends ControllerBase {
           }
           $count++;
           if (count($hits) < self::MAX_HITS) {
-            $hits[] = ['href' => $url . '#' . $row['id'], 'label' => OrdinanceMarkup::label($row['level'], $row['number']), 'heading' => $row['heading']] + self::snippet($text, $pos, mb_strlen($needle));
+            $hits[] = ['href' => $url . '#' . $row['id'], 'label' => OrdinanceMarkup::label($row['level'], $row['number'], $type), 'heading' => $row['heading']] + self::snippet($text, $pos, mb_strlen($needle));
           }
         }
         if ($count) {

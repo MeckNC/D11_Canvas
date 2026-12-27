@@ -11,7 +11,7 @@ use Drupal\Core\Url;
 use Drupal\meck_component_base\Heading;
 
 /**
- * Builds the ordinance card list (published Ordinance nodes, A-Z).
+ * Builds the card list of published ordinances or policies, A-Z.
  */
 final class OrdinanceListBuilder {
 
@@ -27,6 +27,15 @@ final class OrdinanceListBuilder {
     'show_how' => TRUE,
     'how_text' => 'Each ordinance is split into articles, sections and subsections. For example, 7.000 is an article, 7.200 a section and 7.210 a subsection. Use Copy link next to any heading to share that exact section.',
     'show_official' => TRUE,
+  ];
+
+  /**
+   * What replaces the defaults above in a list of policies.
+   */
+  public const POLICY_DEFAULTS = [
+    'heading' => 'Policies',
+    'intro' => 'Find and read County policies, section by section.',
+    'how_text' => 'Each policy is split into numbered sections. Use Copy link next to any heading to share that exact section.',
   ];
 
   public function __construct(
@@ -56,6 +65,15 @@ final class OrdinanceListBuilder {
     }
     unset($conf['heading_style']);
     $conf += self::DEFAULTS;
+    $type = ($conf['type'] ?? '') === DocumentType::POLICY ? DocumentType::POLICY : DocumentType::ORDINANCE;
+    if ($type === DocumentType::POLICY) {
+      foreach (self::POLICY_DEFAULTS as $key => $value) {
+        $conf[$key] = $conf[$key] === self::DEFAULTS[$key] ? $value : $conf[$key];
+      }
+      if (($conf['text'] ?? '') === self::DEFAULTS['heading']) {
+        $conf['text'] = self::POLICY_DEFAULTS['heading'];
+      }
+    }
     $level = ltrim((string) $conf['heading_level'], 'h');
     $conf['heading_level'] = $level;
     $heading = Heading::normalize($conf);
@@ -71,7 +89,7 @@ final class OrdinanceListBuilder {
     $storage = $this->entityTypeManager->getStorage('node');
     $ids = $storage->getQuery()
       ->accessCheck(TRUE)
-      ->condition('type', 'ordinance')
+      ->condition('type', $type)
       ->condition('status', 1)
       ->execute();
     $cards = [];
@@ -101,6 +119,7 @@ final class OrdinanceListBuilder {
 
     $build = [
       '#theme' => 'meck_ordinance_list',
+      '#words' => DocumentType::words($type),
       '#heading' => $text,
       '#heading_level' => 'h' . $n,
       '#heading_style' => $style,
@@ -112,11 +131,11 @@ final class OrdinanceListBuilder {
       '#show_how' => (bool) $conf['show_how'],
       '#how_text' => trim((string) $conf['how_text']),
       '#show_official' => (bool) $conf['show_official'],
-      '#official_note' => trim((string) $this->configFactory->get('meck_ordinance.settings')->get('official_note')),
+      '#official_note' => trim((string) $this->configFactory->get('meck_ordinance.settings')->get(DocumentType::noteKey($type))),
       '#list_id' => $list_id,
       // 1.1.10: '' for the default card top bar color (same HTML as before).
       '#bar_style' => CardBar::style($conf[CardBar::KEY] ?? ''),
-      '#search_url' => Url::fromRoute('meck_ordinance.search')->toString(),
+      '#search_url' => Url::fromRoute($type === DocumentType::POLICY ? 'meck_ordinance.policy_search' : 'meck_ordinance.search')->toString(),
       '#attached' => ['library' => ['meck_ordinance/list', 'meck_component_base/heading']],
     ];
     $cache->applyTo($build);

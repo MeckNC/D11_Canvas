@@ -35,6 +35,11 @@ class Drafts {
   public const BUNDLE = 'meck_page';
 
   /**
+   * Content types whose pages are made of articles and sections.
+   */
+  public const SECTIONED = ['ordinance', 'policy'];
+
+  /**
    * Scanned pages that AI reads in one document.
    */
   public const MAX_SCANS = 20;
@@ -74,6 +79,51 @@ class Drafts {
   }
 
   /**
+   * The page types that this account can make on this site.
+   *
+   * @return array<string, string>
+   *   Labels by content type.
+   */
+  public function types(): array {
+    $all = [
+      self::BUNDLE => (string) $this->t('Normal page'),
+      'ordinance' => (string) $this->t('Ordinance'),
+      'policy' => (string) $this->t('Policy'),
+    ];
+    $access = $this->entityTypeManager->getAccessControlHandler('node');
+    foreach (array_keys($all) as $type) {
+      if (!$this->entityTypeManager->getStorage('node_type')->load($type)
+        || (in_array($type, self::SECTIONED, TRUE) && !$this->entityTypeManager->getStorage('field_config')->load("node.$type.field_ord_sections"))
+        || !$access->createAccess($type, $this->currentUser)) {
+        unset($all[$type]);
+      }
+    }
+    return $all;
+  }
+
+  /**
+   * The page type that fits a document best, from its title and first page.
+   */
+  public function guess(array $row): string {
+    $start = '';
+    try {
+      $start = (new Pdf($this->documents->data($row)))->text(0);
+    }
+    catch (\RuntimeException) {
+      // The title has to do.
+    }
+    $type = Sections::guess(($row['facts']['title'] ?? '') . ' ' . $row['title'], $start);
+    return $type === 'page' ? self::BUNDLE : $type;
+  }
+
+  /**
+   * The summary line for an ordinance or policy.
+   */
+  public function summary(string $title, string $html, string $type): string {
+    return $this->converter->summary($title, $html, $type);
+  }
+
+  /**
    * Reads one scanned page.
    *
    * @return string|null
@@ -90,7 +140,7 @@ class Drafts {
    * @param array<int, string|null> $scans
    *   Text of the scanned pages, by page number from 0.
    *
-   * @return array{parts: string[], dropped: string[], lost: int[], pictures: array, skipped: int[], drawings: int[]}
+   * @return array{counted: int, parts: string[], dropped: string[], lost: int[], pictures: array, skipped: int[], drawings: int[]}
    *   lost: scanned pages with no text, from 1. pictures: from 1, with
    *   number in the file, page, alt and size. skipped: pages with a picture that is not
    *   taken. drawings: pages with a logo, chart or map made of lines.
@@ -135,7 +185,8 @@ class Drafts {
     if (array_sum(array_map('mb_strlen', $parts)) > Converter::MAX_TEXT) {
       throw new \RuntimeException((string) $this->t('It has too much text for one web page. Split it into parts first.'));
     }
-    return ['parts' => $parts, 'dropped' => $dropped, 'lost' => $lost, 'pictures' => $pictures, 'skipped' => array_values($skipped), 'drawings' => $drawings];
+    $facts = $pdf->facts();
+    return ['counted' => max($facts['pictures'], $facts['figures']), 'parts' => $parts, 'dropped' => $dropped, 'lost' => $lost, 'pictures' => $pictures, 'skipped' => array_values($skipped), 'drawings' => $drawings];
   }
 
   /**
@@ -223,9 +274,15 @@ class Drafts {
    */
   private function check(array $data): array {
     $build = PdfAlternativeRenderer::build($data, 'a16-check');
-    $html = (string) $this->renderer->renderInIsolation($build);
+    return $this->findings($data['heading'], (string) $this->renderer->renderInIsolation($build));
+  }
+
+  /**
+   * What the County accessibility checks find under a title.
+   */
+  private function findings(string $title, string $html): array {
     $kinds = [];
-    foreach ($this->a11y->check(PageFetcher::dom('<html lang="en"><body><main><h1>' . htmlspecialchars($data['heading']) . '</h1>' . $html . '</main></body></html>')) as $found) {
+    foreach ($this->a11y->check(PageFetcher::dom('<html lang="en"><body><main><h1>' . htmlspecialchars($title) . '</h1>' . $html . '</main></body></html>')) as $found) {
       $kinds[$found['rule']][] = $found['evidence'];
     }
     $out = [];
@@ -247,13 +304,16 @@ class Drafts {
    * @param array|null $finished
    *   From finish().
    */
-  public function save(array $row, string $title, array $text, array $done, array $scanned = [], ?array $finished = NULL, array $pictures = []): NodeInterface {
+  public function save(array $row, string $title, array $text, array $done, array $scanned = [], ?array $finished = NULL, array $pictures = [], string $type = self::BUNDLE, string $summary = ''): NodeInterface {
     $this->gate->require(Converter::AGENT, 'content.draft');
-    if (!$this->entityTypeManager->getAccessControlHandler('node')->createAccess(self::BUNDLE, $this->currentUser)) {
+    if (!$this->entityTypeManager->getAccessControlHandler('node')->createAccess($type, $this->currentUser)) {
       throw new \RuntimeException((string) $this->t('Your account cannot create pages on this site.'));
     }
     $finished ??= $this->finish($done, $title, FALSE);
     $html = self::illustrate($finished['html'], $pictures);
+    if (in_array($type, self::SECTIONED, TRUE)) {
+      return $this->saveSections($row, $title, $text, $done, $scanned, $finished, $pictures, $type, $summary, $html);
+    }
     $date = $row['facts']['date'] ?? '';
     $data = PdfAlternativeData::normalize([
       'heading' => $title,
@@ -268,13 +328,57 @@ class Drafts {
     if ($result['problems'] || !$result['tree']) {
       throw new \RuntimeException((string) $this->t('The page could not be built: @why', ['@why' => implode(' ', $result['problems']) ?: $this->t('the PDF Alternative component is not available in Canvas.')]));
     }
+    $node = $this->store($row, $title, self::BUNDLE, [TemplateBuilder::FIELD => $result['tree']], $html, $pictures);
+    return $this->done($node, $row, $this->notes($row, $text, $done, $scanned, $data['updated'], $finished['links'], $this->check($data), $pictures));
+  }
+
+  /**
+   * Saves an ordinance or policy: its text in articles and sections.
+   */
+  private function saveSections(array $row, string $title, array $text, array $done, array $scanned, array $finished, array $pictures, string $type, string $summary, string $html): NodeInterface {
+    $split = Sections::split($html, $title);
+    $reference = Sections::reference(implode("\n", $text['parts']), $type);
+    // A line with the number alone is in the number field already.
+    $first = $split['items'][0] ?? NULL;
+    if ($reference !== '' && $first && $first['heading'] === 'Introduction' && !str_contains($first['body'], '<img') && trim((string) preg_replace('/^\s*\w+\s*(?:no\.?|number|num\.|#)\s*[:#]?\s*/i', '', strip_tags($first['body']))) === substr($reference, strpos($reference, 'No. ') + 4)) {
+      array_shift($split['items']);
+    }
+    $page = '';
+    foreach ($split['items'] as $item) {
+      $h = 'h' . (array_search($item['level'], Sections::LEVELS, TRUE) + 2);
+      $page .= "<$h>" . htmlspecialchars(trim($item['number'] . ' ' . $item['heading'])) . "</$h>\n" . $item['body'] . "\n";
+    }
+    $node = $this->store($row, $title, $type, [
+      'field_ord_summary' => mb_substr($summary, 0, 200),
+      'field_ord_number' => $reference,
+      'field_ord_sections' => $split['items'],
+    ], $html, $pictures);
+    $notes = $this->notes($row, $text, $done, $scanned, '', $finished['links'], $this->findings($title, $page), $pictures);
+    $count = array_count_values(array_column($split['items'], 'level')) + array_fill_keys(Sections::LEVELS, 0);
+    $first = [(string) ($type === 'policy'
+      ? $this->t('The page has @a main sections, @b sections and @c subsections. Compare its Contents list with the PDF.', ['@a' => $count['article'], '@b' => $count['section'], '@c' => $count['subsection']])
+      : $this->t('The page has @a articles or main sections, @b sections and @c subsections. Compare its Contents list with the PDF.', ['@a' => $count['article'], '@b' => $count['section'], '@c' => $count['subsection']]))];
+    if (!$split['same']) {
+      array_unshift($first, (string) $this->t('Some words moved when code split the text into sections. Compare every section with the PDF.'));
+    }
+    if (count($split['items']) < 3) {
+      $first[] = (string) $this->t('Few sections were found, so the Contents list is short. Check that this is the right page type.');
+    }
+    $first[] = $summary === '' ? (string) $this->t('Write the summary. AI could not write one that passed the checks.') : (string) $this->t('AI wrote the summary. Check it: "@summary"', ['@summary' => $summary]);
+    $first[] = $reference === '' ? (string) $this->t('No @type number was found in the PDF. Add it if there is one.', ['@type' => $type]) : (string) $this->t('The number was read from the PDF. Check it: @number', ['@number' => $reference]);
+    return $this->done($node, $row, [...$first, ...$notes]);
+  }
+
+  /**
+   * Saves an unpublished page and keeps its pictures.
+   */
+  private function store(array $row, string $title, string $type, array $fields, string $html, array $pictures): NodeInterface {
     $node = $this->entityTypeManager->getStorage('node')->create([
-      'type' => self::BUNDLE,
+      'type' => $type,
       'title' => mb_substr($title, 0, 255),
       'uid' => $this->currentUser->id(),
       'status' => 0,
-      TemplateBuilder::FIELD => $result['tree'],
-    ]);
+    ] + $fields);
     if ($node->hasField('moderation_state')) {
       $node->set('moderation_state', 'draft');
     }
@@ -287,7 +391,14 @@ class Drafts {
         $this->usage->add($file, 'meck_ai_documents', 'node', $node->id());
       }
     }
-    $this->documents->update((int) $row['id'], ['nid' => $node->id(), 'changed' => 0, 'notes' => json_encode($this->notes($row, $text, $done, $scanned, $data['updated'], $finished['links'], $this->check($data), $pictures), JSON_UNESCAPED_UNICODE)]);
+    return $node;
+  }
+
+  /**
+   * Ties the page to its PDF, with what the person has to look at.
+   */
+  private function done(NodeInterface $node, array $row, array $notes): NodeInterface {
+    $this->documents->update((int) $row['id'], ['nid' => $node->id(), 'changed' => 0, 'notes' => json_encode($notes, JSON_UNESCAPED_UNICODE)]);
     $this->gate->record(Converter::AGENT, 'content.draft', 'draft saved', ['entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId(), 'detail' => $row['url']]);
     return $node;
   }
@@ -350,7 +461,7 @@ class Drafts {
       $notes[] = (string) $this->formatPlural(count($gone), 'Page @pages has a picture that could not be taken from the PDF, or is blank. If people need it, add it with alt text.', 'Pages @pages have pictures that could not be taken from the PDF, or are blank. If people need them, add them with alt text.', ['@pages' => implode(', ', $gone)]);
     }
     // Pictures that the tags name but that are not picture files.
-    $more = (int) ($row['facts']['pictures'] ?? 0) - count($text['pictures'] ?? []) - count($text['skipped'] ?? []);
+    $more = (int) ($text['counted'] ?? 0) - count($text['pictures'] ?? []) - count($text['skipped'] ?? []);
     if ($more > 0 && empty($text['drawings']) && empty($row['facts']['scans'])) {
       $notes[] = (string) $this->formatPlural($more, 'The PDF has a picture made of lines that cannot be taken from it. If it tells people something, add a picture of it with alt text.', 'The PDF has @count pictures made of lines that cannot be taken from it. If they tell people something, add pictures of them with alt text.');
     }

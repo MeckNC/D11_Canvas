@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\meck_ordinance\DocumentType;
 
 /**
  * Implements hook_help().
@@ -17,6 +18,7 @@ function meck_ordinance_help(string $route_name, RouteMatchInterface $route_matc
     $out = '<p>' . t('Adds the Ordinance content type, the one-page ordinance layout and the "Ordinance list" block (Mecklenburg Components). The list is also at /ordinances.') . '</p>';
     $out .= '<p>' . t('Each ordinance page has the ordinance title as its H1, an optional "In plain words" box, the Official version notice, a sticky Contents list that follows the scroll (on phones a Contents bar pinned to the top opens the list as a panel), Filter within this ordinance, Copy link on every heading, Back to top after each article and a Print button that prints the whole ordinance from Article 1. References such as "Section 7.200" become links.') . '</p>';
     $out .= '<p>' . t('"Filter ordinances" on the list also searches the full text of every published ordinance from 3 letters (/ordinances/search.json). The site-wide Official version note and the H1 setting are at Configuration > Content authoring > Ordinance settings. Large ordinances can be loaded with the scripts in the module\'s scripts folder (import_zoning.php, import_subdivision.php). See README.md.') . '</p>';
+    $out .= '<p>' . t('The Policy content type has the same fields and works the same way. The list of policies is at /policies, and the Ordinance list block can show policies too.') . '</p>';
     return $out;
   }
   return NULL;
@@ -29,6 +31,7 @@ function meck_ordinance_theme(): array {
   return [
     'meck_ordinance_page' => [
       'variables' => [
+        'words' => [],
         'title' => '',
         'show_title' => FALSE,
         'summary' => '',
@@ -44,6 +47,7 @@ function meck_ordinance_theme(): array {
     ],
     'meck_ordinance_list' => [
       'variables' => [
+        'words' => [],
         'bar_style' => '',
         'heading' => '',
         'heading_level' => 'h2',
@@ -74,13 +78,13 @@ function meck_ordinance_theme(): array {
 function meck_ordinance_preprocess_page_title(array &$variables): void {
   $route = \Drupal::routeMatch();
   $name = $route->getRouteName();
-  if ($name === 'meck_ordinance.list') {
+  if (in_array($name, ['meck_ordinance.list', 'meck_ordinance.policies'], TRUE)) {
     $variables['title'] = '';
     return;
   }
   if ($name === 'entity.node.canonical') {
     $node = $route->getParameter('node');
-    if ($node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'ordinance'
+    if ($node instanceof \Drupal\node\NodeInterface && in_array($node->bundle(), DocumentType::ALL, TRUE)
       && \Drupal::config('meck_ordinance.settings')->get('show_title')) {
       $variables['title'] = '';
     }

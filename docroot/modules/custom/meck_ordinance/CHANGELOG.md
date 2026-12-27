@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 – Dec. 27, 2026
+
+- New Policy content type (Meck Policy). It works the same way as Ordinance: same fields, page, Contents, filter, section links, Print and list. Only the words differ, and numbers show as the policy writes them. Policies have their own topics and official version note (blank until someone writes it).
+- `/policies` lists policies, with full-text search. The Ordinance list block can show policies.
+- Roles get for policies what they have for ordinances, and the editorial workflow covers them (update 10115).
+- Tables show as the County responsive table. One that it cannot hold keeps its scrolling box.
+- A section body can have pictures from this site.
+- "Section 2" and "Section 2.1.3" become links when the page has that section.
+- Install: `drush updb -y`, then `drush cr`.
+
 ## 1.3.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_ai_documents\Unit;
 use Drupal\meck_ai_documents\Converter;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Pdf;
+use Drupal\meck_ai_documents\Sections;
 use Drupal\meck_ai_documents\Samples;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -186,6 +187,25 @@ final class DocumentTest extends UnitTestCase {
     $number = array_key_first($drawn);
     $this->assertSame("Before EI it\n\nPICTUREQ{$number}Q\n\nAfter", $text);
     $this->assertSame([80, 60], [($p = (new Pdf($file))->picture($number, 0))['width'], $p['height']]);
+  }
+
+  /**
+   * Articles and sections, whatever way they are numbered.
+   */
+  public function testSections(): void {
+    $of = static function (string $html, string $title = 'X'): array {
+      $r = Sections::split($html, $title);
+      self::assertTrue($r['same'], $html);
+      return array_map(static fn($i) => $i['level'][0] . $i['level'][3] . '|' . $i['number'] . '|' . $i['heading'], $r['items']);
+    };
+    $this->assertSame(['ai|Article I|GENERAL', 'st|Section 1.1|Title'], $of('<h2>ARTICLE I. GENERAL</h2><h3>Section 1.1 Title</h3><p>x</p>'));
+    $this->assertSame(['ai||Introduction', 'ai|Section 1|Short title', 'ai|Section 2|Definitions', 'ai|Section 3|'], $of('<p>WHEREAS, so;</p><p>Section 1. Short title. This ordinance is the Noise Ordinance.</p><p>Section 5 of the act applies.</p><p><strong>Section 2. Definitions.</strong> In this:</p><p>Section 3. This ordinance takes effect July 1, 2026.</p>'));
+    $this->assertSame(['ai|7.000|Buffers', 'st|7.200|Standards', 'ss|7.210|Width'], $of('<h2>7.000 Buffers</h2><h2>7.200 Standards</h2><h2>7.210 Width</h2>'));
+    $this->assertSame(['ai|1.|Purpose', 'st|1.1|Staff', 'ss|1.1.1|Part time', 'ai|2.0|Rules'], $of('<h2>1. Purpose</h2><h2>1.1 Staff</h2><h2>1.1.1 Part time</h2><h2>2.0 Rules</h2>'));
+    $this->assertSame(['ai|Chapter 9|Zoning', 'st|Part 1|Purpose', 'ss|9.101|Name', 'ai|Appendix A|Maps'], $of('<h2>Chapter 9 Zoning</h2><h3>Part 1 Purpose</h3><h4>9.101 Name</h4><h2>Appendix A Maps</h2>'));
+    $this->assertSame(['ai||Purpose', 'ai||Steps', 'st|A.|Ask'], $of('<h2>Work Policy</h2><h2>Purpose</h2><p>x</p><h2>Steps</h2><h3>A. Ask</h3><p>A. Not a heading</p>', 'Work policy'));
+    $this->assertSame(['ordinance', 'policy', 'page', 'page'], [Sections::guess('Untitled', 'AN ORDINANCE to amend'), Sections::guess('Remote work policy', ''), Sections::guess('Auto quote', 'Insurance policy number 12'), Sections::guess('Fee guide', 'Our fees')]);
+    $this->assertSame(['Policy No. 4.2', ''], [Sections::reference('Policy Number: 4.2.', 'policy'), Sections::reference('This ordinance number is not here', 'ordinance')]);
   }
 
   /**

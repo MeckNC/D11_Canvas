@@ -9,13 +9,28 @@ meck_ordinance.settings:
   path: '/admin/config/content/meck-ordinance'
   defaults:
     _form: '\Drupal\meck_ordinance\Form\OrdinanceSettingsForm'
-    _title: 'Ordinance settings'
+    _title: 'Ordinance and policy settings'
   requirements:
     _permission: 'administer meck ordinance'
 meck_ordinance.search:
   path: '/ordinances/search.json'
   defaults:
     _controller: '\Drupal\meck_ordinance\Controller\OrdinanceSearchController::search'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+meck_ordinance.policies:
+  path: '/policies'
+  defaults:
+    _controller: '\Drupal\meck_ordinance\Controller\OrdinanceListController::policies'
+    _title: 'Policies'
+  requirements:
+    _permission: 'access content'
+meck_ordinance.policy_search:
+  path: '/policies/search.json'
+  defaults:
+    _controller: '\Drupal\meck_ordinance\Controller\OrdinanceSearchController::search'
+    type: policy
   methods: [GET]
   requirements:
     _permission: 'access content'

@@ -16,6 +16,7 @@ use Drupal\Component\Utility\Html;
  *   with that title (at the anchor when it exists, else the page).
  *   "of this ordinance" and the ordinance's own title stay on the page.
  *   "of the General Statutes" and other unknown codes are left alone.
+ * Policies work the same way.
  * - Another published ordinance's title written in Title Case, e.g.
  *   "Zoning Ordinance", links to that ordinance.
  * Text inside links, headings and table header cells is never changed.
@@ -36,7 +37,7 @@ final class OrdinanceCrossRef {
       $idx = [];
       $storage = \Drupal::entityTypeManager()->getStorage('node');
       $ids = $storage->getQuery()->accessCheck(FALSE)
-        ->condition('type', 'ordinance')->condition('status', 1)->execute();
+        ->condition('type', DocumentType::ALL, 'IN')->condition('status', 1)->execute();
       foreach ($storage->loadMultiple($ids) as $node) {
         $idx[(int) $node->id()] = [
           'title' => trim((string) $node->label()),
@@ -79,7 +80,7 @@ final class OrdinanceCrossRef {
 
     $dom = Html::load($html);
     $xp = new \DOMXPath($dom);
-    $nodes = $xp->query('//body//text()[not(ancestor::a or ancestor::th or ancestor::h1 or ancestor::h2 or ancestor::h3 or ancestor::h4 or ancestor::h5 or ancestor::h6)]');
+    $nodes = $xp->query('//body//text()[not(ancestor::a or ancestor::caption or ancestor::th or ancestor::h1 or ancestor::h2 or ancestor::h3 or ancestor::h4 or ancestor::h5 or ancestor::h6)]');
     $changed = FALSE;
     foreach (iterator_to_array($nodes) as $text) {
       $t = $text->nodeValue;
@@ -129,11 +130,14 @@ final class OrdinanceCrossRef {
         preg_match_all('/\d+(?:\.\d+){0,2}/', $m['list'][0], $nums, PREG_OFFSET_CAPTURE);
         foreach ($nums[0] as $k => [$num, $off]) {
           $parts = explode('.', $num);
-          if (count($parts) === 1 && !$article) {
+          // The exact number first ("Section 2" or "Section 2.1.3"), then the
+          // section that it is in.
+          $exact = $target === 0 ? array_values(array_filter([OrdinanceMarkup::anchor($num, ''), $article ? 'article-' . $num : ''], static fn($i) => isset($self_ids[$i]))) : [];
+          if (count($parts) === 1 && !$article && !$exact) {
             continue;
           }
           $key = count($parts) === 1 ? $parts[0] . '.000' : $parts[0] . '.' . $parts[1];
-          $id = OrdinanceMarkup::anchor($key, '');
+          $id = $exact[0] ?? OrdinanceMarkup::anchor($key, '');
           $start = $k === 0 ? $mstart : $m['list'][1] + $off;
           $len = $m['list'][1] + $off + strlen($num) - $start;
           if ($target === 0) {

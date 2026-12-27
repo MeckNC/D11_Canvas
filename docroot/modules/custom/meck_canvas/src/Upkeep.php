@@ -44,7 +44,7 @@ final class Upkeep {
   /**
    * News, events and ordinances are records: age is not a problem.
    */
-  public const RECORDS = ['meck_news', 'news', 'meck_event', 'event', 'ordinance', 'meck_ordinance'];
+  public const RECORDS = ['meck_news', 'news', 'meck_event', 'event', 'ordinance', 'policy', 'meck_ordinance'];
 
   /**
    * Types that no listing picks up, so a page needs a link to be found.

@@ -6,6 +6,11 @@ description: 'Mecklenburg Ordinance: the meck_ordinance_list markup (converted f
 props:
   type: object
   properties:
+    words:
+      type:
+      - object
+      - 'null'
+      title: Words for the content type
     bar_style:
       type:
       - string

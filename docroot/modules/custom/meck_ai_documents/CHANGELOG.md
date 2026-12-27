@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 – Dec. 27, 2026
+
+- Page types: a PDF can become a normal page, an ordinance or a policy. The form guesses from the title and first page; a person can change it.
+- Code splits an ordinance or policy into articles, sections and subsections by its own numbers and headings, and checks that no word is lost. The page gets a Contents list, a filter, links to each section and links between them.
+- AI writes the summary line. Code reads the ordinance or policy number from the PDF. Both are in the list to check.
+- Alt text writes fancy lettering in ordinary capitals. The note about pictures made of lines no longer counts repeats.
+
 ## 0.2.0 – Dec. 27, 2026
 
 - Pictures in the PDF are in the draft, at their place in the text. A picture used on several pages comes once. They are stored with the page, not in the media library, and are deleted with it.

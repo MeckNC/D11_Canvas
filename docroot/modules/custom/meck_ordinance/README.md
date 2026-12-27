@@ -1,4 +1,4 @@
-# Mecklenburg Ordinance (meck_ordinance) 1.1.6
+# Mecklenburg Ordinance (meck_ordinance) 1.4.0
 
 Puts each County ordinance on one accessible HTML page, and lists them all at
 `/ordinances` with full-text search. Built for ordinances.mecknc.gov (a single
@@ -44,6 +44,10 @@ Each **Sections** item has **Level** (Article, Section or Subsection),
 **Heading**, **Body** (basic HTML: paragraphs, line breaks, bold, italic,
 links, superscript, subscript, abbreviations, lists, definition lists,
 preformatted text and tables) and **History notes**.
+
+**Policy content type** (`policy`): the same fields (its topics are in
+`policy_topics`), the same page and the same list, at `/policies`. The wording
+is in `src/DocumentType.php`.
 
 **Ordinance page** (the "Ordinance layout" formatter on Sections), in this order:
 

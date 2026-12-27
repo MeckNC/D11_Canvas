@@ -10,6 +10,7 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_ordinance\DocumentType;
 use Drupal\meck_ordinance\OrdinanceListBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Drupal\meck_component_base\Heading;
@@ -85,6 +86,12 @@ final class OrdinanceListBlock extends BlockBase implements ContainerFactoryPlug
     // meck_ordinance/howto/meck_ordinance.mp4 is added. A plain type="button"; it never submits the form.
     HowtoVideo::addToForm($form, 'meck_ordinance', $this->t('Ordinance list'));
     $c = $this->configuration;
+    $form['type'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Show'),
+      '#options' => [DocumentType::ORDINANCE => $this->t('Ordinances'), DocumentType::POLICY => $this->t('Policies')],
+      '#default_value' => $c['type'] ?? DocumentType::ORDINANCE,
+    ];
     // The shared "Title and intro" fields (meck_component_base), then the
     // Banner toggle.
     $form['title_intro'] = Heading::formElements($this->settings(), [
@@ -108,12 +115,12 @@ final class OrdinanceListBlock extends BlockBase implements ContainerFactoryPlug
     ];
     $form['show_how'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('Show "How to read the code" box'),
+      '#title' => $this->t('Show the "How to read" box'),
       '#default_value' => $c['show_how'],
     ];
     $form['how_text'] = [
       '#type' => 'textarea',
-      '#title' => $this->t('How to read the code text'),
+      '#title' => $this->t('"How to read" text'),
       '#default_value' => $c['how_text'],
       '#rows' => 3,
       '#description' => $this->t('Plain text.'),
@@ -123,7 +130,7 @@ final class OrdinanceListBlock extends BlockBase implements ContainerFactoryPlug
       '#type' => 'checkbox',
       '#title' => $this->t('Show "Official version" box'),
       '#default_value' => $c['show_official'],
-      '#description' => $this->t('Uses the site-wide default note from Ordinance settings.'),
+      '#description' => $this->t('Uses the site-wide default note from Ordinance and policy settings.'),
     ];
     // 1.1.10: card top bar color (MeckNC Colors Addendum 17).
     $form[CardBar::KEY] = CardBar::element($c[CardBar::KEY] ?? '');
@@ -152,7 +159,10 @@ final class OrdinanceListBlock extends BlockBase implements ContainerFactoryPlug
       $value = $form_state->getValue($key);
       $this->configuration[$key] = is_bool(OrdinanceListBuilder::DEFAULTS[$key]) ? (bool) $value : trim(strip_tags((string) $value));
     }
-    unset($this->configuration['heading_style']);
+    unset($this->configuration['heading_style'], $this->configuration['type']);
+    if ($form_state->getValue('type') === DocumentType::POLICY) {
+      $this->configuration['type'] = DocumentType::POLICY;
+    }
     // 1.1.10: the default bar color is not saved (same settings and id).
     $bar = CardBar::toSave($form_state->getValue(CardBar::KEY));
     if ($bar === NULL) {

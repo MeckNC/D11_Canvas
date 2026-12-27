@@ -82,6 +82,8 @@ final class DocumentForm extends FormBase {
 
     $node = $this->documents->webPage($row);
     if ($node) {
+      // Ordinances and policies have their own edit form, not Canvas.
+      $sections = in_array($node->bundle(), Drafts::SECTIONED, TRUE);
       $form['page'] = [
         '#type' => 'container',
         'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $node->isPublished() ? $this->t('Its web page') : $this->t('Its draft web page')],
@@ -92,8 +94,8 @@ final class DocumentForm extends FormBase {
         'notes' => $row['notes'] && !$node->isPublished() ? ['#theme' => 'item_list', '#title' => $this->t('Check these first'), '#items' => $row['notes']] : [],
         'open' => $node->access('update') ? [
           '#type' => 'link',
-          '#title' => $node->isPublished() ? $this->t('Open the web page in Canvas') : $this->t('Open the draft'),
-          '#url' => Url::fromRoute('canvas.boot.entity', ['entity_type' => 'node', 'entity' => $node->id()]),
+          '#title' => $node->isPublished() ? ($sections ? $this->t('Edit the web page') : $this->t('Open the web page in Canvas')) : $this->t('Open the draft'),
+          '#url' => $sections ? $node->toUrl($node->isPublished() ? 'edit-form' : 'canonical') : Url::fromRoute('canvas.boot.entity', ['entity_type' => 'node', 'entity' => $node->id()]),
           '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
         ] : ($node->access('view') ? $node->toLink()->toRenderable() : ['#plain_text' => $node->label()]),
       ];
@@ -101,14 +103,14 @@ final class DocumentForm extends FormBase {
     else {
       $why = $this->drafts->refuse($row);
       $form['draft'] = ['#type' => 'container', 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Make a web page from it')]];
-      if ($why === '' && !\Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess(Drafts::BUNDLE)) {
+      if ($why === '' && !\Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess(Drafts::BUNDLE) && !$this->drafts->types()) {
         $why = (string) $this->t('Your account cannot create pages on this site.');
       }
       if ($why !== '') {
         $form['draft']['no'] = ['#markup' => '<p>' . $why . '</p>'];
       }
       else {
-        $form['draft']['how'] = ['#markup' => '<p>' . $this->t('AI adds the headings, lists and tables. Code compares every word and number with the PDF. You get an unpublished draft with a link to the PDF. Nothing is published until a person publishes it.') . '</p>'];
+        $form['draft']['how'] = ['#markup' => '<p>' . $this->t('AI adds the headings, lists and tables. Code compares every word and number with the PDF. You get an unpublished draft. Nothing is published until a person publishes it.') . '</p>'];
         if ($scans = count($row['facts']['scans'] ?? [])) {
           $form['draft']['scans'] = ['#markup' => '<p><strong>' . $this->formatPlural($scans, 'One page is a picture. AI has to read it, and code cannot check that, so compare every line with the PDF.', '@count pages are pictures. AI has to read them, and code cannot check that, so compare every line with the PDF.') . '</strong></p>'];
         }
@@ -120,6 +122,16 @@ final class DocumentForm extends FormBase {
           '#size' => 40,
           '#required' => TRUE,
         ];
+        $types = $this->drafts->types();
+        $guess = count($types) > 1 ? $this->drafts->guess($row) : '';
+        $form['draft']['type'] = count($types) > 1 ? [
+          '#type' => 'radios',
+          '#title' => $this->t('Page type'),
+          '#options' => $types,
+          '#default_value' => isset($types[$guess]) ? $guess : array_key_first($types),
+          '#description' => $this->t('Ordinances and policies are split into sections, with a Contents list, a filter and a link to each section. The choice above is a guess from the first page of the PDF. Change it if it is wrong.'),
+          '#required' => TRUE,
+        ] : ['#type' => 'value', '#value' => (string) array_key_first($types)];
         $form['draft']['make'] = [
           '#type' => 'submit',
           '#value' => $this->t('Draft a web page'),
@@ -147,25 +159,29 @@ final class DocumentForm extends FormBase {
     if (!$row || $this->documents->webPage($row) || $this->drafts->refuse($row) !== '') {
       return;
     }
+    $type = (string) $form_state->getValue('type');
+    if (!isset($this->drafts->types()[$type])) {
+      return;
+    }
     $batch = (new BatchBuilder())
       ->setTitle($this->t('Making a web page from "@title"', ['@title' => $row['title']]))
       ->setInitMessage($this->t('Reading the PDF. This can take a few minutes. Keep this page open.'))
       ->setProgressMessage('')
       ->setErrorMessage($this->t('Something went wrong. Nothing was saved.'))
       ->setFinishCallback([self::class, 'finish'])
-      ->addOperation([self::class, 'work'], [$id, trim((string) $form_state->getValue('title_text'))]);
+      ->addOperation([self::class, 'work'], [$id, trim((string) $form_state->getValue('title_text')), $type]);
     batch_set($batch->toArray());
   }
 
   /**
    * One AI call for each run: scanned pages, then the parts, then the draft.
    */
-  public static function work(int $id, string $title, array|\ArrayAccess &$context): void {
+  public static function work(int $id, string $title, string $type, array|\ArrayAccess &$context): void {
     @set_time_limit(300);
     $drafts = \Drupal::service('meck_ai_documents.drafts');
     $row = \Drupal::service('meck_ai_documents.documents')->load($id);
     $s = &$context['sandbox'];
-    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'pictures' => [], 'failed' => 0];
+    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'pictures' => [], 'summary' => NULL, 'failed' => 0];
     $context['results']['id'] = $id;
     try {
       if ($s['todo']) {
@@ -194,6 +210,13 @@ final class DocumentForm extends FormBase {
         $context['finished'] = 0.97;
         return;
       }
+      if ($s['summary'] === NULL && in_array($type, Drafts::SECTIONED, TRUE)) {
+        $s['summary'] = $s['failed'] < self::RETRIES ? $drafts->summary($title, $s['finished']['html'], $type) : '';
+        $s['failed'] = 0;
+        $context['message'] = t('The summary is ready.');
+        $context['finished'] = 0.97;
+        return;
+      }
       foreach ($s['text']['pictures'] as $number => $info) {
         if (!array_key_exists($number, $s['pictures'])) {
           $s['pictures'][$number] = $drafts->picture($row, $number, $info, $s['finished']['html'], $s['pictures']);
@@ -204,12 +227,12 @@ final class DocumentForm extends FormBase {
         }
       }
       $read = array_keys(array_filter($s['scans'], static fn($t) => trim((string) $t) !== ''));
-      $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read), $s['finished'], $s['pictures'])->id();
+      $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read), $s['finished'], $s['pictures'], $type, (string) $s['summary'])->id();
     }
     catch (\Throwable $e) {
       // The AI service can drop a connection. Try that part again, and keep
       // the parts that are ready.
-      $asking = $s['todo'] || ($s['text'] && (!$s['finished'] || count($s['pictures']) < count($s['text']['pictures'])));
+      $asking = $s['todo'] || ($s['text'] && (!$s['finished'] || ($s['summary'] === NULL && in_array($type, Drafts::SECTIONED, TRUE)) || count($s['pictures']) < count($s['text']['pictures'])));
       if ($asking && !$e instanceof GateDeniedException && ++$s['failed'] <= self::RETRIES) {
         \Drupal::logger('meck_ai_documents')->notice('A16 tries a part again: @m', ['@m' => $e->getMessage()]);
         sleep(self::$pause * $s['failed']);

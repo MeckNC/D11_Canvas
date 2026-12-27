@@ -74,6 +74,57 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     return $node;
   }
 
+  /**
+   * Ordinances and policies become their own content types, in sections.
+   */
+  public function testSections(): void {
+    \Drupal::service('module_installer')->install(['meck_ordinance']);
+    \Drupal::service('meck_ai_core.gate')->setEnabled('A16', TRUE);
+    $this->setCurrentUser($this->createUser(['access content', 'create meck_page content', 'create ordinance content', 'create policy content', 'edit any policy content', 'use meck ai documents']));
+    $this->file('ordinance', 'noise.pdf');
+    $this->file('policy', 'remote.pdf');
+    $this->container->set('meck_ai_core.model', new ScriptedDocumentModel(\Drupal::service('meck_ai_core.gate')));
+    ScriptedDocumentModel::$echo = TRUE;
+    $documents = \Drupal::service('meck_ai_documents.documents');
+    $documents->find();
+    $documents->checkDue(5);
+    $want = [
+      'noise' => ['ordinance', 'Noise Ordinance', 'Ordinance No. 2026-14', [['article', '', 'Introduction'], ['article', 'Article I', 'GENERAL'], ['section', 'Section 1.1', 'Title'], ['section', 'Section 1.2', 'Definitions'], ['article', 'Article II', 'LIMITS AND FEES'], ['section', 'Section 2.1', 'Quiet hours'], ['section', 'Section 2.2', 'Permit fees'], ['article', 'Article III', 'ENFORCEMENT'], ['section', 'Section 3.1', 'Penalties'], ['section', 'Section 3.2', 'Appeals']]],
+      'remote' => ['policy', 'Remote Work Policy', 'Policy No. HR-4.2', [['article', '1.', 'Purpose'], ['article', '2.', 'Scope'], ['section', '2.1', 'Who may apply'], ['section', '2.2', 'Who may not'], ['article', '3.', 'Steps'], ['article', '4.', 'Equipment']]],
+    ];
+    foreach ($documents->rows('', FALSE, 0, 0) as $row) {
+      [$type, $title, $number, $sections] = $want[$row['title']];
+      $drafts = \Drupal::service('meck_ai_documents.drafts');
+      $this->assertSame($type, $drafts->guess($row));
+      $this->assertSame(['meck_page', 'ordinance', 'policy'], array_keys($drafts->types()));
+      $state = (new FormState())->addBuildInfo('args', [(string) $row['id']]);
+      $this->assertSame($type, \Drupal::formBuilder()->buildForm(DocumentForm::class, $state)['draft']['type']['#default_value']);
+      $context = ['results' => [], 'sandbox' => [], 'finished' => 0];
+      for ($i = 0; $i < 20 && $context['finished'] < 1; $i++) {
+        $context['finished'] = 1;
+        DocumentForm::work((int) $row['id'], $title, $type, $context);
+      }
+      $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
+      $node = Node::load($context['results']['nid']);
+      $this->assertSame([$type, $number, FALSE], [$node->bundle(), $node->get('field_ord_number')->value, $node->isPublished()]);
+      $this->assertSame('Says who follows the rules.', $node->get('field_ord_summary')->value);
+      $this->assertSame($sections, array_map(static fn($i) => [$i['level'], (string) $i['number'], (string) $i['heading']], $node->get('field_ord_sections')->getValue()));
+      $this->assertStringContainsString('Compare its Contents list', $documents->load((int) $row['id'])['notes'][0]);
+      // The page: Contents, links to sections, a County table.
+      $build = $node->get('field_ord_sections')->view(['type' => 'meck_ordinance_layout']);
+      $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+      $this->assertStringContainsString('Filter within this ' . $type, $html);
+      $this->assertStringContainsString('rtb__table', $html);
+      $this->assertStringContainsString($type === 'policy' ? 'href="#sec-2-1"' : 'data-xref="same">Section 2.1</a>', $html);
+      $this->assertStringNotContainsString($type === 'policy' ? 'ordinance</' : 'policy</', $html);
+      preg_match_all('/href="#([^"]+)"/', $html, $links);
+      foreach (array_unique($links[1]) as $anchor) {
+        $this->assertStringContainsString(' id="' . $anchor . '"', $html);
+      }
+    }
+    ScriptedDocumentModel::$echo = FALSE;
+  }
+
   public function testAgent(): void {
     $this->file('tagged', 'credit-guide.pdf');
     $this->file('scan', 'old notice.pdf');
@@ -134,7 +185,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $id = (int) $rows['credit guide']['id'];
     for ($i = 0; $i < 10; $i++) {
       $context['finished'] = 1;
-      DocumentForm::work($id, 'Stormwater fee credit guide', $context);
+      DocumentForm::work($id, 'Stormwater fee credit guide', 'meck_page', $context);
       if ($context['finished'] >= 1) {
         break;
       }
@@ -160,7 +211,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $context = ['results' => [], 'sandbox' => [], 'finished' => 0];
     for ($i = 0; $i < 60 && $context['finished'] < 1; $i++) {
       $context['finished'] = 1;
-      DocumentForm::work($pid, 'Rentals', $context);
+      DocumentForm::work($pid, 'Rentals', 'meck_page', $context);
     }
     $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
     $page = Node::load($context['results']['nid']);
@@ -250,6 +301,9 @@ final class ScriptedDocumentModel extends Model {
   public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
     self::$asked[] = $user;
     if (self::$echo) {
+      if (isset($schema['properties']['summary'])) {
+        return ['summary' => 'Says who follows the rules.'];
+      }
       return isset($schema['properties']['html']) ? ['html' => \Drupal\meck_ai_documents\Converter::plain($user)] : [];
     }
     if (self::$replies && self::$replies[0] === NULL) {
