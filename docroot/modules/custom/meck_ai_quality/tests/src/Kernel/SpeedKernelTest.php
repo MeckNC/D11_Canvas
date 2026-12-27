@@ -6,6 +6,8 @@ namespace Drupal\Tests\meck_ai_quality\Kernel;
 
 use Drupal\Component\Serialization\Yaml;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_ai_quality\PageHealth;
+use Drupal\meck_ai_quality\Plugin\views\field\HealthColumn;
 use Drupal\meck_ai_quality\Plugin\views\field\PageSpeed;
 use Drupal\meck_ai_quality\Speed;
 use Drupal\node\Entity\Node;
@@ -151,6 +153,39 @@ final class SpeedKernelTest extends KernelTestBase {
     }
     $this->assertSame(['Test slow' => 'Slow', 'Site numbers only' => 'Fair', 'Visits good' => 'Good'], array_slice($cells, 0, 3));
     $this->assertSame('No data', $cells['Never checked']);
+
+    // The Health column: worst first, in words, and nothing called good that
+    // nobody checked.
+    \Drupal::service('meck_ai_core.gate')->setEnabled('A05', TRUE);
+    $check = static fn(array $a11y, ?array $links, int $time = 100) => ['time' => $time, 'vid' => 1, 'a11y' => array_map(static fn($s) => ['severity' => $s], $a11y), 'links' => $links];
+    $store = \Drupal::keyValue('meck_ai_quality_check');
+    $store->set('1', $check([], []));
+    $store->set('2', $check([], []));
+    $store->set('3', $check(['critical', 'minor'], [['status' => 'broken'], ['status' => 'redirect']]));
+    $store->set('4', $check([], NULL));
+    // The newer link check counts.
+    \Drupal::keyValue('meck_canvas_page_checks')->set('3', ['time' => 200, 'broken' => []]);
+    $this->assertStringContainsString('Added', HealthColumn::addColumn());
+    $this->assertStringContainsString('already', HealthColumn::addColumn());
+    $view = Views::getView('content');
+    $view->setDisplay('page_1');
+    $view->execute();
+    $view->render();
+    $cells = [];
+    foreach ($view->result as $i => $row) {
+      $cells[$row->_entity->label()] = trim((string) preg_replace('/\s+/', ' ', strip_tags(str_replace('<', ' <', (string) $view->style_plugin->getField($i, 'meck_page_health')))));
+    }
+    ksort($cells);
+    $this->assertSame([
+      'Never checked' => 'Not checked',
+      'Not live' => 'Good Links not checked yet',
+      'Site numbers only' => 'Poor 1 accessibility error 1 accessibility warning',
+      'Test slow' => 'Fair Slow on phones',
+      'Visits good' => 'Good',
+    ], $cells);
+    $this->assertSame([5], array_slice(PageHealth::due(9), 0, 1), 'The page never checked is next.');
+    _meck_ai_quality_queue_checks();
+    $this->assertSame(5, \Drupal::queue(PageHealth::QUEUE)->numberOfItems());
 
     $nodes['Test slow']->delete();
     $this->assertSame([], $speed->results([2]));

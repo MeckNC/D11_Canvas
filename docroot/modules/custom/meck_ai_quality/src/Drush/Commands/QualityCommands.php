@@ -6,6 +6,7 @@ namespace Drupal\meck_ai_quality\Drush\Commands;
 
 use Drupal\meck_ai_quality\Health;
 use Drupal\meck_ai_quality\OptimizeSync;
+use Drupal\meck_ai_quality\PageHealth;
 use Drupal\meck_ai_quality\SaveCheck;
 use Drupal\meck_ai_quality\Scanner;
 use Drupal\meck_ai_quality\Speed;
@@ -169,6 +170,29 @@ final class QualityCommands extends DrushCommands {
     foreach ($r['links'] ?? [] as $l) {
       $this->output()->writeln(sprintf('  %-8s %s%s', strtoupper($l['status']), $l['url'], $l['replacement'] ? ' -> ' . $l['replacement'] : ''));
     }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Checks the accessibility of published pages for the Health column now.
+   */
+  #[CLI\Command(name: 'meck-ai:check-pages')]
+  #[CLI\Option(name: 'limit', description: 'How many pages, never checked first.')]
+  public function checkPages(array $options = ['limit' => 5000]): int {
+    if (!\Drupal::service('meck_ai_core.gate')->check('A05', 'site.read')[0]) {
+      $this->logger()->error('A05 is turned off.');
+      return self::EXIT_FAILURE;
+    }
+    $nids = PageHealth::due(max(1, (int) $options['limit']));
+    foreach ($nids as $i => $nid) {
+      PageHealth::check($nid);
+      if ($i % 50 === 49) {
+        \Drupal::entityTypeManager()->getStorage('node')->resetCache();
+        \Drupal::service('entity.memory_cache')->deleteAll();
+      }
+    }
+    $levels = array_count_values(array_column(PageHealth::of($nids), 'level'));
+    $this->output()->writeln(sprintf('%d page(s) checked: %d good, %d fair, %d poor, %d could not be checked.', count($nids), $levels[PageHealth::GOOD] ?? 0, $levels[PageHealth::FAIR] ?? 0, $levels[PageHealth::POOR] ?? 0, $levels[PageHealth::UNKNOWN] ?? 0));
     return self::EXIT_SUCCESS;
   }
 
