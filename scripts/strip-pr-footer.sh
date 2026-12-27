@@ -6,7 +6,11 @@
 # Keeps the rest of the description; does nothing when there is no footer.
 set -euo pipefail
 [ $# -gt 0 ] || { echo "Usage: bash scripts/strip-pr-footer.sh <PR number> [...]"; exit 1; }
-REPO="${REPO:-MeckNC/D11}"
+# This checkout's own GitHub repository, so a number is never looked up in
+# another one.
+own=$(git -C "$(dirname "$0")" remote get-url origin 2>/dev/null | sed -nE 's#.*github\.com[:/]+([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//')
+REPO="${REPO:-${own:-MeckNC/D11_Canvas}}"
+echo "Repository: $REPO"
 for n in "$@"; do
   body=$(gh pr view "$n" -R "$REPO" --json body --jq .body)
   clean=$(printf '%s' "$body" | python3 -c '
