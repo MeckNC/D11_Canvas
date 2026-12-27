@@ -232,7 +232,7 @@ $replies = [
       'image of a chart', "Bar chart of shelter rentals, rising each year\nDETAILS: 120 in 2024. 380 in 2026.", 'OK',
       'DECORATIVE',
       'photo.jpg', 'photo.jpg', 'photo.jpg',
-      'Auto quote letter header with contact information', 'It shows a color bar, not a letter header.', 'Color bar with the slogan "Above All in Service"', 'OK.',
+      'Auto quote letter header with contact information', 'It shows a color bar, not a letter header.', 'Color bar with the slogan "Above All in sERvICE"', 'OK.',
       'ERIE INSURANCE MEMBER COMPANY ERIE INSURANCE EXCHANGE', 'Erie Insurance logo', 'OK',
       'A red car', 'The car is blue.', 'A green car', 'The car is blue.', 'A gray car', 'The car is blue.',
     ];

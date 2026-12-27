@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 – Dec. 27, 2026
+
+- Alt text: code writes words in fancy lettering in ordinary capitals.
+
 ## 0.4.1 – Dec. 27, 2026
 
 - The second look at alt text only says what is wrong; the first AI writes it again. When they cannot agree, the notes say so.

@@ -488,6 +488,8 @@ class Converter {
       $reply = trim($this->model->vision(self::AGENT, $system, $ask, $bytes, $mime, $mime === 'image/png' ? 'picture.png' : 'picture.jpg'));
       [$alt, $details] = array_pad(preg_split('/\s*DETAILS:\s*/i', $reply, 2), 2, '');
       $alt = self::unquote($alt);
+      // Fancy lettering: "sERvICE" is "Service". "iPhone" and "YouTube" stay.
+      $alt = (string) preg_replace_callback('/(?<![\p{L}\p{N}])\p{Ll}+\p{Lu}+\p{Ll}+\p{Lu}\p{L}*/u', static fn(array $m): string => mb_convert_case($m[0], MB_CASE_TITLE), $alt);
       if (strtoupper(rtrim($alt, '.')) === 'DECORATIVE') {
         return ['alt' => '', 'details' => '', 'by' => 'decorative'];
       }
