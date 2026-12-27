@@ -13,3 +13,8 @@ Source: patches/canvas-layer-names.patch
 Publish translated pages on moderated content types
 Source: patches/canvas-publish-translated-moderated.patch
 
+
+
+Show a note in the editor for a block with nothing to show
+Source: patches/canvas-empty-block-note.patch
+

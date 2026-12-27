@@ -257,6 +257,20 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
 
     $build['content'] = $block->build();
     if (Element::isEmpty($build['content'])) {
+      // Meck patch: a block with nothing to show (such as a list with no
+      // events) was invisible in the editor, so it looked deleted. Editors
+      // see a note in its place; visitors still see nothing.
+      if ($isPreview) {
+        $build['content']['meck_empty'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'div',
+          '#attributes' => [
+            'class' => ['meck-canvas-empty-block'],
+            'style' => 'box-sizing:border-box;padding:1rem 1.25rem;border:2px dashed #71767a;border-radius:6px;background:#f7f7f7;color:#1b1b1b;font:1rem/1.5 sans-serif;',
+          ],
+          '#value' => \t('@block has nothing to show right now. Visitors see nothing here. Change its settings or add content for it.', ['@block' => $block->getPluginDefinition()['admin_label'] ?? $block->label()]),
+        ];
+      }
       return $build;
     }
 

@@ -55,9 +55,9 @@
 }
 
 .meck-main .layout-content:not(:has(.layout-builder-form, #layout-builder)) .meck-section--full-width {
-  width: 100vw;
+  width: var(--meck-page-width, 100vw);
   max-width: none;
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - var(--meck-page-width, 100vw) / 2);
 }
 
 .meck-main :is(#layout-builder, .meck-layout-builder-canvas):has(.meck-section) {
@@ -209,9 +209,9 @@
   }
 }
 .meck-hero {
-  width: 100vw;
+  width: var(--meck-page-width, 100vw);
   max-width: none;
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - var(--meck-page-width, 100vw) / 2);
   position: relative;
   overflow: hidden;
   background: var(--meck-hero-band, var(--meck-theme-primary-vivid, #2058ca));
@@ -471,9 +471,9 @@
 }
 
 .meck-news-header {
-  width: 100vw;
+  width: var(--meck-page-width, 100vw);
   max-width: none;
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - var(--meck-page-width, 100vw) / 2);
   color: #333;
 }
 .meck-news-header--light {
@@ -1015,9 +1015,9 @@
 }
 
 .meck-listing-band {
-  width: 100vw;
+  width: var(--meck-page-width, 100vw);
   max-width: none;
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - var(--meck-page-width, 100vw) / 2);
   background: var(--meck-theme-primary-lighter, #e6ecf6);
 }
 
@@ -2729,4 +2729,11 @@ body .meck-main .meck-node-title__summary {
 /* That hero starts right under the header, as the title band does. */
 .meck-section.meck-section--full-width:not(#meck-section-full-width):has(.meck-hero__breadcrumb) {
   padding-block-start: 0;
+}
+
+/* 1.0.189: the room the page has. For signed-in editors that is the window
+   less the admin sidebar, so edge-to-edge bands do not slide under it. For
+   visitors it is the whole window. */
+:root {
+  --meck-page-width: calc(100vw - var(--drupal-displace-offset-left, 0px) - var(--drupal-displace-offset-right, 0px));
 }
