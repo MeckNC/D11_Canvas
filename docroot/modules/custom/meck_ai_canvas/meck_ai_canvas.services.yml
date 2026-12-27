@@ -5,3 +5,11 @@ services:
   meck_ai_canvas.sources:
     class: Drupal\meck_ai_canvas\Sources
     arguments: ['@http_client', '@entity_type.manager', '@path_alias.manager', '@request_stack']
+  meck_ai_canvas.brand_kit:
+    class: Drupal\meck_ai_canvas\BrandKit
+    arguments: ['@entity_type.manager', '@meck_colors.palette']
+  meck_ai_canvas.canvas_ai_rules:
+    class: Drupal\meck_ai_canvas\EventSubscriber\CanvasAiRules
+    arguments: ['@?meck_colors.palette']
+    tags:
+      - { name: event_subscriber }

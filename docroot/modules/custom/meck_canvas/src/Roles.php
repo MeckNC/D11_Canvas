@@ -49,7 +49,8 @@ final class Roles {
   ];
 
   /**
-   * Given to every role that edits pages when Canvas AI is on.
+   * Canvas's own AI assistant can write components in code, so it is a
+   * developer tool (0.38.4). Editors draft pages with A03 instead.
    */
   public const AI = 'use Drupal Canvas AI';
 
@@ -73,7 +74,7 @@ final class Roles {
       if ($role === NULL) {
         continue;
       }
-      if ($this->moduleHandler->moduleExists('canvas_ai')) {
+      if ($id === 'developer' && $this->moduleHandler->moduleExists('canvas_ai')) {
         $wanted[] = self::AI;
       }
       $wanted = array_values(array_intersect($wanted, $known));

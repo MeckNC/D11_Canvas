@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Install functions for Meck AI Canvas.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function meck_ai_canvas_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    \Drupal::service('meck_ai_canvas.brand_kit')->sync();
+  }
+}

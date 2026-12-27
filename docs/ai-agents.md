@@ -9,8 +9,18 @@ for the Public Information IDE. Nothing here publishes; people publish.
 | `meck_ai_quality` 0.4.0 | A10 link checks, evidence-backed fixes saved as draft revisions; A05 deterministic accessibility checks |
 | `meck_ai_editor` 0.2.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; A01 "Draft the summary from the full text" in the Plain Language Summary component (plain_language 1.3.0); the County A06 alt-text prompt |
 
-`meck_ai_canvas` 0.1.0: A03, Content > Draft with AI. Canvas's own AI assistant
-stays refused (its tags belong to A04, which is not built).
+`meck_ai_canvas` 0.2.0: A03, Content > Draft with AI; and A04, which is Canvas's
+own AI assistant set up for the County instead of a separate agent (Mike's
+decision, Dec. 27, 2026). Developers only, off until A04 is turned on:
+
+- The site's palette is in the Canvas Brand Kit (`BrandKit::sync()`, also after
+  each palette change). Color choices are `kit-only`.
+- `CanvasAiRules` adds the County rules to its instructions on each run, so a
+  Canvas update cannot drop them.
+- `ComponentRules` checks every coded component, by AI or a person: palette
+  colors, centered body text, Meck buttons, basic accessibility. Canvas AI gets
+  the problems back and fixes them; a component with problems cannot be
+  published. It reads source code, so a developer still reviews the result.
 
 ## Page check on save, justified text, Acquia Optimize (meck_ai_quality 0.2.0)
 
@@ -63,6 +73,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A01 Editorial | A1 | Suggest sentence rewrites; the editor applies each one into the form | Save, publish, change numbers, dates, phones, emails or links (such suggestions are dropped) |
 | A02 Translation | A1/A3 | Existing meck_canvas translation, now gated, logged and budgeted | Translate drafts |
 | A03 Page builder | A1/A2 | From a description: questions, an outline to approve, then an unpublished Canvas draft from County components (`meck_ai_canvas`) | Publish, change an existing page, invent facts or links, write components or code |
+| A04 Canvas AI | A1 | Write a component in Canvas for a developer to review, with County colors, buttons and rules | Be used by editors; publish a component; pass a component that breaks a County rule |
 | A05 Accessibility | A0/A1 | Deterministic checks: lang, alt missing, link and button names, vague links, headings, tables, frames, form labels, duplicate referenced ids | Claim compliance; contrast, keyboard and screen reader checks need a person or a browser scanner |
 | A06 Media | A1 | Alt-text suggestion on request (AI Image Alt Text) with the County prompt: no identities or personal traits, DECORATIVE for decorative images | Write alt text automatically or change the DAM |
 | A07 Metadata | A1 | 3 titles (70), summary (300), description (155) with counted lengths; numbers not in the page are flagged | Save or publish |
@@ -106,6 +117,6 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A04, A09, A11, A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
+A09, A11, A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
 (explanations) and Monsido import. A01/A07 inside the Canvas editor (today
 they work on content-form fields such as News Details and Summary).
