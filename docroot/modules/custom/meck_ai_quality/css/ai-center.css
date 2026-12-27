@@ -1,0 +1,44 @@
+/* The County AI Center on a phone (0.5.0). The admin theme scrolls wide
+   tables in their own box; the hidden labels in them must stay in that box
+   too, or the whole page scrolls sideways. */
+.meck-ai-center table {
+  position: relative;
+}
+
+/* On a phone the site health table is a list of short blocks. */
+@media (width < 48em) {
+  .meck-ai-center .meck-health-table,
+  .meck-ai-center .meck-health-table :is(tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+
+  .meck-ai-center .meck-health-table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .meck-ai-center .meck-health-table tr {
+    padding-block: 0.75rem;
+    border-block-end: 1px solid #a9aeb1;
+  }
+
+  .meck-ai-center .meck-health-table td {
+    padding: 0.125rem 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .meck-ai-center .meck-health-table td:first-child {
+    font-weight: 700;
+  }
+
+  .meck-ai-center .meck-health-table td:empty {
+    display: none;
+  }
+}

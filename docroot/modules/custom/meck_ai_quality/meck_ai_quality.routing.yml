@@ -1,0 +1,10 @@
+meck_ai_quality.health_now:
+  path: '/admin/config/meck-ai/health'
+  defaults:
+    _controller: '\Drupal\meck_ai_quality\Controller\HealthController::now'
+    _title: 'Check the site now'
+  requirements:
+    _permission: 'administer meck ai'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE

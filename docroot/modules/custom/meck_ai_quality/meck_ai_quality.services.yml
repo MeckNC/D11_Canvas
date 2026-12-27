@@ -30,3 +30,6 @@ services:
   meck_ai_quality.speed:
     class: Drupal\meck_ai_quality\Speed
     arguments: ['@http_client', '@database', '@meck_ai_core.gate', '@entity_type.manager', '@path_alias.manager', '@datetime.time']
+  meck_ai_quality.health:
+    class: Drupal\meck_ai_quality\Health
+    arguments: ['@database', '@state', '@datetime.time', '@module_handler', '@meck_ai_core.gate', '@meck_ai_quality.findings', '@meck_ai_quality.speed']

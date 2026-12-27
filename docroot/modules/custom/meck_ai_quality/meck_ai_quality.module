@@ -15,9 +15,12 @@ use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
+use Drupal\meck_ai_quality\Health;
 use Drupal\meck_ai_quality\Justify;
 use Drupal\meck_ai_quality\SaveCheck;
 use Drupal\meck_ai_quality\Speed;
+use Drupal\meck_component_base\ApDate;
 use Drupal\node\NodeInterface;
 
 /**
@@ -228,12 +231,14 @@ function _meck_ai_quality_result_build(?array $result, NodeInterface $node): arr
 /**
  * Implements hook_cron().
  *
- * Daily: the next pages for the A12 speed check. The first Sunday of each
+ * Daily: the next pages for the A12 speed check, and each morning the A12
+ * health checks. The first Sunday of each
  * month: Acquia Optimize broken links and accessibility errors to the County
  * AI Center (OptimizeSync, once a month).
  */
 function meck_ai_quality_cron(): void {
   _meck_ai_quality_queue_speed();
+  _meck_ai_quality_health();
   $sync = \Drupal::service('meck_ai_quality.optimize_sync');
   if (!$sync->due()) {
     return;
@@ -324,4 +329,80 @@ function meck_ai_quality_form_meck_canvas_review_alter(array &$form, FormStateIn
   if (isset($form['actions'])) {
     $form['actions']['#weight'] = 100;
   }
+}
+
+/**
+ * Runs the A12 health checks once each morning, when A12 is on.
+ */
+function _meck_ai_quality_health(): void {
+  $config = \Drupal::config('meck_ai_core.settings');
+  $health = \Drupal::service('meck_ai_quality.health');
+  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Health::AGENT]) || !$health->due()) {
+    return;
+  }
+  try {
+    $health->run();
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_quality')->error('Health checks failed: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the County AI Center.
+ */
+function meck_ai_quality_form_meck_ai_center_alter(array &$form, FormStateInterface $form_state): void {
+  $on = !empty((\Drupal::config('meck_ai_core.settings')->get('enabled') ?? [])[Health::AGENT]);
+  $last = \Drupal::service('meck_ai_quality.health')->last();
+  $rows = [];
+  $count = 0;
+  foreach ($last['checks'] ? Health::names() : [] as $id => $name) {
+    $check = $last['checks'][$id] ?? ['status' => Health::SKIPPED, 'note' => '', 'problems' => []];
+    if ($check['status'] !== Health::PROBLEM) {
+      $rows[] = [$name, $check['status'] === Health::OK ? t('OK') : t('Not checked'), $check['note'], ''];
+      continue;
+    }
+    foreach ($check['problems'] as $p) {
+      $count++;
+      $rows[] = [
+        $name,
+        ['data' => ['#markup' => '<strong>' . t('Problem') . '</strong>']],
+        date('Y-m-d', (int) ($p['since'] ?? $last['ran'])) === date('Y-m-d', $last['ran'])
+          ? $p['problem']
+          : t('@problem First seen @date.', ['@problem' => $p['problem'], '@date' => ApDate::date((int) $p['since'])]),
+        ['data' => ['#type' => 'link', '#title' => $p['try'], '#url' => Url::fromUserInput($p['url'])]],
+      ];
+    }
+  }
+  $form['health'] = [
+    '#type' => 'details',
+    '#title' => $count ? \Drupal::translation()->formatPlural($count, 'Site health (1 problem)', 'Site health (@count problems)') : t('Site health'),
+    '#open' => TRUE,
+    '#weight' => -5,
+    'intro' => [
+      '#markup' => '<p>' . ($on
+        ? t('A12 checks this each morning. It only looks: it never changes the site.')
+        : t('A12 is off. Turn it on below, and it checks this each morning.'))
+        . ' ' . ($last['ran'] ? t('Last checked: @when.', ['@when' => ApDate::dateTime($last['ran'])]) : t('It has not run yet.')) . '</p>',
+    ],
+    'table' => [
+      '#type' => 'table',
+      '#header' => [t('Check'), t('Status'), t('What it found'), t('What to try')],
+      '#rows' => $rows,
+      '#access' => (bool) $rows,
+      '#attributes' => ['class' => ['meck-health-table']],
+    ],
+    // A link, not a form button: Enter in a budget box must save the form.
+    'now' => [
+      '#type' => 'link',
+      '#title' => t('Check now'),
+      '#url' => Url::fromRoute('meck_ai_quality.health_now'),
+      '#attributes' => ['class' => ['button', 'button--small']],
+      '#access' => $on && \Drupal::currentUser()->hasPermission('administer meck ai'),
+    ],
+  ];
+  $form['#attached']['library'][] = 'meck_ai_quality/ai_center';
+  $form['#attributes']['class'][] = 'meck-ai-center';
+  // The intro stays first, and the health section comes before the settings.
+  $form['intro']['#weight'] = -10;
 }

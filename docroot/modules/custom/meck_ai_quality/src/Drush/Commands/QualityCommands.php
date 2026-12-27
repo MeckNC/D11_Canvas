@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_quality\Drush\Commands;
 
+use Drupal\meck_ai_quality\Health;
 use Drupal\meck_ai_quality\OptimizeSync;
 use Drupal\meck_ai_quality\SaveCheck;
 use Drupal\meck_ai_quality\Scanner;
@@ -119,6 +120,28 @@ final class QualityCommands extends DrushCommands {
         return self::EXIT_FAILURE;
       }
       $this->output()->writeln(sprintf('  %-9s  %s%s', Speed::label($r['level']), $node->label(), $r['note'] !== '' ? " ({$r['note']})" : ''));
+    }
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Runs the daily health checks now (A12). Changes nothing on the site.
+   */
+  #[CLI\Command(name: 'meck-ai:health')]
+  public function health(): int {
+    try {
+      $result = \Drupal::service('meck_ai_quality.health')->run();
+    }
+    catch (\RuntimeException $e) {
+      $this->logger()->error('Not checked: ' . $e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    foreach (Health::names() as $id => $name) {
+      $check = $result['checks'][$id];
+      $this->output()->writeln(trim(sprintf('%-12s %s. %s', ['ok' => 'OK', 'problem' => 'PROBLEM', 'skipped' => 'Not checked'][$check['status']], $name, $check['note'])));
+      foreach ($check['problems'] as $p) {
+        $this->output()->writeln('             - ' . $p['problem'] . ' ' . $p['try']);
+      }
     }
     return self::EXIT_SUCCESS;
   }
