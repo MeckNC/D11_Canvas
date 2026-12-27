@@ -8,6 +8,7 @@ use Drupal\ai\Dto\HostnameFilterDto;
 use Drupal\ai\OperationType\Chat\ChatInput;
 use Drupal\ai\OperationType\Chat\ChatMessage;
 use Drupal\ai\OperationType\GenericType\ImageFile;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * Bounded model calls for Meck agents, through the gate.
@@ -18,6 +19,11 @@ use Drupal\ai\OperationType\GenericType\ImageFile;
  * records its tokens and cost.
  */
 class Model {
+
+  /**
+   * State: when the AI account was last found empty; gone once it answers.
+   */
+  public const EMPTY = 'meck_ai_core.no_credits';
 
   public function __construct(
     private readonly Gate $gate,
@@ -79,7 +85,7 @@ class Model {
     }
     catch (\Exception $e) {
       if (!$json || !str_contains($e->getMessage(), 'response_format')) {
-        throw $e;
+        throw self::plain($e, $provider, $default['model_id']);
       }
       // A model without JSON mode: the prompt alone asks for JSON.
       $provider->setConfiguration([]);
@@ -87,6 +93,9 @@ class Model {
         $input->setChatStructuredJsonSchema([]);
       }
       $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
+    }
+    if (\Drupal::state()->get(self::EMPTY)) {
+      \Drupal::state()->delete(self::EMPTY);
     }
     return trim((string) $output->getNormalized()->getText());
   }
@@ -120,8 +129,49 @@ class Model {
     if (method_exists($input, 'setSystemPrompt')) {
       $input->setSystemPrompt($system);
     }
-    $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent, 'ai_image_alt_text']);
+    try {
+      $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent, 'ai_image_alt_text']);
+    }
+    catch (\Exception $e) {
+      throw self::plain($e, $provider, $default['model_id']);
+    }
+    if (\Drupal::state()->get(self::EMPTY)) {
+      \Drupal::state()->delete(self::EMPTY);
+    }
     return trim((string) $output->getNormalized()->getText());
+  }
+
+  /**
+   * Tells an empty account from a limit for each minute.
+   *
+   * OpenAI answers 429 to both and the client library calls both a rate limit,
+   * so an agent would wait for something that never ends. One tiny question
+   * gets the real reason. An empty account answers it for free.
+   */
+  private static function plain(\Exception $e, object $provider, string $model): \Exception {
+    if (!str_contains(strtolower($e->getMessage()), 'rate limit') || !is_callable([$provider, 'getClient'])) {
+      return $e;
+    }
+    try {
+      $provider->getClient()->chat()->create(['model' => $model, 'messages' => [['role' => 'user', 'content' => 'Say ok']]]);
+    }
+    catch (\Throwable $why) {
+      $body = isset($why->response) && $why->response instanceof ResponseInterface ? (string) $why->response->getBody() : $why->getMessage();
+      if (self::isEmptyAccount($body)) {
+        // Site health reads this. A denial, so that agents say why and none
+        // of them tries again.
+        \Drupal::state()->set(self::EMPTY, \Drupal::time()->getCurrentTime());
+        return new GateDeniedException('the AI account has no credits left. Someone has to add credits with the AI provider', 0, $e);
+      }
+    }
+    return $e;
+  }
+
+  /**
+   * Whether the AI service's answer says that the account has no money left.
+   */
+  public static function isEmptyAccount(string $answer): bool {
+    return (bool) preg_match('/insufficient_quota|credit_balance_exhausted|billing_hard_limit|no credits remaining|exceeded your current quota/i', $answer);
   }
 
   /**

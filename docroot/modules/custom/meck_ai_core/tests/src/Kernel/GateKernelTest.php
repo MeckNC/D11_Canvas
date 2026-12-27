@@ -44,6 +44,14 @@ final class GateKernelTest extends KernelTestBase {
     $gate->require('A01', 'model.chat');
   }
 
+  /**
+   * OpenAI answers 429 both to a full minute and to an empty account.
+   */
+  public function testEmptyAccount(): void {
+    $this->assertTrue(\Drupal\meck_ai_core\Model::isEmptyAccount('{"error":{"message":"You have no credits remaining.","type":"insufficient_quota","code":"credit_balance_exhausted"}}'));
+    $this->assertFalse(\Drupal\meck_ai_core\Model::isEmptyAccount('{"error":{"message":"Rate limit reached for requests per min. Please try again in 20s.","type":"requests","code":"rate_limit_exceeded"}}'));
+  }
+
   public function testBudgetAndAudit(): void {
     $gate = $this->container->get('meck_ai_core.gate');
     $gate->setEnabled('A07', TRUE);

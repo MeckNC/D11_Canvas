@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_quality;
 
+use Drupal\meck_ai_core\Model;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Extension\ModuleHandlerInterface;
@@ -223,6 +224,10 @@ class Health {
     $provider = $manager->createInstance($default['provider_id']);
     if (!$provider->isUsable('chat')) {
       return self::problems([self::problem('ai', 'The site cannot read its AI key, so translations and AI suggestions do not work.', $try, $url)]);
+    }
+    // The free test below passes with an empty account.
+    if (\Drupal::state()->get(Model::EMPTY)) {
+      return self::problems([self::problem('ai', 'The AI account has no credits left, so translations and AI suggestions do not work.', 'Add credits with the AI provider. This goes away at the next AI answer.', $url)]);
     }
     if ($default['provider_id'] !== 'openai') {
       return self::ok('The key is set. This service has no free test, so it was not called.');

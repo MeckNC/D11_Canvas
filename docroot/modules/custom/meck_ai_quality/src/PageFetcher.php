@@ -53,8 +53,21 @@ final class PageFetcher {
   public function render(NodeInterface $node): string {
     $build = $this->entityTypeManager->getViewBuilder('node')->view($node, 'full');
     $html = (string) $this->renderer->renderInIsolation($build);
+    // Rendered alone, a page gets its title as a link to itself, which the
+    // real page does not have (often empty, as its template hides the title).
+    // It was called an empty heading and a link without text.
+    if (!$node->isNew()) {
+      $html = self::withoutOwnTitle($html, $node->toUrl()->toString());
+    }
     $lang = $node->language()->getId();
     return '<!DOCTYPE html><html lang="' . htmlspecialchars($lang === 'und' || $lang === 'zxx' ? 'en' : $lang) . '"><body><main>' . $html . '</main></body></html>';
+  }
+
+  /**
+   * Leaves out the heading that only links to the page itself.
+   */
+  public static function withoutOwnTitle(string $html, string $url): string {
+    return (string) preg_replace('~<h2\b[^>]*>\s*<a\b[^>]*\bhref="' . preg_quote(htmlspecialchars($url), '~') . '"[^>]*\brel="bookmark"[^>]*>(?:(?!</a>).)*</a>\s*</h2>~s', '', $html, 1);
   }
 
   /**
