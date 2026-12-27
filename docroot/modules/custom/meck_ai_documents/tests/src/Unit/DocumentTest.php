@@ -80,7 +80,7 @@ final class DocumentTest extends UnitTestCase {
     }
     [$clean, $dropped] = Converter::clean($pages);
     $this->assertSame("Part 1 has text.\nLine 1", $clean[0]);
-    $this->assertSame(['Mecklenburg County | Rules', 'Page 1 of 4'], $dropped);
+    $this->assertEqualsCanonicalizing(['Mecklenburg County | Rules', 'Page 1 of 4'], $dropped);
     // A short document keeps its lines.
     $this->assertSame([['Fee schedule', 'Fee schedule'], []], Converter::clean(['Fee schedule', 'Fee schedule']));
     $this->assertCount(6, Converter::parts([str_repeat("Some words here.\n\n", 800)]));
@@ -120,7 +120,29 @@ final class DocumentTest extends UnitTestCase {
     $this->assertTrue(Converter::compare($text, $bad)['ok']);
     $this->assertSame(['Water backup |  |  | $50,000'], Converter::moved($text, $bad));
     $this->assertSame([], Converter::moved($text, Converter::plain($text)));
+    $this->assertSame('<table><tr><td></td><th scope="col">A</th></tr></table>', Converter::sanitize('<table><tr><th scope="col"> </th><th scope="col">A</th></tr></table>', 'A'));
     $this->assertFalse(Converter::compare('*Quarterly (Plan D)', '<p>Quarterly (Plan D)</p>')['ok']);
+  }
+
+  /**
+   * The step over the whole page: levels, link names, and what AI may not do.
+   */
+  public function testFinish(): void {
+    $model = $this->createMock(\Drupal\meck_ai_core\Model::class);
+    $model->method('json')->willReturn([
+      'headings' => [['n' => 1, 'level' => 'h4'], ['n' => 2, 'level' => 'h4'], ['n' => 3, 'level' => 'p'], ['n' => 9, 'level' => 'h2']],
+      'links' => [['n' => 1, 'name' => 'Erie support center'], ['n' => 2, 'name' => 'Best Lawyers in Town'], ['n' => 3, 'name' => 'www.b.gov']],
+    ]);
+    $html = '<h3>Fees</h3><p>A</p><h4>Shelters</h4><p>See <a href="https://erie.com/support-center">erie.com/support-center</a>, the center.</p><h2>County</h2><p>Cabarrus</p><p><a href="http://www.a.gov/">http://www.a.gov/</a> <a href="https://www.b.gov">www.b.gov</a> <a href="mailto:x@a.gov">x@a.gov</a></p>';
+    $out = (new Converter($model))->finish($html, 'Guide');
+    $this->assertSame('<h2>Fees</h2><p>A</p><h3>Shelters</h3><p>See <a href="https://erie.com/support-center">Erie support center</a>, the center.</p><p><strong>County</strong></p><p>Cabarrus</p><p><a href="http://www.a.gov/">www.a.gov</a> <a href="https://www.b.gov">www.b.gov</a> <a href="mailto:x@a.gov">x@a.gov</a></p>', $out['html']);
+    $this->assertSame(['Erie support center: https://erie.com/support-center'], $out['links']);
+  }
+
+  public function testFurniture(): void {
+    [$pages, $dropped] = Converter::clean(["Rules\nPage 1 of 2\nPA0030NC-HE7+21 02/26\nHARRISBURG NC 28075-5637", "PA0030NC-HE7+21 02/26\nLate fees apply   Page 2 of 2\nSee page 1 of 2 for more."]);
+    $this->assertSame(["Rules\n\nHARRISBURG NC 28075-5637", "Late fees apply\nSee page 1 of 2 for more."], $pages);
+    $this->assertSame(['Page 1 of 2', 'PA0030NC-HE7+21 02/26'], array_slice($dropped, 0, 2));
   }
 
   public function testAddresses(): void {

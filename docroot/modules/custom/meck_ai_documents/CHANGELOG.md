@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6 – Dec. 27, 2026
+
+- Every new draft goes through the County accessibility checks, and what they find is in its "Check these first" list.
+- After the parts are ready, one more step sets the heading levels for the whole page and gives web links names. Code allows only names made of words from the address or the text near it, and never a skipped level.
+- "Page 2 of 6" lines and the form numbers next to them are left out, and listed.
+- Text in capitals gets normal capitals; address lines stay together.
+- Totals below a table no longer add an empty column to it, and tables have no empty header cells.
+- AI gets a third try before a part falls back to plain paragraphs.
+
 ## 0.1.5 – Dec. 27, 2026
 
 - Fixed: a value in a table with empty cells could land in the wrong column, and the word check did not see it. Code now works out the columns from where the text is printed, AI gets the empty cells, and code checks that each value is in its column. When AI moves one twice, code makes the table.

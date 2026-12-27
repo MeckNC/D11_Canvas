@@ -173,6 +173,11 @@ final class PdfText {
       if (count($new) < max(2, $sure)) {
         break;
       }
+      // Something printed where the rows above have a gap: other rows, such as
+      // the totals below a table.
+      if ($rows >= 3 && count($new) > count($columns) && $new[0][0] >= $columns[0][0] - 1 && end($new)[1] <= end($columns)[1] + 1) {
+        break;
+      }
       $most = $sure;
       $columns = $new;
       $end = $i;

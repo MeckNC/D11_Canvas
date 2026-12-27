@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_documents;
 
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\ByteSizeMarkup;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\meck_ai_core\Gate;
+use Drupal\meck_ai_quality\A11yChecker;
+use Drupal\meck_ai_quality\PageFetcher;
 use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\PatternBuilder;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\NodeInterface;
 use Drupal\pdf_alternative\PdfAlternativeData;
+use Drupal\pdf_alternative\PdfAlternativeRenderer;
 
 /**
  * Makes an unpublished web page from a PDF, for a person to check (A16).
@@ -37,6 +42,8 @@ class Drafts {
     private readonly AccountInterface $currentUser,
     private readonly PatternBuilder $patterns,
     private readonly LayoutConverter $layouts,
+    private readonly A11yChecker $a11y,
+    private readonly RendererInterface $renderer,
   ) {}
 
   /**
@@ -103,6 +110,33 @@ class Drafts {
   }
 
   /**
+   * Makes one page of the parts: heading levels and link names.
+   */
+  public function finish(array $done, string $title, bool $ask = TRUE): array {
+    return $this->converter->finish(implode("\n", array_column($done, 'html')), $title, $ask);
+  }
+
+  /**
+   * What the County accessibility checks find in the page's own text.
+   *
+   * @return string[]
+   *   One line for each kind of problem.
+   */
+  private function check(array $data): array {
+    $build = PdfAlternativeRenderer::build($data, 'a16-check');
+    $html = (string) $this->renderer->renderInIsolation($build);
+    $kinds = [];
+    foreach ($this->a11y->check(PageFetcher::dom('<html lang="en"><body><main><h1>' . htmlspecialchars($data['heading']) . '</h1>' . $html . '</main></body></html>')) as $found) {
+      $kinds[$found['rule']][] = $found['evidence'];
+    }
+    $out = [];
+    foreach ($kinds as $evidence) {
+      $out[] = $evidence[0] . (count($evidence) > 1 ? ' ' . $this->formatPlural(count($evidence) - 1, 'There is 1 more like it.', 'There are @count more like it.') : '');
+    }
+    return $out;
+  }
+
+  /**
    * Saves the draft page.
    *
    * @param array $text
@@ -111,13 +145,16 @@ class Drafts {
    *   One result of part() for each part.
    * @param int[] $scanned
    *   Scanned pages that AI read, from 1.
+   * @param array|null $finished
+   *   From finish().
    */
-  public function save(array $row, string $title, array $text, array $done, array $scanned = []): NodeInterface {
+  public function save(array $row, string $title, array $text, array $done, array $scanned = [], ?array $finished = NULL): NodeInterface {
     $this->gate->require(Converter::AGENT, 'content.draft');
     if (!$this->entityTypeManager->getAccessControlHandler('node')->createAccess(self::BUNDLE, $this->currentUser)) {
       throw new \RuntimeException((string) $this->t('Your account cannot create pages on this site.'));
     }
-    $html = implode("\n", array_column($done, 'html'));
+    $finished ??= $this->finish($done, $title, FALSE);
+    $html = $finished['html'];
     $date = $row['facts']['date'] ?? '';
     $data = PdfAlternativeData::normalize([
       'heading' => $title,
@@ -144,7 +181,7 @@ class Drafts {
     }
     $node->setRevisionLogMessage('Drafted from the PDF "' . $row['title'] . '" (A16).');
     $node->save();
-    $this->documents->update((int) $row['id'], ['nid' => $node->id(), 'changed' => 0, 'notes' => json_encode($this->notes($row, $text, $done, $scanned, $data['updated']), JSON_UNESCAPED_UNICODE)]);
+    $this->documents->update((int) $row['id'], ['nid' => $node->id(), 'changed' => 0, 'notes' => json_encode($this->notes($row, $text, $done, $scanned, $data['updated'], $finished['links'], $this->check($data)), JSON_UNESCAPED_UNICODE)]);
     $this->gate->record(Converter::AGENT, 'content.draft', 'draft saved', ['entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId(), 'detail' => $row['url']]);
     return $node;
   }
@@ -152,7 +189,7 @@ class Drafts {
   /**
    * What the person has to look at, most important first.
    */
-  private function notes(array $row, array $text, array $done, array $scanned, string $updated): array {
+  private function notes(array $row, array $text, array $done, array $scanned, string $updated, array $links, array $problems): array {
     $notes = [];
     if ($scanned) {
       $notes[] = (string) $this->formatPlural(count($scanned), 'AI read page @pages from a picture of it. Code cannot check that page, so compare every line and number with the PDF.', 'AI read pages @pages from pictures of them. Code cannot check those pages, so compare every line and number with the PDF.', ['@pages' => implode(', ', $scanned)]);
@@ -174,6 +211,12 @@ class Drafts {
     if ($added) {
       $notes[] = (string) $this->t('Words on the page that are not in the PDF: @words.', ['@words' => implode(', ', array_slice(array_unique($added), 0, 30))]);
     }
+    foreach ($problems as $problem) {
+      $notes[] = (string) $this->t('Accessibility check: @problem', ['@problem' => $problem]);
+    }
+    if ($links) {
+      $notes[] = (string) $this->t('AI named these links. Check that each name fits: @links.', ['@links' => implode('; ', array_slice($links, 0, 20))]);
+    }
     $pictures = (int) ($row['facts']['pictures'] ?? 0) - count($row['facts']['scans'] ?? []);
     if ($pictures > 0) {
       $notes[] = (string) $this->formatPlural($pictures, 'The PDF has a picture that is not on the page. When it shows something people need, such as a map or chart, add it with alt text.', 'The PDF has @count pictures that are not on the page. When they show something people need, such as a map or chart, add them with alt text.');
@@ -190,7 +233,8 @@ class Drafts {
     if ($text['dropped']) {
       $notes[] = (string) $this->t('Repeated lines at the top or bottom of the pages were left out: @lines.', ['@lines' => implode(' / ', array_slice($text['dropped'], 0, 6))]);
     }
-    return $notes;
+    // Shown as plain text, so nothing is escaped twice.
+    return array_map([Html::class, 'decodeEntities'], $notes);
   }
 
 }

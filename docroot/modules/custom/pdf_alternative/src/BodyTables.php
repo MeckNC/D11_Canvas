@@ -72,7 +72,8 @@ final class BodyTables {
         foreach ($cell->childNodes as $child) {
           $text .= $table->ownerDocument->saveHTML($child);
         }
-        $head = strtolower($cell->nodeName) === 'th';
+        // An empty header cell says nothing to a screen reader.
+        $head = strtolower($cell->nodeName) === 'th' && trim(str_replace("\u{00A0}", '', $cell->textContent)) !== '';
         $rows[$r][$c] = ['text' => trim($text), 'type' => $head ? 'th' : 'td', 'scope' => $head ? ($r === 0 ? 'col' : 'row') : 'auto'];
       }
       $first_cells[] = strtolower($xpath->query('./th|./td', $tr)->item(0)?->nodeName ?? '');

@@ -152,6 +152,12 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $this->assertSame((int) $node->id(), (int) $row['nid']);
     $this->assertStringContainsString('has a picture', $row['notes'][0]);
 
+    // The accessibility checks are in the list.
+    $check = new \ReflectionMethod(\Drupal\meck_ai_documents\Drafts::class, 'check');
+    $found = $check->invoke(\Drupal::service('meck_ai_documents.drafts'), \Drupal\pdf_alternative\PdfAlternativeData::normalize(['heading' => 'Guide', 'body' => ['value' => '<h2>A</h2><h4>B</h4><p>x</p>', 'format' => 'full_html']] + \Drupal\pdf_alternative\PdfAlternativeData::defaults()));
+    $this->assertCount(1, $found);
+    $this->assertStringContainsString('skips', $found[0]);
+
     // Tables use the County responsive table.
     $build = \Drupal\pdf_alternative\PdfAlternativeRenderer::build(\Drupal\pdf_alternative\PdfAlternativeData::normalize([
       'heading' => 'Guide',

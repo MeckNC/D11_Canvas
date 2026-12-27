@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3 – Dec. 27, 2026
+
+- An empty header cell of a table shows as an ordinary empty cell.
+
 ## 1.2.2 – Dec. 27, 2026
 
 - Fixed: a second table under one heading took the first table's hidden caption.
