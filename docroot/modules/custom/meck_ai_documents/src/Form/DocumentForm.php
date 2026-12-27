@@ -26,6 +26,16 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class DocumentForm extends FormBase {
 
+  /**
+   * Tries again after a dropped connection, for each part.
+   */
+  private const RETRIES = 3;
+
+  /**
+   * Seconds to wait before the first new try (more before the next ones).
+   */
+  public static int $pause = 5;
+
   public function __construct(
     private readonly Documents $documents,
     private readonly Drafts $drafts,
@@ -139,7 +149,7 @@ final class DocumentForm extends FormBase {
     }
     $batch = (new BatchBuilder())
       ->setTitle($this->t('Making a web page from "@title"', ['@title' => $row['title']]))
-      ->setInitMessage($this->t('Reading the PDF.'))
+      ->setInitMessage($this->t('Reading the PDF. This can take a few minutes. Keep this page open.'))
       ->setProgressMessage('')
       ->setErrorMessage($this->t('Something went wrong. Nothing was saved.'))
       ->setFinishCallback([self::class, 'finish'])
@@ -155,12 +165,14 @@ final class DocumentForm extends FormBase {
     $drafts = \Drupal::service('meck_ai_documents.drafts');
     $row = \Drupal::service('meck_ai_documents.documents')->load($id);
     $s = &$context['sandbox'];
-    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => []];
+    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => [], 'failed' => 0];
     $context['results']['id'] = $id;
     try {
       if ($s['todo']) {
-        $page = array_shift($s['todo']);
+        $page = $s['todo'][0];
         $s['scans'][$page] = $drafts->scan($row, $page);
+        array_shift($s['todo']);
+        $s['failed'] = 0;
         $context['message'] = t('Reading page @n.', ['@n' => $page + 1]);
         $context['finished'] = 0.4 * count($s['scans']) / (count($s['scans']) + count($s['todo']));
         return;
@@ -170,6 +182,7 @@ final class DocumentForm extends FormBase {
       $n = count($s['done']);
       if ($n < count($parts)) {
         $s['done'][] = $drafts->part($parts[$n], $title, $n === 0);
+        $s['failed'] = 0;
         $context['message'] = t('Part @n of @all is ready.', ['@n' => $n + 1, '@all' => count($parts)]);
         $context['finished'] = 0.4 + 0.55 * ($n + 1) / count($parts);
         return;
@@ -178,6 +191,16 @@ final class DocumentForm extends FormBase {
       $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read))->id();
     }
     catch (\Throwable $e) {
+      // The AI service can drop a connection. Try that part again, and keep
+      // the parts that are ready.
+      $asking = $s['todo'] || ($s['text'] && count($s['done']) < count($s['text']['parts']));
+      if ($asking && !$e instanceof GateDeniedException && ++$s['failed'] <= self::RETRIES) {
+        \Drupal::logger('meck_ai_documents')->notice('A16 tries a part again: @m', ['@m' => $e->getMessage()]);
+        sleep(self::$pause * $s['failed']);
+        $context['message'] = t('The AI service did not answer. Trying again.');
+        $context['finished'] = 0.4;
+        return;
+      }
       $context['results']['error'] = $e instanceof GateDeniedException
         ? (string) t('The document agent cannot run now: @why. A web administrator can change this in the County AI Center.', ['@why' => rtrim($e->getMessage(), '.')])
         : (string) t('No draft was made. @why', ['@why' => preg_replace('/\bsk-[\w-]{8,}/', '[key]', $e->getMessage())]);

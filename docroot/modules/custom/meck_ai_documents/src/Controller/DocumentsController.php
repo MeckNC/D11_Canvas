@@ -90,7 +90,10 @@ final class DocumentsController extends ControllerBase {
     $page = $this->pager->createPager($total, self::SIZE)->getCurrentPage();
     $build['title'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $states[$state]];
     if (!$total) {
-      $build['none'] = ['#markup' => '<p>' . $this->t('There are none.') . '</p>'];
+      $other = $all ? 0 : ($this->documents->counts()[$state] ?? 0);
+      $build['none'] = ['#markup' => '<p>' . ($other
+        ? $this->formatPlural($other, 'None that a page links to. There is 1 that no page links to. Use the link above to see it.', 'None that a page links to. There are @count that no page links to. Use the link above to see them.')
+        : $this->t('There are none.')) . '</p>'];
     }
     foreach ($this->documents->rows($state, !$all, $page, self::SIZE) as $row) {
       $node = $this->documents->webPage($row);
