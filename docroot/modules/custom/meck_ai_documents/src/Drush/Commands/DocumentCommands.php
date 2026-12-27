@@ -6,6 +6,7 @@ namespace Drupal\meck_ai_documents\Drush\Commands;
 
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Documents;
+use Drupal\meck_ai_documents\Samples;
 use Drush\Attributes as CLI;
 use Drush\Commands\DrushCommands;
 
@@ -13,6 +14,28 @@ use Drush\Commands\DrushCommands;
  * Drush commands for A16.
  */
 final class DocumentCommands extends DrushCommands {
+
+  /**
+   * Adds made-up PDFs and a page that links to them, for testing.
+   */
+  #[CLI\Command(name: 'meck-ai:documents-samples')]
+  #[CLI\Option(name: 'remove', description: 'Delete the samples and unpublished drafts made from them.')]
+  public function samples(array $options = ['remove' => FALSE]): int {
+    try {
+      if ($options['remove']) {
+        Samples::remove();
+        $this->output()->writeln('The samples are deleted.');
+      }
+      else {
+        $this->output()->writeln('Three sample PDFs added. They are linked from ' . Samples::add() . '. Now run drush meck-ai:documents');
+      }
+    }
+    catch (\RuntimeException $e) {
+      $this->logger()->error($e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    return self::EXIT_SUCCESS;
+  }
 
   /**
    * Finds and checks this site's PDFs now. Uses no AI and changes no page.

@@ -9,6 +9,8 @@ use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\Url;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Documents;
+use Drupal\meck_ai_documents\Form\CheckNowForm;
+use Drupal\meck_component_base\ApDate;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -53,8 +55,18 @@ final class DocumentsController extends ControllerBase {
     if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Documents::AGENT])) {
       $build['off'] = ['#markup' => '<p><strong>' . $this->t('The document agent (A16) is off, so nothing is being checked.') . '</strong></p>'];
     }
-    elseif ($unread = $this->documents->unread()) {
-      $build['unread'] = ['#markup' => '<p>' . $this->formatPlural($unread, '1 page has not been read for PDFs yet. More are read each hour.', '@count pages have not been read for PDFs yet. More are read each hour.') . '</p>'];
+    else {
+      $found = (int) $this->state()->get('meck_ai_documents.found', 0);
+      $unread = $this->documents->unread();
+      $text = [$found ? $this->t('Last look for PDFs: @date.', ['@date' => ApDate::dateTime($found)]) : $this->t('This site has not been checked yet.')];
+      if ($found && !array_sum($this->documents->counts())) {
+        $text[] = $unread ? $this->t('No PDFs have been found so far.') : $this->t('No PDFs were found in the files, the document media or the links on published pages.');
+      }
+      if ($unread) {
+        $text[] = $this->formatPlural($unread, '1 page has not been read for PDFs yet. More are read each hour.', '@count pages have not been read for PDFs yet. More are read each hour.');
+      }
+      $build['status'] = ['#plain_text' => implode(' ', $text), '#prefix' => '<p>', '#suffix' => '</p>'];
+      $build['check'] = $this->formBuilder()->getForm(CheckNowForm::class);
     }
     $items = [];
     foreach ($states as $id => $label) {

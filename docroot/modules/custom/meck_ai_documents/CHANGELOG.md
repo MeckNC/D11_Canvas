@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 – Dec. 27, 2026
+
+- PDF check: a "Check now" button, the date of the last look, and a clear message when the site has no PDFs.
+- `drush meck-ai:documents-samples`: made-up PDFs and a page that links to them, for testing. `--remove` deletes them. Refuses to run on Stage and live sites.
+
 ## 0.1.0 – Dec. 27, 2026
 
 - First version of A16: finds the PDFs in the site's files, document media and page links, and checks them for what screen readers need. Uses no AI for this.

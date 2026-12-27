@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_ai_documents\Unit;
 use Drupal\meck_ai_documents\Converter;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Pdf;
+use Drupal\meck_ai_documents\Samples;
 use Drupal\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -87,6 +88,14 @@ final class DocumentTest extends UnitTestCase {
     $this->assertFalse(Converter::compare($text, $good . '<p>Good luck!</p>')['ok']);
     $this->assertTrue(Converter::compare($text, Converter::plain($text))['ok']);
     $this->assertSame('Owners apply.', Converter::without("CREDIT GUIDE\nOwners apply.", 'Credit guide'));
+  }
+
+  public function testSamplesStayOffStage(): void {
+    foreach (['test', 'prod', '01live', '01test', 'stage'] as $name) {
+      $this->assertFalse(Samples::allowed($name), $name);
+    }
+    $this->assertTrue(Samples::allowed('ide'));
+    $this->assertTrue(Samples::allowed(FALSE));
   }
 
   public function testSanitize(): void {
