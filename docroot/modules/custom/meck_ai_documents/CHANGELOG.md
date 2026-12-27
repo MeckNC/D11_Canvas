@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 – Dec. 27, 2026
+
+- Picture strips across the top or bottom of a page (letterhead, slogans, color bars) are left out. The notes say on which pages.
+- Alt text describes only what is in the picture. AI looks a second time with the picture alone and corrects what came from the text around it.
+
 ## 0.3.0 – Dec. 27, 2026
 
 - Page types: a PDF can become a normal page, an ordinance or a policy. The form guesses from the title and first page; a person can change it.

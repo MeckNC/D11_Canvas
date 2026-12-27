@@ -177,6 +177,20 @@ final class DocumentTest extends UnitTestCase {
     $this->assertStringNotContainsString('PICTURE', $pdf->text(0));
   }
 
+  /**
+   * A strip across the bottom is letterhead; the same one mid-page is not.
+   */
+  public function testStrips(): void {
+    foreach ([[612, 57, 10, TRUE], [612, 57, 730, TRUE], [612, 57, 400, FALSE], [612, 300, 10, FALSE], [130, 57, 730, FALSE]] as [$w, $h, $y, $strip]) {
+      $data = str_repeat("\x00\x76\x8A", 120 * 60);
+      $code = "q $w 0 0 $h 0 $y cm BI /W 120 /H 60 /BPC 8 /CS /RGB ID $data\nEI Q";
+      $file = "%PDF-1.4\n1 0 obj <</Type /Catalog /Pages 2 0 R>> endobj\n2 0 obj <</Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792]>> endobj\n3 0 obj <</Type /Page /Contents 4 0 R /Resources <<>>>> endobj\n4 0 obj <</Length " . strlen($code) . ">> stream\n$code\nendstream endobj\ntrailer <</Root 1 0 R>>";
+      $drawn = [];
+      (new Pdf($file))->text(0, $drawn);
+      $this->assertSame($strip, reset($drawn)['strip'], "$w x $h at $y");
+    }
+  }
+
   public function testPictureInCode(): void {
     $row = str_repeat("\xFF\xFF\xFF", 20) . str_repeat("\x00\x76\x8A", 80) . str_repeat("\xFF\xFF\xFF", 20);
     $data = str_repeat($row, 60);
@@ -214,7 +228,7 @@ final class DocumentTest extends UnitTestCase {
   public function testAltText(): void {
     $model = $this->createMock(\Drupal\meck_ai_core\Model::class);
     $asked = [];
-    $replies = ['image of a chart', "Bar chart of shelter rentals, rising each year\nDETAILS: 120 in 2024. 380 in 2026.", 'DECORATIVE', 'photo.jpg', 'photo.jpg', 'photo.jpg'];
+    $replies = ['image of a chart', "Bar chart of shelter rentals, rising each year\nDETAILS: 120 in 2024. 380 in 2026.", "Bar chart of shelter rentals, rising\nDETAILS: 120 in 2024.", 'DECORATIVE', 'photo.jpg', 'photo.jpg', 'photo.jpg', 'Auto quote letter header with contact information', 'Color bar with the slogan "Above All in Service"'];
     $model->method('vision')->willReturnCallback(static function (...$a) use (&$asked, &$replies): string {
       $asked[] = $a[2];
       return array_shift($replies);
@@ -222,10 +236,13 @@ final class DocumentTest extends UnitTestCase {
     $c = new Converter($model);
     $this->assertSame(['alt' => 'Erie Insurance logo', 'details' => '', 'by' => 'pdf'], $c->alt('Erie Insurance logo', 'x', 'image/png', ''));
     $this->assertSame([], $asked);
-    $this->assertSame(['alt' => 'Bar chart of shelter rentals, rising each year', 'details' => '120 in 2024. 380 in 2026.', 'by' => 'ai'], $c->alt('IMG_1234.jpg', 'x', 'image/png', 'Rentals'));
+    $this->assertSame(['alt' => 'Bar chart of shelter rentals, rising', 'details' => '120 in 2024.', 'by' => 'ai'], $c->alt('IMG_1234.jpg', 'x', 'image/png', 'Rentals'));
     $this->assertStringContainsString('starts with "image of"', $asked[1]);
     $this->assertSame(['alt' => '', 'details' => '', 'by' => 'decorative'], $c->alt('', 'x', 'image/png', ''));
+    // The second look sees the alt text, not the text around the picture.
+    $this->assertStringNotContainsString('Rentals', $asked[2]);
     $this->assertSame(['alt' => NULL, 'details' => '', 'by' => 'none'], $c->alt('', 'x', 'image/png', ''));
+    $this->assertSame('Color bar with the slogan "Above All in Service"', $c->alt('', 'x', 'image/png', 'Letter')['alt']);
   }
 
   public function testFurniture(): void {
