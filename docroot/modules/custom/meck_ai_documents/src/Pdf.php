@@ -567,6 +567,10 @@ final class Pdf {
       foreach ((array) $this->get($f['Widths'] ?? []) as $i => $width) {
         $out['widths'][$first + $i] = (float) $this->get($width);
       }
+      if (!$out['widths']) {
+        $base = $this->get($f['BaseFont'] ?? '');
+        $out['widths'] = StandardFonts::widths(is_string($base) ? $base : '');
+      }
       $encoding = $this->get($f['Encoding'] ?? NULL);
       $base = is_array($encoding) ? $this->get($encoding['BaseEncoding'] ?? NULL) : $encoding;
       $out['mac'] = $base === '/MacRomanEncoding';

@@ -42,6 +42,15 @@ final class DocumentTest extends UnitTestCase {
     $this->assertStringStartsWith("\xFF\xD8", $pdf->scan(0));
   }
 
+  /**
+   * Built-in fonts come without letter widths; words must not split or join.
+   */
+  public function testStandardFonts(): void {
+    $pdf = new Pdf(self::fixture('standard-fonts'));
+    $this->assertSame(array_fill(0, 3, 'Members of illwill committees may Willow'), array_values(array_filter(explode("\n", $pdf->text(0)))));
+    $this->assertContains('It has no real title.', DocumentRules::check($pdf->facts())['problems']);
+  }
+
   public function testBadFiles(): void {
     foreach (['locked' => 'locked', 'hello' => 'not a PDF', "%PDF-1.4\n1 0 obj <</Type /Catalog /Pages 1 0 R>> endobj" => 'damaged', '%PDF-1.7 trailer << /Root [[[[' => 'damaged'] as $file => $message) {
       try {
