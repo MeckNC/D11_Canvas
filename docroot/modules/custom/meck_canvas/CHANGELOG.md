@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.5 – Dec. 27, 2026
+
+- Ordinances, policies and other official text are translated exactly, with their labels, instead of in simpler words.
+
 ## 0.38.4 – Dec. 27, 2026
 
 - Canvas's own AI assistant is for the developer role only. Editors draft pages with the page builder (A03).

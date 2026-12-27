@@ -18,7 +18,7 @@ use Drupal\meck_ai_core\Style;
  */
 final class Assistant {
 
-  public const PROMPT_VERSION = 'meck_ai_editor 0.6.0';
+  public const PROMPT_VERSION = 'meck_ai_editor 0.7.0';
 
   /**
    * AI text actions in the editor (0.6.0): action => task.
@@ -35,7 +35,7 @@ final class Assistant {
    */
   private const REWRITE_TAGS = ['p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br'];
 
-  private const STYLE = Style::AP . "\n" . <<<'TXT'
+  private const STYLE = Style::AP . "\n" . Style::RECORD . "\n" . <<<'TXT'
 You help Mecklenburg County government web writers. Use plain words; use "you" for residents; short sentences (about 20 words or fewer); active voice; no marketing language.
 Never invent facts, numbers, dates, eligibility rules, quotes or services. Never change a number, date, time, dollar amount, phone number, email address, street address or web address. Keep a note in square brackets, such as [Add phone number], exactly as written. If something is unclear or unsupported, say so instead of guessing.
 TXT;

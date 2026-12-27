@@ -46,6 +46,7 @@ final class CanvasAiRules implements EventSubscriberInterface {
   public function rules(string $agent): string {
     $out = "MECKLENBURG COUNTY RULES. These come before every rule above. Code checks them and refuses work that breaks them.\n"
       . Style::AP . "\n"
+      . Style::RECORD . "\n"
       . "- Never invent a fact, such as a phone number, fee, date, address or link. Use a clear example value and say that it is one.\n";
     if ($agent === 'drupal_canvas_page_agent') {
       return $out . "- Use the County's own components first. Never center body text.\n";

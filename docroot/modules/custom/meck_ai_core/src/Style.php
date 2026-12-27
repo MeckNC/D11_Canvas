@@ -18,7 +18,7 @@ final class Style {
   /**
    * Version, logged with prompts that use it.
    */
-  public const VERSION = 'county-ap 1.0';
+  public const VERSION = 'county-ap 1.1';
 
   /**
    * AP style rules, written for the model.
@@ -35,5 +35,41 @@ Write in Associated Press (AP) style, as Mecklenburg County (North Carolina) sta
 - Write "Mecklenburg County" in full on first use, then "the county" (lowercase) or "Mecklenburg County"; spell out an acronym on first use.
 - Punctuation: no Oxford comma in a simple series; one space after a period; no exclamation marks; "email", "website", "online", "health care".
 TXT;
+
+  /**
+   * Content types that hold official text (Mike, Dec. 27, 2026).
+   *
+   * Code keeps AI from rewriting these; RECORD tells the model the same.
+   */
+  public const RECORD_TYPES = ['ordinance', 'policy'];
+
+  /**
+   * Official text: ordinances, resolutions, policies and other records.
+   *
+   * Comes after AP in a prompt, and wins over it.
+   */
+  public const RECORD = <<<'TXT'
+Official text (an ordinance, resolution, policy, minutes, contract or law) comes before every style rule:
+- Copy or quote it letter for letter. Never reword, shorten, simplify, restyle or correct it, even when a word is plainly wrong, and never write new official text.
+- Keep every printed label, such as Sec. IV, (a), (1) or iii., exactly as it is. Other sections cite them.
+- Tell a person about a likely mistake. Never fix it: only the body that adopted the text can change it.
+- Never guess: write [unclear] for a word that cannot be read and [Signature] for a handwritten signature.
+- You may write a summary of it when asked. Say what it does in plain words, give no legal advice, and never present the summary as the official text.
+TXT;
+
+  /**
+   * Alt text: only what is in the picture (Mike, Dec. 27, 2026).
+   */
+  public const ALT = <<<'TXT'
+Describe only what is in the image itself. The text around it helps with the meaning and with names. Never describe the page, letter or document that the image is on, and never mention text, contact details, people or things that cannot be seen in the image.
+Write words from the image in ordinary capitals, even when its lettering mixes large and small letters.
+TXT;
+
+  /**
+   * Whether a content type holds official text.
+   */
+  public static function isRecord(string $bundle): bool {
+    return in_array($bundle, self::RECORD_TYPES, TRUE);
+  }
 
 }

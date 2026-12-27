@@ -250,3 +250,10 @@ function meck_canvas_post_update_patterns_page_margins(): string {
   }
   return $done ? 'Patterns updated: ' . implode(', ', $done) . '.' : 'No patterns to update.';
 }
+
+/**
+ * Official text is translated exactly, not simply (0.38.5).
+ */
+function meck_canvas_post_update_record_translation_rule(): string {
+  return \Drupal\meck_canvas\Glossary::apply();
+}

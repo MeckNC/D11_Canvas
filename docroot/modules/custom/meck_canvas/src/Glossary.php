@@ -183,6 +183,13 @@ final class Glossary {
   public const DATE_RULE = 'Write every date the way the target language normally writes it, with the month in that language (for example Spanish "6 de agosto de 2026", Vietnamese "ngày 6 tháng 8 năm 2026"). Keep the same day, month and year. Never leave an English month name or an English abbreviation such as "Aug." or "Sept." in the translation.';
 
   /**
+   * Ordinances, policies and other official text (Mike, Dec. 27, 2026).
+   *
+   * Rule 3 asks for plain, friendly language, which would soften a law.
+   */
+  public const RECORD_RULE = 'When the text is an ordinance, policy, contract or law, translate it exactly instead of simply: keep every requirement, exception, condition and definition, and never soften, shorten or explain one ("shall" and "must" stay duties; "may" stays a choice). Keep each label exactly as printed, such as (a), (1) or iii., and each section number. Keep [unclear] and [Signature] as they are.';
+
+  /**
    * TRUE when translated text still holds an English date ("Aug. 6, 2026").
    */
   public static function hasEnglishDate(string $text): bool {
@@ -226,6 +233,8 @@ final class Glossary {
       '3. Use plain, friendly language at about a 6th to 8th grade reading level, as a resident would read it. Keep numbers, times, money, phone numbers, email and web addresses exactly as written.',
       // 0.33.6 (Mike, Dec. 20, 2026): dates follow the target language.
       '3a. ' . self::DATE_RULE,
+      // 0.38.5 (Mike, Dec. 27, 2026): official text is never softened.
+      '3b. ' . self::RECORD_RULE,
       '4. ' . (self::keep() ? 'Keep these names exactly as written: ' . implode(', ', self::keep()) . '. ' : '') . 'Never translate a person\'s name.',
     ];
     if (self::terms()) {

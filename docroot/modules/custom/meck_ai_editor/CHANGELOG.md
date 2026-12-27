@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 – Dec. 27, 2026
+
+- AI does not reword ordinances or policies. The plain-language review is not on their forms, and the editor's AI menu refuses there.
+- Suggested alt text follows the rules made for PDF pictures: only what is in the picture, in ordinary capitals.
+
 ## 0.6.7 – Dec. 26, 2026
 
 - After Replace, the message says how to put the old text back: Ctrl+Z (Command+Z on a Mac). "Undo changes" in Canvas undoes the whole draft.
