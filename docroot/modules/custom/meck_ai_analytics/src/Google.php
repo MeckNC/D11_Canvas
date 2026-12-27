@@ -113,6 +113,48 @@ class Google {
   }
 
   /**
+   * What people searched for on a site, this month and the month before.
+   *
+   * @return array<int, array{0: string, 1: string, 2: int}>
+   *   Term, "month" or "before", times.
+   */
+  public function terms(string $host, string $month): array {
+    return array_map(static fn($row) => [$row['dimensions'][0] ?? '', $row['dimensions'][1] ?? 'month', (int) $row['metrics'][0]], $this->report([
+      'dateRanges' => array_slice(self::ranges($month), 0, 2),
+      'dimensions' => [['name' => 'searchTerm']],
+      'metrics' => [['name' => 'eventCount']],
+      'dimensionFilter' => self::all([
+        self::filter('eventName', 'EXACT', 'view_search_results'),
+        self::filter('hostName', 'EXACT', $host),
+      ]),
+      'orderBys' => [['metric' => ['metricName' => 'eventCount'], 'desc' => TRUE]],
+      'limit' => '10000',
+    ]));
+  }
+
+  /**
+   * People who visited each page in the 12 months to the end of a month (A08).
+   *
+   * @return array<string, int>
+   *   By path.
+   */
+  public function year(string $host, string $month): array {
+    $out = [];
+    foreach ($this->report([
+      'dateRanges' => [['startDate' => date('Y-m-01', strtotime("$month-01 -11 months")), 'endDate' => date('Y-m-t', strtotime("$month-01"))]],
+      'dimensions' => [['name' => 'pagePath']],
+      'metrics' => [['name' => 'totalUsers']],
+      'dimensionFilter' => self::filter('hostName', 'EXACT', $host),
+      'orderBys' => [['metric' => ['metricName' => 'totalUsers'], 'desc' => TRUE]],
+      'limit' => '100000',
+    ]) as $row) {
+      $path = Brief::path($row['dimensions'][0] ?? '');
+      $out[$path] = ($out[$path] ?? 0) + (int) $row['metrics'][0];
+    }
+    return $out;
+  }
+
+  /**
    * How many people started and finished a task, by month and by device.
    *
    * @param array{start: string, finish: string} $task

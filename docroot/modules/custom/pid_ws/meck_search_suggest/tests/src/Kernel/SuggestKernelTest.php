@@ -87,11 +87,11 @@ class SuggestKernelTest extends KernelTestBase {
   }
 
   /**
-   * The 15 entries show on the three SearchStax environment tabs.
+   * The 18 entries show on the three SearchStax environment tabs.
    */
   public function testKeysEntries(): void {
     $defs = array_filter($this->keys()->definitions(), static fn(array $d): bool => $d['provider'] === 'meck_search_suggest');
-    $this->assertCount(15, $defs);
+    $this->assertCount(18, $defs);
     foreach ($defs as $def) {
       $this->assertContains((string) $def['group'], array_values(SuggestSettings::ENV_GROUPS));
     }
@@ -230,6 +230,12 @@ class SuggestKernelTest extends KernelTestBase {
     // Blocked: no call.
     $this->assertFalse($popular->refresh());
     $this->assertCount(0, $this->mock);
+
+    // "200" can be a refusal too.
+    \Drupal::state()->set(PopularTerms::STATE, []);
+    $this->mock->append(new Response(200, [], '{"success":false,"message":"Lacks Popular Search permission"}'));
+    $this->assertFalse($popular->refresh());
+    $this->assertGreaterThan(\Drupal::time()->getRequestTime(), \Drupal::state()->get(PopularTerms::STATE)['blocked_until']);
 
     \Drupal::state()->set(PopularTerms::STATE, []);
     $this->mock->append(new Response(200, [], '[{"query":"permits","count":1234}]'));

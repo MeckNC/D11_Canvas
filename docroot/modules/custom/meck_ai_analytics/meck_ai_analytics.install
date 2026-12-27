@@ -36,10 +36,28 @@ function meck_ai_analytics_install(bool $is_syncing): void {
   foreach (['content_admin', 'webmaster', 'developer'] as $id) {
     Role::load($id)?->grantPermission('view meck analytics briefs')->save();
   }
-  // Turned on with no budget, an agent could never answer.
+  _meck_ai_analytics_budgets();
+}
+
+/**
+ * A monthly budget for each agent here, unless it has one.
+ *
+ * Turned on with no budget, an agent could never answer.
+ */
+function _meck_ai_analytics_budgets(): void {
   $config = \Drupal::configFactory()->getEditable('meck_ai_core.settings');
   $budgets = $config->get('budgets') ?? [];
-  if (empty($budgets['A11'])) {
-    $config->set('budgets', ['A11' => 200] + $budgets)->save();
+  foreach (['A09' => 100, 'A11' => 200] as $agent => $cents) {
+    if (empty($budgets[$agent])) {
+      $budgets[$agent] = $cents;
+    }
   }
+  $config->set('budgets', $budgets)->save();
+}
+
+/**
+ * A budget for A09, what people search for. A person still turns it on.
+ */
+function meck_ai_analytics_update_11001(): void {
+  _meck_ai_analytics_budgets();
 }

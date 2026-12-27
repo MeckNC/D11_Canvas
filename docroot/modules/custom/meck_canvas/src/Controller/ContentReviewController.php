@@ -94,6 +94,7 @@ final class ContentReviewController {
       'similar' => t('Same topic as another page'),
       'noowner' => t('No owner'),
       'orphan' => t('Nothing links to it'),
+      'quiet' => t('Few visits'),
       'hard' => t('Hard to read'),
     ] : [];
     return [

@@ -101,6 +101,40 @@ final class Upkeep {
   }
 
   /**
+   * Fewer visitors than this in a year is few: less than one a month.
+   */
+  public const QUIET = 12;
+
+  /**
+   * Pages with few visitors on the live site in a year.
+   *
+   * Google Analytics knows only pages that somebody opened, so a page that is
+   * not in its list is not called quiet: it may be new, renamed or not live
+   * yet. A page that is younger than a year is left out.
+   *
+   * @return array<int, int>
+   *   Visitors, by page.
+   */
+  public static function quiet(): array {
+    $few = \Drupal::state()->get('meck_ai_analytics.visits')['few'] ?? [];
+    if (!$few) {
+      return [];
+    }
+    $old = \Drupal::time()->getRequestTime() - 365 * 86400;
+    $database = \Drupal::database();
+    $pages = $database->query('SELECT nid, langcode FROM {node_field_data} WHERE status = 1 AND default_langcode = 1 AND created < :old', [':old' => $old])->fetchAllKeyed();
+    $out = [];
+    // The newest address of each page in its own language.
+    foreach ($database->query("SELECT path, alias, langcode FROM {path_alias} WHERE status = 1 AND path LIKE '/node/%' ORDER BY id") as $row) {
+      $nid = (int) substr($row->path, 6);
+      if (in_array($row->langcode, [$pages[$nid] ?? '-', 'und'], TRUE) && isset($pages[$nid])) {
+        $out[$nid] = $few[mb_strtolower(rtrim($row->alias, '/'))] ?? 0;
+      }
+    }
+    return array_filter($out);
+  }
+
+  /**
    * Drops everything stored about a page (unpublished or deleted).
    */
   public static function forget(int $nid): void {

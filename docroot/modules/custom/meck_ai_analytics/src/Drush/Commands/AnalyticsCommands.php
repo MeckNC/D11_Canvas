@@ -52,4 +52,46 @@ final class AnalyticsCommands extends DrushCommands {
     return self::EXIT_SUCCESS;
   }
 
+  /**
+   * A09: lists what people searched for (last month by default).
+   */
+  #[CLI\Command(name: 'meck-ai:searches')]
+  #[CLI\Option(name: 'month', description: 'The month, such as 2026-11.')]
+  public function searches(array $options = ['month' => '']): int {
+    $month = (string) $options['month'] ?: \Drupal::service('meck_ai_analytics.brief')->lastMonth();
+    try {
+      $data = \Drupal::service('meck_ai_analytics.terms')->make($month);
+    }
+    catch (\RuntimeException $e) {
+      $this->logger()->error('Not made: ' . $e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    $out = $this->output();
+    $out->writeln(sprintf('%s: %s searches for %s different things. Site search %s.', $month, number_format($data['searches']), number_format($data['different']), $data['checked'] ? 'was checked' : 'was not checked'));
+    foreach (array_slice($data['terms'], 0, 25, TRUE) as $term => $t) {
+      $out->writeln(sprintf('  %5d  %s%s%s', $t['month'], $term, ($t['found'] ?? NULL) === 0 ? '  [finds nothing]' : '', isset($t['other']) ? ' try "' . $t['other']['words'] . '"' : ''));
+    }
+    foreach ($data['topics'] as $t) {
+      $out->writeln(sprintf('Topic  %s: %d (%s)', $t['topic'], $t['month'], implode(', ', $t['terms'])));
+    }
+    $out->writeln('Read it at /admin/reports/site-searches');
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * A08: finds pages with few visits in the past year.
+   */
+  #[CLI\Command(name: 'meck-ai:visits')]
+  public function visits(): int {
+    try {
+      $n = _meck_ai_analytics_visits(\Drupal::service('meck_ai_analytics.brief')->lastMonth());
+    }
+    catch (\RuntimeException $e) {
+      $this->logger()->error('Not read: ' . $e->getMessage());
+      return self::EXIT_FAILURE;
+    }
+    $this->output()->writeln("$n addresses on the live site had few visitors in a year. Pages at those addresses are in Content review.");
+    return self::EXIT_SUCCESS;
+  }
+
 }

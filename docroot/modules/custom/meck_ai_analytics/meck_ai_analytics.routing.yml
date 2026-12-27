@@ -24,3 +24,22 @@ meck_ai_analytics.tasks:
     _title: 'Tasks to measure'
   requirements:
     _permission: 'administer meck ai'
+meck_ai_analytics.terms:
+  path: '/admin/reports/site-searches/{month}'
+  defaults:
+    _controller: '\Drupal\meck_ai_analytics\Controller\TermsController::page'
+    _title: 'What people search for'
+    month: ''
+  requirements:
+    _permission: 'view meck analytics briefs'
+    month: '\d{4}-\d{2}|'
+meck_ai_analytics.terms_make:
+  path: '/admin/reports/site-searches-make'
+  defaults:
+    _controller: '\Drupal\meck_ai_analytics\Controller\TermsController::make'
+    _title: 'Make the list now'
+  requirements:
+    _permission: 'administer meck ai'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE

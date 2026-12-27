@@ -142,7 +142,8 @@ class PopularTerms {
     try {
       $response = $this->httpClient->request('GET', static::requestUrl($entries['url'], $entries['app_id']), [
         RequestOptions::HEADERS => [
-          'Authorization' => 'Token ' . $entries['key'],
+          // The Discovery key alone. With "Token" SearchStax refuses it.
+          'Authorization' => $entries['key'],
           'Accept' => 'application/json',
         ],
         RequestOptions::CONNECT_TIMEOUT => self::TIMEOUT,
@@ -153,6 +154,12 @@ class PopularTerms {
       $data = json_decode((string) $response->getBody(), TRUE);
       if (!is_array($data)) {
         throw new \UnexpectedValueException('Not JSON.');
+      }
+      // SearchStax also answers "200" when it refuses, such as "Lacks
+      // Popular Search permission".
+      if (($data['success'] ?? TRUE) === FALSE) {
+        $new['blocked_until'] = $now + self::BLOCKED;
+        throw new \UnexpectedValueException('Refused.');
       }
       $new += ['status' => 'ok', 'fetched' => $now, 'terms' => static::parse($data)];
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.6 – Dec. 27, 2026
+
+- Content review lists pages that had fewer than 12 visitors on the live site in a year (A08, from Google Analytics). Pages younger than a year and pages Google does not know are left out.
+
 ## 0.38.5 – Dec. 27, 2026
 
 - Ordinances, policies and other official text are translated exactly, with their labels, instead of in simpler words.
