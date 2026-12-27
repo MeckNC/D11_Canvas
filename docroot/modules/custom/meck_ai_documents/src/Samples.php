@@ -56,7 +56,7 @@ final class Samples {
     $result = \Drupal::service('meck_canvas.layout_converter')->convertSections([
       $builder->section('meck_one_column', [], ['column_one' => [$builder->text("<p>These made-up documents are for testing the PDF check.</p><ul>$links</ul>")]]),
     ]);
-    $node = Node::create(['type' => Drafts::BUNDLE, 'title' => 'Sample PDFs (test page)', 'status' => 1, 'uid' => 1, TemplateBuilder::FIELD => $result['tree']]);
+    $node = Node::create(['type' => Drafts::BUNDLE, 'title' => 'Sample PDFs (test page)', 'status' => 1, 'uid' => 0, TemplateBuilder::FIELD => $result['tree']]);
     if ($node->hasField('moderation_state')) {
       $node->set('moderation_state', 'published');
     }
