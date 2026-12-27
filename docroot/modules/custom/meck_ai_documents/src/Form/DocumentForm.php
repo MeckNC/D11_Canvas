@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_ai_documents\Form;
+
+use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Batch\BatchBuilder;
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Link;
+use Drupal\Core\StringTranslation\ByteSizeMarkup;
+use Drupal\Core\Url;
+use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_documents\Controller\DocumentsController;
+use Drupal\meck_ai_documents\DocumentRules;
+use Drupal\meck_ai_documents\Documents;
+use Drupal\meck_ai_documents\Drafts;
+use Drupal\meck_component_base\ApDate;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * One PDF: its problems, where it is used, and "Draft a web page" (A16).
+ */
+final class DocumentForm extends FormBase {
+
+  public function __construct(
+    private readonly Documents $documents,
+    private readonly Drafts $drafts,
+  ) {}
+
+  public static function create(ContainerInterface $container): self {
+    return new self($container->get('meck_ai_documents.documents'), $container->get('meck_ai_documents.drafts'));
+  }
+
+  public function getFormId(): string {
+    return 'meck_ai_document';
+  }
+
+  public function buildForm(array $form, FormStateInterface $form_state, string $id = ''): array {
+    $row = $this->documents->load((int) $id);
+    if (!$row) {
+      throw new NotFoundHttpException();
+    }
+    $form_state->set('id', (int) $row['id']);
+    $form['#title'] = $row['title'];
+    $form['#attributes']['class'][] = 'meck-documents';
+    $form['#attached']['library'][] = 'meck_ai_documents/documents';
+    $form['#cache'] = ['max-age' => 0];
+
+    $facts = array_filter([
+      $row['pages'] ? (string) $this->formatPlural($row['pages'], '1 page', '@count pages') : '',
+      $row['bytes'] ? (string) ByteSizeMarkup::create((int) $row['bytes']) : '',
+      $row['checked'] ? (string) $this->t('checked @date', ['@date' => ApDate::dateTime((int) $row['checked'])]) : '',
+    ]);
+    $url = str_starts_with($row['url'], '/') ? Url::fromUri('base:/', ['absolute' => TRUE])->toString() : '';
+    $url = $url === '' ? $row['url'] : preg_replace('#^(https?://[^/]+).*#', '$1', $url) . $row['url'];
+    $form['file'] = [
+      '#type' => 'container',
+      'link' => UrlHelper::isValid($url, TRUE) ? Link::fromTextAndUrl($this->t('Open the PDF'), Url::fromUri($url))->toRenderable() : [],
+      'facts' => ['#plain_text' => $facts ? ' (' . implode(', ', $facts) . ')' : ''],
+    ];
+    $form['state'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => DocumentsController::states()[$row['state']] ?? $row['state']];
+    if ($row['problems']) {
+      $form['problems'] = ['#theme' => 'item_list', '#items' => $row['problems']];
+    }
+    elseif ($row['state'] === DocumentRules::OK) {
+      $form['problems'] = ['#markup' => '<p>' . $this->t('Code found nothing wrong. A person still has to try it with a screen reader before anyone says it is accessible.') . '</p>'];
+    }
+
+    $node = $this->documents->webPage($row);
+    if ($node) {
+      $form['page'] = [
+        '#type' => 'container',
+        'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $node->isPublished() ? $this->t('Its web page') : $this->t('Its draft web page')],
+        'text' => ['#markup' => '<p>' . ($node->isPublished()
+          ? $this->t('The web page is published. Change the links on the pages below so they lead to it.')
+          : $this->t('Visitors cannot see the draft. Compare it with the PDF, fix what is wrong, then publish it.')) . '</p>'],
+        'changed' => $row['changed'] ? ['#markup' => '<p><strong>' . $this->t('The PDF changed after this page was made. Compare them again.') . '</strong></p>'] : [],
+        'notes' => $row['notes'] && !$node->isPublished() ? ['#theme' => 'item_list', '#title' => $this->t('Check these first'), '#items' => $row['notes']] : [],
+        'open' => $node->access('update') ? [
+          '#type' => 'link',
+          '#title' => $node->isPublished() ? $this->t('Open the web page in Canvas') : $this->t('Open the draft'),
+          '#url' => Url::fromRoute('canvas.boot.entity', ['entity_type' => 'node', 'entity' => $node->id()]),
+          '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+        ] : ($node->access('view') ? $node->toLink()->toRenderable() : ['#plain_text' => $node->label()]),
+      ];
+    }
+    else {
+      $why = $this->drafts->refuse($row);
+      $form['draft'] = ['#type' => 'container', 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Make a web page from it')]];
+      if ($why === '' && !\Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess(Drafts::BUNDLE)) {
+        $why = (string) $this->t('Your account cannot create pages on this site.');
+      }
+      if ($why !== '') {
+        $form['draft']['no'] = ['#markup' => '<p>' . $why . '</p>'];
+      }
+      else {
+        $form['draft']['how'] = ['#markup' => '<p>' . $this->t('AI adds the headings, lists and tables. Code compares every word and number with the PDF. You get an unpublished draft with a link to the PDF. Nothing is published until a person publishes it.') . '</p>'];
+        if ($scans = count($row['facts']['scans'] ?? [])) {
+          $form['draft']['scans'] = ['#markup' => '<p><strong>' . $this->formatPlural($scans, 'One page is a picture. AI has to read it, and code cannot check that, so compare every line with the PDF.', '@count pages are pictures. AI has to read them, and code cannot check that, so compare every line with the PDF.') . '</strong></p>'];
+        }
+        $form['draft']['title_text'] = [
+          '#type' => 'textfield',
+          '#title' => $this->t('Page title'),
+          '#default_value' => mb_substr(($row['facts']['title'] ?? '') ?: $row['title'], 0, 200),
+          '#maxlength' => 200,
+          '#size' => 40,
+          '#required' => TRUE,
+        ];
+        $form['draft']['make'] = [
+          '#type' => 'submit',
+          '#value' => $this->t('Draft a web page'),
+          '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+        ];
+      }
+    }
+
+    $links = [];
+    foreach ($this->documents->usedOn($row) as $page) {
+      $links[] = $page->access('view') ? $page->toLink() : $page->label();
+    }
+    $form['used'] = [
+      '#type' => 'container',
+      'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Pages that link to it')],
+      'list' => $links ? ['#theme' => 'item_list', '#items' => $links] : ['#markup' => '<p>' . $this->t('No published page was found.') . '</p>'],
+    ];
+    $form['back'] = ['#type' => 'link', '#title' => $this->t('Back to the PDF check'), '#url' => Url::fromRoute('meck_ai_documents.list')];
+    return $form;
+  }
+
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
+    $id = (int) $form_state->get('id');
+    $row = $this->documents->load($id);
+    if (!$row || $this->documents->webPage($row) || $this->drafts->refuse($row) !== '') {
+      return;
+    }
+    $batch = (new BatchBuilder())
+      ->setTitle($this->t('Making a web page from "@title"', ['@title' => $row['title']]))
+      ->setInitMessage($this->t('Reading the PDF.'))
+      ->setProgressMessage('')
+      ->setErrorMessage($this->t('Something went wrong. Nothing was saved.'))
+      ->setFinishCallback([self::class, 'finish'])
+      ->addOperation([self::class, 'work'], [$id, trim((string) $form_state->getValue('title_text'))]);
+    batch_set($batch->toArray());
+  }
+
+  /**
+   * One AI call for each run: scanned pages, then the parts, then the draft.
+   */
+  public static function work(int $id, string $title, array|\ArrayAccess &$context): void {
+    @set_time_limit(300);
+    $drafts = \Drupal::service('meck_ai_documents.drafts');
+    $row = \Drupal::service('meck_ai_documents.documents')->load($id);
+    $s = &$context['sandbox'];
+    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => []];
+    $context['results']['id'] = $id;
+    try {
+      if ($s['todo']) {
+        $page = array_shift($s['todo']);
+        $s['scans'][$page] = $drafts->scan($row, $page);
+        $context['message'] = t('Reading page @n.', ['@n' => $page + 1]);
+        $context['finished'] = 0.4 * count($s['scans']) / (count($s['scans']) + count($s['todo']));
+        return;
+      }
+      $s['text'] ??= $drafts->text($row, $s['scans']);
+      $parts = $s['text']['parts'];
+      $n = count($s['done']);
+      if ($n < count($parts)) {
+        $s['done'][] = $drafts->part($parts[$n], $title, $n === 0);
+        $context['message'] = t('Part @n of @all is ready.', ['@n' => $n + 1, '@all' => count($parts)]);
+        $context['finished'] = 0.4 + 0.55 * ($n + 1) / count($parts);
+        return;
+      }
+      $read = array_keys(array_filter($s['scans'], static fn($t) => trim((string) $t) !== ''));
+      $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read))->id();
+    }
+    catch (\Throwable $e) {
+      $context['results']['error'] = $e instanceof GateDeniedException
+        ? (string) t('The document agent cannot run now: @why. A web administrator can change this in the County AI Center.', ['@why' => rtrim($e->getMessage(), '.')])
+        : (string) t('No draft was made. @why', ['@why' => preg_replace('/\bsk-[\w-]{8,}/', '[key]', $e->getMessage())]);
+      \Drupal::logger('meck_ai_documents')->warning('A16: @type: @m', ['@type' => get_class($e), '@m' => $context['results']['error']]);
+    }
+    $context['finished'] = 1;
+  }
+
+  /**
+   * Back to the document, with the result.
+   */
+  public static function finish(bool $success, array $results, array $operations): ?RedirectResponse {
+    if (!empty($results['error'])) {
+      \Drupal::messenger()->addError($results['error']);
+    }
+    elseif (!empty($results['nid'])) {
+      \Drupal::messenger()->addStatus(t('The draft is ready. Compare it with the PDF before you publish it.'));
+    }
+    return isset($results['id']) ? new RedirectResponse(Url::fromRoute('meck_ai_documents.document', ['id' => $results['id']])->toString()) : NULL;
+  }
+
+}

@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * A16, the document accessibility agent.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\meck_ai_documents\Documents;
+
+/**
+ * Implements hook_cron().
+ *
+ * Each run reads a few pages and checks a few files, for a minute at most.
+ * The files are looked for once a day.
+ */
+function meck_ai_documents_cron(): void {
+  $config = \Drupal::config('meck_ai_core.settings');
+  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Documents::AGENT])) {
+    return;
+  }
+  $documents = \Drupal::service('meck_ai_documents.documents');
+  $state = \Drupal::state();
+  $now = \Drupal::time()->getCurrentTime();
+  try {
+    if ($now - (int) $state->get('meck_ai_documents.found', 0) > 86400 - 1800) {
+      $state->set('meck_ai_documents.found', $now);
+      $documents->find();
+    }
+    $documents->readPages(40, 25);
+    $documents->checkDue(30, 35);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_documents')->warning('The document check stopped: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the County AI Center.
+ */
+function meck_ai_documents_form_meck_ai_center_alter(array &$form, FormStateInterface $form_state): void {
+  $form['documents'] = [
+    '#type' => 'item',
+    '#weight' => -3,
+    '#title' => t('Documents (A16)'),
+    '#markup' => t('<a href=":list">See the PDFs that screen readers cannot use</a>.', [':list' => Url::fromRoute('meck_ai_documents.list')->toString()]),
+  ];
+}

@@ -1,0 +1,15 @@
+name: 'Meck AI Documents'
+type: module
+description: 'A16: finds the PDFs on a site, checks them for what screen readers need, and drafts a web page version for a person to check and publish. Code does the checks and compares every word and number of a draft with the PDF.'
+package: 'Mecklenburg AI'
+core_version_requirement: ^11.2
+version: '0.1.0'
+configure: meck_ai_documents.list
+dependencies:
+  - drupal:file
+  - drupal:node
+  - meck_ai_core:meck_ai_core
+  - meck_ai_quality:meck_ai_quality
+  - meck_canvas:meck_canvas
+  - meck_component_base:meck_component_base
+  - pdf_alternative:pdf_alternative

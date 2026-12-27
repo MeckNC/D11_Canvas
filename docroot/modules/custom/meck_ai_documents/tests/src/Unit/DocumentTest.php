@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_ai_documents\Unit;
+
+use Drupal\meck_ai_documents\Converter;
+use Drupal\meck_ai_documents\DocumentRules;
+use Drupal\meck_ai_documents\Pdf;
+use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\Group;
+
+/**
+ * Reading PDFs, the rules, and the check on what AI marks up.
+ */
+#[Group('meck_ai_documents')]
+final class DocumentTest extends UnitTestCase {
+
+  public static function fixture(string $name): string {
+    return (string) file_get_contents(dirname(__DIR__, 2) . "/fixtures/$name.pdf");
+  }
+
+  public function testReader(): void {
+    $pdf = new Pdf(self::fixture('tagged'));
+    $this->assertSame(2, $pdf->pageCount());
+    $this->assertStringContainsString("The application fee is $75. Call 980-314-1000 by Oct. 6,\n2026.", $pdf->text(0));
+    $this->assertStringContainsString('1 to 5 acres $1,250.50', $pdf->text(0));
+    $this->assertStringContainsString('Español: solicitud de crédito, año 2026.', $pdf->text(1));
+    // The browser's own header and footer are marked as decoration.
+    $this->assertStringNotContainsString('g.html', $pdf->text(0));
+    $facts = $pdf->facts();
+    $this->assertSame(['Stormwater fee credit guide', 'en', TRUE, 1], [$facts['title'], $facts['lang'], $facts['tagged'], $facts['figures_no_alt']]);
+    $this->assertSame(['state' => 'trouble', 'problems' => ['One picture has no description (alt text).']], DocumentRules::check($facts));
+
+    $check = DocumentRules::check((new Pdf(self::fixture('untagged')))->facts());
+    $this->assertSame('blocked', $check['state']);
+    $this->assertSame(['It has no tags, so a screen reader cannot tell headings, lists and tables from other text or follow the right order.', 'It does not say what language it is in.', 'It has no real title.'], $check['problems']);
+
+    $pdf = new Pdf(self::fixture('scan'));
+    $this->assertStringStartsWith('It is a scan.', DocumentRules::check($pdf->facts())['problems'][0]);
+    $this->assertStringStartsWith("\xFF\xD8", $pdf->scan(0));
+  }
+
+  public function testBadFiles(): void {
+    foreach (['locked' => 'locked', 'hello' => 'not a PDF', "%PDF-1.4\n1 0 obj <</Type /Catalog /Pages 1 0 R>> endobj" => 'damaged', '%PDF-1.7 trailer << /Root [[[[' => 'damaged'] as $file => $message) {
+      try {
+        new Pdf($file === 'locked' ? self::fixture('locked') : $file);
+        $this->fail($message);
+      }
+      catch (\RuntimeException $e) {
+        $this->assertStringContainsString($message, $e->getMessage());
+      }
+    }
+    // Cut off in the middle: no error, whatever can be read.
+    $data = self::fixture('tagged');
+    for ($i = 1; $i < 10; $i++) {
+      try {
+        (new Pdf(substr($data, 0, (int) (strlen($data) * $i / 10))))->facts();
+      }
+      catch (\RuntimeException) {
+      }
+    }
+    $this->addToAssertionCount(1);
+  }
+
+  public function testClean(): void {
+    $pages = [];
+    foreach (range(1, 4) as $i) {
+      $pages[] = "Mecklenburg County | Rules\nPart $i has text.\nLine $i\n\nPage $i of 4";
+    }
+    [$clean, $dropped] = Converter::clean($pages);
+    $this->assertSame("Part 1 has text.\nLine 1", $clean[0]);
+    $this->assertSame(['Mecklenburg County | Rules', 'Page 1 of 4'], $dropped);
+    // A short document keeps its lines.
+    $this->assertSame([['Fee schedule', 'Fee schedule'], []], Converter::clean(['Fee schedule', 'Fee schedule']));
+    $this->assertCount(3, Converter::parts([str_repeat("Some words here.\n\n", 800)]));
+  }
+
+  public function testCompare(): void {
+    $text = "Who can apply\n1. Owners of com-\nmercial property\n2. Associations\nThe fee is $1,250.50 by Oct. 6.";
+    $good = '<h2>Who can apply</h2><ol><li>Owners of commercial property</li><li>Associations</li></ol><p>The fee is $1,250.50 by Oct. 6.</p>';
+    $this->assertTrue(Converter::compare($text, $good)['ok']);
+    $diff = Converter::compare($text, str_replace('1,250', '1,350', $good));
+    $this->assertFalse($diff['ok']);
+    $this->assertSame(['1250.50', '1350.50'], $diff['numbers']);
+    $this->assertFalse(Converter::compare($text, str_replace('Associations', '', $good))['ok']);
+    $this->assertFalse(Converter::compare($text, $good . '<p>Good luck!</p>')['ok']);
+    $this->assertTrue(Converter::compare($text, Converter::plain($text))['ok']);
+    $this->assertSame('Owners apply.', Converter::without("CREDIT GUIDE\nOwners apply.", 'Credit guide'));
+  }
+
+  public function testSanitize(): void {
+    $html = Converter::sanitize('<h1 class="x">A</h1><p onclick="x()">See <a href="https://www.mecknc.gov/tax">tax page</a> or <a href="https://bad.example">this</a><script>x()</script></p><div><p>B</p></div>loose<table style="x"><tr><th scope="col">C</th></tr></table>', 'A See www.mecknc.gov/tax or this B loose C');
+    $this->assertSame('<h2>A</h2><p>See <a href="https://www.mecknc.gov/tax">tax page</a> or this</p><p>B</p><p>loose</p><table><tr><th scope="col">C</th></tr></table>', str_replace("\n", '', $html));
+  }
+
+}

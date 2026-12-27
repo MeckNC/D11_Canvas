@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * @file
+ * Install functions for Meck AI Documents.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_schema().
+ */
+function meck_ai_documents_schema(): array {
+  return [
+    'meck_ai_document' => [
+      'description' => 'PDFs on the site and what keeps a screen reader from using them (A16).',
+      'fields' => [
+        'id' => ['type' => 'serial', 'not null' => TRUE],
+        'url_hash' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
+        'url' => ['type' => 'text', 'not null' => TRUE],
+        'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'signature' => ['type' => 'varchar', 'length' => 64, 'not null' => TRUE, 'default' => '', 'description' => 'Date and size, to see a changed file.'],
+        'state' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => 'new'],
+        'problems' => ['type' => 'text', 'description' => 'JSON list.'],
+        'pages' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'bytes' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'facts' => ['type' => 'text', 'description' => 'JSON.'],
+        'checked' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'nid' => ['type' => 'int', 'unsigned' => TRUE, 'description' => 'The web page made from it.'],
+        'changed' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0, 'description' => '1 when the PDF changed after its web page was made.'],
+        'notes' => ['type' => 'text', 'size' => 'medium', 'description' => 'JSON list of what to check in the draft.'],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['url_hash' => ['url_hash']],
+      'indexes' => ['state' => ['state'], 'checked' => ['checked']],
+    ],
+    'meck_ai_document_link' => [
+      'description' => 'Published pages that link to a PDF.',
+      'fields' => [
+        'url_hash' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
+        'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      ],
+      'primary key' => ['url_hash', 'nid'],
+      'indexes' => ['nid' => ['nid']],
+    ],
+    'meck_ai_document_page' => [
+      'description' => 'When each page was last read for links to PDFs.',
+      'fields' => [
+        'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'read_at' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['nid'],
+      'indexes' => ['read_at' => ['read_at']],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_ai_documents_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  foreach (['content_admin', 'webmaster', 'developer'] as $id) {
+    Role::load($id)?->grantPermission('use meck ai documents')->save();
+  }
+  // Turned on with no budget, an agent could never answer.
+  $config = \Drupal::configFactory()->getEditable('meck_ai_core.settings');
+  $budgets = $config->get('budgets') ?? [];
+  if (empty($budgets['A16'])) {
+    $config->set('budgets', ['A16' => 1000] + $budgets)->save();
+  }
+}

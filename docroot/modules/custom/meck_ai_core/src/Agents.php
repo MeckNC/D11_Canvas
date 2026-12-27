@@ -184,6 +184,15 @@ final class Agents {
       'tags' => [],
       'built' => FALSE,
     ],
+    'A16' => [
+      'label' => 'Document accessibility agent',
+      'priority' => 'P2',
+      'owner' => 'Web Services accessibility, content owners',
+      'mode' => 'Scheduled checks, drafts on request',
+      'tools' => ['documents.read' => 'A0', 'findings.write' => 'A1', 'model.chat' => 'A1', 'content.draft' => 'A2'],
+      'tags' => [],
+      'built' => TRUE,
+    ],
   ];
 
   /**
