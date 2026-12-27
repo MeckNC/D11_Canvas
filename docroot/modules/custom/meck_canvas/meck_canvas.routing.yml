@@ -290,3 +290,19 @@ meck_canvas.unpublish:
     parameters:
       node:
         type: entity:node
+
+# 0.39.0: plain-language suggestions for the whole page (A01).
+meck_canvas.ai_review:
+  path: '/meck-canvas/ai/review/{entity_type}/{entity}'
+  defaults:
+    _controller: '\Drupal\meck_canvas\Controller\PhotoAltController::review'
+  methods: [POST]
+  requirements:
+    _entity_access: 'entity.update'
+    _permission: 'use meck ai editor'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    parameters:
+      entity:
+        type: 'entity:{entity_type}'
+    no_cache: TRUE

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 – Dec. 27, 2026
+
+- The suggestions of the regular form no longer show in Canvas's Page data, where they could not see the page's text. Canvas has "AI suggestions" for the whole page.
+
 ## 0.7.0 – Dec. 27, 2026
 
 - AI does not reword ordinances or policies. The plain-language review is not on their forms, and the editor's AI menu refuses there.

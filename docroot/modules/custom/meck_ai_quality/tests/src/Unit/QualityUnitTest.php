@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_ai_quality\Unit;
 
 use Drupal\meck_ai_quality\A11yChecker;
+use Drupal\meck_ai_quality\Explainer;
 use Drupal\meck_ai_quality\LinkChecker;
 use Drupal\meck_ai_quality\LinkFixer;
 use Drupal\meck_ai_quality\PageFetcher;
@@ -91,6 +92,33 @@ final class QualityUnitTest extends UnitTestCase {
     $this->assertStringContainsString('file name', A11yChecker::poorAlt('DSC_0042'));
     $this->assertStringContainsString('file name', A11yChecker::poorAlt('park-shelter-2024'));
     $this->assertStringContainsString('too long', A11yChecker::poorAlt(str_repeat('word ', 40)));
+  }
+
+  /**
+   * Staff with quick-edit links see the content in a "contextual-region".
+   */
+  public function testContextualRegion(): void {
+    $check = static fn(string $class): array => array_column((new A11yChecker())->check(PageFetcher::dom('<html lang="en"><body><main><h1>T</h1><div class="' . $class . '"><a href="/x">Click here</a></div></main></body></html>')), 'rule');
+    $this->assertSame(['link-vague'], $check('contextual-region node'));
+    $this->assertSame([], $check('contextual'));
+  }
+
+  /**
+   * A05: which of AI's words are shown.
+   */
+  public function testExplainerWords(): void {
+    $problem = ['rule' => 'link-vague', 'evidence' => 'Link text "Click here" does not say where it goes.', 'target' => '<a href="/permits/form-12">Click here</a>'];
+    foreach ([
+      'Apply for a permit' => 'Apply for a permit',
+      '"Form 12: apply for a permit"' => 'Form 12: apply for a permit',
+      'Apply by June 30' => '',
+      'Read more' => '',
+      'www.mecknc.gov' => '',
+      '' => '',
+    ] as $words => $want) {
+      $this->assertSame($want, Explainer::words($words, $problem), $words);
+    }
+    $this->assertSame('', Explainer::words('Children at a park', ['rule' => 'img-alt-missing', 'evidence' => 'Image with no alt attribute.']), 'AI has not seen the picture.');
   }
 
 }

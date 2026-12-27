@@ -76,7 +76,9 @@
   function run(doc, data) {
     const root = doc.querySelector('main') || doc.body;
     const items = [];
-    const add = (level, title, el, hint = '', action = '') => items.push({ level, title, el, hint, action });
+    // The accessibility rule of what follows, for "Explain (AI)" (A05).
+    let rule = 'img-alt';
+    const add = (level, title, el, hint = '', action = '') => items.push({ level, title, el, hint, action, rule });
 
     root.querySelectorAll('img').forEach((img) => {
       if (!visible(img)) {
@@ -90,6 +92,7 @@
       }
     });
 
+    rule = 'link-name';
     root.querySelectorAll('a[href]').forEach((a) => {
       if (!visible(a)) {
         return;
@@ -106,6 +109,7 @@
       }
     });
 
+    rule = 'heading-order';
     let last = 1;
     root.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
       if (!visible(h)) {
@@ -121,6 +125,7 @@
       last = level;
     });
 
+    rule = 'text-centered';
     const view = doc.defaultView;
     root.querySelectorAll('p').forEach((p) => {
       if (!visible(p) || text(p).length < 40 || p.closest('header, footer, nav, figure, figcaption, [class*="hero"], [class*="banner"], [class*="card"], [class*="callout"], button')) {
@@ -132,6 +137,7 @@
     });
 
     // Text blocks: AP style, out-of-date years, reading grade.
+    rule = '';
     const blocks = [...root.querySelectorAll('p, li, td, h2, h3, h4, h5, h6, figcaption')].filter((el) => visible(el) && !el.closest('nav, footer, header') && !el.querySelector('p, li'));
     const ap = window.meckStyleCheckerAp;
     let apCount = 0;
@@ -193,6 +199,9 @@
     return items;
   }
 
+  // For "AI suggestions" (page-ideas.js).
+  window.meckCheck = { entity, previewDoc, show: (...a) => show(...a), summaryField: () => summaryField() };
+
   // For tests on the box only (no side effects).
   window.meckPageCheckRun = run;
 
@@ -207,8 +216,10 @@
     setTimeout(() => {
       const box = item.el.getBoundingClientRect();
       const f = frame.getBoundingClientRect();
-      const x = f.left + box.left + box.width / 2;
-      const y = f.top + box.top + Math.min(box.height / 2, 12);
+      // The preview can be zoomed: its own pixels are not the window's.
+      const zoom = f.width / (frame.offsetWidth || f.width);
+      const x = f.left + (box.left + box.width / 2) * zoom;
+      const y = f.top + (box.top + Math.min(box.height / 2, 12)) * zoom;
       let best = null;
       document.querySelectorAll('.componentOverlay').forEach((o) => {
         const r = o.getBoundingClientRect();
@@ -324,6 +335,45 @@
     }
   }
 
+  // A05: who has trouble because of this, what to do, and words to try.
+  let canExplain = false;
+  fetch('/meck-canvas/ai/status', { credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((data) => { canExplain = !!data.explain; })
+    .catch(() => {});
+  async function explain(item, out, button) {
+    button.disabled = true;
+    out.textContent = Drupal.t('Asking AI…');
+    try {
+      const markup = item.el ? item.el.outerHTML.replace(/\s(?:class|style|id|data-[\w-]+)="[^"]*"/g, '').slice(0, 400) : '';
+      const a = await window.meckAssist.post('/meck-ai/explain', { rule: item.rule, problem: `${item.title}. ${item.hint}`, markup, page: ((item.el && item.el.ownerDocument.querySelector('h1')) || {}).textContent || '' });
+      out.textContent = '';
+      const line = (label, words) => {
+        const p = document.createElement('p');
+        const b = document.createElement('strong');
+        b.textContent = `${label} `;
+        p.append(b, words);
+        out.append(p);
+      };
+      if (a.who) {
+        line(Drupal.t('Why it matters:'), a.who);
+      }
+      line(Drupal.t('What to do:'), a.how);
+      if (a.words) {
+        line(Drupal.t('Words to try:'), `"${a.words}"`);
+      }
+      const p = document.createElement('p');
+      p.className = 'meck-check__hint';
+      p.textContent = Drupal.t('AI can be wrong. Check it.');
+      out.append(p);
+      button.hidden = true;
+    }
+    catch (err) {
+      out.textContent = err.message;
+      button.disabled = false;
+    }
+  }
+
   let dialog = null;
   function close() {
     if (dialog) {
@@ -425,6 +475,17 @@
         b.textContent = Drupal.t('Show me');
         b.addEventListener('click', () => show(item, found.doc, found.frame));
         li.appendChild(b);
+      }
+      if (canExplain && item.rule && window.meckAssist) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'meck-check__show';
+        b.textContent = Drupal.t('Explain (AI)');
+        const out = document.createElement('div');
+        out.className = 'meck-check__draft';
+        out.setAttribute('aria-live', 'polite');
+        b.addEventListener('click', () => explain(item, out, b));
+        li.append(b, out);
       }
       list.appendChild(li);
     });

@@ -361,6 +361,7 @@ final class CanvasHooks {
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/lb_plus';
       // 0.28.0: the page check.
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/page_check';
+      $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/page_ideas';
       // Its AP date and time rules, when the County style checker is here.
       if (\Drupal::moduleHandler()->moduleExists('meck_style_checker')) {
         $libraries['canvas-ui']['dependencies'][] = 'meck_style_checker/ap_rules';

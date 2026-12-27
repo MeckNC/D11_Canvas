@@ -16,6 +16,8 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Style;
 use Drupal\meck_ai_quality\Health;
 use Drupal\meck_ai_quality\Justify;
 use Drupal\meck_ai_quality\PageHealth;
@@ -93,7 +95,10 @@ function _meck_ai_quality_on_save(NodeInterface $node): void {
  * text in the form (before saving).
  */
 function meck_ai_quality_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
-  $gate = \Drupal::service('meck_ai_core.gate');
+  // Canvas has its own "Check page", which reads the page as it is shown.
+  if (\Drupal::routeMatch()->getRouteName() === 'canvas.api.form.content_entity') {
+    return;
+  }
   /** @var \Drupal\node\NodeInterface $node */
   $node = $form_state->getFormObject()->getEntity();
   $form['meck_page_check'] = [
@@ -116,6 +121,7 @@ function meck_ai_quality_form_node_form_alter(array &$form, FormStateInterface $
       ],
       '#attributes' => ['class' => ['button--small']],
     ],
+    'explain' => _meck_ai_quality_explain_button('_meck_ai_quality_check_now', 'meck-page-check'),
     'help' => [
       '#type' => 'html_tag',
       '#tag' => 'p',
@@ -145,16 +151,83 @@ function _meck_ai_quality_check_now(array &$form, FormStateInterface $form_state
     $note = (string) new TranslatableMarkup('The unsaved changes could not be read, so the last saved version was checked.');
   }
   $result = $check->run($node, TRUE);
+  if (($form_state->getTriggeringElement()['#name'] ?? '') === 'meck_page_check_explain') {
+    $result['notes'][] = _meck_ai_quality_explain($result, $node);
+    $result['notes'] = array_filter($result['notes']);
+  }
   if ($note) {
     $result['notes'][] = $note;
   }
   $result['unsaved'] = TRUE;
   $form['meck_page_check']['result'] = _meck_ai_quality_result_build($result, $node);
+  // Part of the sidebar's group, it would come back empty on its own.
+  unset($form['meck_page_check']['#group']);
   $c = SaveCheck::counts($result);
   $response = new AjaxResponse();
   $response->addCommand(new ReplaceCommand('#meck-page-check', $form['meck_page_check']));
   $response->addCommand(new AnnounceCommand((string) new TranslatableMarkup('Page check done: @e errors, @w warnings, @b broken links.', ['@e' => $c['errors'], '@w' => $c['warnings'], '@b' => $c['broken']])));
   return $response;
+}
+
+/**
+ * The "Explain these (AI)" button, or [] when AI cannot be asked (A05).
+ */
+function _meck_ai_quality_explain_button(string $callback, string $wrapper): array {
+  if (!\Drupal::currentUser()->hasPermission('use meck ai editor') || !\Drupal::service('meck_ai_quality.explainer')->ready()) {
+    return [];
+  }
+  return [
+    '#type' => 'button',
+    '#value' => new TranslatableMarkup('Explain accessibility problems (AI)'),
+    '#name' => 'meck_page_check_explain',
+    '#limit_validation_errors' => [],
+    '#ajax' => [
+      'callback' => $callback,
+      'wrapper' => $wrapper,
+      'progress' => ['type' => 'throbber', 'message' => new TranslatableMarkup('Asking AI…')],
+    ],
+    '#attributes' => ['class' => ['button--small']],
+  ];
+}
+
+/**
+ * Adds AI explanations to a page check result.
+ *
+ * @return string
+ *   What to tell the person when there are none, or ''.
+ */
+function _meck_ai_quality_explain(array &$result, NodeInterface $node): string {
+  $problems = array_values($result['a11y'] ?? []);
+  if (!$problems) {
+    return (string) new TranslatableMarkup('There are no accessibility problems to explain.');
+  }
+  try {
+    $result['answers'] = \Drupal::service('meck_ai_quality.explainer')->explain($problems, (string) $node->label(), Style::isRecord($node->bundle()), ['entity_type' => 'node', 'entity_id' => (string) ($node->id() ?? 'new')]);
+  }
+  catch (GateDeniedException $e) {
+    return (string) new TranslatableMarkup('AI is not available: @why.', ['@why' => $e->getMessage()]);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_quality')->warning('No explanations: @m', ['@m' => $e->getMessage()]);
+    return (string) new TranslatableMarkup('AI could not explain the problems just now. Try again in a moment.');
+  }
+  return count($result['answers']) < count($problems) ? (string) new TranslatableMarkup('AI explained @n of @all problems. Use the button again for more.', ['@n' => count($result['answers']), '@all' => count($problems)]) : '';
+}
+
+/**
+ * AJAX on the Review tab: explains the problems of the last check.
+ */
+function _meck_ai_quality_explain_review(array &$form, FormStateInterface $form_state): array {
+  $nid = (int) $form_state->get('nid');
+  $node = \Drupal::entityTypeManager()->getStorage('node')->load($nid);
+  $result = \Drupal::service('meck_ai_quality.save_check')->last($nid);
+  if ($node instanceof NodeInterface && $result) {
+    $result['notes'] = array_filter([...($result['notes'] ?? []), _meck_ai_quality_explain($result, $node)]);
+    $form['health']['check'] = _meck_ai_quality_result_build($result, $node);
+  }
+  $form['health']['#open'] = TRUE;
+  $form['health']['#attributes']['open'] = 'open';
+  return $form['health'];
 }
 
 /**
@@ -190,7 +263,9 @@ function _meck_ai_quality_result_build(?array $result, NodeInterface $node): arr
     $items[] = new TranslatableMarkup('Links: being checked. Reload this form in a minute.');
   }
   elseif ($result['links'] === NULL) {
-    $items[] = new TranslatableMarkup('Links: not checked (A10 is turned off).');
+    $items[] = empty((\Drupal::config('meck_ai_core.settings')->get('enabled') ?? [])['A10'])
+      ? new TranslatableMarkup('Links: not checked (A10 is turned off).')
+      : new TranslatableMarkup('Links: not checked here yet.');
   }
   else {
     $items[] = new TranslatableMarkup('Links: @b broken, @r outdated (redirect).', ['@b' => $c['broken'], '@r' => $c['redirect']]);
@@ -198,11 +273,22 @@ function _meck_ai_quality_result_build(?array $result, NodeInterface $node): arr
   $build['counts'] = ['#theme' => 'item_list', '#items' => $items];
 
   $problems = [];
-  foreach ($result['a11y'] ?? [] as $f) {
+  $record = Style::isRecord($node->bundle());
+  $answers = \Drupal::service('meck_ai_quality.explainer')->kept(array_values($result['a11y'] ?? [])) + ($result['answers'] ?? []);
+  foreach (array_values($result['a11y'] ?? []) as $i => $f) {
     $error = in_array($f['severity'], ['critical', 'serious'], TRUE);
-    $problems[] = [
-      '#markup' => '<strong>' . ($error ? t('Error') : t('Warning')) . '</strong> ' . htmlspecialchars($f['evidence']) . ' <small>(WCAG ' . htmlspecialchars($f['wcag']) . ')</small>',
-    ];
+    $text = '<strong>' . ($error ? t('Error') : t('Warning')) . '</strong> ' . htmlspecialchars($f['evidence']) . ' <small>(WCAG ' . htmlspecialchars($f['wcag']) . ')</small>';
+    if ($a = $answers[$i] ?? NULL) {
+      // A05's explanation: advice, never a change.
+      $text .= '<br><strong>' . t('Why it matters:') . '</strong> ' . htmlspecialchars($a['who']) . '<br><strong>' . t('What to do:') . '</strong> ' . htmlspecialchars($a['how']);
+      if ($a['words'] !== '' && !$record) {
+        $text .= '<br><strong>' . t('Words to try:') . '</strong> "' . htmlspecialchars($a['words']) . '"';
+      }
+    }
+    $problems[] = ['#markup' => $text];
+  }
+  if ($answers) {
+    $result['notes'][] = (string) t('AI wrote the explanations. Check them: AI can be wrong, and an automated check does not prove that a page is accessible.');
   }
   foreach ($result['links'] ?? [] as $l) {
     $label = match ($l['status']) {
@@ -356,6 +442,7 @@ function meck_ai_quality_form_meck_canvas_review_alter(array &$form, FormStateIn
       '#attributes' => ['id' => 'page-health'],
       'why' => $health['why'] ? ['#theme' => 'item_list', '#items' => $health['why']] : [],
       'check' => _meck_ai_quality_result_build(\Drupal::service('meck_ai_quality.save_check')->last($nid), $node),
+      'explain' => _meck_ai_quality_explain_button('_meck_ai_quality_explain_review', 'page-health'),
     ];
   }
   $form['speed'] = [

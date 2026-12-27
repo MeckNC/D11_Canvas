@@ -33,3 +33,6 @@ services:
   meck_ai_quality.health:
     class: Drupal\meck_ai_quality\Health
     arguments: ['@database', '@state', '@datetime.time', '@module_handler', '@meck_ai_core.gate', '@meck_ai_quality.findings', '@meck_ai_quality.speed']
+  meck_ai_quality.explainer:
+    class: Drupal\meck_ai_quality\Explainer
+    arguments: ['@meck_ai_core.model', '@meck_ai_core.gate', '@keyvalue.expirable']

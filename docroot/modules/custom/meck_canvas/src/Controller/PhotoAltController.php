@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\meck_canvas\Controller;
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\media\MediaInterface;
+use Drupal\meck_ai_core\Style;
 use Drupal\meck_canvas\PhotoAlt;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -49,9 +51,59 @@ final class PhotoAltController {
   public function status(): JsonResponse {
     $response = new JsonResponse([
       'aiEditor' => \Drupal::hasService('meck_ai_editor.assistant') && \Drupal::currentUser()->hasPermission('use meck ai editor'),
+      // 0.39.0: whole-page suggestions, and explanations in the page check.
+      'review' => $this->on('A01'),
+      'metadata' => $this->on('A07'),
+      'explain' => \Drupal::hasService('meck_ai_quality.explainer') && $this->on('A05'),
     ]);
     $response->setPrivate();
     return $response;
+  }
+
+  /**
+   * Whether the current user may use an agent (without writing to its log).
+   */
+  private function on(string $agent): bool {
+    $config = \Drupal::config('meck_ai_core.settings');
+    return \Drupal::hasService('meck_ai_editor.assistant') && \Drupal::currentUser()->hasPermission('use meck ai editor')
+      && !$config->get('stop_all') && !empty(($config->get('enabled') ?? [])[$agent]);
+  }
+
+  /**
+   * A01: plain-language suggestions for the whole page (0.39.0).
+   *
+   * The editor sends the words it shows, one block on each line, so that a
+   * suggestion can be found on the page again.
+   */
+  public function review(EntityInterface $entity, Request $request): JsonResponse {
+    if (!\Drupal::hasService('meck_ai_editor.assistant')) {
+      return $this->error('AI suggestions are not set up on this site.', 503);
+    }
+    if (Style::isRecord($entity->bundle())) {
+      return $this->error('AI does not reword an ordinance or policy. The text has to stay as it was adopted.', 403);
+    }
+    $body = json_decode((string) $request->getContent(), TRUE) ?: [];
+    $text = trim(is_string($body['text'] ?? NULL) ? $body['text'] : '');
+    if ($text === '') {
+      return $this->error('There is no text to review yet.', 400);
+    }
+    // Kept under what one question holds, at the end of a line.
+    $part = mb_substr($text, 0, 7500);
+    if (mb_strlen($text) > 7500) {
+      $part = mb_substr($part, 0, (int) (mb_strrpos($part, "\n") ?: 7500));
+    }
+    $context = ['entity_type' => $entity->getEntityTypeId(), 'entity_id' => (string) $entity->id()];
+    try {
+      $result = \Drupal::service('meck_ai_editor.assistant')->plainLanguage(nl2br(htmlspecialchars($part)), $context);
+    }
+    catch (\Drupal\meck_ai_core\GateDeniedException $e) {
+      return $this->error($e->getMessage(), 403);
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_canvas')->warning('Page review failed: @message', ['@message' => $e->getMessage()]);
+      return $this->error('The AI service did not answer. Try again in a moment.', 502);
+    }
+    return new JsonResponse($result + ['part' => mb_strlen($part) < mb_strlen($text)]);
   }
 
   /**

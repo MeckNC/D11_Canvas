@@ -31,8 +31,10 @@ final class A11yChecker {
    */
   public function check(\DOMDocument $dom): array {
     $xpath = new \DOMXPath($dom);
-    // Leave out the County accessibility panel and admin toolbar markup.
-    $skip = "ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' meck-a11y ') or @id='toolbar-administration' or contains(@class, 'contextual')]";
+    // Leave out the County accessibility panel and admin toolbar markup. Only
+    // the "contextual" links themselves: "contextual-region" is the page's
+    // own content, for staff who have those links.
+    $skip = "ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' meck-a11y ') or @id='toolbar-administration' or contains(concat(' ', normalize-space(@class), ' '), ' contextual ')]";
     $out = [];
     $add = static function (string $rule, string $severity, string $wcag, \DOMNode $node, string $evidence) use (&$out): void {
       $html = $node->ownerDocument->saveHTML($node);
@@ -143,6 +145,13 @@ final class A11yChecker {
       }
     }
     return $out;
+  }
+
+  /**
+   * Whether link text says nothing, such as "click here".
+   */
+  public static function isVague(string $text): bool {
+    return in_array(mb_strtolower(trim($text, " .:!\u{2192}\u{00bb}")), self::VAGUE, TRUE);
   }
 
   /**
