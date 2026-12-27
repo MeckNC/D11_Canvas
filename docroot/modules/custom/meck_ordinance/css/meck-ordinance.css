@@ -74,6 +74,8 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__side{position:sticky;top:calc(var(--meck-ord-sticky-top) + var(--meck-ord-admin,0px));max-height:calc(100vh - var(--meck-ord-sticky-top) - var(--meck-ord-admin,0px) - 16px);overflow:auto;background:#fff;border:2px solid var(--mo-line);border-radius:var(--mo-r);padding:16px 0 12px}
 .meck-ord__side-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .meck-ord__side-hd h2{flex:1 1 auto}
+/* The theme's line under an H2 lands beside these small box titles. */
+.meck-ord.meck-ord.meck-ord .meck-ord__side-hd h2::after,.meck-ord.meck-ord.meck-ord .meck-ord__plain-h::after,.meck-ord.meck-ord.meck-ord .meck-ord__official h2::after{content:none;display:none}
 .meck-ord__close{display:none}
 .meck-ord__scrim{display:none}
 .meck-ord__side h2{font-size:1rem;margin:0 16px 8px;display:flex;gap:8px;align-items:center}
