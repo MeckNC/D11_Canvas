@@ -155,7 +155,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     // Tables use the County responsive table.
     $build = \Drupal\pdf_alternative\PdfAlternativeRenderer::build(\Drupal\pdf_alternative\PdfAlternativeData::normalize([
       'heading' => 'Guide',
-      'body' => ['value' => '<h2>Fees</h2><table><thead><tr><th>Size</th><th>Fee</th></tr></thead><tbody><tr><th>Small</th><td>$48.00</td></tr></tbody></table><h2>Merged</h2><table><tr><td colspan="2">x</td></tr></table>', 'format' => 'full_html'],
+      'body' => ['value' => '<h2>Fees</h2><table><thead><tr><th>Size</th><th>Fee</th></tr></thead><tbody><tr><th>Small</th><td>$48.00</td></tr></tbody></table><table><tr><th>Day</th><th>Hours</th></tr><tr><td>Monday</td><td>9 a.m.</td></tr></table><h2>Merged</h2><table><tr><td colspan="2">x</td></tr></table>', 'format' => 'full_html'],
     ] + \Drupal\pdf_alternative\PdfAlternativeData::defaults()), 'test');
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     $this->assertStringContainsString('rtb__visually-hidden">Fees</caption>', $html);
@@ -163,6 +163,8 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $this->assertMatchesRegularExpression('/<th[^>]*scope="row"[^>]*>\s*(?:<[^>]+>\s*)*Small/', $html);
     $this->assertStringContainsString('$48.00', $html);
     $this->assertStringContainsString('colspan="2"', $html);
+    $this->assertStringContainsString('Monday', $html);
+    $this->assertSame(1, substr_count($html, '>Fees</caption>'));
 
     // A changed file is checked again, and its web page is marked.
     $file = current(\Drupal::entityTypeManager()->getStorage('file')->loadByProperties(['filename' => 'credit-guide.pdf']));

@@ -87,9 +87,10 @@ final class BodyTables {
     if ($hidden) {
       // The heading right above names the table for people who use a screen
       // reader. One further up may be about something else.
-      $before = $xpath->query('./preceding-sibling::*[1]', $table)->item(0);
+      // A comment stands where an earlier table was: the heading is that one's.
+      $before = $xpath->query('./preceding-sibling::node()[self::* or self::comment()][1]', $table)->item(0);
       if ($before && $before->nodeName === 'p') {
-        $before = $xpath->query('./preceding-sibling::*[1]', $before)->item(0);
+        $before = $xpath->query('./preceding-sibling::node()[self::* or self::comment()][1]', $before)->item(0);
       }
       $caption = $before && preg_match('/^h[1-6]$/', $before->nodeName) ? trim((string) preg_replace('/\s+/u', ' ', $before->textContent)) : '';
     }
