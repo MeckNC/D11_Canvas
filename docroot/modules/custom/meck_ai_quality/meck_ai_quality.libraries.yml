@@ -3,3 +3,9 @@ speed:
   css:
     theme:
       css/speed.css: {}
+
+ai_center:
+  version: 0.5.0
+  css:
+    theme:
+      css/ai-center.css: {}

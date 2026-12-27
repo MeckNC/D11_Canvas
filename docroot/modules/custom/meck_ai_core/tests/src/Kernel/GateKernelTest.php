@@ -86,6 +86,18 @@ final class GateKernelTest extends KernelTestBase {
     $model->json('A03', '', '');
   }
 
+  /**
+   * The AI Center is a top item in the admin sidebar, with its own icon.
+   */
+  public function testAdminMenu(): void {
+    $this->installEntitySchema('user');
+    $this->container->get('plugin.manager.menu.link')->rebuild();
+    $link = $this->container->get('plugin.manager.menu.link')->getDefinition('meck_ai_core.center');
+    $this->assertSame('system.admin', $link['parent']);
+    $icon = $link['options']['icon'];
+    $this->assertNotNull($this->container->get('plugin.manager.icon_pack')->getIcon($icon['pack_id'] . ':' . $icon['icon_id']));
+  }
+
   public function testTagsToAgents(): void {
     $this->assertSame('A06', Agents::fromTags(['ai_image_alt_text']));
     $this->assertSame('A01', Agents::fromTags(['ai_ckeditor']));

@@ -1,5 +1,12 @@
+# 0.5.3: its own item in the admin sidebar, after Reports (Mike, Dec. 26,
+# 2026). It was under Configuration > System.
 meck_ai_core.center:
-  title: 'County AI Center'
+  title: 'AI Center'
   description: 'AI agents, their permissions, budgets, findings and audit log.'
-  parent: system.admin_config_system
+  parent: system.admin
   route_name: meck_ai_core.center
+  weight: 6
+  options:
+    icon:
+      pack_id: meck_ai_core
+      icon_id: ai-center
