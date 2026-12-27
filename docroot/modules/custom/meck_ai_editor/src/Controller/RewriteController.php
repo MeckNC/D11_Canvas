@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_ai_editor\Controller;
 
 use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Style;
 use Drupal\meck_ai_editor\Assistant;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,22 @@ final class RewriteController {
   }
 
   /**
+   * Whether the text is on the form of an ordinance or policy.
+   *
+   * The browser says which page asks; it is always this site's own.
+   */
+  private static function onRecord(Request $request): bool {
+    $path = (string) parse_url((string) $request->headers->get('referer', ''), PHP_URL_PATH);
+    if (preg_match('~/node/add/([a-z0-9_-]+)~', $path, $m)) {
+      return Style::isRecord(str_replace('-', '_', $m[1]));
+    }
+    if (preg_match('~/node/(\d+)~', $path, $m)) {
+      return Style::isRecord((string) \Drupal::entityTypeManager()->getStorage('node')->load($m[1])?->bundle());
+    }
+    return FALSE;
+  }
+
+  /**
    * One rewrite of the selected text.
    */
   public function rewrite(Request $request): JsonResponse {
@@ -38,6 +55,9 @@ final class RewriteController {
     }
     if (!isset(Assistant::REWRITES[$action])) {
       return new JsonResponse(['error' => 'Unknown action.'], 400);
+    }
+    if (self::onRecord($request)) {
+      return new JsonResponse(['error' => 'AI does not reword an ordinance or policy. The text has to stay as it was adopted.'], 403);
     }
     try {
       $result = \Drupal::service('meck_ai_editor.assistant')->rewrite($html, $action, (string) ($body['context'] ?? ''), ['detail' => ['action' => $action]]);

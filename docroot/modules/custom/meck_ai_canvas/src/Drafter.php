@@ -25,7 +25,7 @@ use Drupal\meck_canvas\PatternBuilder;
 final class Drafter {
 
   public const AGENT = 'A03';
-  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.4';
+  public const PROMPT_VERSION = 'meck_ai_canvas 0.1.5';
   public const MAX_SECTIONS = 10;
 
   /**
@@ -96,7 +96,7 @@ TXT;
     foreach (self::COMPONENTS as $id => [, $use]) {
       $list .= "- $id: $use\n";
     }
-    $data = $this->model->json(self::AGENT, Style::AP . "\n" . self::RULES . "\nTask: plan a page, do not write it yet. Page type: " . self::TYPES[$type] . ".\nSections you may use:\n$list"
+    $data = $this->model->json(self::AGENT, Style::AP . "\n" . Style::RECORD . "\n" . self::RULES . "\nTask: plan a page, do not write it yet. Page type: " . self::TYPES[$type] . ".\nSections you may use:\n$list"
       . 'Return {"title": a page title of 70 characters or fewer in words a resident would search for, "questions": up to 3 short questions for the editor about facts the page needs that are missing (an empty list when nothing important is missing), "outline": 3 to 8 sections in order, each {"component": one of the names above, "heading": a section heading, "purpose": one sentence on what the section covers}}.',
       self::input($request, $source));
     $outline = [];
@@ -141,7 +141,7 @@ TXT;
     foreach ($links as $code => $link) {
       $user .= "$code: {$link['title']}\n";
     }
-    $system = Style::AP . "\n" . self::RULES . "\nTask: write the sections of a page. Page type: " . self::TYPES[$type] . ".\n"
+    $system = Style::AP . "\n" . Style::RECORD . "\n" . self::RULES . "\nTask: write the sections of a page. Page type: " . self::TYPES[$type] . ".\n"
       . 'Link only to the pages listed, by code: "link": "L1", or <a href="L1">words</a> in HTML. Add a button, a card link or a quick link only when a listed page fits it or the editor asked for that link; otherwise leave the list empty. When the editor asked for a link and no listed page fits, use "link": "". Never write a web address. '
       . 'HTML may use only p, ul, ol, li, strong, em, a, br and h3. Never center text. Link text says where it goes; never "click here".' . "\n"
       . 'Reply with exactly the keys shown under REPLY, one for each section, and put the finished words in place of each description. Every section needs its heading and its text. When you lack the facts for a section, write what you can and use placeholders such as [Add hours]. Never leave a heading or text empty.';

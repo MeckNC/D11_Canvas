@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 – Dec. 27, 2026
+
+- The page builder and Canvas AI follow the County rules for official text: quote it exactly, keep its labels, and report a mistake instead of fixing it.
+
 ## 0.2.0 – Dec. 27, 2026
 
 - A04 is now Canvas's own AI assistant, set up for the County, instead of a separate agent. Only developers may use it, and it stays off until A04 is turned on in the AI Center.

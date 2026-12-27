@@ -124,6 +124,13 @@ class Drafts {
   }
 
   /**
+   * The PDF itself.
+   */
+  public function file(array $row): string {
+    return $this->documents->data($row);
+  }
+
+  /**
    * Reads one scanned page, one step at a time.
    *
    * AI reads it twice: whole, and larger in two halves. Code compares the
@@ -388,6 +395,13 @@ class Drafts {
   }
 
   /**
+   * Likely mistakes in the text of an ordinance or policy (0.6.0).
+   */
+  public function slips(string $html, string $type): array {
+    return $this->converter->slips($html, $type);
+  }
+
+  /**
    * Saves an ordinance or policy: its text in articles and sections.
    */
   private function saveSections(array $row, string $title, array $text, array $done, array $scanned, array $finished, array $pictures, string $type, string $summary, string $html): NodeInterface {
@@ -424,6 +438,9 @@ class Drafts {
     }
     $first[] = $summary === '' ? (string) $this->t('Write the summary. AI could not write one that passed the checks.') : (string) $this->t('AI wrote the summary. Check it: "@summary"', ['@summary' => $summary]);
     $first[] = $reference === '' ? (string) $this->t('No @type number was found in the PDF. Add it if there is one.', ['@type' => $type]) : (string) $this->t('The number was read from the PDF. Check it: @number', ['@number' => $reference]);
+    if (!empty($text['slips'])) {
+      $notes[] = (string) $this->t('These places in the PDF itself look wrong. The page has them as printed. Compare them with the PDF, and ask the County Attorney before anyone changes the text: @list', ['@list' => implode(' ', array_map(static fn($s) => '"' . $s['quote'] . '": ' . rtrim($s['why'], '.') . '.', $text['slips']))]);
+    }
     return $this->done($node, $row, [...$first, ...$notes]);
   }
 
@@ -456,6 +473,8 @@ class Drafts {
    * Ties the page to its PDF, with what the person has to look at.
    */
   private function done(NodeInterface $node, array $row, array $notes): NodeInterface {
+    // The page escapes them. A value with quotation marks was escaped twice.
+    $notes = array_map(static fn($n) => html_entity_decode((string) $n, ENT_QUOTES | ENT_HTML5), $notes);
     $this->documents->update((int) $row['id'], ['nid' => $node->id(), 'changed' => 0, 'notes' => json_encode($notes, JSON_UNESCAPED_UNICODE)]);
     $this->gate->record(Converter::AGENT, 'content.draft', 'draft saved', ['entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId(), 'detail' => $row['url']]);
     return $node;

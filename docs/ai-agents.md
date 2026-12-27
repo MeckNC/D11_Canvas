@@ -54,6 +54,23 @@ staff use it (dates, times, numbers, addresses, titles, "Mecklenburg County"
 on first use, no Oxford comma). The A06 alt-text prompt asks for AP style in
 English. Translations (A02) follow the target language's conventions.
 
+## Official text (Mike, Dec. 27, 2026)
+
+Ordinances, resolutions, policies and other records follow `Style::RECORD`,
+which wins over AP style. The page builder, Canvas AI and the editing assistant
+all get it.
+
+- Copied letter for letter, with every label ((a), (1), iii.). AI never
+  rewords, simplifies or corrects it, and never writes new official text.
+  Code keeps the rewrite tools off ordinance and policy forms.
+- [unclear] and [Signature], never a guess.
+- A likely mistake in the text goes to a person: A16 lists them with the draft,
+  each with a quote that code finds in the PDF. The County Attorney decides.
+- A summary is allowed, apart from the official text.
+- Translations are exact, not simplified (`Glossary::RECORD_RULE`).
+
+Alt text by any agent follows `Style::ALT`: only what is in the picture.
+
 ## The gate
 
 Deny by default. An action is allowed only when the agent is built and

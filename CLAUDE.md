@@ -52,6 +52,13 @@ settings forms), new or changed.
   else written by AI with the County alt text prompt and checked by code
   (`Converter::alt()` in `meck_ai_documents`). It describes only what is in the
   picture. Header and footer strips are left out.
+- Ordinances, policies and other official text stay letter for letter (Mike's
+  rule, Dec. 27, 2026): AI never rewords, simplifies or corrects them, keeps
+  labels such as (a) and iii., writes [unclear] or [Signature] instead of
+  guessing, and reports likely mistakes to a person. Every agent that writes or
+  edits text gets `Drupal\meck_ai_core\Style::RECORD`; every alt text prompt
+  gets `Style::ALT`. What is learned while making pages by hand becomes a rule
+  or a check for the site's AI in the same change.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

@@ -109,7 +109,18 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
       $this->assertSame([$type, $number, FALSE], [$node->bundle(), $node->get('field_ord_number')->value, $node->isPublished()]);
       $this->assertSame('Says who follows the rules.', $node->get('field_ord_summary')->value);
       $this->assertSame($sections, array_map(static fn($i) => [$i['level'], (string) $i['number'], (string) $i['heading']], $node->get('field_ord_sections')->getValue()));
-      $this->assertStringContainsString('Compare its Contents list', $documents->load((int) $row['id'])['notes'][0]);
+      $notes = $documents->load((int) $row['id'])['notes'];
+      $this->assertStringContainsString('Compare its Contents list', $notes[0]);
+      // Likely mistakes in the PDF: only quotes that are in it.
+      $slips = array_values(array_filter($notes, static fn($n) => str_contains($n, 'County Attorney')));
+      $this->assertCount(1, $slips);
+      $this->assertStringContainsString($type === 'policy' ? '"Who may apply": It names nobody.' : '"Quiet hours": Two sections give other hours.', $slips[0]);
+      $this->assertStringNotContainsString('Made up', $slips[0]);
+      // AI does not reword official text.
+      foreach (['/node/' . $node->id() . '/edit' => 403, "/es/node/add/$type" => 403, '/node/add/meck-page' => 400] as $path => $code) {
+        $request = \Symfony\Component\HttpFoundation\Request::create('/x', 'POST', [], [], [], ['HTTP_REFERER' => 'https://example.gov' . $path], json_encode(['html' => $code === 400 ? '' : '<p>Text</p>', 'action' => 'shorten']));
+        $this->assertSame($code, (new \Drupal\meck_ai_editor\Controller\RewriteController())->rewrite($request)->getStatusCode(), $path);
+      }
       // The page: Contents, links to sections, a County table.
       $build = $node->get('field_ord_sections')->view(['type' => 'meck_ordinance_layout']);
       $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
@@ -198,11 +209,11 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $this->assertCount(1, $text['parts']);
     $plain = \Drupal\meck_ai_documents\Converter::plain(\Drupal\meck_ai_documents\Converter::without($text['parts'][0], 'Stormwater fee credit guide'));
     DocumentForm::$pause = 0;
-    // The connection drops once first.
-    ScriptedDocumentModel::$replies = [NULL, ['html' => str_replace('$75', '$85', $plain)], ['html' => str_replace('<p>Who can apply', '<h2>Who can apply</h2><p>', $plain)]];
+    // The limit is reached, then the connection drops once.
+    ScriptedDocumentModel::$replies = [FALSE, FALSE, FALSE, FALSE, NULL, ['html' => str_replace('$75', '$85', $plain)], ['html' => str_replace('<p>Who can apply', '<h2>Who can apply</h2><p>', $plain)]];
     $context = ['results' => [], 'sandbox' => [], 'finished' => 1];
     $id = (int) $rows['credit guide']['id'];
-    for ($i = 0; $i < 10; $i++) {
+    for ($i = 0; $i < 20; $i++) {
       $context['finished'] = 1;
       DocumentForm::work($id, 'Stormwater fee credit guide', 'meck_page', $context);
       if ($context['finished'] >= 1) {
@@ -210,7 +221,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
       }
     }
     $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
-    $this->assertStringContainsString('Your last answer changed the text', ScriptedDocumentModel::$asked[2]);
+    $this->assertStringContainsString('Your last answer changed the text', ScriptedDocumentModel::$asked[6]);
     $node = Node::load($context['results']['nid']);
     $this->assertFalse($node->isPublished());
     $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
@@ -331,7 +342,19 @@ final class ScriptedDocumentModel extends Model {
       if (isset($schema['properties']['summary'])) {
         return ['summary' => 'Says who follows the rules.'];
       }
+      if (isset($schema['properties']['slips'])) {
+        return ['slips' => [
+          ['quote' => 'Quiet hours', 'why' => 'Two sections give other hours'],
+          ['quote' => 'Purpose', 'why' => 'One word is not enough'],
+          ['quote' => 'words that are not there', 'why' => 'Made up'],
+          ['quote' => 'Who may apply', 'why' => 'It names nobody'],
+        ]];
+      }
       return isset($schema['properties']['html']) ? ['html' => \Drupal\meck_ai_documents\Converter::plain($user)] : [];
+    }
+    if (self::$replies && self::$replies[0] === FALSE) {
+      array_shift(self::$replies);
+      throw new \Drupal\ai\Exception\AiRateLimitException('Request rate limit has been exceeded.');
     }
     if (self::$replies && self::$replies[0] === NULL) {
       array_shift(self::$replies);

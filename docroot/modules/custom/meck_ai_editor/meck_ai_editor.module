@@ -11,6 +11,7 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Style;
 use Drupal\meck_ai_editor\Assistant;
 
 /**
@@ -40,7 +41,8 @@ function meck_ai_editor_form_node_form_alter(array &$form, FormStateInterface $f
   if (!\Drupal::currentUser()->hasPermission('use meck ai editor')) {
     return;
   }
-  $a01 = _meck_ai_editor_on('A01') && _meck_ai_editor_text_field($form) !== '';
+  // AI never rewords an ordinance or policy (Mike, Dec. 27, 2026).
+  $a01 = !Style::isRecord($form_state->getFormObject()->getEntity()->bundle()) && _meck_ai_editor_on('A01') && _meck_ai_editor_text_field($form) !== '';
   $a07 = _meck_ai_editor_on('A07');
   if (!$a01 && !$a07) {
     return;

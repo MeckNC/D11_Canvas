@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_documents\Form;
 
+use Drupal\ai\Exception\AiRateLimitException;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Batch\BatchBuilder;
 use Drupal\Core\Form\FormBase;
@@ -35,6 +36,11 @@ final class DocumentForm extends FormBase {
    * Seconds to wait before the first new try (more before the next ones).
    */
   public static int $pause = 5;
+
+  /**
+   * Waits for the AI service's limit for each minute, 20 seconds at a time.
+   */
+  private const WAITS = 20;
 
   public function __construct(
     private readonly Documents $documents,
@@ -181,15 +187,19 @@ final class DocumentForm extends FormBase {
     $drafts = \Drupal::service('meck_ai_documents.drafts');
     $row = \Drupal::service('meck_ai_documents.documents')->load($id);
     $s = &$context['sandbox'];
-    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'reading' => [], 'spots' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'pictures' => [], 'summary' => NULL, 'failed' => 0];
+    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'reading' => [], 'spots' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'pictures' => [], 'summary' => NULL, 'failed' => 0, 'waits' => 0];
+    // Pages that a stopped run has read already.
+    $kept = \Drupal::service('keyvalue.expirable')->get('meck_ai_documents.pages');
     $context['results']['id'] = $id;
     try {
+      $s['key'] ??= $id . ':' . md5($drafts->file($row)) . ':';
       if ($s['todo']) {
         $page = $s['todo'][0];
-        $s['reading'] = $drafts->scan($row, $page, $s['reading']);
-        $s['failed'] = 0;
+        $s['reading'] = $s['reading'] ? $drafts->scan($row, $page, $s['reading']) : ($kept->get($s['key'] . $page) ?? $drafts->scan($row, $page));
+        $s['failed'] = $s['waits'] = 0;
         if (array_key_exists('text', $s['reading'])) {
           $s['scans'][$page] = $s['reading']['text'];
+          $kept->setWithExpire($s['key'] . $page, $s['reading'], 86400);
           $s['spots'][$page] = $s['reading']['spots'];
           $s['reading'] = [];
           array_shift($s['todo']);
@@ -203,7 +213,7 @@ final class DocumentForm extends FormBase {
       $n = count($s['done']);
       if ($n < count($parts)) {
         $s['done'][] = $drafts->part($parts[$n], $title, $n === 0, $type);
-        $s['failed'] = 0;
+        $s['failed'] = $s['waits'] = 0;
         $context['message'] = t('Part @n of @all is ready.', ['@n' => $n + 1, '@all' => count($parts)]);
         $context['finished'] = 0.4 + 0.55 * ($n + 1) / count($parts);
         return;
@@ -217,15 +227,23 @@ final class DocumentForm extends FormBase {
       }
       if ($s['summary'] === NULL && in_array($type, Drafts::SECTIONED, TRUE)) {
         $s['summary'] = $s['failed'] < self::RETRIES ? $drafts->summary($title, $s['finished']['html'], $type) : '';
-        $s['failed'] = 0;
+        $s['failed'] = $s['waits'] = 0;
         $context['message'] = t('The summary is ready.');
+        $context['finished'] = 0.97;
+        return;
+      }
+      if (!isset($s['text']['slips']) && in_array($type, Drafts::SECTIONED, TRUE)) {
+        // A help for the person, so the draft does not wait for it.
+        $s['text']['slips'] = $s['failed'] < self::RETRIES ? $drafts->slips($s['finished']['html'], $type) : [];
+        $s['failed'] = $s['waits'] = 0;
+        $context['message'] = t('Looking for mistakes in the PDF itself.');
         $context['finished'] = 0.97;
         return;
       }
       foreach ($s['text']['pictures'] as $number => $info) {
         if (!array_key_exists($number, $s['pictures'])) {
           $s['pictures'][$number] = $drafts->picture($row, $number, $info, $s['finished']['html'], $s['pictures']);
-          $s['failed'] = 0;
+          $s['failed'] = $s['waits'] = 0;
           $context['message'] = t('Picture @n of @all is ready.', ['@n' => count($s['pictures']), '@all' => count($s['text']['pictures'])]);
           $context['finished'] = 0.97;
           return;
@@ -233,11 +251,19 @@ final class DocumentForm extends FormBase {
       }
       $read = array_keys(array_filter($s['scans'], static fn($t) => trim((string) $t) !== ''));
       $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read), $s['finished'], $s['pictures'], $type, (string) $s['summary'])->id();
+      // The next draft reads the pages again.
+      $kept->deleteMultiple(array_map(static fn($p) => $s['key'] . $p, array_keys($s['scans'])));
     }
     catch (\Throwable $e) {
       // The AI service can drop a connection. Try that part again, and keep
       // the parts that are ready.
-      $asking = $s['todo'] || ($s['text'] && (!$s['finished'] || ($s['summary'] === NULL && in_array($type, Drafts::SECTIONED, TRUE)) || count($s['pictures']) < count($s['text']['pictures'])));
+      $asking = $s['todo'] || ($s['text'] && (!$s['finished'] || ($s['summary'] === NULL && in_array($type, Drafts::SECTIONED, TRUE)) || (!isset($s['text']['slips']) && in_array($type, Drafts::SECTIONED, TRUE)) || count($s['pictures']) < count($s['text']['pictures'])));
+      if ($asking && ($e instanceof AiRateLimitException || str_contains(strtolower($e->getMessage()), 'rate limit')) && ++$s['waits'] <= self::WAITS) {
+        sleep(4 * self::$pause);
+        $context['message'] = t('The AI service is busy. Waiting to go on. Nothing is lost.');
+        $context['finished'] = $s['todo'] ? 0.4 * count($s['scans']) / (count($s['scans']) + count($s['todo'])) : 0.4 + 0.55 * count($s['done']) / max(1, count($s['text']['parts'] ?? []));
+        return;
+      }
       if ($asking && !$e instanceof GateDeniedException && ++$s['failed'] <= self::RETRIES) {
         \Drupal::logger('meck_ai_documents')->notice('A16 tries a part again: @m', ['@m' => $e->getMessage()]);
         sleep(self::$pause * $s['failed']);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 – Dec. 27, 2026
+
+- AI proofreads the text of an ordinance or policy and lists places in the PDF itself that look wrong: a missing clause, a misspelled word, two dates that differ, a section that does not exist. Each has to quote the text, and code drops a quote that is not there. Nothing on the page is changed.
+- When the AI service's limit for each minute is reached, the draft waits and goes on. Pages that were read are kept for a day, so a run that stops does not start over.
+- Quotation marks in the notes show as quotation marks.
+
 ## 0.5.0 – Dec. 27, 2026
 
 - Scanned pages are turned the right way up. AI reads each one twice, whole and larger in two halves. Code compares the readings word by word, and AI looks again where they differ. The notes list every place.
