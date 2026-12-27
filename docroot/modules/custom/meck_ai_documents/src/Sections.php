@@ -44,7 +44,7 @@ final class Sections {
     $dropped = '';
     foreach (iterator_to_array($root->childNodes) as $node) {
       $text = self::line($node->textContent);
-      if (preg_match('/^h[2-6]$/', $node->nodeName) && $text !== '' && mb_strlen($text) < 240) {
+      if (preg_match('/^h[2-6]$/', $node->nodeName) && $text !== '' && mb_strlen($text) < 240 && !preg_match('/^an ordinance\b/i', $text)) {
         $items[] = $now;
         $now = ['tag' => $node->nodeName, 'body' => ''] + self::number($text);
         // A picture in a heading goes below it.
@@ -57,6 +57,15 @@ final class Sections {
       if ($start) {
         $items[] = $now;
         $now = ['tag' => '', 'body' => ''] + $start;
+      }
+      if (preg_match('/^h[2-6]$/', $node->nodeName)) {
+        // "An ordinance to ..." is the opening of the text, not a section.
+        $p = $dom->createElement('p');
+        while ($node->firstChild) {
+          $p->appendChild($node->firstChild);
+        }
+        $node->parentNode->replaceChild($p, $node);
+        $node = $p;
       }
       if (self::line($node->textContent) !== '' || ($node instanceof \DOMElement && ($node->nodeName === 'img' || $node->getElementsByTagName('img')->length))) {
         $now['body'] .= ($now['body'] === '' ? '' : "\n") . trim((string) $dom->saveHTML($node));
@@ -78,7 +87,7 @@ final class Sections {
         'level' => self::LEVELS[$levels[$i]],
         'number' => $item['number'] . ($plain ? '.' : ''),
         'heading' => $item['heading'] === '' && $item['number'] === '' ? 'Introduction' : $item['heading'],
-        'body' => $item['body'],
+        'body' => self::nest($item['body']),
       ];
     }
     $after = $dropped;
@@ -89,6 +98,41 @@ final class Sections {
   }
 
   /**
+   * Main sections that come right after one that is not the number before.
+   *
+   * @return string[]
+   *   Such as "Sec. IV after Sec. II".
+   */
+  public static function gaps(array $items): array {
+    $out = [];
+    $last = NULL;
+    foreach ($items as $item) {
+      if ($item['level'] !== self::LEVELS[0] || !preg_match('/^(\D*?)\s*(\d+|[IVXLC]+)\.?$/i', $item['number'], $m) || preg_match('/^(?:appendix|exhibit|attachment|schedule)/i', $m[1])) {
+        continue;
+      }
+      $value = ctype_digit($m[2]) ? (int) $m[2] : Scans::roman(strtolower($m[2]));
+      if ($last === NULL ? $value !== 1 : $value !== $last[0] + 1) {
+        $out[] = $last === NULL ? $item['number'] . ' comes first' : $item['number'] . ' comes after ' . $last[1];
+      }
+      $last = [$value, $item['number']];
+    }
+    return $out;
+  }
+
+  /**
+   * Items with printed labels as nested lists.
+   */
+  private static function nest(string $html): string {
+    if (!preg_match('/<p>\s*' . Scans::LABEL . '/', $html)) {
+      return $html;
+    }
+    $dom = PageFetcher::dom('<div id="part">' . $html . '</div>');
+    $root = $dom->getElementById('part');
+    Scans::lists($root);
+    return trim(implode('', array_map(static fn($n) => $dom->saveHTML($n), iterator_to_array($root->childNodes))));
+  }
+
+  /**
    * The number at the start of a heading, and the rest of it.
    */
   private static function number(string $text): array {
@@ -96,7 +140,7 @@ final class Sections {
     if (preg_match('/^(' . self::TOP . '|section|sec\.?|§)\s*(' . self::NUMBER . ')(?![\p{L}\p{N}])[\s.:)–—-]*(.*)$/iu', $text, $m) && ($m[1] === '§' || preg_match('/^\S+\s/', $text))) {
       $word = mb_strtolower(rtrim($m[1], '.'));
       $name = $m[1] === '§' ? '§' : mb_convert_case($m[1], MB_CASE_TITLE);
-      return ['word' => in_array($word, ['section', 'sec', '§'], TRUE) ? 'section' : $word, 'num' => $m[2], 'number' => $name . ' ' . $m[2], 'heading' => trim($m[3])];
+      return ['word' => in_array($word, ['section', 'sec', '§'], TRUE) ? 'section' : $word, 'num' => $m[2], 'number' => $name . ' ' . $m[2], 'heading' => preg_replace('/(?<=\p{L}{2})\.$/u', '', trim($m[3]))];
     }
     // "7.200 Buffers", "3. Scope", "IV. Fees", "B. Hours".
     if (preg_match('/^(?:(\d+(?:[.\-]\d+)+|\d{1,3})[.):]?\s+|([IVXLC]+|[A-Z])[.)]\s+)(?=[\p{L}"“(])(.+)$/u', $text, $m)) {
@@ -137,7 +181,7 @@ final class Sections {
       return $found;
     }
     // The mark after the number tells a start from "Section 5 of the act".
-    if (!$first instanceof \DOMText || !preg_match('/^\s*(article|section|sec\.)\s+(' . self::NUMBER . ')\s*[.:–—]\s*(?=\S|$)/iu', $first->data, $m) || !preg_match('/^\s*\p{Lu}/u', $m[0])) {
+    if (!$first instanceof \DOMText || !preg_match('/^\s*(article|section|sec\.?)\s+(' . self::NUMBER . ')\s*[.:–—]\s*(?=\S|$)/iu', $first->data, $m) || !preg_match('/^\s*\p{Lu}/u', $m[0])) {
       return NULL;
     }
     $found = self::number(self::line($m[0]));
@@ -150,6 +194,12 @@ final class Sections {
    * Takes a short title off the start of a text: "Fees. The fee is ...".
    */
   private static function title(\DOMText $text): string {
+    // The whole paragraph is the title.
+    $all = self::line($text->data);
+    if ($all !== '' && !$text->nextSibling && preg_match('/^\p{Lu}[^.:;]{2,90}\.?$/u', $all) && count(explode(' ', $all)) <= 12 && !preg_match(self::SENTENCE, $all)) {
+      $text->data = '';
+      return rtrim($all, '.');
+    }
     if (!preg_match('/^\s*[–—:.]*\s*([^.:;]{2,90})[.:]\s+(?=\S)/u', $text->data, $m)) {
       return '';
     }
@@ -194,6 +244,9 @@ final class Sections {
    */
   public static function reference(string $text, string $type): string {
     $word = $type === 'policy' ? 'policy' : 'ordinance';
+    if ($type === 'ordinance' && preg_match('/\bordinance\s+book\s+(\d+)\s+document\s*(?:no\.?|#)?\s*(\d+)/iu', mb_substr($text, 0, 3000), $m)) {
+      return 'Ordinance Book ' . $m[1] . ', Document ' . $m[2];
+    }
     return preg_match('/\b' . $word . '\s*(?:no\.?|number|num\.|#)\s*[:#]?\s*((?=[\w.\-\/]*\d)[\w][\w.\-\/]{0,30})/iu', mb_substr($text, 0, 3000), $m)
       ? ucfirst($word) . ' No. ' . rtrim($m[1], '.-/') : '';
   }
@@ -204,7 +257,8 @@ final class Sections {
   public static function guess(string $title, string $start): string {
     $start = mb_substr(self::line($start), 0, 1200);
     foreach (['ordinance', 'policy'] as $type) {
-      if (preg_match('/\b' . $type . '\b(?!\s+(?:holder|limit|period|quote))/i', $title)) {
+      // File names cut words short: "Discrimination Ordin".
+      if (preg_match('/\b' . ($type === 'ordinance' ? 'ordin(?:ance|an?c?)?' : $type) . '\b(?!\s+(?:holder|limit|period|quote))/i', $title)) {
         return $type;
       }
     }

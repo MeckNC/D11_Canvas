@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_ai_documents\Unit;
 use Drupal\meck_ai_documents\Converter;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Pdf;
+use Drupal\meck_ai_documents\Scans;
 use Drupal\meck_ai_documents\Sections;
 use Drupal\meck_ai_documents\Samples;
 use Drupal\Tests\UnitTestCase;
@@ -220,6 +221,64 @@ final class DocumentTest extends UnitTestCase {
     $this->assertSame(['ai||Purpose', 'ai||Steps', 'st|A.|Ask'], $of('<h2>Work Policy</h2><h2>Purpose</h2><p>x</p><h2>Steps</h2><h3>A. Ask</h3><p>A. Not a heading</p>', 'Work policy'));
     $this->assertSame(['ordinance', 'policy', 'page', 'page'], [Sections::guess('Untitled', 'AN ORDINANCE to amend'), Sections::guess('Remote work policy', ''), Sections::guess('Auto quote', 'Insurance policy number 12'), Sections::guess('Fee guide', 'Our fees')]);
     $this->assertSame(['Policy No. 4.2', ''], [Sections::reference('Policy Number: 4.2.', 'policy'), Sections::reference('This ordinance number is not here', 'ordinance')]);
+  }
+
+  /**
+   * Scans: right way up, cut between lines, two readings compared.
+   */
+  public function testScans(): void {
+    // A page on its side: the dark block belongs at the top.
+    $image = imagecreatetruecolor(800, 600);
+    imagefill($image, 0, 0, 0xffffff);
+    imagefilledrectangle($image, 700, 100, 760, 500, 0);
+    ob_start();
+    imagejpeg($image);
+    $up = imagecreatefromstring(Scans::upright((string) ob_get_clean(), 270));
+    $this->assertSame([600, 800], [imagesx($up), imagesy($up)]);
+    $this->assertLessThan(60, imagecolorat($up, 300, 70) & 255);
+    $this->assertGreaterThan(200, imagecolorat($up, 300, 730) & 255);
+    // Lines, with the widest gap at 380 to 440.
+    $image = imagecreatetruecolor(600, 800);
+    imagefill($image, 0, 0, 0xffffff);
+    for ($y = 40; $y < 760; $y += $y === 360 ? 80 : 20) {
+      imagefilledrectangle($image, 80, $y, 500, $y + 10, 0);
+    }
+    ob_start();
+    imagejpeg($image);
+    $halves = Scans::halves((string) ob_get_clean());
+    $this->assertCount(2, $halves);
+    $this->assertEqualsWithDelta(405, getimagesizefromstring($halves[0])[1], 8);
+
+    $one = "used for living, sleeping and\n\n(a) eating. The \"Committee\" acts";
+    $two = "used for loving, sleeping, and (a) eating. The “committee” of nine acts";
+    $spots = Scans::differ($one, $two);
+    $this->assertSame([['living,', 'loving,'], ['', 'of nine']], array_map(static fn($s) => [$s['one'], $s['two']], $spots));
+    $this->assertSame("used for loving, sleeping and\n\n(a) eating. The \"Committee\" of nine acts", Scans::fix($one, $spots, [0, 1]));
+    $this->assertSame($one, Scans::fix($one, $spots, []));
+    $this->assertSame("on the basis of a class.\n\n(b) Next", Scans::join(Scans::join('on the basis', 'of a class.'), '(b) Next'));
+    $this->assertFalse(Scans::runs('reserved; or', 'b. It is not'));
+    $this->assertFalse(Scans::runs('# Hearings', 'The committee'));
+    $this->assertSame("Text 12 of it.", Scans::tidy("Text 12 of it.\n\n12"));
+  }
+
+  /**
+   * Printed labels stay, and items nest as in the law.
+   */
+  public function testLabels(): void {
+    $p = '';
+    foreach (['(a) A', '(1) A1', '(2) A2', '(b) B', 'i. B1', 'a. B1a', 'b. B1b', 'ii. B2', 'a.No space', 'b. B2b', 'i. again', 'ii. again', '(c ) C', '(i) C1', '(ii) C2'] as $t) {
+      $p .= "<p>$t</p>";
+    }
+    $r = Sections::split("<h2>Sec. I. Title</h2>$p<p>After.</p><h2>Sec. III. Rest</h2><p>(a) Alone</p>", 'X');
+    $this->assertTrue($r['same']);
+    $tree = str_replace([' class="meck-ord__list" role="list"', "\n"], '', $r['items'][0]['body']);
+    $this->assertSame('<ul><li>(a) A<ul><li>(1) A1</li><li>(2) A2</li></ul></li><li>(b) B<ul><li>i. B1<ul><li>a. B1a</li><li>b. B1b</li></ul></li><li>ii. B2<ul><li>a.No space</li><li>b. B2b<ul><li>i. again</li><li>ii. again</li></ul></li></ul></li></ul></li><li>(c ) C<ul><li>(i) C1</li><li>(ii) C2</li></ul></li></ul><p>After.</p>', $tree);
+    $this->assertSame('<p>(a) Alone</p>', $r['items'][1]['body']);
+    $this->assertCount(1, Sections::gaps($r['items']));
+    $this->assertSame('Ordinance Book 50, Document 53', Sections::reference("Mecklenburg County, NC\nOrdinance Book 50\nDocument #53", 'ordinance'));
+    // A label that AI leaves out is a missing word.
+    $this->assertTrue(Converter::compare("(a) One\n\n(b) Two", '<ol><li>One</li><li>Two</li></ol>')['ok']);
+    $this->assertFalse(Converter::compare("(a) One\n\n(b) Two", '<ol><li>One</li><li>Two</li></ol>', TRUE)['ok']);
   }
 
   /**

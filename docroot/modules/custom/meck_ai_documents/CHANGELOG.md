@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 – Dec. 27, 2026
+
+- Scanned pages are turned the right way up. AI reads each one twice, whole and larger in two halves. Code compares the readings word by word, and AI looks again where they differ. The notes list every place.
+- The reader copies spelling mistakes as printed, because an ordinance is an official record. A signature becomes [Signature].
+- Sentences that run on in the next scanned page are joined.
+- Ordinances and policies keep their printed labels, such as (a), (1) and iii., in nested lists. Other sections cite them.
+- "Sec. IV" and "Ordinance Book 50, Document 53" are understood. The notes say when a section number is skipped.
+- In an ordinance or policy no word may differ from the PDF: when AI changes one, code marks up that part alone.
+
 ## 0.4.2 – Dec. 27, 2026
 
 - Alt text: code writes words in fancy lettering in ordinary capitals.

@@ -122,6 +122,25 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
         $this->assertStringContainsString(' id="' . $anchor . '"', $html);
       }
     }
+
+    // A scan: read twice, compared, settled.
+    $this->file('scan', 'scanned ordinance.pdf');
+    $documents->find();
+    [$id] = $documents->checkDue(5);
+    $context = ['results' => [], 'sandbox' => [], 'finished' => 0];
+    for ($i = 0; $i < 20 && $context['finished'] < 1; $i++) {
+      $context['finished'] = 1;
+      DocumentForm::work($id, 'Test', 'ordinance', $context);
+    }
+    $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
+    $items = Node::load($context['results']['nid'])->get('field_ord_sections')->getValue();
+    // The file has two pages with the same words.
+    $this->assertSame(['Sec. I', 'Sec. II', 'Sec. I', 'Sec. II'], array_column($items, 'number'));
+    $this->assertSame('<p>Rooms for loving and eating.</p>', $items[0]['body']);
+    $this->assertStringContainsString('<li>(a) One</li><li>(b) Two</li>', $items[1]['body']);
+    $notes = implode("\n", $documents->load($id)['notes']);
+    $this->assertStringContainsString('"loving", not "living"', $notes);
+    $this->assertStringContainsString('read them twice', str_replace('read it twice', 'read them twice', $notes));
     ScriptedDocumentModel::$echo = FALSE;
   }
 
@@ -295,6 +314,14 @@ final class ScriptedDocumentModel extends Model {
   public static bool $echo = FALSE;
 
   public function vision(string $agent, string $system, string $user, string $binary, string $mime, string $filename, array $context = []): string {
+    if (str_starts_with($user, 'Copy the text')) {
+      $top = '# Sec. I. Title.' . "\n\nRooms for " . (str_contains($user, 'this page') ? 'loving' : 'living') . ' and eating.';
+      $low = "# Sec. II. Rules.\n\n(a) One\n\n(b) Two\n\n1";
+      return str_contains($user, 'upper') ? $top : (str_contains($user, 'lower') ? $low : "$top\n\n$low");
+    }
+    if (str_starts_with($user, '1. After')) {
+      return '1: B';
+    }
     return str_starts_with($user, 'Alt text:') ? 'OK' : 'Bar chart of shelter rentals';
   }
 

@@ -1,5 +1,5 @@
 ordinance:
-  version: 1.4.2
+  version: 1.4.4
   css:
     component:
       css/meck-ordinance.css: {}
@@ -11,7 +11,7 @@ ordinance:
     - core/once
     - meck_fontawesome/webfont
 list:
-  version: 1.4.2
+  version: 1.4.4
   css:
     component:
       css/meck-ordinance.css: {}

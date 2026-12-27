@@ -124,14 +124,53 @@ class Drafts {
   }
 
   /**
-   * Reads one scanned page.
+   * Reads one scanned page, one step at a time.
    *
-   * @return string|null
-   *   NULL when its picture cannot be taken out of the file.
+   * AI reads it twice: whole, and larger in two halves. Code compares the
+   * readings word by word, and AI looks again where they differ.
+   *
+   * @param array $state
+   *   What the last step returned, or [].
+   *
+   * @return array
+   *   With "text" when it is ready: NULL when its picture cannot be taken out
+   *   of the file. "spots": where the readings differed, with "sure".
    */
-  public function scan(array $row, int $page): ?string {
+  public function scan(array $row, int $page, array $state = []): array {
     $jpeg = (new Pdf($this->documents->data($row)))->scan($page);
-    return $jpeg === NULL ? NULL : $this->converter->read($jpeg);
+    if ($jpeg === NULL) {
+      return ['text' => NULL, 'spots' => []];
+    }
+    if (!isset($state['whole'])) {
+      return ['whole' => $this->converter->read($jpeg)];
+    }
+    $halves = Scans::halves($jpeg);
+    $n = count($state['halves'] ?? []);
+    if ($n < count($halves)) {
+      $state['halves'][] = $this->converter->read($halves[$n], count($halves) > 1 ? ['upper part of a page', 'lower part of a page'][$n] : 'page');
+      return $state;
+    }
+    $text = $state['halves'][0];
+    $cut = strlen($text);
+    $text = isset($state['halves'][1]) ? Scans::join($text, $state['halves'][1]) : $text;
+    $spots = Scans::differ($text, $state['whole']);
+    $right = [];
+    foreach ($halves as $i => $half) {
+      $here = array_filter($spots, static fn($s) => count($halves) === 1 || ($s['at'] < $cut) === ($i === 0));
+      // A page with this many differences cannot be settled place by place.
+      foreach ($here && count($here) <= 40 ? $this->converter->settle($half, $here) : [] as $key => $which) {
+        $spots[$key]['sure'] = $which !== '';
+        if ($which === 'two') {
+          $right[] = $key;
+        }
+      }
+    }
+    $out = [];
+    foreach ($spots as $key => $s) {
+      $two = in_array($key, $right, TRUE);
+      $out[] = ['near' => $s['near'], 'used' => $two ? $s['two'] : $s['one'], 'other' => $two ? $s['one'] : $s['two'], 'sure' => $s['sure'] ?? FALSE];
+    }
+    return ['text' => Scans::fix($text, $spots, $right), 'spots' => $out];
   }
 
   /**
@@ -186,6 +225,14 @@ class Drafts {
     }
     $pages = str_replace('PICTUREQP', 'PICTUREQ', $pages);
     [$pages, $dropped] = Converter::clean($pages);
+    // A sentence that runs on in the next scanned page.
+    for ($i = count($pages) - 1; $i > 0; $i--) {
+      if (isset($scans[$i], $scans[$i - 1]) && Scans::runs($pages[$i - 1], $pages[$i])) {
+        [$start, $rest] = array_pad(explode("\n\n", $pages[$i], 2), 2, '');
+        $pages[$i - 1] .= ' ' . $start;
+        $pages[$i] = $rest;
+      }
+    }
     $parts = Converter::parts($pages);
     if (!$parts) {
       throw new \RuntimeException((string) $this->t('No text could be taken from the file.'));
@@ -200,8 +247,8 @@ class Drafts {
   /**
    * Marks up one part.
    */
-  public function part(string $text, string $title, bool $first): array {
-    return $this->converter->part($text, $title, $first);
+  public function part(string $text, string $title, bool $first, string $type = self::BUNDLE): array {
+    return $this->converter->part($text, $title, $first, in_array($type, self::SECTIONED, TRUE));
   }
 
   /**
@@ -369,6 +416,9 @@ class Drafts {
     if (!$split['same']) {
       array_unshift($first, (string) $this->t('Some words moved when code split the text into sections. Compare every section with the PDF.'));
     }
+    if ($gaps = Sections::gaps($split['items'])) {
+      $first[] = (string) $this->t('Section numbers are out of order: @gaps. A heading may be missing, or the PDF has it that way.', ['@gaps' => implode('; ', array_slice($gaps, 0, 8))]);
+    }
     if (count($split['items']) < 3) {
       $first[] = (string) $this->t('Few sections were found, so the Contents list is short. Check that this is the right page type.');
     }
@@ -417,7 +467,29 @@ class Drafts {
   private function notes(array $row, array $text, array $done, array $scanned, string $updated, array $links, array $problems, array $pictures): array {
     $notes = [];
     if ($scanned) {
-      $notes[] = (string) $this->formatPlural(count($scanned), 'AI read page @pages from a picture of it. Code cannot check that page, so compare every line and number with the PDF.', 'AI read pages @pages from pictures of them. Code cannot check those pages, so compare every line and number with the PDF.', ['@pages' => implode(', ', $scanned)]);
+      $notes[] = (string) $this->formatPlural(count($scanned), 'Page @pages is a scan. AI read it twice and code compared the two readings, but both can make the same mistake. Compare every line and number with the PDF.', 'Pages @pages are scans. AI read them twice and code compared the two readings, but both can make the same mistake. Compare every line and number with the PDF.', ['@pages' => implode(', ', $scanned)]);
+      foreach ([FALSE, TRUE] as $sure) {
+        $list = [];
+        foreach ($text['spots'] ?? [] as $page => $spots) {
+          foreach ($spots as $s) {
+            if ($s['sure'] === $sure) {
+              $list[] = (string) $this->t('page @page, after "@near": "@used", not "@other"', ['@page' => $page + 1, '@near' => implode(' ', array_slice(explode(' ', $s['near']), -4)), '@used' => $s['used'] ?: '–', '@other' => $s['other'] ?: '–']);
+            }
+          }
+        }
+        if ($list) {
+          $more = count($list) > 25 ? ' ' . $this->t('And @n more.', ['@n' => count($list) - 25]) : '';
+          $notes[] = ($sure
+            ? (string) $this->t('The two readings differed here, and AI looked a third time. The page has the first words: @list.', ['@list' => implode('; ', array_slice($list, 0, 25))])
+            : (string) $this->t('AI could not settle these places. Check them first. The page has the first words: @list.', ['@list' => implode('; ', array_slice($list, 0, 25))])) . $more;
+        }
+      }
+      if (str_contains(implode(' ', $text['parts']), '[Signature]')) {
+        $notes[] = (string) $this->t('[Signature] stands where someone signed. Type the name in if the page should have it.');
+      }
+      if (str_contains(implode(' ', $text['parts']), '[unclear]')) {
+        $notes[] = (string) $this->t('[unclear] stands for a word AI could not read. Type it in.');
+      }
     }
     if ($text['lost']) {
       $notes[] = (string) $this->formatPlural(count($text['lost']), 'Page @pages is a picture that could not be read. Type its text in.', 'Pages @pages are pictures that could not be read. Type their text in.', ['@pages' => implode(', ', $text['lost'])]);
