@@ -177,3 +177,15 @@ function meck_ordinance_update_10115(): string {
   }
   return (string) t('Added the Policy content type. It works the same way as Ordinance.');
 }
+
+/**
+ * Default official version note for policies, unless someone wrote one.
+ */
+function meck_ordinance_update_10116(): string {
+  $config = \Drupal::configFactory()->getEditable('meck_ordinance.settings');
+  if (trim((string) $config->get('policy_official_note')) !== '') {
+    return (string) t('The note for policies was kept.');
+  }
+  $config->set('policy_official_note', 'The policies on this site are the official text adopted by the Mecklenburg County Board of County Commissioners. Amendment notes appear under the sections they changed.')->save();
+  return (string) t('Policies now show the official version note.');
+}
