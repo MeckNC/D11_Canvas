@@ -165,7 +165,7 @@ final class DocumentForm extends FormBase {
     $drafts = \Drupal::service('meck_ai_documents.drafts');
     $row = \Drupal::service('meck_ai_documents.documents')->load($id);
     $s = &$context['sandbox'];
-    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => [], 'failed' => 0];
+    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'failed' => 0];
     $context['results']['id'] = $id;
     try {
       if ($s['todo']) {
@@ -187,13 +187,20 @@ final class DocumentForm extends FormBase {
         $context['finished'] = 0.4 + 0.55 * ($n + 1) / count($parts);
         return;
       }
+      if (!$s['finished']) {
+        // After the last try, code alone sets the headings.
+        $s['finished'] = $drafts->finish($s['done'], $title, $s['failed'] < self::RETRIES);
+        $context['message'] = t('Checking the headings and links.');
+        $context['finished'] = 0.97;
+        return;
+      }
       $read = array_keys(array_filter($s['scans'], static fn($t) => trim((string) $t) !== ''));
-      $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read))->id();
+      $context['results']['nid'] = $drafts->save($row, $title, $s['text'], $s['done'], array_map(static fn($p) => $p + 1, $read), $s['finished'])->id();
     }
     catch (\Throwable $e) {
       // The AI service can drop a connection. Try that part again, and keep
       // the parts that are ready.
-      $asking = $s['todo'] || ($s['text'] && count($s['done']) < count($s['text']['parts']));
+      $asking = $s['todo'] || ($s['text'] && !$s['finished']);
       if ($asking && !$e instanceof GateDeniedException && ++$s['failed'] <= self::RETRIES) {
         \Drupal::logger('meck_ai_documents')->notice('A16 tries a part again: @m', ['@m' => $e->getMessage()]);
         sleep(self::$pause * $s['failed']);
