@@ -18,7 +18,14 @@ final class PdfText {
   public const COLUMN = ' | ';
 
   /**
-   * Lines: [y, size, blank line above, pieces as [x1, x2, text]].
+   * Before a line printed larger than the text, and one all in bold.
+   */
+  public const LARGE = '## ';
+  public const BOLD = '# ';
+
+  /**
+   * Lines: [y, size, blank line above, pieces as [x1, x2, text],
+   * all bold].
    *
    * A gap wider than a space starts a piece. A gap of 0.8 letter heights is
    * sure to be one between columns; a smaller one only when other lines have
@@ -28,15 +35,22 @@ final class PdfText {
   private ?array $last = NULL;
 
   /**
+   * Letters printed in each size.
+   */
+  private array $sizes = [];
+
+  /**
    * Adds a piece that starts at x, y and ends at x2, y2.
    */
-  public function add(string $text, float $x, float $y, float $x2, float $y2, float $size): void {
+  public function add(string $text, float $x, float $y, float $x2, float $y2, float $size, bool $bold = FALSE): void {
     if ($text === '') {
       return;
     }
+    $letters = preg_match_all('/[\p{L}\p{N}]/u', $text);
+    $this->sizes[(string) round($size, 1)] = ($this->sizes[(string) round($size, 1)] ?? 0) + $letters;
     $n = count($this->lines) - 1;
     if (!$this->last) {
-      $this->lines[] = [$y, $size, FALSE, [[$x, $x2, $text]]];
+      $this->lines[] = [$y, $size, FALSE, [[$x, $x2, $text]], $bold || !$letters];
     }
     else {
       [$lx, $ly, $ls] = $this->last;
@@ -44,9 +58,10 @@ final class PdfText {
       $down = abs($y - $ly);
       if ($down > 0.5 * $now) {
         // A new line; a big step is a new paragraph.
-        $this->lines[] = [$y, $size, $down > 1.7 * $now, [[$x, $x2, $text]]];
+        $this->lines[] = [$y, $size, $down > 1.7 * $now, [[$x, $x2, $text]], $bold || !$letters];
       }
       else {
+        $this->lines[$n][4] = $this->lines[$n][4] && ($bold || !$letters);
         $pieces = &$this->lines[$n][3];
         $p = count($pieces) - 1;
         if (trim($text) === '' || (trim($pieces[$p][2]) !== '' && $x - $lx <= 0.4 * $now && $x >= $lx - $now)) {
@@ -71,12 +86,17 @@ final class PdfText {
       $line[3] = self::glue(array_values(array_filter($line[3], static fn($p) => trim($p[2]) !== '')));
       return $line;
     }, $this->lines), static fn($line) => $line[3] !== []));
+    // The size of most of the text.
+    arsort($this->sizes);
+    $body = (float) (array_key_first($this->sizes) ?? 0);
     $out = '';
     for ($i = 0; $i < count($lines); $i++) {
       [$end, $columns] = $this->table($lines, $i);
       $out .= $lines[$i][2] || $end ? "\n\n" : "\n";
       if (!$end) {
-        $out .= self::join($lines[$i][3], $lines[$i][1]);
+        $line = self::join($lines[$i][3], $lines[$i][1]);
+        $short = mb_strlen($line) <= 100 && preg_match_all('/\p{L}/u', $line) > 2;
+        $out .= ($short && $lines[$i][1] >= 1.25 * $body ? self::LARGE : ($short && !preg_match('/[.,;]$/', $line) && $lines[$i][4] && $lines[$i][1] >= 0.95 * $body ? self::BOLD : '')) . $line;
         continue;
       }
       // Cells of one row can be drawn out of order, after the second line of
@@ -182,6 +202,15 @@ final class PdfText {
       $columns = $new;
       $end = $i;
       $rows++;
+    }
+    // The rest of the last row's cells, in a later column.
+    for ($i = $end + 1; $end && $i < count($lines) && count($lines[$i][3]) === 1; $i++) {
+      $piece = $lines[$i][3][0];
+      $c = self::column($piece, $columns);
+      if (!$c || abs($piece[0] - $columns[$c][0]) > 2 || abs($lines[$i][0] - $lines[$end][0]) > 1.5 * max($lines[$i][1], 1)) {
+        break;
+      }
+      $end = $i;
     }
     return $rows >= 3 || ($rows === 2 && count($columns) > 2) ? [$end, $columns] : [0, []];
   }

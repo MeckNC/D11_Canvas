@@ -383,7 +383,7 @@ final class Pdf {
       $tm = self::times([1, 0, 0, 1, $width, 0], $tm);
       $end = self::times($tm, $ctm);
       if (!in_array('/Artifact', $marks, TRUE)) {
-        $state->add($text, $at[4], $at[5], $end[4], $end[5], abs($size) * hypot($at[2], $at[3]));
+        $state->add($text, $at[4], $at[5], $end[4], $end[5], abs($size) * hypot($at[2], $at[3]), $font['bold']);
       }
     };
     while (TRUE) {
@@ -539,7 +539,8 @@ final class Pdf {
       return NULL;
     }
     $wide = ($f['Subtype'] ?? '') === '/Type0';
-    $out = ['wide' => $wide, 'map' => [], 'widths' => [], 'default' => $wide ? 1000 : 500, 'mac' => FALSE];
+    $name = $this->get($f['BaseFont'] ?? '');
+    $out = ['bold' => is_string($name) && preg_match('/bold|black|heavy|cmbx|semibold|demi/i', $name) === 1, 'wide' => $wide, 'map' => [], 'widths' => [], 'default' => $wide ? 1000 : 500, 'mac' => FALSE];
     if (($f['ToUnicode'] ?? NULL) instanceof PdfRef) {
       $out['map'] = self::cmap($this->stream($f['ToUnicode']->number));
     }
