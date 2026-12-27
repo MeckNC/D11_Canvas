@@ -641,6 +641,8 @@ final class Pdf {
       'width' => $w,
       'height' => $h,
       'background' => $w * $h > 0.8 * $where[2][0] * $where[2][1],
+      // A thin picture across the top or bottom of the page is letterhead.
+      'strip' => $w > 0.8 * $where[2][0] && $h < 0.12 * $where[2][1] && (min($ys) > 0.8 * $where[2][1] || max($ys) < 0.2 * $where[2][1]),
       'artifact' => $artifact,
       'alt' => $content === NULL ? '' : ($this->alts()[$where[0]][$content] ?? ''),
     ];

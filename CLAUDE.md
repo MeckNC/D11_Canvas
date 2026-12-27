@@ -50,7 +50,8 @@ settings forms), new or changed.
 - Pictures in a PDF go into the web page made from it, and every one needs
   alt text (Mike's rule, Dec. 27, 2026): the PDF's own when it is good, or
   else written by AI with the County alt text prompt and checked by code
-  (`Converter::alt()` in `meck_ai_documents`).
+  (`Converter::alt()` in `meck_ai_documents`). It describes only what is in the
+  picture. Header and footer strips are left out.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

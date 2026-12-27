@@ -140,7 +140,7 @@ class Drafts {
    * @param array<int, string|null> $scans
    *   Text of the scanned pages, by page number from 0.
    *
-   * @return array{counted: int, parts: string[], dropped: string[], lost: int[], pictures: array, skipped: int[], drawings: int[]}
+   * @return array{counted: int, strips: int[], parts: string[], dropped: string[], lost: int[], pictures: array, skipped: int[], drawings: int[]}
    *   lost: scanned pages with no text, from 1. pictures: from 1, with
    *   number in the file, page, alt and size. skipped: pages with a picture that is not
    *   taken. drawings: pages with a logo, chart or map made of lines.
@@ -150,7 +150,7 @@ class Drafts {
    */
   public function text(array $row, array $scans): array {
     $pdf = new Pdf($this->documents->data($row));
-    $pages = $lost = $known = $pictures = $skipped = $drawings = [];
+    $pages = $lost = $known = $pictures = $skipped = $drawings = $strips = $left = [];
     for ($i = 0; $i < $pdf->pageCount(); $i++) {
       $drawn = [];
       $pages[$i] = array_key_exists($i, $scans) ? (string) $scans[$i] : str_replace("\u{FFFD}", '', $pdf->text($i, $drawn));
@@ -158,8 +158,16 @@ class Drafts {
         $lost[] = $i + 1;
       }
       foreach ($drawn as $number => $info) {
-        // A logo on every page comes once; a page background is no picture.
-        $new = !isset($known[$number]) && !$info['background'];
+        // A logo on every page comes once. A page background is no picture, and
+        // header and footer strips are letterhead (Mike's rule, Dec. 27, 2026).
+        $out = $info['background'] || $info['strip'];
+        if ($out) {
+          $left[$number] = TRUE;
+          if ($info['strip']) {
+            $strips[$i + 1] = $i + 1;
+          }
+        }
+        $new = !isset($known[$number]) && !$out;
         if ($new && count($pictures) < self::MAX_PICTURES) {
           // A short word is easier for AI to copy.
           $known[$number] = count($pictures) + 1;
@@ -186,7 +194,7 @@ class Drafts {
       throw new \RuntimeException((string) $this->t('It has too much text for one web page. Split it into parts first.'));
     }
     $facts = $pdf->facts();
-    return ['counted' => max($facts['pictures'], $facts['figures']), 'parts' => $parts, 'dropped' => $dropped, 'lost' => $lost, 'pictures' => $pictures, 'skipped' => array_values($skipped), 'drawings' => $drawings];
+    return ['counted' => max($facts['pictures'], $facts['figures']) - count($left), 'strips' => array_values($strips), 'parts' => $parts, 'dropped' => $dropped, 'lost' => $lost, 'pictures' => $pictures, 'skipped' => array_values($skipped), 'drawings' => $drawings];
   }
 
   /**
@@ -459,6 +467,9 @@ class Drafts {
     sort($gone);
     if ($gone) {
       $notes[] = (string) $this->formatPlural(count($gone), 'Page @pages has a picture that could not be taken from the PDF, or is blank. If people need it, add it with alt text.', 'Pages @pages have pictures that could not be taken from the PDF, or are blank. If people need them, add them with alt text.', ['@pages' => implode(', ', $gone)]);
+    }
+    if (!empty($text['strips'])) {
+      $notes[] = (string) $this->formatPlural(count($text['strips']), 'The picture strip across the top or bottom of page @pages was left out as letterhead. If it says something that people need, add it as text.', 'The picture strips across the top or bottom of pages @pages were left out as letterhead. If one says something that people need, add it as text.', ['@pages' => implode(', ', $text['strips'])]);
     }
     // Pictures that the tags name but that are not picture files.
     $more = (int) ($text['counted'] ?? 0) - count($text['pictures'] ?? []) - count($text['skipped'] ?? []);
