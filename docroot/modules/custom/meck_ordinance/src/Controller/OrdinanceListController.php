@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_ordinance\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\meck_ordinance\DocumentType;
 use Drupal\meck_ordinance\OrdinanceListBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -21,6 +22,15 @@ final class OrdinanceListController extends ControllerBase {
    */
   public static function create(ContainerInterface $container): static {
     return new static($container->get('meck_ordinance.list_builder'));
+  }
+
+  /**
+   * The /policies page.
+   */
+  public function policies(): array {
+    $page = $this->page();
+    $page['list'] = $this->builder->build(['type' => DocumentType::POLICY, 'heading' => 'Policies', 'heading_level' => '1', 'banner' => TRUE], 'meck-ord-list-page');
+    return $page;
   }
 
   /**

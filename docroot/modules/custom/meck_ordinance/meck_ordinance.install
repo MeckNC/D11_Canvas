@@ -125,3 +125,55 @@ function meck_ordinance_update_10114(): string {
   $type->set('name', 'Meck Ordinance')->save();
   return 'Ordinance content type renamed "Meck Ordinance".';
 }
+
+/**
+ * Adds the Policy content type, which works the same way as Ordinance.
+ *
+ * Roles get for policies what they have for ordinances, and the editorial
+ * workflow covers policies when it covers ordinances.
+ */
+function meck_ordinance_update_10115(): string {
+  $etm = \Drupal::entityTypeManager();
+  $path = \Drupal::service('extension.list.module')->getPath('meck_ordinance') . '/config';
+  $fields = ['summary', 'plain', 'number', 'official_note', 'sections', 'tags'];
+  $all = [
+    'node_type' => ['install/node.type.policy'],
+    'taxonomy_vocabulary' => ['install/taxonomy.vocabulary.policy_topics'],
+    'field_config' => array_map(static fn($f) => "install/field.field.node.policy.field_ord_$f", $fields),
+    'entity_form_display' => ['install/core.entity_form_display.node.policy.default'],
+    'entity_view_display' => ['install/core.entity_view_display.node.policy.default', 'optional/core.entity_view_display.node.policy.teaser'],
+  ];
+  foreach ($all as $type => $names) {
+    $storage = $etm->getStorage($type);
+    foreach ($names as $name) {
+      $data = \Drupal\Component\Serialization\Yaml::decode((string) file_get_contents("$path/$name.yml"));
+      $id = $data[$storage->getEntityType()->getKey('id')];
+      if (!$storage->load($id)) {
+        $storage->create($data)->save();
+      }
+    }
+  }
+  \Drupal::configFactory()->getEditable('meck_ordinance.settings')->set('policy_official_note', '')->save();
+  foreach ($etm->getStorage('user_role')->loadMultiple() as $role) {
+    $new = [];
+    foreach ($role->getPermissions() as $permission) {
+      if (preg_match('/\bordinance (?:content|revisions)$|\bordinance_topics$/', $permission)) {
+        $new[] = str_replace('ordinance', 'policy', $permission);
+      }
+    }
+    if ($new) {
+      array_map([$role, 'grantPermission'], $new);
+      $role->save();
+    }
+  }
+  if ($etm->hasDefinition('workflow')) {
+    foreach ($etm->getStorage('workflow')->loadByProperties(['type' => 'content_moderation']) as $workflow) {
+      $plugin = $workflow->getTypePlugin();
+      if ($plugin->appliesToEntityTypeAndBundle('node', 'ordinance') && !$plugin->appliesToEntityTypeAndBundle('node', 'policy')) {
+        $plugin->addEntityTypeAndBundle('node', 'policy');
+        $workflow->save();
+      }
+    }
+  }
+  return (string) t('Added the Policy content type. It works the same way as Ordinance.');
+}

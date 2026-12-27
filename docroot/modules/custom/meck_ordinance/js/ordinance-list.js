@@ -92,7 +92,7 @@
         function status() {
           const term = q.value.trim();
           const n = Math.min(shown, matches.length);
-          const word = matches.length === 1 ? Drupal.t('ordinance') : Drupal.t('ordinances');
+          const word = matches.length === 1 ? (root.dataset.one || Drupal.t('ordinance')) : (root.dataset.many || Drupal.t('ordinances'));
           let secs = 0;
           if (text) { text.forEach((r) => { secs += r.count; }); }
           st.textContent = term

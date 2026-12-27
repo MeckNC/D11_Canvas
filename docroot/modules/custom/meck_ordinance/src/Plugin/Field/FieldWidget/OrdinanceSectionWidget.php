@@ -9,6 +9,7 @@ use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\WidgetBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_ordinance\DocumentType;
 use Drupal\meck_ordinance\OrdinanceMarkup;
 
 /**
@@ -29,8 +30,9 @@ final class OrdinanceSectionWidget extends WidgetBase {
     $level = (string) ($item->level ?? 'section') ?: 'section';
     $number = (string) ($item->number ?? '');
     $heading = (string) ($item->heading ?? '');
+    $policy = $items->getEntity()->bundle() === DocumentType::POLICY;
     $levels = [
-      'article' => $this->t('Article'),
+      'article' => $policy ? $this->t('Main section') : $this->t('Article'),
       'section' => $this->t('Section'),
       'subsection' => $this->t('Subsection'),
     ];
@@ -54,7 +56,7 @@ final class OrdinanceSectionWidget extends WidgetBase {
       '#default_value' => $number,
       '#size' => 14,
       '#maxlength' => 64,
-      '#description' => $this->t('For example 7.000 (article), 7.200 (section) or 7.210 (subsection). Used for the link, for example #sec-7-200.'),
+      '#description' => $policy ? $this->t('For example 1, 1.1 or 1.1.1, as the policy has it. Used for the link, for example #sec-1-1.') : $this->t('For example 7.000 (article), 7.200 (section) or 7.210 (subsection). Used for the link, for example #sec-7-200.'),
     ];
     $element['heading'] = [
       '#type' => 'textfield',
@@ -67,7 +69,7 @@ final class OrdinanceSectionWidget extends WidgetBase {
       '#title' => $this->t('Body'),
       '#default_value' => (string) ($item->body ?? ''),
       '#rows' => 8,
-      '#description' => $this->t('Basic HTML only: @tags. Rebuild tables as real tables with a caption and header cells, not images.', ['@tags' => '<' . implode('> <', OrdinanceMarkup::ALLOWED_TAGS) . '>']),
+      '#description' => $this->t('Basic HTML only: @tags. Rebuild tables as real tables with a caption and header cells, not images. A picture needs alt text and must be a file on this site.', ['@tags' => '<' . implode('> <', OrdinanceMarkup::ALLOWED_TAGS) . '>']),
     ];
     $element['history'] = [
       '#type' => 'textarea',

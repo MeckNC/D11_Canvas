@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.storage.node.field_ord_official_note
+  - node.type.policy
+id: node.policy.field_ord_official_note
+field_name: field_ord_official_note
+entity_type: node
+bundle: policy
+label: Official version note
+description: Shown in the Official version notice at the top of the policy page. Leave blank to use the site-wide default (Configuration > Content authoring > Ordinance and policy settings).
+required: false
+translatable: true
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: string_long

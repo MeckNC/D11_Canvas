@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {}
+name: Policy topics
+vid: policy_topics
+description: Topics for policies. Used by the policy list filter.
+weight: 0
+new_revision: false

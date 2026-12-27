@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ordinance\Plugin\Field\FieldFormatter;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_ordinance\DocumentType;
 use Drupal\meck_ordinance\OrdinanceCrossRef;
 use Drupal\meck_ordinance\OrdinanceMarkup;
 use Drupal\meck_ordinance\OrdinancePlainWords;
@@ -46,6 +48,7 @@ final class OrdinanceLayoutFormatter extends FormatterBase {
   public function viewElements(FieldItemListInterface $items, $langcode): array {
     $entity = $items->getEntity();
     $config = \Drupal::config('meck_ordinance.settings');
+    $type = $entity->bundle();
     $title = (string) $entity->label();
 
     $get = static function (string $field) use ($entity): string {
@@ -53,7 +56,7 @@ final class OrdinanceLayoutFormatter extends FormatterBase {
     };
     $note = $get('field_ord_official_note');
     if ($note === '') {
-      $note = trim((string) $config->get('official_note'));
+      $note = trim((string) $config->get(DocumentType::noteKey($type)));
     }
 
     // Build the article > section > subsection tree from the flat list.
@@ -61,17 +64,18 @@ final class OrdinanceLayoutFormatter extends FormatterBase {
     $ids = array_fill_keys(array_column($flat, 'id'), TRUE);
     $self = (int) $entity->id();
     $xref = ['same' => 0, 'other' => 0];
-    $tree = [];
+    $tree = $attached = [];
+    $cache = (new CacheableMetadata())->addCacheTags(['config:meck_ordinance.settings', 'node_list:ordinance', 'node_list:policy']);
     $a = $s = NULL;
     foreach ($flat as $row) {
       $level = $row['level'];
-      $context = trim(OrdinanceMarkup::label($level, $row['number']) . ' ' . $row['heading']);
-      $body = OrdinanceCrossRef::link(OrdinanceMarkup::render($row['body'], $context), $self, $ids, $title, $xref);
+      $context = trim(OrdinanceMarkup::label($level, $row['number'], $type) . ' ' . $row['heading']);
+      $body = OrdinanceCrossRef::link(OrdinanceMarkup::render($row['body'], $context, $self . ':' . $row['id'], $cache, $attached), $self, $ids, $title, $xref);
       $node = [
         'id' => $row['id'],
         'level' => $level,
         'number' => $row['number'],
-        'label' => OrdinanceMarkup::label($level, $row['number']),
+        'label' => OrdinanceMarkup::label($level, $row['number'], $type),
         'heading' => $row['heading'],
         'body' => Markup::create($body),
         'history' => array_values(array_filter(array_map('trim', preg_split('/\R/', $row['history']) ?: []), 'strlen')),
@@ -81,7 +85,7 @@ final class OrdinanceLayoutFormatter extends FormatterBase {
         if ($level !== 'article') {
           // Content before the first article: a section at the top level.
           $node['level'] = 'article';
-          $node['label'] = OrdinanceMarkup::label('article', $row['number']);
+          $node['label'] = OrdinanceMarkup::label('article', $row['number'], $type);
         }
         $tree[] = $node;
         $a = array_key_last($tree);
@@ -114,17 +118,19 @@ final class OrdinanceLayoutFormatter extends FormatterBase {
     // Filter units: the smallest numbered parts (subsections, else
     // sections, else the article itself).
     $units = 0;
-    $chapters = FALSE;
+    $word = '';
     foreach ($tree as $art) {
       foreach ($art['children'] as $sec) {
         $units += $sec['children'] ? count($sec['children']) : 1;
       }
       $units += $art['children'] ? 0 : 1;
-      $chapters = $chapters || str_starts_with($art['label'], 'Chapter ');
+      // "12 sections in 4 articles", only when it has articles or chapters.
+      $word = stripos($art['label'], 'chapter ') === 0 ? 'chapter' : ($word === '' && stripos($art['label'], 'article ') === 0 ? 'article' : $word);
     }
 
-    return [[
+    $build = [
       '#theme' => 'meck_ordinance_page',
+      '#words' => DocumentType::words($type),
       '#title' => $title,
       '#show_title' => (bool) $config->get('show_title'),
       '#summary' => $get('field_ord_summary'),
@@ -139,13 +145,14 @@ final class OrdinanceLayoutFormatter extends FormatterBase {
       '#articles' => $tree,
       '#unit_count' => $units,
       '#article_count' => count($tree),
-      '#attached' => [
+      '#attached' => array_merge_recursive($attached, [
         'library' => ['meck_ordinance/ordinance'],
-        'drupalSettings' => ['meckOrdinance' => ['units' => $units, 'articles' => count($tree), 'unitWord' => $chapters ? 'chapter' : 'article']],
-      ],
-      // Cross-reference links depend on which ordinances are published.
-      '#cache' => ['tags' => ['config:meck_ordinance.settings', 'node_list:ordinance']],
-    ]];
+        'drupalSettings' => ['meckOrdinance' => ['units' => $units, 'articles' => count($tree), 'unitWord' => $word]],
+      ]),
+    ];
+    // Cross-reference links depend on which documents are published.
+    $cache->applyTo($build);
+    return [$build];
   }
 
 }

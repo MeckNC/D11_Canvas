@@ -1,0 +1,32 @@
+langcode: en
+status: true
+dependencies:
+  config:
+  - field.field.node.policy.field_ord_summary
+  - field.field.node.policy.field_ord_number
+  - field.field.node.policy.field_ord_official_note
+  - field.field.node.policy.field_ord_plain
+  - field.field.node.policy.field_ord_sections
+  - field.field.node.policy.field_ord_tags
+  - node.type.policy
+  module:
+  - meck_ordinance
+id: node.policy.default
+targetEntityType: node
+bundle: policy
+mode: default
+content:
+  field_ord_sections:
+    type: meck_ordinance_layout
+    label: hidden
+    settings: {}
+    third_party_settings: {}
+    weight: 0
+    region: content
+hidden:
+  field_ord_number: true
+  field_ord_official_note: true
+  field_ord_plain: true
+  field_ord_summary: true
+  field_ord_tags: true
+  links: true

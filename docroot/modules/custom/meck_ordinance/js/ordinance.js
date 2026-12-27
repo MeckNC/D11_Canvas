@@ -231,7 +231,8 @@
           if (!ss.length) { return [a]; }
           return ss.flatMap((s) => { const sub = [...s.querySelectorAll(':scope > .meck-ord__sub')]; return sub.length ? sub : [s]; });
         });
-        const chapters = (drupalSettings.meckOrdinance || {}).unitWord === 'chapter';
+        const unitWord = (drupalSettings.meckOrdinance || {}).unitWord;
+        const chapters = unitWord === 'chapter';
         const nArt = arts.length;
         const plural = (n, one, many) => (n === 1 ? one : many);
         function run() {
@@ -254,6 +255,7 @@
           clr.hidden = !t;
           st.textContent = t
             ? Drupal.t('@n @what match “@t”', { '@n': n, '@what': plural(n, Drupal.t('section'), Drupal.t('sections')), '@t': t })
+            : !unitWord ? Drupal.t('@n @what. Type to narrow.', { '@n': units.length, '@what': plural(units.length, Drupal.t('section'), Drupal.t('sections')) })
             : Drupal.t('@n @what in @a @arts. Type to narrow.', { '@n': units.length, '@what': plural(units.length, Drupal.t('section'), Drupal.t('sections')), '@a': nArt, '@arts': chapters ? plural(nArt, Drupal.t('chapter'), Drupal.t('chapters')) : plural(nArt, Drupal.t('article'), Drupal.t('articles')) });
         }
         let tm;

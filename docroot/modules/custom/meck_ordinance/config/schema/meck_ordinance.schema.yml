@@ -5,6 +5,9 @@ meck_ordinance.settings:
     official_note:
       type: string
       label: 'Default official version note'
+    policy_official_note:
+      type: string
+      label: 'Default official version note for policies'
     show_title:
       type: boolean
       label: 'Print the ordinance title as H1 inside the ordinance layout'
@@ -49,6 +52,10 @@ block.settings.meck_ordinance_list:
     show_official:
       type: boolean
       label: 'Show Official version note'
+    type:
+      type: string
+      label: 'Content type (only saved for policies)'
+      requiredKey: false
     card_bar:
       type: string
       label: 'Card top bar color (1.1.10; only saved when not the default)'

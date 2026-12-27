@@ -113,7 +113,7 @@ final class Sources {
     $words = self::words($request);
     $scores = $titles = [];
     $visible = $this->entityTypeManager->getStorage('node')->getQuery()->accessCheck(TRUE)
-      ->condition('status', 1)->condition('type', ['meck_news', 'news', 'meck_event', 'ordinance'], 'NOT IN')
+      ->condition('status', 1)->condition('type', ['meck_news', 'news', 'meck_event', 'ordinance', 'policy'], 'NOT IN')
       ->execute();
     $rows = $visible ? \Drupal::database()->select('node_field_data', 'n')->fields('n', ['nid', 'title'])
       ->condition('nid', array_values($visible), 'IN')->condition('default_langcode', 1)

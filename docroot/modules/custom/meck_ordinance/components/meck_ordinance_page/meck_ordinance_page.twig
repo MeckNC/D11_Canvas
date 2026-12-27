@@ -3,7 +3,7 @@
  * @file
  * One-page ordinance (approved Option 1).
  *
- * Variables: title, show_title, summary, reference, official_note,
+ * Variables: words (see DocumentType::words()), title, show_title, summary, reference, official_note,
  * plain (In plain words points), plain_grade (editor-only note),
  * xref_count (cross-reference link counts; not printed), articles (tree:
  * id, level, number, label, heading, body, history, children), unit_count,
@@ -32,7 +32,7 @@
       {% for point in plain %}<li>{{ point }}</li>{% endfor %}
     </ul>
     <p class="meck-ord__plain-foot">
-      {%- if articles %}<a href="#{{ (articles|first).id }}">{{ 'Read the full ordinance'|t }}</a>{% endif -%}
+      {%- if articles %}<a href="#{{ (articles|first).id }}">{{ words.read_full }}</a>{% endif -%}
       <span>{{ 'This summary is for help only. The full text below is the official version.'|t }}</span>
     </p>
     {{ plain_grade }}
@@ -58,12 +58,12 @@
       </div>
       <ul>
       {% for art in articles %}
-        {% set n = art.label ? art.label|replace({'Article ': '', 'Chapter ': ''}) ~ '. ' : '' %}
+        {% set n = art.label ? art.label|replace({'Article ': '', 'Chapter ': ''})|trim('.', 'right') ~ (art.heading ? '. ' : '') : '' %}
         <li class="meck-ord__tart">
         {% if art.children %}
           <button class="meck-ord__tog" type="button" aria-expanded="{{ loop.first ? 'true' : 'false' }}" aria-controls="meck-ord-t-{{ art.id }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ n }}{{ art.heading }}</span></button>
           <ul id="meck-ord-t-{{ art.id }}"{{ loop.first ? '' : ' hidden' }}>
-            <li><a href="#{{ art.id }}">{{ art.label ? art.label ~ ' ' : '' }}{{ 'overview'|t }}</a></li>
+            <li><a href="#{{ art.id }}">{{ art.label matches '/^[A-Za-z]/' ? art.label : art.heading|default(art.label) }} {{ 'overview'|t }}</a></li>
             {% for sec in art.children %}<li><a href="#{{ sec.id }}">{{ sec.number }} {{ sec.heading }}</a></li>{% endfor %}
           </ul>
         {% else %}
@@ -78,7 +78,7 @@
     <div class="meck-ord__main">
       <div class="meck-ord__tools">
         <div class="meck-ord__ctl">
-          <label for="meck-ord-filter">{{ 'Filter within this ordinance'|t }}</label>
+          <label for="meck-ord-filter">{{ words.filter_in }}</label>
           <div class="meck-ord__fbox"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="meck-ord-filter" type="text" autocomplete="off" aria-describedby="meck-ord-count"><button class="meck-ord__clear" type="button" hidden>{{ 'Clear filter'|t }}</button></div>
         </div>
         <button class="usa-button usa-button--outline meck-ord__print" type="button"><i class="fa-solid fa-print" aria-hidden="true"></i> {{ 'Print'|t }}</button>
