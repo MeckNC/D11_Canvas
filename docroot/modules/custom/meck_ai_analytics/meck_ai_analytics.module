@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * @file
+ * A11, the analytics agent.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\meck_ai_analytics\Brief;
+
+/**
+ * Implements hook_cron().
+ *
+ * Makes last month's brief on the 3rd, when A11 is on. In the first week it
+ * waits for Google and tries again on the next run, at most four times a day.
+ */
+function meck_ai_analytics_cron(): void {
+  $config = \Drupal::config('meck_ai_core.settings');
+  $brief = \Drupal::service('meck_ai_analytics.brief');
+  $state = \Drupal::state();
+  $now = \Drupal::time()->getCurrentTime();
+  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Brief::AGENT]) || !$brief->due() || $now - (int) $state->get('meck_ai_analytics.tried', 0) < 6 * 3600) {
+    return;
+  }
+  $state->set('meck_ai_analytics.tried', $now);
+  try {
+    $brief->make('', TRUE);
+  }
+  catch (\Throwable $e) {
+    \Drupal::logger('meck_ai_analytics')->warning('The brief was not made yet: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the County AI Center.
+ */
+function meck_ai_analytics_form_meck_ai_center_alter(array &$form, FormStateInterface $form_state): void {
+  $form['analytics'] = [
+    '#type' => 'item',
+    '#weight' => -4,
+    '#title' => t('Analytics brief (A11)'),
+    '#markup' => t('<a href=":brief">Read the latest brief</a> or <a href=":tasks">choose the tasks to measure</a>.', [':brief' => Url::fromRoute('meck_ai_analytics.brief')->toString(), ':tasks' => Url::fromRoute('meck_ai_analytics.tasks')->toString()]),
+  ];
+}

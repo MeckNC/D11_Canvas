@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.5 – Dec. 27, 2026
+
+- The Google Analytics reader can run other reports, for the A11 analytics agent. No change to pages.
+
 ## 1.15.4 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

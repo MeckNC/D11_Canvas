@@ -1,0 +1,26 @@
+meck_ai_analytics.brief:
+  path: '/admin/reports/analytics-brief/{month}'
+  defaults:
+    _controller: '\Drupal\meck_ai_analytics\Controller\BriefController::page'
+    _title: 'Analytics brief'
+    month: ''
+  requirements:
+    _permission: 'view meck analytics briefs'
+    month: '\d{4}-\d{2}|'
+meck_ai_analytics.make:
+  path: '/admin/reports/analytics-brief-make'
+  defaults:
+    _controller: '\Drupal\meck_ai_analytics\Controller\BriefController::make'
+    _title: 'Make the brief now'
+  requirements:
+    _permission: 'administer meck ai'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE
+meck_ai_analytics.tasks:
+  path: '/admin/config/meck-ai/tasks'
+  defaults:
+    _form: '\Drupal\meck_ai_analytics\Form\TasksForm'
+    _title: 'Tasks to measure'
+  requirements:
+    _permission: 'administer meck ai'

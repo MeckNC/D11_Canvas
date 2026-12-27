@@ -144,9 +144,9 @@ final class Agents {
       'priority' => 'P2',
       'owner' => 'Web Services analytics, PIOs',
       'mode' => 'Scheduled summaries',
-      'tools' => [],
+      'tools' => ['analytics.read' => 'A0', 'findings.write' => 'A1', 'model.chat' => 'A1'],
       'tags' => [],
-      'built' => FALSE,
+      'built' => TRUE,
     ],
     'A12' => [
       'label' => 'Operations and performance advisor',

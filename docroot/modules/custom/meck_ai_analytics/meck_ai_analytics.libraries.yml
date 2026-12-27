@@ -1,0 +1,5 @@
+brief:
+  version: 0.1.0
+  css:
+    theme:
+      css/brief.css: {}

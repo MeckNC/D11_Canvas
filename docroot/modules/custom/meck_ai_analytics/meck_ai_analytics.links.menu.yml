@@ -1,0 +1,6 @@
+meck_ai_analytics.brief:
+  title: 'Analytics brief'
+  description: 'Where visitors get stuck, by department, each month.'
+  parent: system.admin_reports
+  route_name: meck_ai_analytics.brief
+  weight: 5

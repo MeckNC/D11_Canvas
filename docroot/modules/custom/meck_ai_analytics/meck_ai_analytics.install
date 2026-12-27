@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * @file
+ * Install functions for Meck AI Analytics.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_schema().
+ */
+function meck_ai_analytics_schema(): array {
+  return [
+    'meck_ai_brief' => [
+      'description' => 'Monthly analytics briefs (A11). Totals only.',
+      'fields' => [
+        'month' => ['type' => 'varchar_ascii', 'length' => 7, 'not null' => TRUE, 'description' => 'The month, such as 2026-11.'],
+        'made' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0],
+        'data' => ['type' => 'text', 'size' => 'big', 'not null' => TRUE, 'description' => 'The brief as JSON.'],
+      ],
+      'primary key' => ['month'],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_ai_analytics_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  foreach (['content_admin', 'webmaster', 'developer'] as $id) {
+    Role::load($id)?->grantPermission('view meck analytics briefs')->save();
+  }
+  // Turned on with no budget, an agent could never answer.
+  $config = \Drupal::configFactory()->getEditable('meck_ai_core.settings');
+  $budgets = $config->get('budgets') ?? [];
+  if (empty($budgets['A11'])) {
+    $config->set('budgets', ['A11' => 200] + $budgets)->save();
+  }
+}
