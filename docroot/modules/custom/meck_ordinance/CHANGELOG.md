@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2 – Dec. 27, 2026
+
+- The icons are drawn with the County icon font (1.4.1 loaded it but did not use it).
+
 ## 1.4.1 – Dec. 27, 2026
 
 - Icons show again: the Contents arrows, Copy link, Print, Filter and Back to top.

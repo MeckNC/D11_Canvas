@@ -15,7 +15,19 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__title{margin:0 0 .75rem;line-height:1.15}
 .meck-ord *,.meck-ord *::before,.meck-ord *::after{box-sizing:border-box}
 .meck-ord [hidden]{display:none!important}
-.meck-ord .fa-solid{line-height:1}
+/* Icons from the County font (meck_fontawesome/webfont). The theme has no Font Awesome classes. */
+.meck-ord .fa-solid{display:inline-block;font-family:"Meck FA solid";font-weight:900;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased}
+.meck-ord .fa-angle-right::before{content:"\f105"}
+.meck-ord .fa-arrow-up::before{content:"\f062"}
+.meck-ord .fa-chevron-down::before{content:"\f078"}
+.meck-ord .fa-circle-info::before{content:"\f05a"}
+.meck-ord .fa-clock-rotate-left::before{content:"\f1da"}
+.meck-ord .fa-landmark::before{content:"\f66f"}
+.meck-ord .fa-link::before{content:"\f0c1"}
+.meck-ord .fa-list::before{content:"\f03a"}
+.meck-ord .fa-magnifying-glass::before{content:"\f002"}
+.meck-ord .fa-print::before{content:"\f02f"}
+.meck-ord .fa-xmark::before{content:"\f00d"}
 .meck-ord :focus-visible{outline:.25rem solid var(--mo-focus);outline-offset:2px}
 .meck-ord .usa-button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:var(--mo-r);padding:.75rem 1.25rem;font-weight:700;font-size:var(--meck-type-body-size, 1.125rem);line-height:1;cursor:pointer;text-decoration:none}
 .meck-ord .usa-button--outline{background:#fff;color:var(--mo-purple);box-shadow:inset 0 0 0 2px var(--mo-purple)}
