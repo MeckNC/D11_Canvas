@@ -114,6 +114,9 @@ final class ReviewForm extends FormBase {
     if (!empty($page['upkeep']['orphan'])) {
       $items[] = $this->t('No page or menu on this site links to this page. Link to it from a page people use, or unpublish it.');
     }
+    if (!empty($page['upkeep']['quiet'])) {
+      $items[] = $this->formatPlural($page['upkeep']['quiet'], 'Google Analytics counted 1 visitor on the live page in the past year. If nobody has to have this page, unpublish it or merge it into one people use.', 'Google Analytics counted @count visitors on the live page in the past year. If nobody has to have this page, unpublish it or merge it into one people use.');
+    }
     if (!empty($page['upkeep']['hard'])) {
       $items[] = $this->t('The text reads at grade @grade. Aim for 8 or lower. The plain-language review on the edit form can help.', ['@grade' => $page['upkeep']['hard']]);
     }

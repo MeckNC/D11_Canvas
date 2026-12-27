@@ -3,7 +3,7 @@ type: module
 description: 'Shared site search autosuggest (one combobox widget and one Drupal route that calls SearchStax auto-suggest on the server), SearchStax popular search terms for Hero search pill suggestions, and SearchStax search tracking. Endpoints and keys are entered on Configuration > Meck Components > Keys and settings; nothing reaches the browser except the Drupal route and, on search pages, the SearchStax tracking key.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.5.0'
+version: '1.5.1'
 dependencies:
   - meck_keys:meck_keys (>=1.1.0)
   - searchstax:searchstax (>=1.12)

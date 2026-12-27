@@ -4,3 +4,9 @@ meck_ai_analytics.brief:
   parent: system.admin_reports
   route_name: meck_ai_analytics.brief
   weight: 5
+meck_ai_analytics.terms:
+  title: 'What people search for'
+  description: 'The most common searches on the live site, and the ones that find nothing.'
+  parent: system.admin_reports
+  route_name: meck_ai_analytics.terms
+  weight: 6

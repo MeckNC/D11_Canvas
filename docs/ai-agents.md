@@ -94,7 +94,8 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A05 Accessibility | A0/A1 | Deterministic checks: lang, alt missing, link and button names, vague links, headings, tables, frames, form labels, duplicate referenced ids | Claim compliance; contrast, keyboard and screen reader checks need a person or a browser scanner |
 | A06 Media | A1 | Alt-text suggestion on request (AI Image Alt Text) with the County prompt: no identities or personal traits, DECORATIVE for decorative images | Write alt text automatically or change the DAM |
 | A07 Metadata | A1 | 3 titles (70), summary (300), description (155) with counted lengths; numbers not in the page are flagged | Save or publish |
-| A08 Content upkeep | A0/A1 | Daily checks (50 pages): passed dates, repeated pages, no usable owner, nothing links to it, hard to read. AI compares similar pages only. Listed on Content review and each owner's list | Change, unpublish, merge or delete a page; let anyone dismiss a problem |
+| A08 Content upkeep | A0/A1 | Daily checks (50 pages): passed dates, repeated pages, no usable owner, nothing links to it, few visitors in a year, hard to read. AI compares similar pages only. Listed on Content review and each owner's list | Change, unpublish, merge or delete a page; let anyone dismiss a problem |
+| A09 Search (`meck_ai_analytics`) | A0/A1 | Monthly list of what people search for on the live site (Google Analytics), rising searches, topics, and searches that find nothing in site search, with other words that code has tried (Reports > What people search for) | Change search, synonyms or pages; list a search made fewer than 3 times or with personal information |
 | A10 QA | A0-A3 | Check links on published pages; save evidence-backed replacements as a draft revision; one finding per issue | Publish, invent a URL, change a page that already has an open draft |
 | A11 Analytics (`meck_ai_analytics`) | A0/A1 | Monthly brief for each department (Reports > Analytics brief), made on the 3rd: tasks with a start page and a finish click, Google Analytics totals, page feedback, comments grouped into themes, broken links. Two signs of trouble before a page is listed | See or report individuals; count (code counts); keep a number that is not in the data; change a page |
 | A12 Performance | A0/A1 | Page speed: Google PageSpeed Insights for each page's live address, up to 50 a day; Speed column on the Content page. Each morning: AI service, search, DAM, parent site, scheduled tasks, waiting work, errors, missing pages, security updates, certificate, slow pages by cause. Shown under Site health in the AI Center | Change anything; send email (not turned on yet); replace an uptime monitor; test the IDE or Stage (Google opens public pages only) |
@@ -126,6 +127,8 @@ drush meck-ai:scan --links --fix             # fix in drafts
 drush meck-canvas:upkeep                     # A08 content checks, every page now
 drush meck-ai:speed --limit=5               # A12 page speed, 15 to 60 seconds a page
 drush meck-ai:health                        # A12 health checks, changes nothing
+drush meck-ai:searches                      # A09 last month's searches
+drush meck-ai:visits                        # A08 pages with few visits in a year
 drush meck-ai:documents                     # A16 find and check PDFs, no AI, changes nothing
 drush meck-ai:documents-samples             # made-up PDFs for testing; --remove deletes them; not on Stage or live
 drush meck-ai:stop                           # stop all AI at once
@@ -138,6 +141,6 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A09, A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
+A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
 (explanations) and Monsido import. A01/A07 inside the Canvas editor (today
 they work on content-form fields such as News Details and Summary).

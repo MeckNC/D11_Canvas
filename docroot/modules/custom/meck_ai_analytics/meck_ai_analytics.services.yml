@@ -8,3 +8,6 @@ services:
   meck_ai_analytics.brief:
     class: Drupal\meck_ai_analytics\Brief
     arguments: ['@database', '@config.factory', '@entity_type.manager', '@path_alias.manager', '@datetime.time', '@meck_ai_core.gate', '@meck_ai_quality.speed', '@meck_ai_analytics.google', '@meck_ai_analytics.writer']
+  meck_ai_analytics.terms:
+    class: Drupal\meck_ai_analytics\Terms
+    arguments: ['@keyvalue', '@datetime.time', '@meck_ai_core.gate', '@meck_ai_quality.speed', '@meck_ai_analytics.google', '@meck_ai_core.model', '@http_client', '@logger.factory', '@?meck_search_suggest.settings']

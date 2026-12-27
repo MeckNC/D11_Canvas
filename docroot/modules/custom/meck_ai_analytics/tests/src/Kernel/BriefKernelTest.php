@@ -48,6 +48,7 @@ final class BriefKernelTest extends KernelTestBase {
     }
     $this->installSchema('meck_ai_core', ['meck_ai_audit', 'meck_ai_finding']);
     $this->installSchema('meck_ai_analytics', ['meck_ai_brief']);
+    $this->installSchema('node', ['node_access']);
     $this->installSchema('meck_page_feedback', ['meck_page_feedback']);
     $this->installSchema('meck_not_found_feedback', ['meck_404_hit']);
     $this->installConfig(['system', 'meck_ai_core', 'meck_ai_analytics']);
@@ -73,6 +74,12 @@ final class BriefKernelTest extends KernelTestBase {
           $row(['/parks/shelters', 'month'], [1200, 1500, 0.3]), $row(['/parks/shelters/', 'month'], [100, 100, 0.3]), $row(['/parks/shelters', 'before'], [900, 1000, 0.3]),
           $row(['/contact', 'month'], [500, 500, 0.9]),
         ],
+        str_contains($json, 'pagePath') && !str_contains($json, 'bounceRate') && !str_contains($json, 'eventName') => [$row(['/parks/shelters'], [3]), $row(['/parks/shelters/'], [4]), $row(['/contact'], [900])],
+        str_contains($json, 'searchTerm') && !str_contains($json, 'pageReferrer') => [
+          $row(['Tax Bill', 'month'], [40]), $row(['tax bill ', 'month'], [5]), $row(['tax bill', 'before'], [12]),
+          $row(['dog licence', 'month'], [9]), $row(['pay taxes', 'month'], [8]), $row(['zzqx', 'month'], [4]),
+          $row(['jane.doe@example.com', 'month'], [7]), $row(['once', 'month'], [1]), $row(['(not set)', 'month'], [70]),
+        ],
         str_contains($json, 'searchTerm') => [$row(['https://www.mecknc.gov/parks/shelters', 'shelter cost'], [4]), $row(['https://www.google.com/', 'x'], [50])],
         str_contains($json, '"click"') => [$row(['mobile', 'month'], [110]), $row(['desktop', 'month'], [200]), $row(['mobile', 'before'], [90])],
         default => [$row(['mobile', 'month'], [800]), $row(['desktop', 'month'], [400]), $row(['desktop', 'before'], [300])],
@@ -92,6 +99,9 @@ final class BriefKernelTest extends KernelTestBase {
 
       public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
         $this->asked[] = $user;
+        if ($agent === 'A09') {
+          return ['topics' => [['topic' => 'Pay a tax bill', 'terms' => [1, 3, 99]], ['topic' => 'Alone', 'terms' => [2]]], 'words' => [['term' => 2, 'other' => 'Pet license'], ['term' => 4, 'other' => 'nothing either'], ['term' => 1, 'other' => 'taxes']]];
+        }
         return ['themes' => [['theme' => "People can't find the price.", 'comments' => [1, 2, 3]]], 'reason' => 'The price is likely hard to find. It is $75.', 'try' => 'Add the fee table above the "Reserve" button.', 'tell' => 'More people click through next month.'];
       }
 
@@ -151,6 +161,69 @@ final class BriefKernelTest extends KernelTestBase {
     \Drupal::database()->update('meck_ai_brief')->fields(['data' => json_encode($data)])->condition('month', '2026-11')->execute();
     $this->assertSame(['Reserve a park shelter: 26% clicked through, up from 10%.'], $brief->make('2026-12')['changed']);
     $this->assertSame(['2026-12', '2026-11'], $brief->months());
+  }
+
+  /**
+   * A09: counts, privacy, searches without results, and words that work.
+   */
+  public function testSearches(): void {
+    $gate = \Drupal::service('meck_ai_core.gate');
+    $gate->setEnabled('A09', TRUE);
+    $terms = \Drupal::service('meck_ai_analytics.terms');
+    // Without the search token: counts and topics only.
+    $data = $terms->make('2026-11');
+    $this->assertSame(['tax bill', 'dog licence', 'pay taxes', 'zzqx'], array_keys($data['terms']));
+    $this->assertSame([45, 12, TRUE], array_values(array_intersect_key($data['terms']['tax bill'], ['month' => 1, 'before' => 1, 'rising' => 1])));
+    $this->assertSame([['topic' => 'Pay a tax bill', 'terms' => ['tax bill', 'pay taxes'], 'month' => 53]], $data['topics']);
+    $this->assertFalse($data['checked']);
+    $this->assertStringNotContainsString('example.com', end(\Drupal::service('meck_ai_core.model')->asked));
+
+    // With it.
+    $settings = $this->createMock(\Drupal\meck_search_suggest\SuggestSettings::class);
+    $settings->method('endpoint')->willReturn('https://searchcloud-1.searchstax.com/1/x-1/emsuggest');
+    $settings->method('token')->willReturn('abc');
+    $sent = [];
+    $down = FALSE;
+    $http = new Client(['handler' => HandlerStack::create(function (RequestInterface $r) use (&$sent, &$down) {
+      parse_str($r->getUri()->getQuery(), $q);
+      $sent[$q['q']] = $r->getUri()->getPath() . ' ' . $r->getHeaderLine('Authorization');
+      $found = ['tax bill' => 80, 'pay taxes' => 12, 'pet license' => 3];
+      return \GuzzleHttp\Promise\Create::promiseFor($down ? new Response(500) : new Response(200, [], json_encode(['response' => ['numFound' => $found[$q['q']] ?? 0]])));
+    })]);
+    $make = fn() => (new \Drupal\meck_ai_analytics\Terms(\Drupal::service('keyvalue'), \Drupal::time(), $gate, \Drupal::service('meck_ai_quality.speed'), \Drupal::service('meck_ai_analytics.google'), \Drupal::service('meck_ai_core.model'), $http, \Drupal::service('logger.factory'), $settings))->make('2026-11');
+    $data = $make();
+    $this->assertSame('/1/x-1/emselect Token abc', $sent['tax bill']);
+    $this->assertTrue($data['checked']);
+    $this->assertSame([80, 0, 12, 0], array_column($data['terms'], 'found'));
+    $this->assertSame(['words' => 'pet license', 'found' => 3], $data['terms']['dog licence']['other']);
+    $this->assertArrayNotHasKey('other', $data['terms']['zzqx'], 'Its other words find nothing.');
+    $this->assertArrayNotHasKey('other', $data['terms']['tax bill']);
+
+    $this->setCurrentUser($this->createUser(['administer meck ai', 'view meck analytics briefs'], NULL, FALSE, ['uid' => 5]));
+    $build = \Drupal\meck_ai_analytics\Controller\TermsController::create($this->container)->page();
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    foreach (['"pet license" finds 3 results', 'Check whether the county has this', 'Pay a tax bill', 'Searched much more', '67 searches'] as $text) {
+      $this->assertStringContainsString($text, $html);
+    }
+
+    // Search is down: no half list.
+    $down = TRUE;
+    $data = $make();
+    $this->assertFalse($data['checked']);
+    $this->assertSame([], array_column($data['terms'], 'found'));
+  }
+
+  /**
+   * A08: a year of visits.
+   */
+  public function testVisits(): void {
+    \Drupal::service('meck_ai_core.gate')->setEnabled('A08', TRUE);
+    $this->assertSame(1, _meck_ai_analytics_visits('2026-11'));
+    $this->assertSame(['startDate' => '2025-12-01', 'endDate' => '2026-11-30'], end($this->asked)['dateRanges'][0]);
+    $node = Node::load(1);
+    $this->assertSame([], \Drupal\meck_canvas\Upkeep::quiet(), 'The page is new.');
+    $node->setCreatedTime(time() - 400 * 86400)->save();
+    $this->assertSame([1 => 7], \Drupal\meck_canvas\Upkeep::quiet());
   }
 
   public function testGoogleRefuses(): void {

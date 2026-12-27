@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 27, 2026
+
+- Popular searches: the Discovery key is sent the way SearchStax asks for it, and an answer that says "no" with status 200 counts as a refusal.
+
 ## 1.5.0 – Dec. 10, 2026
 
 - /meck-search/emselect no longer passes searches without search words to SearchStax. No q, a

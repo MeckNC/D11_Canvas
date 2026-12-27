@@ -2,7 +2,7 @@
 
 /**
  * @file
- * A11, the analytics agent.
+ * A11, the analytics agent, and A09, search intelligence.
  */
 
 declare(strict_types=1);
@@ -10,6 +10,7 @@ declare(strict_types=1);
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\meck_ai_analytics\Brief;
+use Drupal\meck_ai_analytics\Terms;
 
 /**
  * Implements hook_cron().
@@ -18,6 +19,7 @@ use Drupal\meck_ai_analytics\Brief;
  * waits for Google and tries again on the next run, at most four times a day.
  */
 function meck_ai_analytics_cron(): void {
+  _meck_ai_analytics_monthly();
   $config = \Drupal::config('meck_ai_core.settings');
   $brief = \Drupal::service('meck_ai_analytics.brief');
   $state = \Drupal::state();
@@ -35,13 +37,63 @@ function meck_ai_analytics_cron(): void {
 }
 
 /**
+ * Last month's searches (A09) and a year of visits (A08), from the 3rd on.
+ *
+ * One try each in six hours until Google answers.
+ */
+function _meck_ai_analytics_monthly(): void {
+  $config = \Drupal::config('meck_ai_core.settings');
+  $on = array_filter((array) $config->get('enabled'));
+  $now = \Drupal::time()->getCurrentTime();
+  $state = \Drupal::state();
+  $month = \Drupal::service('meck_ai_analytics.brief')->lastMonth();
+  if ($config->get('stop_all') || (int) date('j', $now) < 3 || (int) date('G', $now) < 5) {
+    return;
+  }
+  $terms = \Drupal::service('meck_ai_analytics.terms');
+  $jobs = [
+    Terms::AGENT => [static fn() => $terms->load($month) === NULL, static fn() => $terms->make($month)],
+    'A08' => [static fn() => ($state->get('meck_ai_analytics.visits')['to'] ?? '') !== $month, static fn() => _meck_ai_analytics_visits($month)],
+  ];
+  foreach ($jobs as $agent => [$due, $run]) {
+    if (empty($on[$agent]) || $now - (int) $state->get("meck_ai_analytics.tried.$agent", 0) < 6 * 3600 || !$due()) {
+      continue;
+    }
+    $state->set("meck_ai_analytics.tried.$agent", $now);
+    try {
+      $run();
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_ai_analytics')->warning('@agent could not read Google Analytics yet: @m', ['@agent' => $agent, '@m' => $e->getMessage()]);
+    }
+  }
+}
+
+/**
+ * Keeps the pages with few visitors in a year, for Content review (A08).
+ *
+ * @return int
+ *   How many.
+ */
+function _meck_ai_analytics_visits(string $month): int {
+  $host = \Drupal::service('meck_ai_quality.speed')->host();
+  if ($host === '') {
+    throw new \RuntimeException('This site has no live address yet.');
+  }
+  \Drupal::service('meck_ai_core.gate')->require('A08', 'analytics.read');
+  $few = array_filter(\Drupal::service('meck_ai_analytics.google')->year($host, $month), static fn(int $n) => $n < \Drupal\meck_canvas\Upkeep::QUIET);
+  \Drupal::state()->set('meck_ai_analytics.visits', ['to' => $month, 'few' => $few]);
+  return count($few);
+}
+
+/**
  * Implements hook_form_FORM_ID_alter() for the County AI Center.
  */
 function meck_ai_analytics_form_meck_ai_center_alter(array &$form, FormStateInterface $form_state): void {
   $form['analytics'] = [
     '#type' => 'item',
     '#weight' => -4,
-    '#title' => t('Analytics brief (A11)'),
-    '#markup' => t('<a href=":brief">Read the latest brief</a> or <a href=":tasks">choose the tasks to measure</a>.', [':brief' => Url::fromRoute('meck_ai_analytics.brief')->toString(), ':tasks' => Url::fromRoute('meck_ai_analytics.tasks')->toString()]),
+    '#title' => t('Analytics brief (A11) and searches (A09)'),
+    '#markup' => t('<a href=":brief">Read the latest brief</a> or <a href=":tasks">choose the tasks to measure</a>. A09: <a href=":terms">what people search for</a>.', [':terms' => Url::fromRoute('meck_ai_analytics.terms')->toString(), ':brief' => Url::fromRoute('meck_ai_analytics.brief')->toString(), ':tasks' => Url::fromRoute('meck_ai_analytics.tasks')->toString()]),
   ];
 }

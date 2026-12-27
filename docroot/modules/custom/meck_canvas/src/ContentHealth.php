@@ -303,7 +303,7 @@ final class ContentHealth {
   /**
    * Every reason a page can be listed, most urgent first.
    */
-  private const URGENCY = ['overdue', 'broken', 'dated', 'duplicate', 'noowner', 'stale', 'similar', 'orphan', 'hard', 'soon', ''];
+  private const URGENCY = ['overdue', 'broken', 'dated', 'duplicate', 'noowner', 'stale', 'similar', 'orphan', 'quiet', 'hard', 'soon', ''];
 
   /**
    * Why a page needs attention.
@@ -315,7 +315,7 @@ final class ContentHealth {
    * @param bool $record
    *   News, events and ordinances: their age is not a problem.
    * @param array $upkeep
-   *   What A08 found: dated, orphan, pairs, noowner, hard (Upkeep).
+   *   What A08 found: dated, orphan, pairs, noowner, quiet, hard (Upkeep).
    *
    * @return string[]
    *   From URGENCY, most urgent first. Empty when nothing is wrong.
@@ -346,6 +346,9 @@ final class ContentHealth {
     }
     if (!empty($upkeep['orphan'])) {
       $reasons[] = 'orphan';
+    }
+    if (!empty($upkeep['quiet'])) {
+      $reasons[] = 'quiet';
     }
     if (!empty($upkeep['hard'])) {
       $reasons[] = 'hard';
@@ -379,6 +382,7 @@ final class ContentHealth {
     $on = Upkeep::on();
     $upkeep = $on ? \Drupal::keyValue(Upkeep::STORE)->getAll() : [];
     $pairs = $on ? Upkeep::pairs() : [];
+    $quiet = $on ? Upkeep::quiet() : [];
     $grades = $on ? \Drupal::keyValue(self::GRADE)->getAll() : [];
     $accounts = $on ? \Drupal::database()->select('users_field_data', 'u')->fields('u', ['uid', 'name', 'status'])->condition('default_langcode', 1)->execute()->fetchAllAssoc('uid') : [];
     $now = \Drupal::time()->getRequestTime();
@@ -398,6 +402,7 @@ final class ContentHealth {
         $found = [
           'dated' => (array) ($upkeep[$nid]['dated'] ?? []),
           'orphan' => !empty($upkeep[$nid]['orphan']),
+          'quiet' => $record ? 0 : ($quiet[$nid] ?? 0),
           // Only pages that are still published count.
           'pairs' => array_intersect_key($pairs[$nid] ?? [], $visible),
           'noowner' => !$account || !Upkeep::usableOwner((string) $account->name, (bool) $account->status),
@@ -430,6 +435,7 @@ final class ContentHealth {
         'noowner' => t('No owner: the account is closed or shared'),
         'similar' => t('Covers the same topic as another page'),
         'orphan' => t('No page or menu links to it'),
+        'quiet' => \Drupal::translation()->formatPlural($page['upkeep']['quiet'], '1 visitor in a year', '@count visitors in a year'),
         'hard' => t('Hard to read: grade @grade', ['@grade' => $page['upkeep']['hard']]),
         'stale' => t('Not updated since @date', ['@date' => ApDate::date($page['changed'])]),
         'soon' => t('Review due @date', ['@date' => ApDate::date($page['due'])]),
