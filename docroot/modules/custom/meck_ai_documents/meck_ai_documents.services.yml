@@ -1,0 +1,10 @@
+services:
+  meck_ai_documents.documents:
+    class: Drupal\meck_ai_documents\Documents
+    arguments: ['@database', '@entity_type.manager', '@module_handler', '@file_url_generator', '@http_client', '@datetime.time', '@meck_ai_core.gate', '@meck_ai_quality.pages', '@meck_ai_quality.links']
+  meck_ai_documents.converter:
+    class: Drupal\meck_ai_documents\Converter
+    arguments: ['@meck_ai_core.model']
+  meck_ai_documents.drafts:
+    class: Drupal\meck_ai_documents\Drafts
+    arguments: ['@meck_ai_documents.documents', '@meck_ai_documents.converter', '@meck_ai_core.gate', '@entity_type.manager', '@current_user', '@meck_canvas.pattern_builder', '@meck_canvas.layout_converter']

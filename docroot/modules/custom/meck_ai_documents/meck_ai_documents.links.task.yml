@@ -1,0 +1,5 @@
+meck_ai_documents.list:
+  title: 'PDF check'
+  route_name: meck_ai_documents.list
+  base_route: system.admin_content
+  weight: 30

@@ -1,0 +1,52 @@
+/* The PDF check (A16). Left-aligned, readable on a phone. */
+.meck-documents {
+  max-width: 60rem;
+}
+
+.meck-documents ul.meck-documents__states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meck-documents ul.meck-documents__states li {
+  margin: 0;
+  list-style: none;
+}
+
+.meck-documents__states a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.25rem;
+  text-decoration: none;
+}
+
+.meck-documents__states a[aria-current] {
+  box-shadow: inset 0 0 0 1px currentcolor;
+  font-weight: 700;
+}
+
+.meck-documents__item {
+  margin-block: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #a9aeb1;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meck-documents__item h3,
+.meck-documents__item p {
+  margin-block: 0 0.5rem;
+}
+
+.meck-documents__item h3 {
+  font-size: 1.125rem;
+}
+
+.meck-documents__item > :last-child {
+  margin-block-end: 0;
+}

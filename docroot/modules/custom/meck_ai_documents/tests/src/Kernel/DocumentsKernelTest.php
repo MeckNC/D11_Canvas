@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_ai_documents\Kernel;
+
+use Drupal\Core\Form\FormState;
+use Drupal\file\Entity\File;
+use Drupal\filter\Entity\FilterFormat;
+use Drupal\meck_ai_core\Model;
+use Drupal\meck_ai_documents\Controller\DocumentsController;
+use Drupal\meck_ai_documents\Documents;
+use Drupal\meck_ai_documents\Form\DocumentForm;
+use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\node\Entity\Node;
+use Drupal\node\Entity\NodeType;
+use Drupal\Tests\canvas\Kernel\CanvasKernelTestBase;
+use Drupal\Tests\canvas\Traits\GenerateComponentConfigTrait;
+use Drupal\Tests\user\Traits\UserCreationTrait;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Finding, checking and drafting, with a scripted model.
+ */
+#[Group('meck_ai_documents')]
+#[RunTestsInSeparateProcesses]
+final class DocumentsKernelTest extends CanvasKernelTestBase {
+
+  use GenerateComponentConfigTrait;
+  use UserCreationTrait;
+
+  protected $strictConfigSchema = FALSE;
+
+  protected static $modules = ['node', 'field', 'taxonomy', 'layout_discovery', 'layout_builder', 'meck_lb_hide'];
+
+  protected function setUp(): void {
+    parent::setUp();
+    foreach (['user', 'node', 'taxonomy_term', 'media', 'file', 'path_alias'] as $type) {
+      $this->installEntitySchema($type);
+    }
+    $this->installSchema('file', ['file_usage']);
+    $this->installSchema('node', ['node_access']);
+    $this->installSchema('layout_builder', ['inline_block_usage']);
+    $this->installConfig(['node', 'filter', 'media', 'user']);
+    foreach (['full_html', 'filtered_html', 'simple'] as $format) {
+      FilterFormat::create(['format' => $format, 'name' => $format])->save();
+    }
+    NodeType::create(['type' => 'meck_page', 'name' => 'Page'])->save();
+    \Drupal::service('module_installer')->install(['meck_canvas', 'meck_layouts', 'meck_heading', 'meck_text', 'pdf_alternative', 'document_list', 'meck_ai_core', 'meck_ai_quality', 'meck_ai_documents']);
+    \Drupal::service('entity_display.repository')->getViewDisplay('node', 'meck_page')->enableLayoutBuilder()->setOverridable()->save();
+    $this->generateComponentConfig();
+    \Drupal::service('meck_canvas.template_builder')->build('meck_page')->setStatus(TRUE)->save();
+    $this->createUser();
+    $this->setCurrentUser($this->createUser(['access content', 'create meck_page content', 'edit any meck_page content', 'use meck ai documents']));
+  }
+
+  private function file(string $fixture, string $name): void {
+    $uri = 'public://' . $name;
+    copy(dirname(__DIR__, 2) . "/fixtures/$fixture.pdf", $uri);
+    File::create(['uri' => $uri, 'filename' => $name, 'filemime' => 'application/pdf', 'status' => 1])->save();
+  }
+
+  private function page(string $title, string $html): Node {
+    $b = \Drupal::service('meck_canvas.pattern_builder');
+    $tree = \Drupal::service('meck_canvas.layout_converter')->convertSections([$b->section('meck_one_column', [], ['column_one' => [$b->text($html)]])])['tree'];
+    $node = Node::create(['type' => 'meck_page', 'title' => $title, 'status' => 1, TemplateBuilder::FIELD => $tree]);
+    $node->save();
+    return $node;
+  }
+
+  public function testAgent(): void {
+    $this->file('tagged', 'credit-guide.pdf');
+    $this->file('scan', 'old notice.pdf');
+    $this->file('locked', 'locked.pdf');
+    $base = parse_url(\Drupal::service('file_url_generator')->generateString('public://'), PHP_URL_PATH);
+    $page = $this->page('Stormwater', '<p><a href="' . $base . 'credit-guide.pdf#page=2">Guide</a> <a href="https://www.mecknc.gov/files/fees.pdf">Fee schedule for shelters</a> <a href="https://evil.example/x.pdf">Outside</a></p>');
+
+    // Off: nothing runs.
+    $documents = \Drupal::service('meck_ai_documents.documents');
+    try {
+      $documents->find();
+      $this->fail('It ran while off.');
+    }
+    catch (\RuntimeException) {
+    }
+    \Drupal::service('meck_ai_core.gate')->setEnabled('A16', TRUE);
+
+    $asked = [];
+    $mock = new MockHandler([new Response(200, [], (string) file_get_contents(dirname(__DIR__, 2) . '/fixtures/untagged.pdf'))]);
+    $stack = HandlerStack::create($mock);
+    $stack->push(\GuzzleHttp\Middleware::history($asked));
+    $this->container->set('http_client', new Client(['handler' => $stack]));
+    $this->container->set('meck_ai_documents.documents', NULL);
+    $documents = \Drupal::service('meck_ai_documents.documents');
+    $this->assertSame(3, $documents->find());
+    $this->assertSame(0, $documents->find());
+    $this->assertSame(1, $documents->readPages(10));
+    $this->assertSame(0, $documents->readPages(10));
+    $this->assertCount(4, $documents->checkDue(10));
+    $this->assertSame([], $documents->checkDue(10));
+    $this->assertSame(['https://www.mecknc.gov/files/fees.pdf'], array_map(static fn($a) => (string) $a['request']->getUri(), $asked));
+    $rows = array_column($documents->rows('', FALSE, 0, 0), NULL, 'title');
+    $this->assertSame(['trouble', 'blocked', 'unknown', 'blocked'], [$rows['credit guide']['state'], $rows['old notice']['state'], $rows['locked']['state'], $rows['Fee schedule for shelters']['state']]);
+    $this->assertSame([(int) $page->id()], array_keys($documents->usedOn($rows['credit guide'])));
+    $this->assertSame(['blocked' => 1, 'trouble' => 1], $documents->counts(TRUE));
+
+    // The pages for staff.
+    $build = DocumentsController::create($this->container)->list(Request::create('/', 'GET', ['state' => 'trouble']));
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('linked from 1 web page', $html);
+    $state = (new FormState())->addBuildInfo('args', [(string) $rows['credit guide']['id']]);
+    $form = \Drupal::formBuilder()->buildForm(DocumentForm::class, $state);
+    $this->assertSame('Stormwater fee credit guide', $form['draft']['title_text']['#default_value']);
+
+    // First answer changes a fee; the second is right; the other page's text
+    // is changed both times, so it is kept as plain paragraphs.
+    $this->container->set('meck_ai_core.model', new ScriptedDocumentModel(\Drupal::service('meck_ai_core.gate')));
+    foreach (['converter', 'drafts'] as $id) {
+      $this->container->set("meck_ai_documents.$id", NULL);
+    }
+    $text = \Drupal::service('meck_ai_documents.drafts')->text($rows['credit guide'], []);
+    $this->assertCount(1, $text['parts']);
+    $plain = \Drupal\meck_ai_documents\Converter::plain(\Drupal\meck_ai_documents\Converter::without($text['parts'][0], 'Stormwater fee credit guide'));
+    ScriptedDocumentModel::$replies = [['html' => str_replace('$75', '$85', $plain)], ['html' => str_replace('<p>Who can apply', '<h2>Who can apply</h2><p>', $plain)]];
+    $context = ['results' => [], 'sandbox' => [], 'finished' => 1];
+    $id = (int) $rows['credit guide']['id'];
+    for ($i = 0; $i < 10; $i++) {
+      $context['finished'] = 1;
+      DocumentForm::work($id, 'Stormwater fee credit guide', $context);
+      if ($context['finished'] >= 1) {
+        break;
+      }
+    }
+    $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
+    $this->assertStringContainsString('Your last answer changed the text', ScriptedDocumentModel::$asked[1]);
+    $node = Node::load($context['results']['nid']);
+    $this->assertFalse($node->isPublished());
+    $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
+    $saved = json_encode($node->get(TemplateBuilder::FIELD)->getValue(), JSON_UNESCAPED_SLASHES);
+    $this->assertStringContainsString('application fee is $75', $saved);
+    $this->assertStringNotContainsString('$85', $saved);
+    $this->assertStringContainsString('credit-guide.pdf', $saved);
+    $row = $documents->load($id);
+    $this->assertSame((int) $node->id(), (int) $row['nid']);
+    $this->assertStringContainsString('has a picture', $row['notes'][0]);
+
+    // A changed file is checked again, and its web page is marked.
+    $file = current(\Drupal::entityTypeManager()->getStorage('file')->loadByProperties(['filename' => 'credit-guide.pdf']));
+    $file->setChangedTime(time() + 100)->save();
+    $file->set('changed', time() + 200)->save();
+    $documents->find();
+    $this->assertSame([$id], $documents->checkDue(10));
+    $this->assertSame('1', (string) $documents->load($id)['changed']);
+
+    // Deleted files leave the list, unless a page links to them.
+    foreach (\Drupal::entityTypeManager()->getStorage('file')->loadMultiple() as $file) {
+      $file->delete();
+    }
+    $documents->find();
+    $documents->checkDue(10);
+    $left = array_column($documents->rows('', FALSE, 0, 0), 'state', 'title');
+    $this->assertEqualsCanonicalizing(['credit guide', 'Fee schedule for shelters'], array_keys($left));
+    $this->assertSame('unknown', $left['credit guide']);
+
+    // A deleted page can be drafted again.
+    $node->delete();
+    $this->assertNull($documents->webPage($documents->load($id)));
+
+    // No draft without permission to create pages.
+    $this->setCurrentUser($this->createUser(['access content', 'use meck ai documents']));
+    $this->container->set('meck_ai_documents.drafts', NULL);
+    $this->expectExceptionMessage('cannot create pages');
+    \Drupal::service('meck_ai_documents.drafts')->save($row, 'X', $text, [['html' => '<p>x</p>', 'plain' => TRUE, 'missing' => [], 'added' => []]]);
+  }
+
+}
+
+/**
+ * Answers in the order given.
+ */
+final class ScriptedDocumentModel extends Model {
+
+  public static array $replies = [];
+  public static array $asked = [];
+
+  public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
+    self::$asked[] = $user;
+    return array_shift(self::$replies) ?? ['html' => ''];
+  }
+
+}

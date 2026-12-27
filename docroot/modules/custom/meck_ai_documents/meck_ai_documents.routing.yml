@@ -1,0 +1,19 @@
+meck_ai_documents.list:
+  path: '/admin/content/documents'
+  defaults:
+    _controller: '\Drupal\meck_ai_documents\Controller\DocumentsController::list'
+    _title: 'PDF check'
+  requirements:
+    _permission: 'use meck ai documents'
+  options:
+    _admin_route: TRUE
+meck_ai_documents.document:
+  path: '/admin/content/documents/{id}'
+  defaults:
+    _form: '\Drupal\meck_ai_documents\Form\DocumentForm'
+    _title: 'Document'
+  requirements:
+    _permission: 'use meck ai documents'
+    id: '\d+'
+  options:
+    _admin_route: TRUE
