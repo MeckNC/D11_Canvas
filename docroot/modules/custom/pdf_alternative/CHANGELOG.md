@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 – Dec. 27, 2026
+
+- Fixed: a second table under one heading took the first table's hidden caption.
+
 ## 1.2.1 – Dec. 27, 2026
 
 - Headings and text follow the Meck typography styles (color, size, line height) instead of the component's own purple and sizes.
