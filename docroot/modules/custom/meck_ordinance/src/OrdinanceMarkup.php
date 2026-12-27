@@ -84,7 +84,10 @@ final class OrdinanceMarkup {
    */
   public static function anchor(string $number, string $heading): string {
     // "Section 2.1" is the same place as "2.1".
-    $number = trim((string) preg_replace('/^(?:section|sec\.|§)\s*(?=\d)/iu', '', trim($number)));
+    if (preg_match('/^(?:section|sec\.?|§)\s*([ivxlc]+)$/i', trim($number), $m)) {
+      return 'sec-' . strtolower($m[1]);
+    }
+    $number = trim((string) preg_replace('/^(?:section|sec\.?|§)\s*(?=\d)/iu', '', trim($number)));
     if ($number !== '' && preg_match('/^[0-9][0-9A-Za-z.\-]*$/', $number)) {
       return 'sec-' . strtolower(str_replace('.', '-', rtrim($number, '.')));
     }
@@ -106,7 +109,7 @@ final class OrdinanceMarkup {
     // again in each article.
     $times = [];
     foreach ($items as $item) {
-      if (preg_match('/^(?:section|sec\.|§)\s*\d/iu', trim((string) $item->number))) {
+      if (preg_match('/^(?:section|sec\.?|§)\s*(?:\d|[ivxlc]+$)/iu', trim((string) $item->number))) {
         $times[] = self::anchor((string) $item->number, '');
       }
     }

@@ -152,6 +152,15 @@ final class OrdinanceCrossRef {
         }
       }
     }
+    // "Section IX", when this page has that section.
+    if (preg_match_all('/\b(?:Sections?|Secs?\.?)\s+([IVXLC]{1,6})\b/iu', $t, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+      foreach ($all as $m) {
+        $id = 'sec-' . strtolower($m[1][0]);
+        if ($m[1][0] === strtoupper($m[1][0]) && isset($self_ids[$id]) && self::target(substr($t, $m[0][1] + strlen($m[0][0]), 160), $self, $self_title, $others) === 0) {
+          $spans[] = [$m[0][1], strlen($m[0][0]), '#' . $id, 'same'];
+        }
+      }
+    }
     // Other ordinances named in Title Case, outside the spans above.
     $names = [];
     foreach ($others as $nid => $o) {

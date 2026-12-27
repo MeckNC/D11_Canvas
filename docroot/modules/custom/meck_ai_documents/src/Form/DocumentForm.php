@@ -112,7 +112,7 @@ final class DocumentForm extends FormBase {
       else {
         $form['draft']['how'] = ['#markup' => '<p>' . $this->t('AI adds the headings, lists and tables. Code compares every word and number with the PDF. You get an unpublished draft. Nothing is published until a person publishes it.') . '</p>'];
         if ($scans = count($row['facts']['scans'] ?? [])) {
-          $form['draft']['scans'] = ['#markup' => '<p><strong>' . $this->formatPlural($scans, 'One page is a picture. AI has to read it, and code cannot check that, so compare every line with the PDF.', '@count pages are pictures. AI has to read them, and code cannot check that, so compare every line with the PDF.') . '</strong></p>'];
+          $form['draft']['scans'] = ['#markup' => '<p><strong>' . $this->formatPlural($scans, 'One page is a scan. AI reads it twice and code compares the readings, but compare every line with the PDF.', '@count pages are scans. AI reads each one twice and code compares the readings, but compare every line with the PDF.') . '</strong></p>'];
         }
         $form['draft']['title_text'] = [
           '#type' => 'textfield',
@@ -181,23 +181,28 @@ final class DocumentForm extends FormBase {
     $drafts = \Drupal::service('meck_ai_documents.drafts');
     $row = \Drupal::service('meck_ai_documents.documents')->load($id);
     $s = &$context['sandbox'];
-    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'pictures' => [], 'summary' => NULL, 'failed' => 0];
+    $s += ['todo' => array_map(static fn($p) => $p - 1, $row['facts']['scans'] ?? []), 'scans' => [], 'reading' => [], 'spots' => [], 'text' => NULL, 'done' => [], 'finished' => NULL, 'pictures' => [], 'summary' => NULL, 'failed' => 0];
     $context['results']['id'] = $id;
     try {
       if ($s['todo']) {
         $page = $s['todo'][0];
-        $s['scans'][$page] = $drafts->scan($row, $page);
-        array_shift($s['todo']);
+        $s['reading'] = $drafts->scan($row, $page, $s['reading']);
         $s['failed'] = 0;
+        if (array_key_exists('text', $s['reading'])) {
+          $s['scans'][$page] = $s['reading']['text'];
+          $s['spots'][$page] = $s['reading']['spots'];
+          $s['reading'] = [];
+          array_shift($s['todo']);
+        }
         $context['message'] = t('Reading page @n.', ['@n' => $page + 1]);
         $context['finished'] = 0.4 * count($s['scans']) / (count($s['scans']) + count($s['todo']));
         return;
       }
-      $s['text'] ??= $drafts->text($row, $s['scans']);
+      $s['text'] ??= $drafts->text($row, $s['scans']) + ['spots' => $s['spots']];
       $parts = $s['text']['parts'];
       $n = count($s['done']);
       if ($n < count($parts)) {
-        $s['done'][] = $drafts->part($parts[$n], $title, $n === 0);
+        $s['done'][] = $drafts->part($parts[$n], $title, $n === 0, $type);
         $s['failed'] = 0;
         $context['message'] = t('Part @n of @all is ready.', ['@n' => $n + 1, '@all' => count($parts)]);
         $context['finished'] = 0.4 + 0.55 * ($n + 1) / count($parts);

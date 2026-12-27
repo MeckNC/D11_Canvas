@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 – Dec. 27, 2026
+
+- "Section IX" becomes a link when the page has Sec. IX.
+- Lists that keep the labels of the law, such as (a) and iii., have hanging labels.
+
 ## 1.4.3 – Dec. 27, 2026
 
 - Policies have a default official version note, worded as the one for ordinances (update 10116; a note someone wrote is kept).

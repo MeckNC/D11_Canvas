@@ -311,7 +311,7 @@ final class Pdf {
   private function pageList(): array {
     $out = [];
     $seen = [];
-    $walk = function (mixed $ref, array $resources, mixed $box = NULL) use (&$walk, &$out, &$seen): void {
+    $walk = function (mixed $ref, array $resources, mixed $box = NULL, mixed $turn = 0) use (&$walk, &$out, &$seen): void {
       if ($ref instanceof PdfRef) {
         if (isset($seen[$ref->number])) {
           return;
@@ -322,11 +322,11 @@ final class Pdf {
       $resources = $this->dict($node['Resources'] ?? NULL) ?: $resources;
       if (isset($node['Kids'])) {
         foreach ((array) $this->get($node['Kids']) as $kid) {
-          $walk($kid, $resources, $node['MediaBox'] ?? $box);
+          $walk($kid, $resources, $node['MediaBox'] ?? $box, $node['Rotate'] ?? $turn);
         }
       }
       elseif ($node) {
-        $out[] = ['Resources' => $resources, '#' => $ref instanceof PdfRef ? $ref->number : 0, 'MediaBox' => $node['MediaBox'] ?? $box] + $node;
+        $out[] = ['Resources' => $resources, '#' => $ref instanceof PdfRef ? $ref->number : 0, 'MediaBox' => $node['MediaBox'] ?? $box, 'Rotate' => $node['Rotate'] ?? $turn] + $node;
       }
     };
     $walk($this->catalog()['Pages'] ?? NULL, []);
@@ -640,6 +640,8 @@ final class Pdf {
     $this->drawn[$number] = [
       'width' => $w,
       'height' => $h,
+      // Degrees counterclockwise, when the page draws it on its side.
+      'turned' => (int) round(rad2deg(atan2($ctm[1], $ctm[0])) / 90) * 90,
       'background' => $w * $h > 0.8 * $where[2][0] * $where[2][1],
       // A thin picture across the top or bottom of the page is letterhead.
       'strip' => $w > 0.8 * $where[2][0] && $h < 0.12 * $where[2][1] && (min($ys) > 0.8 * $where[2][1] || max($ys) < 0.2 * $where[2][1]),
@@ -964,7 +966,7 @@ final class Pdf {
   }
 
   /**
-   * The scan of a page, when the page is one JPEG picture.
+   * The scan of a page, the right way up, when the page is one JPEG picture.
    */
   public function scan(int $page): ?string {
     $pictures = $this->pictures($page);
@@ -972,7 +974,13 @@ final class Pdf {
       return NULL;
     }
     $jpeg = $this->stream($pictures[0]['ref']->number);
-    return str_starts_with($jpeg, "\xFF\xD8") ? $jpeg : NULL;
+    if (!str_starts_with($jpeg, "\xFF\xD8")) {
+      return NULL;
+    }
+    // Scanners often store pages on their side and tell the reader to turn.
+    $drawn = [];
+    $this->text($page, $drawn);
+    return Scans::upright($jpeg, (int) $this->get($this->pages[$page]['Rotate'] ?? 0) - (int) (reset($drawn)['turned'] ?? 0));
   }
 
   /**
