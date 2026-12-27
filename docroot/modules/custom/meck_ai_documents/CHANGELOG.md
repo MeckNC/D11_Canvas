@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – Dec. 27, 2026
+
+- Pictures in the PDF are in the draft, at their place in the text. A picture used on several pages comes once. They are stored with the page, not in the media library, and are deleted with it.
+- Alt text rule: the PDF's own description when it is good; if not, AI writes one by the County prompt from the picture and the text around it, and code turns down poor ones. Decoration gets empty alt text. With no good answer the picture has none, and the checks report it.
+- A chart or map also gets a description of its facts, in the list for the person.
+- Logos, charts and maps drawn with lines, and pictures packed in ways that cannot be opened, are listed by page.
+
 ## 0.1.7 – Dec. 27, 2026
 
 - AI is told which lines are printed larger or in bold, so real headings are found.

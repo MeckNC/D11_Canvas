@@ -152,6 +152,33 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $this->assertSame((int) $node->id(), (int) $row['nid']);
     $this->assertStringContainsString('has a picture', implode(' ', $row['notes']));
 
+    // Pictures: on the page with alt text, stored with it, gone with it.
+    $this->file('pictures', 'pictures.pdf');
+    $documents->find();
+    [$pid] = $documents->checkDue(1);
+    ScriptedDocumentModel::$echo = TRUE;
+    $context = ['results' => [], 'sandbox' => [], 'finished' => 0];
+    for ($i = 0; $i < 60 && $context['finished'] < 1; $i++) {
+      $context['finished'] = 1;
+      DocumentForm::work($pid, 'Rentals', $context);
+    }
+    $this->assertArrayNotHasKey('error', $context['results'], $context['results']['error'] ?? '');
+    $page = Node::load($context['results']['nid']);
+    $saved = '';
+    foreach ($page->get(TemplateBuilder::FIELD)->getValue() as $item) {
+      $inputs = is_string($item['inputs']) ? json_decode($item['inputs'], TRUE) : $item['inputs'];
+      $saved .= $inputs['data']['body']['value'] ?? '';
+    }
+    $this->assertStringContainsString('alt="Bar chart of shelter rentals"', $saved);
+    $this->assertStringNotContainsString('PICTUREQ', $saved);
+    $files = \Drupal::entityTypeManager()->getStorage('file')->getQuery()->accessCheck(FALSE)->condition('uri', 'public://pdf-pictures/%', 'LIKE')->condition('status', 1)->execute();
+    $this->assertSame(substr_count($saved, '<img '), count($files));
+    $this->assertGreaterThan(3, count($files));
+    $this->assertStringContainsString('AI wrote its alt text', implode(' ', $documents->load($pid)['notes']));
+    $page->delete();
+    $this->assertSame([], \Drupal::entityTypeManager()->getStorage('file')->loadMultiple($files));
+    ScriptedDocumentModel::$echo = FALSE;
+
     // The accessibility checks are in the list.
     $check = new \ReflectionMethod(\Drupal\meck_ai_documents\Drafts::class, 'check');
     $found = $check->invoke(\Drupal::service('meck_ai_documents.drafts'), \Drupal\pdf_alternative\PdfAlternativeData::normalize(['heading' => 'Guide', 'body' => ['value' => '<h2>A</h2><h4>B</h4><p>x</p>', 'format' => 'full_html']] + \Drupal\pdf_alternative\PdfAlternativeData::defaults()));
@@ -211,8 +238,20 @@ final class ScriptedDocumentModel extends Model {
   public static array $replies = [];
   public static array $asked = [];
 
+  /**
+   * Answers with the text itself, as plain paragraphs.
+   */
+  public static bool $echo = FALSE;
+
+  public function vision(string $agent, string $system, string $user, string $binary, string $mime, string $filename, array $context = []): string {
+    return 'Bar chart of shelter rentals';
+  }
+
   public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
     self::$asked[] = $user;
+    if (self::$echo) {
+      return isset($schema['properties']['html']) ? ['html' => \Drupal\meck_ai_documents\Converter::plain($user)] : [];
+    }
     if (self::$replies && self::$replies[0] === NULL) {
       array_shift(self::$replies);
       throw new \RuntimeException('Connection refused');

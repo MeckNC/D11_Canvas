@@ -122,7 +122,7 @@ class Documents {
       if (isset($seen[$row['url_hash']])) {
         continue;
       }
-      if ($row['nid'] || $this->database->select('meck_ai_document_link', 'l')->condition('url_hash', $row['url_hash'])->countQuery()->execute()->fetchField()) {
+      if ($this->webPage($row) || $this->database->select('meck_ai_document_link', 'l')->condition('url_hash', $row['url_hash'])->countQuery()->execute()->fetchField()) {
         $this->update((int) $row['id'], ['signature' => 'link', 'checked' => 0]);
       }
       else {

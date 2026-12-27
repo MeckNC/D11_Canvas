@@ -35,6 +35,11 @@ final class PdfText {
   private ?array $last = NULL;
 
   /**
+   * Pictures: [middle height, text that stands for it].
+   */
+  private array $pictures = [];
+
+  /**
    * Letters printed in each size.
    */
   private array $sizes = [];
@@ -81,6 +86,13 @@ final class PdfText {
     $this->last = trim($text) === '' && $this->last && abs($y - $this->last[1]) < 0.5 ? $this->last : [$x2, $y2, $size];
   }
 
+  /**
+   * Adds a picture, between the lowest and highest y.
+   */
+  public function picture(string $token, float $y1, float $y2): void {
+    $this->pictures[] = [($y1 + $y2) / 2, $token];
+  }
+
   public function text(): string {
     $lines = array_values(array_filter(array_map(static function (array $line): array {
       $line[3] = self::glue(array_values(array_filter($line[3], static fn($p) => trim($p[2]) !== '')));
@@ -90,13 +102,36 @@ final class PdfText {
     arsort($this->sizes);
     $body = (float) (array_key_first($this->sizes) ?? 0);
     $out = '';
+    // Each picture goes after the line that is nearest above it.
+    $after = [];
+    foreach ($this->pictures as [$middle, $token]) {
+      $at = -1;
+      foreach ($lines as $i => $line) {
+        if ($line[0] > $middle && ($at < 0 || $line[0] < $lines[$at][0])) {
+          $at = $i;
+        }
+      }
+      $after[$at][] = $token;
+    }
+    ksort($after);
+    $place = static function (int $line) use (&$after): string {
+      $text = '';
+      foreach ($after as $at => $tokens) {
+        if ($at <= $line) {
+          $text .= "\n\n" . implode("\n\n", $tokens) . "\n\n";
+          unset($after[$at]);
+        }
+      }
+      return $text;
+    };
+    $out .= $place(-1);
     for ($i = 0; $i < count($lines); $i++) {
       [$end, $columns] = $this->table($lines, $i);
       $out .= $lines[$i][2] || $end ? "\n\n" : "\n";
       if (!$end) {
         $line = self::join($lines[$i][3], $lines[$i][1]);
         $short = mb_strlen($line) <= 100 && preg_match_all('/\p{L}/u', $line) > 2;
-        $out .= ($short && $lines[$i][1] >= 1.25 * $body ? self::LARGE : ($short && !preg_match('/[.,;]$/', $line) && $lines[$i][4] && $lines[$i][1] >= 0.95 * $body ? self::BOLD : '')) . $line;
+        $out .= ($short && $lines[$i][1] >= 1.25 * $body ? self::LARGE : ($short && !preg_match('/[.,;]$/', $line) && $lines[$i][4] && $lines[$i][1] >= 0.95 * $body ? self::BOLD : '')) . $line . $place($i);
         continue;
       }
       // Cells of one row can be drawn out of order, after the second line of
@@ -119,7 +154,7 @@ final class PdfText {
       }
       $rows = array_map(static fn($cells) => implode(self::COLUMN, $cells), $rows);
       $i = $end;
-      $out .= implode("\n", $rows) . (isset($lines[$end + 1]) ? "\n" : '');
+      $out .= implode("\n", $rows) . (isset($lines[$end + 1]) ? "\n" : '') . $place($i);
     }
     $text = strtr($out, ["\u{00A0}" => ' ', "\u{00AD}" => '', "\u{FB00}" => 'ff', "\u{FB01}" => 'fi', "\u{FB02}" => 'fl', "\u{FB03}" => 'ffi', "\u{FB04}" => 'ffl', "\t" => ' ']);
     $text = (string) preg_replace('/[\x00-\x08\x0B-\x1F]/', '', $text);

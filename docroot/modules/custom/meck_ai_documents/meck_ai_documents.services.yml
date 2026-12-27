@@ -7,4 +7,4 @@ services:
     arguments: ['@meck_ai_core.model']
   meck_ai_documents.drafts:
     class: Drupal\meck_ai_documents\Drafts
-    arguments: ['@meck_ai_documents.documents', '@meck_ai_documents.converter', '@meck_ai_core.gate', '@entity_type.manager', '@current_user', '@meck_canvas.pattern_builder', '@meck_canvas.layout_converter', '@meck_ai_quality.a11y', '@renderer']
+    arguments: ['@meck_ai_documents.documents', '@meck_ai_documents.converter', '@meck_ai_core.gate', '@entity_type.manager', '@current_user', '@meck_canvas.pattern_builder', '@meck_canvas.layout_converter', '@meck_ai_quality.a11y', '@renderer', '@file.repository', '@file_system', '@file_url_generator', '@file.usage']
