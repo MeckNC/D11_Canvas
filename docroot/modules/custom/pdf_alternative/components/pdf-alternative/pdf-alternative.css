@@ -59,8 +59,8 @@
 .pda-doc__body :is(h2, h3, h4, h5, h6):focus { outline: 3px solid var(--pda-link); outline-offset: 4px; }
 .pda-doc__body :is(h2, h3, h4, h5, h6):focus:not(:focus-visible) { outline: 0; }
 .pda-doc__body :target { background: #fff6d6; box-shadow: 0 0 0 .25rem #fff6d6; }
-.pda-doc__body table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
-.pda-doc__body th, .pda-doc__body td { border: 1px solid #c6cace; padding: .5rem .75rem; text-align: left; vertical-align: top; }
+.pda-doc__body table:not(.rtb__table) { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+.pda-doc__body table:not(.rtb__table) :is(th, td) { border: 1px solid #c6cace; padding: .5rem .75rem; text-align: left; vertical-align: top; }
 .pda-doc__body img { max-width: 100%; height: auto; }
 .pda-formats { border-top: 6px solid var(--pda-purple); }
 .pda-formats__h { margin: 0 0 .75rem; font-size: 1.35rem; line-height: 1.25; color: var(--pda-purple); }

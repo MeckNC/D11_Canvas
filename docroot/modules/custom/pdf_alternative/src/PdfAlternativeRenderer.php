@@ -34,12 +34,13 @@ final class PdfAlternativeRenderer {
     $heading = static::headingProps($section);
     $level = (int) substr($heading['level'], 1);
     [$body, $toc] = static::processBody($body, $level, $id);
+    [$body, $attached] = BodyTables::render($body, $seed, $cacheability);
     $file_url = PdfAlternativeData::safeUrl($section['file_url']);
     $request_url = PdfAlternativeData::safeUrl($section['request_url']);
     $build = [
       '#type' => 'component',
       '#component' => 'pdf_alternative:pdf-alternative',
-      '#attached' => static::headingAttached(),
+      '#attached' => array_merge_recursive(static::headingAttached(), $attached),
       '#props' => [
         'id' => $id,
         'heading' => $section['heading'],
