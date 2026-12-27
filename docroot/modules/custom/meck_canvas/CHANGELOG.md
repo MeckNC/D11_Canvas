@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.4 – Dec. 27, 2026
+
+- Canvas's own AI assistant is for the developer role only. Editors draft pages with the page builder (A03).
+
 ## 0.38.3 – Dec. 26, 2026
 
 - A block with nothing to show, such as an events list with no events, shows a note in the editor, so it no longer looks deleted. Visitors still see nothing.

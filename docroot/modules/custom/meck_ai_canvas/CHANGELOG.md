@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – Dec. 27, 2026
+
+- A04 is now Canvas's own AI assistant, set up for the County, instead of a separate agent. Only developers may use it, and it stays off until A04 is turned on in the AI Center.
+- The site's color palette is in the Canvas Brand Kit and follows changes to the palette.
+- Canvas AI gets the County rules: palette colors, Meck buttons, left-aligned text, AP style and accessibility.
+- Code checks every component written in Canvas, by AI or a person. A component that breaks a rule cannot be published, and Canvas AI has to fix it first.
+
 ## 0.1.4 – Dec. 26, 2026
 
 - Only the banner of a draft runs edge to edge. Headings, cards, questions and lists keep the page's margins.

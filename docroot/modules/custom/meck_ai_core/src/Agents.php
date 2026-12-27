@@ -66,15 +66,15 @@ final class Agents {
       'built' => TRUE,
     ],
     'A04' => [
-      'label' => 'Component design and developer assistant',
+      'label' => 'Canvas AI for developers (County styles)',
       'priority' => 'P3',
       'owner' => 'Web Services developers',
-      'mode' => 'Development only',
-      'tools' => [],
-      // Canvas's own AI assistant can write components in code. It stays
-      // refused, also when A03 is on, because A04 is not built.
+      'mode' => 'Canvas\'s own AI assistant, developers only, with the County rules added and checked by code',
+      'tools' => ['model.chat' => 'A1'],
+      // Canvas's own assistant. It is refused until A04 is on, also when A03
+      // is on. The rules are in meck_ai_canvas (0.2.0).
       'tags' => ['canvas_ai', 'ai_agents'],
-      'built' => FALSE,
+      'built' => TRUE,
     ],
     'A05' => [
       'label' => 'Accessibility assurance assistant',
