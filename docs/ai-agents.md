@@ -98,7 +98,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A09 Search (`meck_ai_analytics`) | A0/A1 | Monthly list of what people search for on the live site (Google Analytics), rising searches, topics, and searches that find nothing in site search, with other words that code has tried (Reports > What people search for) | Change search, synonyms or pages; list a search made fewer than 3 times or with personal information |
 | A10 QA | A0-A3 | Check links on published pages; save evidence-backed replacements as a draft revision; one finding per issue | Publish, invent a URL, change a page that already has an open draft |
 | A11 Analytics (`meck_ai_analytics`) | A0/A1 | Monthly brief for each department (Reports > Analytics brief), made on the 3rd: tasks with a start page and a finish click, Google Analytics totals, page feedback, comments grouped into themes, broken links. Two signs of trouble before a page is listed | See or report individuals; count (code counts); keep a number that is not in the data; change a page |
-| A12 Performance | A0/A1 | Page speed: Google PageSpeed Insights for each page's live address, up to 50 a day; Speed column on the Content page. Each morning: AI service, search, DAM, parent site, scheduled tasks, waiting work, errors, missing pages, security updates, certificate, slow pages by cause. Shown under Site health in the AI Center | Change anything; send email (not turned on yet); replace an uptime monitor; test the IDE or Stage (Google opens public pages only) |
+| A12 Performance | A0/A1 | Page speed: Google PageSpeed Insights for each page's live address, up to 50 a day; Speed and Health columns on the Content page. Each morning: AI service, search, DAM, parent site, scheduled tasks, waiting work, errors, missing pages, security updates, certificate, slow pages by cause. Shown under Site health in the AI Center | Change anything; send email (Mike, Dec. 27, 2026: the Health column on the Content page instead); replace an uptime monitor; test the IDE or Stage (Google opens public pages only) |
 | A16 Documents (`meck_ai_documents`) | A0-A2 | Find the PDFs in files, document media and page links; check tags, scans, language, title, picture descriptions, table headers, form labels (code, no AI). Content > PDF check. On request, an unpublished Canvas page from a PDF with the PDF Alternative component; code compares every word and number with the PDF. Pictures come along, with the PDF's own alt text or AI's. A PDF can also become an Ordinance or Policy, split into sections by code | Publish; change or delete a PDF or a page; say that a PDF is accessible; open files outside this site, County sites and the DAM; read locked files |
 
 A10 fixes (Mike, Dec. 19, 2026): a replacement is made only with evidence:
@@ -125,6 +125,7 @@ drush meck-ai:agents
 drush meck-ai:scan --limit=20                # report only (links and accessibility)
 drush meck-ai:scan --links --fix             # fix in drafts
 drush meck-canvas:upkeep                     # A08 content checks, every page now
+drush meck-ai:check-pages                   # Health column: check every page now, no AI
 drush meck-ai:speed --limit=5               # A12 page speed, 15 to 60 seconds a page
 drush meck-ai:health                        # A12 health checks, changes nothing
 drush meck-ai:searches                      # A09 last month's searches
@@ -141,6 +142,6 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
+A13-A15. A05's AI layer
 (explanations) and Monsido import. A01/A07 inside the Canvas editor (today
 they work on content-form fields such as News Details and Summary).

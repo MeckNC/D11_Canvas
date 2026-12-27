@@ -18,6 +18,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\meck_ai_quality\Health;
 use Drupal\meck_ai_quality\Justify;
+use Drupal\meck_ai_quality\PageHealth;
 use Drupal\meck_ai_quality\SaveCheck;
 use Drupal\meck_ai_quality\Speed;
 use Drupal\meck_component_base\ApDate;
@@ -238,6 +239,7 @@ function _meck_ai_quality_result_build(?array $result, NodeInterface $node): arr
  */
 function meck_ai_quality_cron(): void {
   _meck_ai_quality_queue_speed();
+  _meck_ai_quality_queue_checks();
   _meck_ai_quality_health();
   $sync = \Drupal::service('meck_ai_quality.optimize_sync');
   if (!$sync->due()) {
@@ -249,6 +251,26 @@ function meck_ai_quality_cron(): void {
   }
   catch (\Throwable $e) {
     \Drupal::logger('meck_ai_quality')->error('Acquia Optimize monthly findings failed: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Queues up to 100 pages a day for the Health column, each once a month.
+ */
+function _meck_ai_quality_queue_checks(): void {
+  $config = \Drupal::config('meck_ai_core.settings');
+  $now = \Drupal::time()->getRequestTime();
+  $state = \Drupal::state();
+  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])['A05']) || $now - (int) $state->get('meck_ai_quality.checks_queued', 0) < 86400) {
+    return;
+  }
+  $queue = \Drupal::queue(PageHealth::QUEUE);
+  if ($queue->numberOfItems()) {
+    return;
+  }
+  $state->set('meck_ai_quality.checks_queued', $now);
+  foreach (PageHealth::due(100) as $nid) {
+    $queue->createItem(['nid' => $nid]);
   }
 }
 
@@ -310,6 +332,11 @@ function meck_ai_quality_views_data_alter(array &$data): void {
     'help' => t('Good, Fair or Slow on phones, from Google PageSpeed Insights, linked to the page\'s Review tab.'),
     'field' => ['id' => 'meck_ai_quality_speed', 'click sortable' => TRUE],
   ];
+  $data['node_field_data']['meck_page_health'] = [
+    'title' => t('Health'),
+    'help' => t('Good, Fair or Poor, from accessibility errors, broken links and speed, linked to the page\'s Review tab.'),
+    'field' => ['id' => 'meck_ai_quality_health', 'click sortable' => FALSE],
+  ];
 }
 
 /**
@@ -318,6 +345,19 @@ function meck_ai_quality_views_data_alter(array &$data): void {
 function meck_ai_quality_form_meck_canvas_review_alter(array &$form, FormStateInterface $form_state): void {
   $nid = (int) $form_state->get('nid');
   $result = \Drupal::service('meck_ai_quality.speed')->results([$nid])[$nid] ?? NULL;
+  $node = \Drupal::entityTypeManager()->getStorage('node')->load($nid);
+  if ($node instanceof NodeInterface) {
+    $health = PageHealth::of([$nid])[$nid];
+    $form['health'] = [
+      '#type' => 'details',
+      '#title' => t('Page health: @level', ['@level' => PageHealth::label($health['level'])]),
+      '#open' => $health['level'] === PageHealth::POOR,
+      '#weight' => 49,
+      '#attributes' => ['id' => 'page-health'],
+      'why' => $health['why'] ? ['#theme' => 'item_list', '#items' => $health['why']] : [],
+      'check' => _meck_ai_quality_result_build(\Drupal::service('meck_ai_quality.save_check')->last($nid), $node),
+    ];
+  }
   $form['speed'] = [
     '#type' => 'details',
     '#title' => t('Page speed'),

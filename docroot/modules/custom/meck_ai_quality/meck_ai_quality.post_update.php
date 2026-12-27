@@ -44,3 +44,12 @@ function meck_ai_quality_post_update_speed_column(): string {
   \Drupal::service('views.views_data')->clear();
   return \Drupal\meck_ai_quality\Plugin\views\field\PageSpeed::addColumn();
 }
+
+/**
+ * Adds the "Health" column to the Content page.
+ */
+function meck_ai_quality_post_update_health_column(): string {
+  \Drupal::service('views.views_data')->clear();
+  \Drupal::service('plugin.manager.views.field')->clearCachedDefinitions();
+  return \Drupal\meck_ai_quality\Plugin\views\field\HealthColumn::addColumn();
+}
