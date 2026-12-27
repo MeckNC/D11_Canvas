@@ -331,7 +331,7 @@
         editor.model.insertContent(editor.data.parse(this.result), editor.model.createSelection(ranges));
       });
       this.cancel();
-      this.msg.textContent = Drupal.t('Replaced. Use Undo to put the old text back.');
+      this.msg.textContent = Drupal.t('Replaced. To put the old text back, press Ctrl+Z (Command+Z on a Mac).');
       editor.editing.view.focus();
     }
 

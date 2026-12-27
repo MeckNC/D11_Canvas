@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.7 – Dec. 26, 2026
+
+- After Replace, the message says how to put the old text back: Ctrl+Z (Command+Z on a Mac). "Undo changes" in Canvas undoes the whole draft.
+
 ## 0.6.6 – Dec. 26, 2026
 
 - One selected sentence stays in its paragraph after Replace, and a suggestion with the same words says "It already reads well."

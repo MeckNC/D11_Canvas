@@ -17,7 +17,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Meck blocks in Drupal Canvas: offered, and nothing lost when edited.
  *
- * Covers patches/canvas-block-settings.patch.
+ * Covers patches/canvas-block-settings.patch and
+ * patches/canvas-empty-block-note.patch.
  */
 #[Group('meck_canvas')]
 #[RunTestsInSeparateProcesses]
@@ -126,6 +127,24 @@ class BlockSettingsTest extends CanvasKernelTestBase {
     $back = $source->clientModelToInput($uuid, $component, $model, NULL);
     $this->assertSame('', (string) $source->validateComponentInput($back, $uuid, NULL), $id);
     return [$saved, $back];
+  }
+
+  /**
+   * An empty list shows a note to editors, and nothing to visitors.
+   */
+  public function testEmptyBlockNote(): void {
+    \Drupal::service('module_installer')->install(['meck_canvas', 'meck_events_listing', 'meck_news_listing']);
+    $this->generateComponentConfig();
+    $this->setUpCurrentUser([], [], TRUE);
+    foreach (['meck_events_listing', 'meck_news_listing'] as $id) {
+      $component = Component::load("block.$id");
+      $inputs = ['settings' => ['label' => 'Test', 'label_display' => '0'] + $component->get('settings')['default_settings']];
+      foreach ([TRUE, FALSE] as $preview) {
+        $build = $component->getComponentSource()->renderComponent($inputs, [], \Drupal::service('uuid')->generate(), $preview);
+        $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+        $this->assertSame($preview, str_contains($html, 'has nothing to show right now'), $id);
+      }
+    }
   }
 
   /**

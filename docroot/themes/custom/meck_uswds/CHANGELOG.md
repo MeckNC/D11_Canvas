@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.189 – Dec. 26, 2026
+
+- For signed-in editors, hero banners and other edge-to-edge bands fit beside the admin sidebar. Their left side was hidden under it. Nothing changes for visitors.
+
 ## 1.0.188 – Dec. 26, 2026
 
 - Styles for the breadcrumb inside a hero banner. That hero starts right under the header.

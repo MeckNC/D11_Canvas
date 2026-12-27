@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.3 – Dec. 26, 2026
+
+- A block with nothing to show, such as an events list with no events, shows a note in the editor, so it no longer looks deleted. Visitors still see nothing.
+
 ## 0.38.2 – Dec. 26, 2026
 
 - On a page that opens with a hero banner, the breadcrumb sits in the banner, above the title. New pages that open with a banner hide the page's own title band, so there is one title.
