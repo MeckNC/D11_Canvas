@@ -456,6 +456,7 @@ class Drafts {
       $notes[] = (string) match ($p['by']) {
         'pdf' => $this->t('Picture from page @page: its alt text came with the PDF: "@alt"', ['@page' => $p['page'], '@alt' => $p['alt']]),
         'ai' => $this->t('Picture from page @page: AI wrote its alt text. Check it: "@alt"', ['@page' => $p['page'], '@alt' => $p['alt']]),
+        'doubt' => $this->t('Picture from page @page: AI was not sure of its alt text. Compare it with the picture: "@alt"', ['@page' => $p['page'], '@alt' => $p['alt']]),
         'decorative' => $this->t('Picture from page @page: marked as decoration, so screen readers skip it. If it tells people something, add alt text.', ['@page' => $p['page']]),
         default => $this->t('Picture from page @page: AI could not write alt text for it. Add some before you publish.', ['@page' => $p['page']]),
       };

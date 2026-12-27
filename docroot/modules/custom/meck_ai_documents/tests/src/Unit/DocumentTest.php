@@ -228,7 +228,14 @@ final class DocumentTest extends UnitTestCase {
   public function testAltText(): void {
     $model = $this->createMock(\Drupal\meck_ai_core\Model::class);
     $asked = [];
-    $replies = ['image of a chart', "Bar chart of shelter rentals, rising each year\nDETAILS: 120 in 2024. 380 in 2026.", "Bar chart of shelter rentals, rising\nDETAILS: 120 in 2024.", 'DECORATIVE', 'photo.jpg', 'photo.jpg', 'photo.jpg', 'Auto quote letter header with contact information', 'Color bar with the slogan "Above All in Service"'];
+$replies = [
+      'image of a chart', "Bar chart of shelter rentals, rising each year\nDETAILS: 120 in 2024. 380 in 2026.", 'OK',
+      'DECORATIVE',
+      'photo.jpg', 'photo.jpg', 'photo.jpg',
+      'Auto quote letter header with contact information', 'It shows a color bar, not a letter header.', 'Color bar with the slogan "Above All in Service"', 'OK.',
+      'ERIE INSURANCE MEMBER COMPANY ERIE INSURANCE EXCHANGE', 'Erie Insurance logo', 'OK',
+      'A red car', 'The car is blue.', 'A green car', 'The car is blue.', 'A gray car', 'The car is blue.',
+    ];
     $model->method('vision')->willReturnCallback(static function (...$a) use (&$asked, &$replies): string {
       $asked[] = $a[2];
       return array_shift($replies);
@@ -236,13 +243,26 @@ final class DocumentTest extends UnitTestCase {
     $c = new Converter($model);
     $this->assertSame(['alt' => 'Erie Insurance logo', 'details' => '', 'by' => 'pdf'], $c->alt('Erie Insurance logo', 'x', 'image/png', ''));
     $this->assertSame([], $asked);
-    $this->assertSame(['alt' => 'Bar chart of shelter rentals, rising', 'details' => '120 in 2024.', 'by' => 'ai'], $c->alt('IMG_1234.jpg', 'x', 'image/png', 'Rentals'));
+    $this->assertSame(['alt' => 'Bar chart of shelter rentals, rising each year', 'details' => '120 in 2024. 380 in 2026.', 'by' => 'ai'], $c->alt('IMG_1234.jpg', 'x', 'image/png', 'Rentals'));
     $this->assertStringContainsString('starts with "image of"', $asked[1]);
     $this->assertSame(['alt' => '', 'details' => '', 'by' => 'decorative'], $c->alt('', 'x', 'image/png', ''));
     // The second look sees the alt text, not the text around the picture.
     $this->assertStringNotContainsString('Rentals', $asked[2]);
     $this->assertSame(['alt' => NULL, 'details' => '', 'by' => 'none'], $c->alt('', 'x', 'image/png', ''));
     $this->assertSame('Color bar with the slogan "Above All in Service"', $c->alt('', 'x', 'image/png', 'Letter')['alt']);
+    $this->assertStringContainsString('not a letter header', $asked[9]);
+    $this->assertSame('Erie Insurance logo', $c->alt('', 'x', 'image/png', '')['alt']);
+    $this->assertSame(['alt' => 'A gray car', 'details' => '', 'by' => 'doubt'], $c->alt('', 'x', 'image/png', ''));
+  }
+
+  /**
+   * A heading that comes again in each document goes inside it.
+   */
+  public function testRepeatedHeadings(): void {
+    $c = new Converter($this->createMock(\Drupal\meck_ai_core\Model::class));
+    $html = $c->finish('<h2>Home quote</h2><p>a</p><h2>Payments</h2><p>b</p><h3>Fees</h3><p>c</p><h2>Auto quote</h2><p>d</p><h2>Payments</h2><p>e</p>', 'X', FALSE)['html'];
+    preg_match_all('~<(h\d)>([^<]+)~', $html, $m);
+    $this->assertSame([['h2', 'h3', 'h4', 'h2', 'h3'], ['Home quote', 'Payments', 'Fees', 'Auto quote', 'Payments']], [$m[1], $m[2]]);
   }
 
   public function testFurniture(): void {
