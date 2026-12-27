@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3 – Dec. 27, 2026
+
+- Policies have a default official version note, worded as the one for ordinances (update 10116; a note someone wrote is kept).
+
 ## 1.4.2 – Dec. 27, 2026
 
 - The icons are drawn with the County icon font (1.4.1 loaded it but did not use it).
