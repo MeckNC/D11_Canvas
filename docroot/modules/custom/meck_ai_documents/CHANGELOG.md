@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 – Dec. 27, 2026
+
+- The second look at alt text only says what is wrong; the first AI writes it again. When they cannot agree, the notes say so.
+- A logo is named as a logo. An address or phone number in it goes in the notes. Alt text in capitals is turned down.
+- A heading that comes again in each of several documents goes inside them, so the On this page list has no repeats.
+
 ## 0.4.0 – Dec. 27, 2026
 
 - Picture strips across the top or bottom of a page (letterhead, slogans, color bars) are left out. The notes say on which pages.

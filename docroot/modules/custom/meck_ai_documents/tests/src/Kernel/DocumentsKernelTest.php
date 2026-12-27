@@ -295,7 +295,7 @@ final class ScriptedDocumentModel extends Model {
   public static bool $echo = FALSE;
 
   public function vision(string $agent, string $system, string $user, string $binary, string $mime, string $filename, array $context = []): string {
-    return 'Bar chart of shelter rentals';
+    return str_starts_with($user, 'Alt text:') ? 'OK' : 'Bar chart of shelter rentals';
   }
 
   public function json(string $agent, string $system, string $user, array $context = [], array $schema = []): array {
