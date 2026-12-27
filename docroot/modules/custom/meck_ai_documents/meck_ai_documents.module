@@ -10,6 +10,7 @@ declare(strict_types=1);
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\meck_ai_documents\Documents;
+use Drupal\node\NodeInterface;
 
 /**
  * Implements hook_cron().
@@ -34,6 +35,22 @@ function meck_ai_documents_cron(): void {
   }
   catch (\Throwable $e) {
     \Drupal::logger('meck_ai_documents')->warning('The document check stopped: @m', ['@m' => $e->getMessage()]);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete() for nodes.
+ *
+ * Pictures taken from a PDF go with the page made from it.
+ */
+function meck_ai_documents_node_delete(NodeInterface $node): void {
+  $fids = \Drupal::database()->select('file_usage', 'u')->fields('u', ['fid'])->condition('module', 'meck_ai_documents')->condition('type', 'node')->condition('id', (string) $node->id())->execute()->fetchCol();
+  $usage = \Drupal::service('file.usage');
+  foreach ($fids ? \Drupal::entityTypeManager()->getStorage('file')->loadMultiple($fids) : [] as $file) {
+    $usage->delete($file, 'meck_ai_documents', 'node', $node->id(), 0);
+    if (!$usage->listUsage($file)) {
+      $file->delete();
+    }
   }
 }
 

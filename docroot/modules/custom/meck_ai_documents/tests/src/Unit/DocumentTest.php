@@ -155,6 +155,59 @@ final class DocumentTest extends UnitTestCase {
     $this->assertStringContainsString("# Refunds\n", $pdf->text(1));
   }
 
+  /**
+   * Pictures come out at their place, whatever way they are packed.
+   */
+  public function testPictures(): void {
+    $pdf = new Pdf(self::fixture('pictures'));
+    for ($i = 0; $i < $pdf->pageCount(); $i++) {
+      $drawn = [];
+      $text = $pdf->text($i, $drawn);
+      $this->assertCount(1, $drawn, "Page $i");
+      $number = array_key_first($drawn);
+      $this->assertStringContainsString("Text above the picture\n\nPICTUREQ{$number}Q\n\nText below the picture", $text);
+      $picture = $pdf->picture($number);
+      $this->assertIsArray($picture, "Page $i");
+      $image = imagecreatefromstring($picture['bytes']);
+      // White paper stays white: nothing is turned to its negative.
+      $c = imagecolorat($image, (int) (imagesx($image) * 0.27), (int) (imagesy($image) * 0.2));
+      $this->assertGreaterThan(240, imageistruecolor($image) ? $c & 255 : imagecolorsforindex($image, $c)['blue'], "Page $i");
+    }
+    $this->assertStringNotContainsString('PICTURE', $pdf->text(0));
+  }
+
+  public function testPictureInCode(): void {
+    $row = str_repeat("\xFF\xFF\xFF", 20) . str_repeat("\x00\x76\x8A", 80) . str_repeat("\xFF\xFF\xFF", 20);
+    $data = str_repeat($row, 60);
+    $code = "BT /F1 12 Tf 72 700 Td (Before EI it) Tj ET q 200 0 0 100 72 500 cm BI /W 120 /H 60 /BPC 8 /CS /RGB ID $data\nEI Q BT /F1 12 Tf 72 450 Td (After) Tj ET";
+    $file = "%PDF-1.4\n1 0 obj <</Type /Catalog /Pages 2 0 R>> endobj\n2 0 obj <</Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792]>> endobj\n3 0 obj <</Type /Page /Contents 4 0 R /Resources <</Font <</F1 <</Type /Font /Subtype /Type1 /BaseFont /Helvetica>>>>>>>> endobj\n4 0 obj <</Length " . strlen($code) . ">> stream\n$code\nendstream endobj\ntrailer <</Root 1 0 R>>";
+    $drawn = [];
+    $text = (new Pdf($file))->text(0, $drawn);
+    $number = array_key_first($drawn);
+    $this->assertSame("Before EI it\n\nPICTUREQ{$number}Q\n\nAfter", $text);
+    $this->assertSame([80, 60], [($p = (new Pdf($file))->picture($number, 0))['width'], $p['height']]);
+  }
+
+  /**
+   * The rule for alt text.
+   */
+  public function testAltText(): void {
+    $model = $this->createMock(\Drupal\meck_ai_core\Model::class);
+    $asked = [];
+    $replies = ['image of a chart', "Bar chart of shelter rentals, rising each year\nDETAILS: 120 in 2024. 380 in 2026.", 'DECORATIVE', 'photo.jpg', 'photo.jpg', 'photo.jpg'];
+    $model->method('vision')->willReturnCallback(static function (...$a) use (&$asked, &$replies): string {
+      $asked[] = $a[2];
+      return array_shift($replies);
+    });
+    $c = new Converter($model);
+    $this->assertSame(['alt' => 'Erie Insurance logo', 'details' => '', 'by' => 'pdf'], $c->alt('Erie Insurance logo', 'x', 'image/png', ''));
+    $this->assertSame([], $asked);
+    $this->assertSame(['alt' => 'Bar chart of shelter rentals, rising each year', 'details' => '120 in 2024. 380 in 2026.', 'by' => 'ai'], $c->alt('IMG_1234.jpg', 'x', 'image/png', 'Rentals'));
+    $this->assertStringContainsString('starts with "image of"', $asked[1]);
+    $this->assertSame(['alt' => '', 'details' => '', 'by' => 'decorative'], $c->alt('', 'x', 'image/png', ''));
+    $this->assertSame(['alt' => NULL, 'details' => '', 'by' => 'none'], $c->alt('', 'x', 'image/png', ''));
+  }
+
   public function testFurniture(): void {
     [$pages, $dropped] = Converter::clean(["Rules\nPage 1 of 2\nPA0030NC-HE7+21 02/26\nHARRISBURG NC 28075-5637", "PA0030NC-HE7+21 02/26\nLate fees apply   Page 2 of 2\nSee page 1 of 2 for more."]);
     $this->assertSame(["Rules\n\nHARRISBURG NC 28075-5637", "Late fees apply\nSee page 1 of 2 for more."], $pages);

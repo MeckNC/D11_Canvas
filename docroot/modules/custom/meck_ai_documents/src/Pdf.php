@@ -17,6 +17,12 @@ final class Pdf {
    * Object number => [dictionary or value, start of stream, or NULL].
    */
   private array $objects = [];
+
+  /**
+   * Pictures in a page's own code, with numbers from INLINE up.
+   */
+  private const INLINE = 10000000000;
+  private array $inline = [];
   private array $trailer = [];
   private array $fonts = [];
   private array $pages = [];
@@ -232,10 +238,10 @@ final class Pdf {
    */
   private function stream(int $number): string {
     [$value, $at] = $this->objects[$number] ?? [NULL, NULL];
-    if (!$at) {
+    if (!$at && !isset($this->inline[$number])) {
       return '';
     }
-    $data = substr($this->data, $at[0], $at[1]);
+    $data = $this->inline[$number] ?? substr($this->data, $at[0], $at[1]);
     $filters = $this->get($value['Filter'] ?? []);
     foreach (is_array($filters) ? $filters : [$filters] as $filter) {
       $data = match ($this->get($filter)) {
@@ -243,7 +249,7 @@ final class Pdf {
         '/ASCII85Decode', '/A85' => self::ascii85($data),
         '/ASCIIHexDecode', '/AHx' => (string) @hex2bin(preg_replace('/[^0-9a-f]/i', '', strtok($data, '>'))),
         // A JPEG picture is left as it is.
-        '/DCTDecode' => $data,
+        '/DCTDecode', '/DCT' => $data,
         default => '',
       };
     }
@@ -305,7 +311,7 @@ final class Pdf {
   private function pageList(): array {
     $out = [];
     $seen = [];
-    $walk = function (mixed $ref, array $resources) use (&$walk, &$out, &$seen): void {
+    $walk = function (mixed $ref, array $resources, mixed $box = NULL) use (&$walk, &$out, &$seen): void {
       if ($ref instanceof PdfRef) {
         if (isset($seen[$ref->number])) {
           return;
@@ -316,11 +322,11 @@ final class Pdf {
       $resources = $this->dict($node['Resources'] ?? NULL) ?: $resources;
       if (isset($node['Kids'])) {
         foreach ((array) $this->get($node['Kids']) as $kid) {
-          $walk($kid, $resources);
+          $walk($kid, $resources, $node['MediaBox'] ?? $box);
         }
       }
       elseif ($node) {
-        $out[] = ['Resources' => $resources] + $node;
+        $out[] = ['Resources' => $resources, '#' => $ref instanceof PdfRef ? $ref->number : 0, 'MediaBox' => $node['MediaBox'] ?? $box] + $node;
       }
     };
     $walk($this->catalog()['Pages'] ?? NULL, []);
@@ -336,9 +342,37 @@ final class Pdf {
   }
 
   /**
-   * One page's text, a line for each line of print.
+   * Stands for a picture in the text: PICTUREQ12Q is object 12.
    */
-  public function text(int $page): string {
+  public const PICTURE = '/PICTUREQ(\d+)Q/';
+
+  /**
+   * Pictures drawn by the last text(): object number => description, in
+   * drawing order.
+   */
+  private ?array $drawn = NULL;
+
+  /**
+   * Curves and slanted lines drawn by the last text(): a logo, chart or map
+   * made of lines, not a picture.
+   */
+  public int $curves = 0;
+
+  /**
+   * Page object number => marked content number => alt text.
+   */
+  private ?array $alts = NULL;
+
+  /**
+   * One page's text, a line for each line of print.
+   *
+   * @param array|null $pictures
+   *   Give an array to get the page's pictures in it, by object number, and
+   *   a word for each in the text.
+   */
+  public function text(int $page, ?array &$pictures = NULL): string {
+    $this->drawn = is_array($pictures) ? [] : NULL;
+    $this->curves = 0;
     $p = $this->pages[$page] ?? [];
     $state = new PdfText();
     $contents = $p['Contents'] ?? NULL;
@@ -348,19 +382,22 @@ final class Pdf {
     foreach ($refs as $ref) {
       $code .= $ref instanceof PdfRef ? $this->stream($ref->number) . "\n" : '';
     }
-    $this->run($code, $p['Resources'] ?? [], $state, [1, 0, 0, 1, 0, 0], 0);
+    $this->run($code, $p['Resources'] ?? [], $state, [1, 0, 0, 1, 0, 0], 0, [(int) ($p['#'] ?? 0), NULL, $this->box($p)]);
+    $pictures = $this->drawn ?? $pictures;
+    $this->drawn = NULL;
     return $state->text();
   }
 
   /**
    * Runs a page's drawing instructions, keeping only the text.
    */
-  private function run(string $code, array $resources, PdfText $state, array $ctm, int $depth): void {
+  private function run(string $code, array $resources, PdfText $state, array $ctm, int $depth, array $where = [0, NULL, [612.0, 792.0]]): void {
     $fonts = $this->dict($resources['Font'] ?? NULL);
     $forms = $this->dict($resources['XObject'] ?? NULL);
     $stack = [];
     $args = [];
     $marks = [];
+    $content = [$where[1]];
     $tm = $line = [1, 0, 0, 1, 0, 0];
     $font = NULL;
     $size = 1.0;
@@ -412,6 +449,12 @@ final class Pdf {
             if ($stack) {
               [$ctm, $font, $size, $leading, $spacing, $word, $scale] = array_pop($stack);
             }
+            break;
+
+          case 'c':
+          case 'v':
+          case 'y':
+            $this->curves++;
             break;
 
           case 'cm':
@@ -485,24 +528,34 @@ final class Pdf {
           case 'BMC':
           case 'BDC':
             $marks[] = $args[0] ?? '';
+            $of = $op === 'BDC' ? ($args[1] ?? NULL) : NULL;
+            $of = is_string($of) ? $this->dict($this->dict($resources['Properties'] ?? NULL)[substr($of, 1)] ?? NULL) : (is_array($of) ? $of : []);
+            $content[] = is_int($of['MCID'] ?? NULL) ? $of['MCID'] : end($content);
             break;
 
           case 'EMC':
             array_pop($marks);
+            count($content) > 1 && array_pop($content);
             break;
 
           case 'Do':
             $ref = $forms[substr((string) (is_string($args[0] ?? NULL) ? $args[0] : ''), 1)] ?? NULL;
             $form = $this->dict($ref);
+            if ($this->drawn !== NULL && $ref instanceof PdfRef && ($form['Subtype'] ?? '') === '/Image') {
+              $this->draw($ref->number, $form, $ctm, $state, $where, end($content), in_array('/Artifact', $marks, TRUE));
+            }
             if ($ref instanceof PdfRef && ($form['Subtype'] ?? '') === '/Form' && $depth < 8 && !in_array('/Artifact', $marks, TRUE)) {
               $m = $this->get($form['Matrix'] ?? NULL);
-              $this->run($this->stream($ref->number), $this->dict($form['Resources'] ?? NULL) ?: $resources, $state, is_array($m) && count($m) === 6 ? self::times(array_map('floatval', $m), $ctm) : $ctm, $depth + 1);
+              $this->run($this->stream($ref->number), $this->dict($form['Resources'] ?? NULL) ?: $resources, $state, is_array($m) && count($m) === 6 ? self::times(array_map('floatval', $m), $ctm) : $ctm, $depth + 1, [$where[0], end($content), $where[2]]);
             }
             break;
 
           case 'BI':
             // A picture in the code itself.
-            $p = preg_match('/\sEI(?=\s|$)/', $code, $m, PREG_OFFSET_CAPTURE, $p) ? $m[0][1] + 3 : $n;
+            [$number, $image] = $this->inline($code, $p, $n, $resources);
+            if ($number && $this->drawn !== NULL) {
+              $this->draw($number, $image, $ctm, $state, $where, end($content), in_array('/Artifact', $marks, TRUE));
+            }
             break;
         }
         $args = [];
@@ -516,6 +569,196 @@ final class Pdf {
         array_shift($args);
       }
     }
+  }
+
+  /**
+   * Reads a picture that is in the page's code, and moves past it.
+   *
+   * It gets a number made of its own bytes, above any object number, so the
+   * same picture has the same number on every page.
+   *
+   * @return array{0: int, 1: array}
+   */
+  private function inline(string $code, int &$p, int $n, array $resources): array {
+    $names = ['W' => 'Width', 'H' => 'Height', 'BPC' => 'BitsPerComponent', 'CS' => 'ColorSpace', 'F' => 'Filter', 'DP' => 'DecodeParms', 'D' => 'Decode', 'IM' => 'ImageMask'];
+    $image = [];
+    while ($p < $n) {
+      self::skip($code, $p, $n);
+      if (preg_match('/\GID\s/', $code, $m, 0, $p)) {
+        $p += 3;
+        break;
+      }
+      if (($code[$p] ?? '') !== '/') {
+        $p = $n;
+        return [0, []];
+      }
+      $key = substr((string) self::value($code, $p), 1);
+      $image[$names[$key] ?? $key] = self::value($code, $p);
+    }
+    $space = $image['ColorSpace'] ?? '/DeviceGray';
+    if (is_string($space) && !in_array($space, ['/G', '/RGB', '/CMYK', '/DeviceGray', '/DeviceRGB', '/DeviceCMYK'], TRUE)) {
+      $image['ColorSpace'] = $this->dict($resources['ColorSpace'] ?? NULL)[substr($space, 1)] ?? $space;
+    }
+    // Without a filter the size is known. Else the end has to be looked for.
+    $size = 0;
+    if (empty($image['Filter'])) {
+      [$kind] = $this->colors($image['ColorSpace'] ?? '/DeviceGray');
+      $mask = ($image['ImageMask'] ?? FALSE) === TRUE;
+      $row = (int) ($image['Width'] ?? 0) * ($mask ? 1 : ['rgb' => 3, 'cmyk' => 4][$kind] ?? 1) * ($mask ? 1 : (int) ($image['BitsPerComponent'] ?? 8));
+      $size = intdiv($row + 7, 8) * (int) ($image['Height'] ?? 0);
+    }
+    if (!$size || !preg_match('/\G\s*EI(?=\s|$)/', $code, $m, 0, min($n, $p + $size))) {
+      $size = preg_match('/\sEI(?=\s+(?:Q|q|EMC|BT|cm|[\d\/.-])|\s*$)/', $code, $m, PREG_OFFSET_CAPTURE, $p) ? $m[0][1] - $p : $n - $p;
+    }
+    $data = substr($code, $p, $size);
+    $p = min($n, $p + $size);
+    $p = preg_match('/\G\s*EI/', $code, $m, 0, $p) ? $p + strlen($m[0]) : $p;
+    $number = self::INLINE + crc32($data);
+    $this->objects[$number] = [$image, NULL];
+    $this->inline[$number] = $data;
+    return [$number, $image];
+  }
+
+  /**
+   * A page's width and height.
+   */
+  private function box(array $page): array {
+    $b = array_map(fn($v) => (float) $this->get($v), (array) $this->get($page['MediaBox'] ?? []));
+    return count($b) === 4 && $b[2] > $b[0] && $b[3] > $b[1] ? [$b[2] - $b[0], $b[3] - $b[1]] : [612.0, 792.0];
+  }
+
+  /**
+   * Notes a picture that is drawn on the page.
+   */
+  private function draw(int $number, array $x, array $ctm, PdfText $state, array $where, ?int $content, bool $artifact): void {
+    [$w, $h] = [hypot($ctm[0], $ctm[1]), hypot($ctm[2], $ctm[3])];
+    // Lines, bullets and icons, and shapes that only take a color.
+    if ($w < 30 || $h < 30 || $this->get($x['ImageMask'] ?? FALSE) === TRUE || isset($this->drawn[$number])) {
+      return;
+    }
+    $ys = [$ctm[5], $ctm[5] + $ctm[1], $ctm[5] + $ctm[3], $ctm[5] + $ctm[1] + $ctm[3]];
+    $this->drawn[$number] = [
+      'width' => $w,
+      'height' => $h,
+      'background' => $w * $h > 0.8 * $where[2][0] * $where[2][1],
+      'artifact' => $artifact,
+      'alt' => $content === NULL ? '' : ($this->alts()[$where[0]][$content] ?? ''),
+    ];
+    $state->picture('PICTUREQ' . $number . 'Q', min($ys), max($ys));
+  }
+
+  /**
+   * The alt text in the tags, by page and marked content.
+   */
+  private function alts(): array {
+    if ($this->alts !== NULL) {
+      return $this->alts;
+    }
+    $this->alts = [];
+    $root = $this->dict($this->catalog()['StructTreeRoot'] ?? NULL);
+    $roles = $this->dict($root['RoleMap'] ?? NULL);
+    $steps = 0;
+    $walk = function (array $node, string $alt, int $page) use (&$walk, &$steps, $roles): void {
+      if ($steps++ > 100000) {
+        return;
+      }
+      $page = ($node['Pg'] ?? NULL) instanceof PdfRef ? $node['Pg']->number : $page;
+      if ($this->role($node, $roles) === 'Figure') {
+        $alt = $this->words($node['Alt'] ?? $node['ActualText'] ?? NULL) ?: $alt;
+      }
+      $kids = $this->get($node['K'] ?? []);
+      foreach (is_array($kids) && array_is_list($kids) ? $kids : [$kids] as $kid) {
+        $kid = $this->get($kid);
+        if (is_int($kid) || (is_array($kid) && is_int($kid['MCID'] ?? NULL))) {
+          $on = is_array($kid) && ($kid['Pg'] ?? NULL) instanceof PdfRef ? $kid['Pg']->number : $page;
+          if ($alt !== '') {
+            $this->alts[$on][is_int($kid) ? $kid : $kid['MCID']] = $alt;
+          }
+        }
+        elseif (is_array($kid) && isset($kid['S'])) {
+          $walk($kid, $alt, $page);
+        }
+      }
+    };
+    $walk($root, '', 0);
+    return $this->alts;
+  }
+
+  /**
+   * A picture as a web picture, or NULL when it is packed in a way that
+   * cannot be opened here.
+   *
+   * @param int $page
+   *   The page it is on, from 0.
+   */
+  public function picture(int $number, int $page = 0): ?array {
+    if ($number >= self::INLINE && !isset($this->inline[$number])) {
+      // It is found by reading its page.
+      $this->text($page);
+    }
+    $raw = $this->raw($number, TRUE);
+    return $raw ? PdfPicture::make($raw) : NULL;
+  }
+
+  private function raw(int $number, bool $mask): ?array {
+    $x = $this->dict(new PdfRef($number));
+    $filters = array_map(fn($f) => $this->get($f), (array) $this->get($x['Filter'] ?? []));
+    if (array_diff($filters, ['/FlateDecode', '/Fl', '/ASCII85Decode', '/A85', '/ASCIIHexDecode', '/AHx', '/DCTDecode', '/DCT'])) {
+      return NULL;
+    }
+    $parms = $this->get($x['DecodeParms'] ?? []);
+    $parms = is_array($parms) && array_is_list($parms) && $parms ? $this->dict(end($parms)) : (array) $parms;
+    [$kind, $palette] = $this->colors($x['ColorSpace'] ?? '/DeviceGray');
+    // The JPEG reader already turns print colors the right way.
+    $print = $kind === 'cmyk';
+    if (in_array(end($filters), ['/DCTDecode', '/DCT'], TRUE)) {
+      $kind = 'jpeg';
+    }
+    $decode = array_map(fn($v) => (float) $this->get($v), (array) $this->get($x['Decode'] ?? []));
+    $out = [
+      'width' => (int) $this->get($x['Width'] ?? 0),
+      'height' => (int) $this->get($x['Height'] ?? 0),
+      'bits' => (int) $this->get($x['BitsPerComponent'] ?? 8),
+      'kind' => $kind,
+      'palette' => $palette,
+      'predictor' => (int) $this->get($parms['Predictor'] ?? 1),
+      'invert' => $kind !== 'indexed' && !($print && $kind === 'jpeg') && ($decode[0] ?? 0.0) > ($decode[1] ?? 1.0),
+      'data' => $this->stream($number),
+      'mask' => $mask && ($x['SMask'] ?? NULL) instanceof PdfRef ? $this->raw($x['SMask']->number, FALSE) : NULL,
+    ];
+    return $kind === '' || $out['data'] === '' || $out['width'] < 1 || $out['height'] < 1 ? NULL : $out;
+  }
+
+  /**
+   * [kind of color, palette]; kind '' for one not known here.
+   */
+  private function colors(mixed $space): array {
+    $space = $this->get($space);
+    $name = is_array($space) ? $this->get($space[0] ?? '') : $space;
+    return match ($name) {
+      '/DeviceGray', '/G', '/CalGray' => ['gray', ''],
+      '/DeviceRGB', '/RGB', '/CalRGB' => ['rgb', ''],
+      '/DeviceCMYK', '/CMYK' => ['cmyk', ''],
+      '/ICCBased' => [[1 => 'gray', 3 => 'rgb', 4 => 'cmyk'][(int) $this->get($this->dict($space[1] ?? NULL)['N'] ?? 0)] ?? '', ''],
+      '/Indexed', '/I' => $this->palette($space),
+      default => ['', ''],
+    };
+  }
+
+  private function palette(array $space): array {
+    [$base] = $this->colors($space[1] ?? '');
+    $table = $space[3] ?? NULL;
+    $table = $table instanceof PdfRef && !$this->get($table) instanceof PdfString ? $this->stream($table->number) : ($this->get($table)->bytes ?? '');
+    if ($base === 'gray') {
+      $table = implode('', array_map(static fn($c) => $c . $c . $c, $table === '' ? [] : str_split($table)));
+    }
+    elseif ($base === 'cmyk') {
+      $table = implode('', array_map(static function ($c) {
+        [$k, $c] = [255 - ord($c[3] ?? "\0"), str_pad($c, 4, "\0")];
+        return chr(intdiv((255 - ord($c[0])) * $k, 255)) . chr(intdiv((255 - ord($c[1])) * $k, 255)) . chr(intdiv((255 - ord($c[2])) * $k, 255));
+      }, $table === '' ? [] : str_split($table, 4)));
+    }
+    return [$base === '' || $table === '' ? '' : 'indexed', $table];
   }
 
   private static function times(array $a, array $b): array {
@@ -681,6 +924,7 @@ final class Pdf {
       $out['fields']++;
       $out['fields_no_label'] += $this->words($field['TU'] ?? NULL) === '' ? 1 : 0;
     }
+    $all = [];
     foreach (array_keys($this->pages) as $i) {
       $text = $this->text($i);
       $letters = preg_match_all('/[\p{L}\p{N}]/u', $text);
@@ -688,7 +932,10 @@ final class Pdf {
       $out['letters'] += $letters;
       $out['unknown'] += $unknown;
       $pictures = count($this->pictures($i));
-      $out['pictures'] += $pictures;
+      $drawn = [];
+      $this->text($i, $drawn);
+      $all += $drawn;
+      $out['pictures'] = count($all);
       if ($letters + $unknown < 15 && $pictures) {
         $out['pages_no_text'][] = $i + 1;
       }
