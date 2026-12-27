@@ -1,8 +1,12 @@
 # Changelog
 
+## 1.2.1 – Dec. 27, 2026
+
+- Headings and text follow the Meck typography styles (color, size, line height) instead of the component's own purple and sizes.
+
 ## 1.2.0 – Dec. 27, 2026
 
-- Tables in the document text show as the County responsive table (Responsive Table Builder): stacked cards on phones, header cells tied to their columns. A table with no caption takes the heading above it as a hidden caption. Editors keep ordinary tables in the text. Tables with merged cells or more than 10 columns are left as they are.
+- Tables in the document text show as the County responsive table (Responsive Table Builder): stacked cards on phones, header cells tied to their columns. A table with no caption takes the heading right above it as a hidden caption. Editors keep ordinary tables in the text. Tables with merged cells or more than 10 columns are left as they are.
 
 ## 1.1.1 – Dec. 17, 2026
 
