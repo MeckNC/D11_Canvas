@@ -42,6 +42,11 @@ settings forms), new or changed.
   leave an English AP date like "Aug. 6, 2026" in a translation (Mike's rule,
   Dec. 20, 2026). Every AI translation prompt uses
   `\Drupal\meck_canvas\Glossary::DATE_RULE`.
+- Tables always use the County responsive table component
+  (`responsive_table_builder`), including tables made by AI agents (Mike's
+  rule, Dec. 27, 2026). In Canvas and Layout Builder place that block; inside
+  a component that shows formatted text, render its tables with
+  `TableRenderer::build()`, as `pdf_alternative` does (`BodyTables`).
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

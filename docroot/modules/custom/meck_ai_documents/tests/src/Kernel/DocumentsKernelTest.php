@@ -52,7 +52,7 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
       FilterFormat::create(['format' => $format, 'name' => $format])->save();
     }
     NodeType::create(['type' => 'meck_page', 'name' => 'Page'])->save();
-    \Drupal::service('module_installer')->install(['meck_canvas', 'meck_layouts', 'meck_heading', 'meck_text', 'pdf_alternative', 'document_list', 'meck_ai_core', 'meck_ai_quality', 'meck_ai_documents']);
+    \Drupal::service('module_installer')->install(['meck_canvas', 'meck_layouts', 'meck_heading', 'meck_text', 'pdf_alternative', 'responsive_table_builder', 'document_list', 'meck_ai_core', 'meck_ai_quality', 'meck_ai_documents']);
     \Drupal::service('entity_display.repository')->getViewDisplay('node', 'meck_page')->enableLayoutBuilder()->setOverridable()->save();
     $this->generateComponentConfig();
     \Drupal::service('meck_canvas.template_builder')->build('meck_page')->setStatus(TRUE)->save();
@@ -151,6 +151,18 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $row = $documents->load($id);
     $this->assertSame((int) $node->id(), (int) $row['nid']);
     $this->assertStringContainsString('has a picture', $row['notes'][0]);
+
+    // Tables use the County responsive table.
+    $build = \Drupal\pdf_alternative\PdfAlternativeRenderer::build(\Drupal\pdf_alternative\PdfAlternativeData::normalize([
+      'heading' => 'Guide',
+      'body' => ['value' => '<h2>Fees</h2><table><thead><tr><th>Size</th><th>Fee</th></tr></thead><tbody><tr><th>Small</th><td>$48.00</td></tr></tbody></table><h2>Merged</h2><table><tr><td colspan="2">x</td></tr></table>', 'format' => 'full_html'],
+    ] + \Drupal\pdf_alternative\PdfAlternativeData::defaults()), 'test');
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('rtb__visually-hidden">Fees</caption>', $html);
+    $this->assertMatchesRegularExpression('/<th[^>]*scope="col"[^>]*>\s*(?:<[^>]+>\s*)*Size/', $html);
+    $this->assertMatchesRegularExpression('/<th[^>]*scope="row"[^>]*>\s*(?:<[^>]+>\s*)*Small/', $html);
+    $this->assertStringContainsString('$48.00', $html);
+    $this->assertStringContainsString('colspan="2"', $html);
 
     // A changed file is checked again, and its web page is marked.
     $file = current(\Drupal::entityTypeManager()->getStorage('file')->loadByProperties(['filename' => 'credit-guide.pdf']));
