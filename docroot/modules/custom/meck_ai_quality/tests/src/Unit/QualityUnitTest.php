@@ -104,6 +104,15 @@ final class QualityUnitTest extends UnitTestCase {
   }
 
   /**
+   * A page rendered alone starts with its title as a link to itself.
+   */
+  public function testOwnTitle(): void {
+    $own = '<article><h2 class="x"> <a href="/news/a" rel="bookmark"></a> </h2>';
+    $rest = '<h2><a href="/news/b" rel="bookmark"></a></h2><h2></h2></article>';
+    $this->assertSame('<article>' . $rest, PageFetcher::withoutOwnTitle($own . $rest, '/news/a'), 'Only its own title goes.');
+  }
+
+  /**
    * A05: which of AI's words are shown.
    */
   public function testExplainerWords(): void {

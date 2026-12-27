@@ -65,3 +65,12 @@ function meck_ai_quality_post_update_recheck_pages(): string {
   \Drupal::state()->delete('meck_ai_quality.checks_queued');
   return 'Earlier page checks were removed. Run "drush meck-ai:check-pages" to check every page now.';
 }
+
+/**
+ * Forgets page checks that called a page's own title an empty heading.
+ */
+function meck_ai_quality_post_update_recheck_titles(): string {
+  \Drupal::keyValue('meck_ai_quality_check')->deleteAll();
+  \Drupal::state()->delete('meck_ai_quality.checks_queued');
+  return 'Run "drush meck-ai:check-pages" to check every page now.';
+}
