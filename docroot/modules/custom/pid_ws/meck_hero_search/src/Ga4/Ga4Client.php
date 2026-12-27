@@ -276,6 +276,48 @@ final class Ga4Client {
   }
 
   /**
+   * Any runReport request (1.15.5, for the A11 analytics agent). Totals only.
+   *
+   * @param array{client_email: string, private_key: string} $key
+   *   From Ga4Credentials::get().
+   * @param string $property
+   *   GA4 property ID.
+   * @param array $body
+   *   The runReport body.
+   *
+   * @return array<int, array{dimensions: string[], metrics: float[]}>
+   *   The rows. With named date ranges, the last dimension is the name.
+   *
+   * @throws \Drupal\meck_hero_search\Ga4\Ga4Exception
+   *   With a plain-language message.
+   */
+  public function report(array $key, string $property, array $body): array {
+    if (!Ga4Settings::validProperty($property)) {
+      throw new Ga4Exception('The Property ID must be the GA4 property number (6 to 12 digits), for example 307552172.');
+    }
+    $token = $this->token($key);
+    try {
+      $response = $this->http->request('POST', $this->endpoints()['api'] . '/properties/' . $property . ':runReport', [
+        'headers' => ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'],
+        'json' => $body,
+        'timeout' => 30,
+        'http_errors' => TRUE,
+      ]);
+    }
+    catch (\Throwable $e) {
+      throw $this->plain($e, 'api', $property, $key);
+    }
+    $data = json_decode((string) $response->getBody(), TRUE);
+    if (!is_array($data)) {
+      throw new Ga4Exception('Google Analytics sent back something that is not a report. Try again later.');
+    }
+    return array_map(static fn(array $row): array => [
+      'dimensions' => array_map(static fn($d): string => (string) ($d['value'] ?? ''), (array) ($row['dimensionValues'] ?? [])),
+      'metrics' => array_map(static fn($m): float => (float) ($m['value'] ?? 0), (array) ($row['metricValues'] ?? [])),
+    ], (array) ($data['rows'] ?? []));
+  }
+
+  /**
    * A signed JWT assertion for the token endpoint.
    */
   public function assertion(array $key, string $aud): string {

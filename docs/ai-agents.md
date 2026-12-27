@@ -79,6 +79,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A07 Metadata | A1 | 3 titles (70), summary (300), description (155) with counted lengths; numbers not in the page are flagged | Save or publish |
 | A08 Content upkeep | A0/A1 | Daily checks (50 pages): passed dates, repeated pages, no usable owner, nothing links to it, hard to read. AI compares similar pages only. Listed on Content review and each owner's list | Change, unpublish, merge or delete a page; let anyone dismiss a problem |
 | A10 QA | A0-A3 | Check links on published pages; save evidence-backed replacements as a draft revision; one finding per issue | Publish, invent a URL, change a page that already has an open draft |
+| A11 Analytics (`meck_ai_analytics`) | A0/A1 | Monthly brief for each department (Reports > Analytics brief), made on the 3rd: tasks with a start page and a finish click, Google Analytics totals, page feedback, comments grouped into themes, broken links. Two signs of trouble before a page is listed | See or report individuals; count (code counts); keep a number that is not in the data; change a page |
 | A12 Performance | A0/A1 | Page speed: Google PageSpeed Insights for each page's live address, up to 50 a day; Speed column on the Content page. Each morning: AI service, search, DAM, parent site, scheduled tasks, waiting work, errors, missing pages, security updates, certificate, slow pages by cause. Shown under Site health in the AI Center | Change anything; send email (not turned on yet); replace an uptime monitor; test the IDE or Stage (Google opens public pages only) |
 
 A10 fixes (Mike, Dec. 19, 2026): a replacement is made only with evidence:
@@ -117,6 +118,6 @@ Everything is tracked in Drupal only.
 
 ## Not built yet
 
-A09, A11, A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
+A09, A13-A15. A12's morning email (nobody is chosen to get it yet). A05's AI layer
 (explanations) and Monsido import. A01/A07 inside the Canvas editor (today
 they work on content-form fields such as News Details and Summary).

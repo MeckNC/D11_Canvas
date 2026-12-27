@@ -1,0 +1,10 @@
+services:
+  meck_ai_analytics.google:
+    class: Drupal\meck_ai_analytics\Google
+    arguments: ['@meck_hero_search.ga4_client', '@meck_hero_search.ga4_credentials', '@meck_hero_search.ga4_settings']
+  meck_ai_analytics.writer:
+    class: Drupal\meck_ai_analytics\Writer
+    arguments: ['@meck_ai_core.model', '@meck_ai_core.gate', '@logger.factory']
+  meck_ai_analytics.brief:
+    class: Drupal\meck_ai_analytics\Brief
+    arguments: ['@database', '@config.factory', '@entity_type.manager', '@path_alias.manager', '@datetime.time', '@meck_ai_core.gate', '@meck_ai_quality.speed', '@meck_ai_analytics.google', '@meck_ai_analytics.writer']

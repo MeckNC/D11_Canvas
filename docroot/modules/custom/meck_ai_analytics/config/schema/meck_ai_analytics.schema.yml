@@ -1,0 +1,26 @@
+meck_ai_analytics.settings:
+  type: config_object
+  label: 'Analytics agent settings'
+  mapping:
+    tasks:
+      type: sequence
+      label: 'Tasks to measure'
+      sequence:
+        type: mapping
+        label: 'Task'
+        mapping:
+          on:
+            type: boolean
+            label: 'Measure it'
+          label:
+            type: label
+            label: 'Task'
+          department:
+            type: string
+            label: 'Department'
+          start:
+            type: string
+            label: 'Start page'
+          finish:
+            type: string
+            label: 'Finish click'

@@ -15,5 +15,6 @@ budgets:
   A06: 300
   A07: 300
   A10: 200
+  A11: 200
 # Rough price for the budget ledger: cents per 1,000 tokens (input+output).
 cents_per_1k_tokens: 0.1

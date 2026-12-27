@@ -1,0 +1,13 @@
+name: 'Meck AI Analytics'
+type: module
+description: 'A11: a monthly brief for each department that shows where visitors get stuck, from Google Analytics totals, page feedback, resident comments and the broken-link log. Code counts; AI groups comments and writes. Recommends only.'
+package: 'Mecklenburg AI'
+core_version_requirement: ^11.2
+version: '0.1.0'
+configure: meck_ai_analytics.tasks
+dependencies:
+  - meck_ai_core:meck_ai_core
+  - meck_ai_quality:meck_ai_quality
+  - meck_hero_search:meck_hero_search
+  - meck_page_feedback:meck_page_feedback
+  - meck_component_base:meck_component_base
