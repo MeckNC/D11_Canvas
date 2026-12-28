@@ -255,10 +255,24 @@ final class DocumentTest extends UnitTestCase {
     $this->assertSame([['living,', 'loving,'], ['', 'of nine']], array_map(static fn($s) => [$s['one'], $s['two']], $spots));
     $this->assertSame("used for loving, sleeping and\n\n(a) eating. The \"Committee\" of nine acts", Scans::fix($one, $spots, [0, 1]));
     $this->assertSame($one, Scans::fix($one, $spots, []));
+    // A mark inside a number counts; one around it does not.
+    $this->assertSame([['“ANSI A1171”)', 'A117.1']], array_map(static fn($s) => ['“ANSI ' . $s['one'], $s['two']], Scans::differ('cited as “ANSI A1171”) in (24 CFR), 1,000 and 7.', 'cited as "ANSI A117.1 in 24 CFR 1000 and 7')));
     $this->assertSame("on the basis of a class.\n\n(b) Next", Scans::join(Scans::join('on the basis', 'of a class.'), '(b) Next'));
     $this->assertFalse(Scans::runs('reserved; or', 'b. It is not'));
     $this->assertFalse(Scans::runs('# Hearings', 'The committee'));
     $this->assertSame("Text 12 of it.", Scans::tidy("Text 12 of it.\n\n12"));
+  }
+
+  /**
+   * What code itself can see is wrong in a printed law.
+   */
+  public function testHoles(): void {
+    $html = '<h2>Sec. V. Contracts</h2><p>These apply:</p><ul><li>(a) One</li><li>(b) Every contract shall contain a clause that reads substantially as follows:</li></ul>'
+      . '<h2>Sec. VI. Rules</h2><p>Adopted after holding a public hearing, notice of which shall be after holding a public hearing, notice of which shall be published once.</p><p>The end:</p>';
+    $holes = Converter::holes($html);
+    $this->assertSame(['shall contain a clause that reads substantially as follows:', 'The end:', 'after holding a public hearing, notice of which shall be'], array_map(static fn($h) => preg_replace('/^contract /', '', $h['quote']), $holes));
+    $this->assertCount(3, Converter::quoted($holes, strip_tags(str_replace('<', ' <', $html))));
+    $this->assertSame([], Converter::holes('<p>It must be so, and it must be so.</p><p>List:</p><ul><li>x</li></ul>'));
   }
 
   /**

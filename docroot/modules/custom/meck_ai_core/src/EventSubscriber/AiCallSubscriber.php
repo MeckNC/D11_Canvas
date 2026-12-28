@@ -9,6 +9,7 @@ use Drupal\ai\Event\PreGenerateResponseEvent;
 use Drupal\meck_ai_core\Agents;
 use Drupal\meck_ai_core\Gate;
 use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Model;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -84,6 +85,7 @@ final class AiCallSubscriber implements EventSubscriberInterface {
       'provider' => $event->getProviderId(),
       'model' => $event->getModelId(),
       'tokens' => $tokens,
+      'rate' => in_array(Model::CAREFUL, $this->tagNames($event->getTags()), TRUE) ? Model::CAREFUL_RATE : 1,
       'detail' => ['tags' => $this->tagNames($event->getTags())],
     ]);
   }

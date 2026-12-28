@@ -89,7 +89,7 @@ page_check:
 
 page_ideas:
   # AI suggestions for the whole page (0.39.0).
-  version: 0.39.1
+  version: 0.39.2
   js:
     js/page-ideas.js: {}
   dependencies:

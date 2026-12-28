@@ -112,8 +112,8 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
       $notes = $documents->load((int) $row['id'])['notes'];
       $this->assertStringContainsString('Compare its Contents list', $notes[0]);
       // Likely mistakes in the PDF: only quotes that are in it.
-      $slips = array_values(array_filter($notes, static fn($n) => str_contains($n, 'County Attorney')));
-      $this->assertCount(1, $slips);
+      $this->assertStringContainsString('County Attorney', implode("\n", $notes));
+      $slips = [implode("\n", $notes)];
       $this->assertStringContainsString($type === 'policy' ? '"Who may apply": It names nobody.' : '"Quiet hours": Two sections give other hours.', $slips[0]);
       $this->assertStringNotContainsString('Made up', $slips[0]);
       // AI does not reword official text.

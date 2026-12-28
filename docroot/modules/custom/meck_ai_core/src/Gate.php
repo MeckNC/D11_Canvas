@@ -80,12 +80,12 @@ final class Gate {
    * Writes one audit row.
    *
    * @param array $context
-   *   entity_type, entity_id, revision_id, provider, model, tokens, detail
-   *   (string or array, stored as JSON).
+   *   entity_type, entity_id, revision_id, provider, model, tokens, rate
+   *   (how much more than usual a token costs), detail (string or array, stored as JSON).
    */
   public function record(string $agent, string $tool, string $outcome, array $context = []): void {
     $tokens = (int) ($context['tokens'] ?? 0);
-    $rate = (float) ($this->configFactory->get('meck_ai_core.settings')->get('cents_per_1k_tokens') ?? 0);
+    $rate = (float) ($this->configFactory->get('meck_ai_core.settings')->get('cents_per_1k_tokens') ?? 0) * (float) ($context['rate'] ?? 1);
     $detail = $context['detail'] ?? NULL;
     try {
       $this->database->insert('meck_ai_audit')->fields([
