@@ -10,9 +10,6 @@
         "acquia/drupal-environment-detector": "^1.4",
         "acquia/memcache-settings": "^1",
         "cweagans/composer-patches": "^1.7",
-        "drupal/acquia_cms_common": "^3.3",
-        "drupal/acquia_cms_document": "^1.4",
-        "drupal/acquia_cms_image": "^1.6",
         "drupal/acquia_connector": "^4.1",
         "drupal/acquia_dam": "^1.1",
         "drupal/acquia_optimize": "^2.0",
@@ -221,9 +218,6 @@
             "acquia/cohesion": {
                 "Error: Attempt to modify property 'styles' on array": "https://gist.githubusercontent.com/panshulK/86e53ac29386142b4204ab885018b36c/raw/c05e9c959cd8102534ccc1923809f90bc735785c/site-studio-updated-style.patch"
             },
-            "drupal/acquia_cms_article": {
-                "Temporary: Remove problematic update hook code since we no longer have those fields": "patches/acquia_cms_article-update-8004-8005-remove.patch"
-            },
             "drupal/default_content": {
                 "2698425 - Duplicate content issues in default content": "https://www.drupal.org/files/issues/2024-08-30/2698425-do-not-re-import-existing-entities--acquia-starter-kit--2-0-0alpha3-2024-08-30.patch"
             },
@@ -250,19 +244,12 @@
                 "Add css for pagination buttons": "patches/media-acquiadam-pagination-issue.patch"
             },
             "drupal/core": {
-                "#3285721 - PHP8.1 deprecation ": "https://www.drupal.org/files/issues/2022-07-07/3294680-2.patch"
+                "#3285721 - PHP8.1 deprecation ": "https://www.drupal.org/files/issues/2022-07-07/3294680-2.patch",
+                "3301692 - Passing null to parameter to mb_strtolower() is deprecated with PHP 8.1": "https://git.drupalcode.org/project/drupal/-/merge_requests/2598.patch"
             },
             "drupal/acquia_dam": {
                 "No PHP deprecation or broken image for a DAM asset with no thumbnail (QA, Dec. 20, 2026)": "patches/contrib/acquia_dam/acquia_dam-null-thumbnail-uri.patch",
                 "Log DAM version-list errors instead of showing raw API warnings to editors (QA, Dec. 20, 2026)": "patches/contrib/acquia_dam/acquia_dam-log-version-list-errors.patch"
-            }
-        },
-        "patches-ignore": {
-            "drupal/acquia_cms_search": {
-                "drupal/search_api": {
-                    "3151796 - Problems when executing Search API tasks during install, updates": "https://www.drupal.org/files/issues/2022-11-04/search_api-3151796-division-by-zero-error-7.patch",
-                    "3236696 - Call to a member function preExecute() on null in SearchApiTagCache->alterCacheMetadata()": "https://www.drupal.org/files/issues/2022-08-02/3236696-5.patch"
-                }
             }
         },
         "merge-plugin": {

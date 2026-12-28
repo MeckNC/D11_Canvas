@@ -64,6 +64,9 @@ settings forms), new or changed.
   the copy (also `/content/ID/pdf/…`) has lost its accessibility tags and its
   language. PDF Check finds the wrong ones (`Dam` in `meck_ai_documents`).
   PDFs are added in the DAM only (Mike's rule): no upload button.
+- No Acquia CMS starter kit (Mike's rule, Dec. 28, 2026): never add a
+  `drupal/acquia_cms_*` package or module back. Acquia DAM, Connector, Purge
+  and Optimize are separate and stay.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.
