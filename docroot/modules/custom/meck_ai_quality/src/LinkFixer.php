@@ -65,6 +65,12 @@ final class LinkFixer {
         $changed = 0;
         foreach ($values as &$item) {
           foreach ($item as $prop => &$value) {
+            if (is_array($value) && $value) {
+              // Canvas can give a component's inputs as an array.
+              [$value, $n] = self::replaceInArray($value, $old, $new);
+              $changed += $n;
+              continue;
+            }
             if (!is_string($value) || $value === '' || (!str_contains($value, $old) && !str_contains($value, str_replace('/', '\\/', $old)) && !str_contains($value, htmlspecialchars($old, ENT_QUOTES)))) {
               continue;
             }
@@ -101,6 +107,26 @@ final class LinkFixer {
     $out['note'] = sprintf('Draft revision %d saved (%d change(s) in %s). The published page is unchanged until a person publishes.', $out['revision_id'], $out['count'], implode(', ', $out['fields']));
     $this->gate->record('A10', 'content.draft', 'saved draft', $context + ['revision_id' => $out['revision_id'], 'detail' => $lines]);
     return $out;
+  }
+
+  /**
+   * Replaces one URL in unpacked Canvas inputs, at any depth.
+   *
+   * @return array{0: array, 1: int}
+   */
+  public static function replaceInArray(array $value, string $old, string $new): array {
+    $n = 0;
+    array_walk_recursive($value, static function (&$v) use ($old, $new, &$n): void {
+      if ($v === $old) {
+        $v = $new;
+        $n++;
+      }
+      elseif (is_string($v) && $v !== '') {
+        [$v, $c] = self::replaceIn('text_long', 'value', $v, $old, $new);
+        $n += $c;
+      }
+    });
+    return [$value, $n];
   }
 
   /**

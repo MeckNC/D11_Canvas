@@ -32,6 +32,10 @@ final class QualityUnitTest extends UnitTestCase {
     $this->assertSame('https://a.gov/z', $data['link']);
     $this->assertSame('<a href="https://a.gov/z">x</a>', $data['text']);
     $this->assertSame(2, $n);
+
+    // The same inputs, unpacked.
+    [$v, $n] = LinkFixer::replaceInArray(['link' => 'https://a.gov/x/y', 'data' => ['body' => ['value' => '<a href="https://a.gov/x/y">x</a>', 'n' => 3]]], 'https://a.gov/x/y', 'https://a.gov/z');
+    $this->assertSame([['link' => 'https://a.gov/z', 'data' => ['body' => ['value' => '<a href="https://a.gov/z">x</a>', 'n' => 3]]], 2], [$v, $n]);
   }
 
   public function testSameSite(): void {
