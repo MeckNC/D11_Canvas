@@ -28,14 +28,16 @@ final class AssistantUnitTest extends UnitTestCase {
       'suggestions' => [
         ['original' => 'Residents are encouraged to utilize the portal.', 'proposed' => 'Use the portal.', 'reason' => 'plain words'],
         ['original' => 'Call 704-336-2000 for help.', 'proposed' => 'Call 704-336-2001 for help.', 'reason' => 'changed number'],
+        ['original' => 'Test text and more.', 'proposed' => 'Replace the placeholder text with real content.', 'reason' => 'advice, not a rewrite'],
+        ['original' => 'You should add your name.', 'proposed' => 'Add your name.', 'reason' => 'shorter'],
         ['original' => 'Not in the text at all.', 'proposed' => 'x', 'reason' => 'invented'],
       ],
       'notes' => ['Check the deadline.'],
     ]);
-    $r = (new Assistant($model))->plainLanguage('<p>Residents are encouraged to utilize the portal.</p><p>Call 704-336-2000 for help.</p>');
-    $this->assertCount(1, $r['suggestions']);
+    $r = (new Assistant($model))->plainLanguage('<p>Residents are encouraged to utilize the portal.</p><p>Call 704-336-2000 for help.</p><p>Test text and more.</p><p>You should add your name.</p>');
+    $this->assertSame(['Use the portal.', 'Add your name.'], array_column($r['suggestions'], 'proposed'));
     $this->assertSame('Use the portal.', $r['suggestions'][0]['proposed']);
-    $this->assertSame(2, $r['dropped']);
+    $this->assertSame(3, $r['dropped']);
     $this->assertSame(['Check the deadline.'], $r['notes']);
   }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.1 – Dec. 27, 2026
+
+- Plain-language review: advice to the editor, such as "Replace the placeholder text," is no longer offered as new wording, and line breaks no longer join two words.
+
 ## 0.39.0 – Dec. 27, 2026
 
 - "AI suggestions" beside "Check page" in Canvas: ideas for the title, summary and search description, and a plain-language review of the whole page. A click uses a suggestion and another click undoes it. Nothing is saved until the editor saves.
