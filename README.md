@@ -109,6 +109,17 @@ This was tested on an Acquia Cloud IDE (Acquia MEO) on 2026-11-24, and again on 
 
 Steps for environments that already run this codebase. Newest first.
 
+### 2026-12-28: the Acquia CMS starter kit is gone
+
+Common, Document and Image are removed. A site that still has them needs two
+deploys, in this order:
+
+1. The code at #189, then `drush updb -y` and `drush cr`. That keeps the
+   Image and Document media types, their fields, image styles and layouts,
+   and takes the three modules off the site. Never uninstall them the usual
+   way: Drupal would delete the media types and the media.
+2. The code after #189, without the modules.
+
 ### 2026-11-28 (PRs #133 to #140)
 
 Deploy with **Turn on modules** ticked, then follow `scripts/STAGING.md` in
