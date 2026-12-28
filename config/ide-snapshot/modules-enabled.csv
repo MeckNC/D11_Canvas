@@ -51,9 +51,6 @@ update,11.5.1
 user,11.5.1
 views,11.5.1
 workflows,11.5.1
-acquia_cms_common,3.3.14
-acquia_cms_document,1.4.8
-acquia_cms_image,1.6.6
 acquia_connector,4.2.0
 acquia_dam,1.1.21
 acquia_optimize,2.0.0

@@ -5,9 +5,6 @@ dependencies:
   module:
     - file
     - media
-  enforced:
-    module:
-      - acquia_cms_document
 _core:
   default_config_hash: z2HbxGobB9jfzOSD0__GxILCQ5UrBH6amyMeI8c6cmI
 id: media.field_media_file

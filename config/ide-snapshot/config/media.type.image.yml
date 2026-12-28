@@ -1,10 +1,7 @@
 uuid: 9cff1526-367d-4789-81f7-1e11e2b01037
 langcode: und
 status: true
-dependencies:
-  enforced:
-    module:
-      - acquia_cms_image
+dependencies: {  }
 _core:
   default_config_hash: DviFd3u5EMWBUFqR4DJLcAg_Qfi-3vkLoIiS_fShSJY
 id: image

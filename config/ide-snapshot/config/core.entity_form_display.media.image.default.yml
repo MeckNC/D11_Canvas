@@ -12,9 +12,6 @@ dependencies:
     - field_group
     - focal_point
     - imce
-  enforced:
-    module:
-      - acquia_cms_image
 third_party_settings:
   field_group:
     group_taxonomy:

@@ -6,9 +6,6 @@ dependencies:
     - field.storage.media.field_tags
     - media.type.document
     - taxonomy.vocabulary.tags
-  enforced:
-    module:
-      - acquia_cms_document
 _core:
   default_config_hash: crzuvNOcPi0A8ERMx7Db_j24vuP_jrfoC5mZwhRz2n4
 id: media.document.field_tags

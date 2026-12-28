@@ -9,9 +9,6 @@ dependencies:
     - media.type.acquia_dam_image
   module:
     - acquia_dam
-  enforced:
-    module:
-      - acquia_cms_image
 _core:
   default_config_hash: GRGL3F5cci8w5LditKmdBfFE6wxNUIFBgJyhgFJ8OUY
 id: media.acquia_dam_image.small

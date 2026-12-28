@@ -10,9 +10,6 @@ dependencies:
     - responsive_image.styles.cta_with_image
   module:
     - responsive_image
-  enforced:
-    module:
-      - acquia_cms_image
 id: media.image.default
 targetEntityType: media
 bundle: image
