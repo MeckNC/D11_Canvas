@@ -31,10 +31,16 @@ function meck_ai_documents_schema(): array {
         'nid' => ['type' => 'int', 'unsigned' => TRUE, 'description' => 'The web page made from it.'],
         'changed' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0, 'description' => '1 when the PDF changed after its web page was made.'],
         'notes' => ['type' => 'text', 'size' => 'medium', 'description' => 'JSON list of what to check in the draft.'],
+        'grade' => ['type' => 'varchar_ascii', 'length' => 1, 'not null' => TRUE, 'default' => '', 'description' => 'A to F.'],
+        'link' => ['type' => 'varchar_ascii', 'length' => 8, 'not null' => TRUE, 'default' => '', 'description' => 'What is wrong with the DAM link: viewer or copy.'],
+        'fix' => ['type' => 'text', 'description' => 'The right DAM link.'],
+        'asset' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE, 'default' => '', 'description' => 'The DAM ID.'],
+        'reviewed' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE, 'default' => 0, 'description' => 'When a person checked it.'],
+        'reviewer' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0, 'description' => 'Who checked it.'],
       ],
       'primary key' => ['id'],
       'unique keys' => ['url_hash' => ['url_hash']],
-      'indexes' => ['state' => ['state'], 'checked' => ['checked']],
+      'indexes' => ['state' => ['state'], 'checked' => ['checked'], 'grade' => ['grade'], 'asset' => ['asset']],
     ],
     'meck_ai_document_link' => [
       'description' => 'Published pages that link to a PDF.',
@@ -73,4 +79,26 @@ function meck_ai_documents_install(bool $is_syncing): void {
   if (empty($budgets['A16'])) {
     $config->set('budgets', ['A16' => 1000] + $budgets)->save();
   }
+}
+
+/**
+ * Grades, wrong DAM links and reviews (0.7.0). Each PDF is checked again and
+ * each page is read again, because DAM share links were not seen before.
+ */
+function meck_ai_documents_update_11001(): string {
+  $schema = \Drupal::database()->schema();
+  $table = meck_ai_documents_schema()['meck_ai_document'];
+  foreach (['grade', 'link', 'fix', 'asset', 'reviewed', 'reviewer'] as $name) {
+    if (!$schema->fieldExists('meck_ai_document', $name)) {
+      $schema->addField('meck_ai_document', $name, $table['fields'][$name]);
+    }
+  }
+  foreach (['grade', 'asset'] as $name) {
+    if (!$schema->indexExists('meck_ai_document', $name)) {
+      $schema->addIndex('meck_ai_document', $name, [$name], $table);
+    }
+  }
+  \Drupal::database()->update('meck_ai_document')->fields(['checked' => 0])->execute();
+  \Drupal::database()->truncate('meck_ai_document_page')->execute();
+  return 'The PDF Check has grades. PDFs are checked again as cron runs, or with Check now.';
 }

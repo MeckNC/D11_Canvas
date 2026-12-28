@@ -10,7 +10,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\meck_ai_documents\Documents;
 
 /**
- * "Check now" on Content > PDF check. Uses no AI and changes no page.
+ * "Check now" on the PDF Check. Uses no AI and changes no page.
  */
 final class CheckNowForm extends FormBase {
 

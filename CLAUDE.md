@@ -59,6 +59,11 @@ settings forms), new or changed.
   edits text gets `Drupal\meck_ai_core\Style::RECORD`; every alt text prompt
   gets `Style::ALT`. What is learned while making pages by hand becomes a rule
   or a check for the site's AI in the same change.
+- Links to a PDF in the DAM use `/content/ID/original/NAME.pdf` (learned Dec.
+  27, 2026). Share links (`/s/…`) open a viewer page or a converted copy, and
+  the copy (also `/content/ID/pdf/…`) has lost its accessibility tags and its
+  language. PDF Check finds the wrong ones (`Dam` in `meck_ai_documents`).
+  PDFs are added in the DAM only (Mike's rule): no upload button.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

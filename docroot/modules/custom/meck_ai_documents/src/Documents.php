@@ -14,6 +14,7 @@ use Drupal\document_list\DocumentListMedia;
 use Drupal\meck_ai_core\Gate;
 use Drupal\meck_ai_quality\LinkChecker;
 use Drupal\meck_ai_quality\PageFetcher;
+use Drupal\node\NodeInterface;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
@@ -31,6 +32,12 @@ class Documents {
    */
   public const NEW = 'new';
   public const UNKNOWN = 'unknown';
+
+  /**
+   * A DAM link that leads to something else than a PDF. Kept, so it is not
+   * opened for each page, and never listed.
+   */
+  public const OTHER = 'other';
 
   /**
    * Biggest file that is opened.
@@ -175,6 +182,12 @@ class Documents {
       $this->database->delete('meck_ai_document_link')->condition('nid', $gone, 'IN')->execute();
       $this->database->delete('meck_ai_document_page')->condition('nid', $gone, 'IN')->execute();
     }
+    // Links that no page has any more, such as a share link that was replaced.
+    $query = $this->database->select('meck_ai_document', 'd')->fields('d', ['id'])->condition('signature', 'link')->isNull('nid');
+    $query->where('NOT EXISTS (SELECT 1 FROM {meck_ai_document_link} l WHERE l.url_hash = d.url_hash)');
+    if ($old = $query->execute()->fetchCol()) {
+      $this->database->delete('meck_ai_document')->condition('id', $old, 'IN')->execute();
+    }
     return $done;
   }
 
@@ -206,7 +219,8 @@ class Documents {
       $url = $this->local($this->links->absolute($href, $page['path']));
       $hash = self::hash($url);
       if (!$this->database->select('meck_ai_document', 'd')->condition('url_hash', $hash)->countQuery()->execute()->fetchField()) {
-        if (!preg_match('/\.pdf$/i', (string) parse_url($url, PHP_URL_PATH)) || !$this->allowed($url)) {
+        // Share links from the DAM do not say that they lead to a PDF.
+        if ((!preg_match('/\.pdf$/i', (string) parse_url($url, PHP_URL_PATH)) && !Dam::maybe($url)) || !$this->allowed($url)) {
           continue;
         }
         $text = trim((string) preg_replace('/\s+/u', ' ', $a->textContent));
@@ -314,21 +328,28 @@ class Documents {
     // Counted first, so a file that breaks PHP is not tried on every run.
     $this->update($id, ['checked' => $this->time->getCurrentTime()]);
     try {
-      $data = $this->data($row);
+      $found = $this->open($row);
+      $link = array_intersect_key($found, array_flip(['link', 'fix', 'asset']));
+      if ($found['data'] === '') {
+        $this->update($id, ['state' => self::OTHER, 'grade' => '', 'problems' => '[]'] + $link);
+        return;
+      }
+      $data = $found['data'];
       $facts = (new Pdf($data))->facts();
       $result = DocumentRules::check($facts);
       $title = $facts['title'] !== '' && $result['problems'] !== [] && in_array('It has no real title.', $result['problems'], TRUE) ? '' : $facts['title'];
       $this->update($id, [
         'state' => $result['state'],
+        'grade' => $result['grade'],
         'problems' => json_encode($result['problems'], JSON_UNESCAPED_UNICODE),
         'pages' => $facts['pages'],
         'bytes' => strlen($data),
-        'facts' => json_encode(['title' => $title, 'pictures' => max($facts['pictures'], $facts['figures']), 'scans' => $facts['pages_no_text'], 'date' => $facts['created'], 'fields' => $facts['fields']], JSON_UNESCAPED_UNICODE),
-      ]);
+        'facts' => json_encode(['title' => $title, 'pictures' => max($facts['pictures'], $facts['figures']), 'scans' => $facts['pages_no_text'], 'date' => $facts['created'], 'fields' => $facts['fields'], 'hash' => md5($data)], JSON_UNESCAPED_UNICODE),
+      ] + $link + (($row['facts']['hash'] ?? '') !== md5($data) ? ['reviewed' => 0, 'reviewer' => 0] : []) + $this->sameFile($row, $link['asset']));
     }
     catch (\Throwable $e) {
       $why = $e instanceof \RuntimeException && !$e instanceof \GuzzleHttp\Exception\GuzzleException ? $e->getMessage() : 'The file could not be opened.';
-      $this->update($id, ['state' => self::UNKNOWN, 'problems' => json_encode([$why], JSON_UNESCAPED_UNICODE)]);
+      $this->update($id, ['state' => self::UNKNOWN, 'grade' => '', 'problems' => json_encode([$why], JSON_UNESCAPED_UNICODE)]);
       if (!$e instanceof \RuntimeException) {
         \Drupal::logger('meck_ai_documents')->warning('@url: @m', ['@url' => $row['url'], '@m' => $e->getMessage()]);
       }
@@ -336,13 +357,94 @@ class Documents {
   }
 
   /**
-   * The file itself.
+   * The web page that was made from the same DAM file under another link.
+   */
+  private function sameFile(array $row, string $asset): array {
+    if ($asset === '' || $row['nid']) {
+      return [];
+    }
+    $query = $this->database->select('meck_ai_document', 'd')->fields('d', ['nid', 'notes'])->condition('asset', $asset)->isNotNull('nid')->condition('id', $row['id'], '<>');
+    return $query->range(0, 1)->execute()->fetchAssoc() ?: [];
+  }
+
+  /**
+   * The PDF behind a link, and the right link when the page has a wrong one.
+   *
+   * @return array{data: string, link: string, fix: string, asset: string}
+   *   'data' is '' when the link does not lead to a PDF.
+   */
+  private function open(array $row): array {
+    $url = $row['url'];
+    $out = ['data' => '', 'link' => '', 'fix' => '', 'asset' => ''];
+    if (!Dam::is($url)) {
+      return ['data' => $this->fetch($url)[0]] + $out;
+    }
+    $content = Dam::content($url);
+    if ($content && $content['format'] === 'original') {
+      [$data] = $this->fetch($url);
+      $pdf = str_starts_with(ltrim(substr($data, 0, 1024)), '%PDF') || preg_match('/\.pdf$/i', $content['name']);
+      return ['data' => $pdf ? $data : '', 'asset' => $content['id']] + $out;
+    }
+    [$data, $header] = $this->fetch($url);
+    if (str_starts_with(ltrim(substr($data, 0, 1024)), '%PDF')) {
+      $out['link'] = Dam::COPY;
+      $out['data'] = $data;
+      $fix = $content ? Dam::original($url, $content['id'], $content['name']) : Dam::find($url, Dam::filename($header));
+    }
+    else {
+      $fix = Dam::inViewer($url, $data);
+      if ($fix === '') {
+        // A picture, a video, a Word file or a page about one.
+        if (preg_match('#/view/pdf/|\.pdf$#i', (string) parse_url($url, PHP_URL_PATH))) {
+          throw new \RuntimeException('The link opens a DAM page with no PDF in it.');
+        }
+        return $out;
+      }
+      $out['link'] = Dam::VIEWER;
+    }
+    if ($fix !== '') {
+      try {
+        [$original] = $this->fetch($fix);
+        // The same file name could belong to another file.
+        if (str_starts_with(ltrim(substr($original, 0, 1024)), '%PDF') && ($out['data'] === '' || $content || self::samePages($out['data'], $original))) {
+          return ['data' => $original, 'fix' => $fix, 'asset' => Dam::content($fix)['id']] + $out;
+        }
+      }
+      catch (\RuntimeException) {
+      }
+    }
+    if ($out['data'] === '') {
+      throw new \RuntimeException('The link opens a DAM viewer page, and the PDF behind it could not be opened.');
+    }
+    return $out;
+  }
+
+  private static function samePages(string $a, string $b): bool {
+    try {
+      return (new Pdf($a))->pageCount() === (new Pdf($b))->pageCount();
+    }
+    catch (\RuntimeException) {
+      return FALSE;
+    }
+  }
+
+  /**
+   * The file itself: the original when the link gives something else.
    *
    * @throws \RuntimeException
    *   In plain words.
    */
   public function data(array $row): string {
-    $url = $row['url'];
+    return $this->fetch(($row['fix'] ?? '') ?: $row['url'])[0];
+  }
+
+  /**
+   * What is at an address.
+   *
+   * @return array{0: string, 1: string}
+   *   The body and its Content-Disposition header.
+   */
+  private function fetch(string $url): array {
     if (str_starts_with($url, '/')) {
       $base = $this->path('public://');
       $path = rawurldecode($url);
@@ -352,7 +454,7 @@ class Documents {
           if (filesize($uri) > self::MAX_BYTES) {
             throw new \RuntimeException('The file is bigger than 40 MB, so it was not opened.');
           }
-          return (string) file_get_contents($uri);
+          return [(string) file_get_contents($uri), ''];
         }
       }
       throw new \RuntimeException('The file is missing from this site.');
@@ -383,7 +485,7 @@ class Documents {
     if ($response->getStatusCode() !== 200) {
       throw new \RuntimeException(in_array($response->getStatusCode(), [404, 410], TRUE) ? 'The link is broken. There is no file at this address.' : 'The file could not be opened (error ' . $response->getStatusCode() . ').');
     }
-    return (string) $response->getBody();
+    return [(string) $response->getBody(), $response->getHeaderLine('Content-Disposition')];
   }
 
   // ---------------------------------------------------------------------
@@ -416,9 +518,25 @@ class Documents {
    *   Only documents that a page links to.
    */
   public function rows(string $state = '', bool $linked = FALSE, int $page = 0, int $size = 50): array {
+    return $this->search(['state' => $state, 'used' => $linked ? 'yes' : ''], $page, $size);
+  }
+
+  /**
+   * Documents that match every filter.
+   *
+   * @param array $filter
+   *   'state', 'grade' (A to F, or 'none'), 'link' ('wrong'), 'used' ('yes' or
+   *   'no') and 'text' (in the title or address).
+   * @param bool $worst
+   *   The worst grades first.
+   */
+  public function search(array $filter, int $page = 0, int $size = 50, bool $worst = FALSE): array {
     $query = $this->database->select('meck_ai_document', 'd')->fields('d');
     $query->addExpression('(SELECT COUNT(*) FROM {meck_ai_document_link} l WHERE l.url_hash = d.url_hash)', 'uses');
-    $this->filter($query, $state, $linked);
+    $this->filter($query, $filter);
+    if ($worst) {
+      $query->orderBy('d.grade', 'DESC');
+    }
     $query->orderBy('uses', 'DESC')->orderBy('d.title')->orderBy('d.id');
     if ($size) {
       $query->range($page * $size, $size);
@@ -426,12 +544,21 @@ class Documents {
     return array_map([self::class, 'unpack'], $query->execute()->fetchAll(\PDO::FETCH_ASSOC));
   }
 
-  private function filter($query, string $state, bool $linked): void {
-    if ($state !== '') {
-      $query->condition('d.state', $state);
+  private function filter($query, array $filter): void {
+    $filter += ['state' => '', 'grade' => '', 'link' => '', 'used' => '', 'text' => ''];
+    $filter['state'] !== '' ? $query->condition('d.state', $filter['state']) : $query->condition('d.state', self::OTHER, '<>');
+    if ($filter['grade'] !== '') {
+      $query->condition('d.grade', $filter['grade'] === 'none' ? '' : $filter['grade']);
     }
-    if ($linked) {
-      $query->where('EXISTS (SELECT 1 FROM {meck_ai_document_link} k WHERE k.url_hash = d.url_hash)');
+    if ($filter['link'] !== '') {
+      $query->condition('d.link', '', '<>');
+    }
+    if ($filter['used'] !== '') {
+      $query->where(($filter['used'] === 'no' ? 'NOT ' : '') . 'EXISTS (SELECT 1 FROM {meck_ai_document_link} k WHERE k.url_hash = d.url_hash)');
+    }
+    if ($filter['text'] !== '') {
+      $like = '%' . $this->database->escapeLike($filter['text']) . '%';
+      $query->condition($query->orConditionGroup()->condition('d.title', $like, 'LIKE')->condition('d.url', $like, 'LIKE'));
     }
   }
 
@@ -439,10 +566,46 @@ class Documents {
    * State => how many.
    */
   public function counts(bool $linked = FALSE): array {
-    $query = $this->database->select('meck_ai_document', 'd')->fields('d', ['state']);
+    return $this->count('state', ['used' => $linked ? 'yes' : '']);
+  }
+
+  /**
+   * How many documents there are for each grade, with the filters.
+   *
+   * @return array<string, int>
+   *   By grade, '' for those without one, and 'wrong' for wrong DAM links.
+   */
+  public function grades(array $filter = []): array {
+    unset($filter['grade'], $filter['link']);
+    return $this->count('grade', $filter) + ['wrong' => array_sum($this->count('grade', ['link' => 'wrong'] + $filter))];
+  }
+
+  private function count(string $column, array $filter): array {
+    $query = $this->database->select('meck_ai_document', 'd')->fields('d', [$column]);
     $query->addExpression('COUNT(*)', 'n');
-    $this->filter($query, '', $linked);
-    return array_map('intval', $query->groupBy('d.state')->execute()->fetchAllKeyed());
+    $this->filter($query, $filter);
+    return array_map('intval', $query->groupBy("d.$column")->execute()->fetchAllKeyed());
+  }
+
+  /**
+   * The links on a page to a document, as they are written there.
+   *
+   * @return array<string, string>
+   *   Each link and the right one for it.
+   */
+  public function replacements(NodeInterface $node, array $row): array {
+    $page = $this->pages->node($node);
+    $out = [];
+    foreach ((new \DOMXPath(PageFetcher::dom($page['html'])))->query('//a[@href]') as $a) {
+      $href = trim($a->getAttribute('href'));
+      [$address, $part] = explode('#', $href, 2) + [1 => ''];
+      if ($address !== '' && preg_match('#^(?:https?:)?/#i', $address) && $this->local($this->links->absolute($address, $page['path'])) === $row['url']) {
+        $out[$href] = $row['fix'] . ($part === '' ? '' : '#' . $part);
+      }
+    }
+    // The longest first: one link can be the start of another.
+    uksort($out, static fn($a, $b) => strlen($b) <=> strlen($a));
+    return $out;
   }
 
   /**

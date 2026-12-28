@@ -63,6 +63,8 @@ final class DocumentCommands extends DrushCommands {
     $out->writeln('Could not be checked: ' . $n[Documents::UNKNOWN]);
     $out->writeln('No problems found: ' . $n[DocumentRules::OK]);
     $out->writeln('Waiting to be checked: ' . $n[Documents::NEW]);
+    $grades = $documents->grades();
+    $out->writeln('Grades: ' . implode(', ', array_map(static fn($g) => $g . ' ' . ($grades[$g] ?? 0), DocumentRules::GRADES)) . '. Wrong DAM links: ' . $grades['wrong'] . '.');
     foreach ($documents->rows(DocumentRules::BLOCKED, FALSE, 0, 10) as $row) {
       $out->writeln('- ' . $row['title'] . ' (linked from ' . $row['uses'] . ($row['uses'] == 1 ? ' web page' : ' web pages') . '): ' . ($row['problems'][0] ?? ''));
     }

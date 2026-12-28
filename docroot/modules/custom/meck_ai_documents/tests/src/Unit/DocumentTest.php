@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_ai_documents\Unit;
 
 use Drupal\meck_ai_documents\Converter;
+use Drupal\meck_ai_documents\Dam;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Pdf;
 use Drupal\meck_ai_documents\Scans;
@@ -33,15 +34,35 @@ final class DocumentTest extends UnitTestCase {
     $this->assertStringNotContainsString('g.html', $pdf->text(0));
     $facts = $pdf->facts();
     $this->assertSame(['Stormwater fee credit guide', 'en', TRUE, 1], [$facts['title'], $facts['lang'], $facts['tagged'], $facts['figures_no_alt']]);
-    $this->assertSame(['state' => 'trouble', 'problems' => ['One picture has no description (alt text).']], DocumentRules::check($facts));
+    $this->assertSame(['state' => 'trouble', 'problems' => ['One picture has no description (alt text).'], 'grade' => 'D'], DocumentRules::check($facts));
 
     $check = DocumentRules::check((new Pdf(self::fixture('untagged')))->facts());
-    $this->assertSame('blocked', $check['state']);
+    $this->assertSame(['blocked', 'F'], [$check['state'], $check['grade']]);
+    foreach (['A' => [], 'B' => ['lang' => ''], 'C' => ['lang' => '', 'title' => ''], 'D' => ['tables_no_header' => 2]] as $grade => $change) {
+      $this->assertSame($grade, DocumentRules::check($change + ['figures_no_alt' => 0] + $facts)['grade']);
+    }
     $this->assertSame(['It has no tags, so a screen reader cannot tell headings, lists and tables from other text or follow the right order.', 'It does not say what language it is in.', 'It has no real title.'], $check['problems']);
 
     $pdf = new Pdf(self::fixture('scan'));
     $this->assertStringStartsWith('It is a scan.', DocumentRules::check($pdf->facts())['problems'][0]);
     $this->assertStringStartsWith("\xFF\xD8", $pdf->scan(0));
+  }
+
+  /**
+   * The links that the County DAM gives (seen on mecknc.widen.net).
+   */
+  public function testDamLinks(): void {
+    $share = 'https://mecknc.widen.net/s/tlr9vxd7sw/building-development';
+    foreach ([$share => TRUE, 'https://mecknc.widen.net/view/pdf/abc/X.pdf' => TRUE, 'https://mecknc.widen.net/content/abc/pdf/X' => TRUE, 'https://mecknc.widen.net/content/abc/jpeg/X.jpg' => FALSE, 'https://mecknc.widen.net/content/abc/original/X.docx' => FALSE, 'https://widen.net.example.com/s/abc/x' => FALSE, 'https://www.mecknc.gov/s/abc' => FALSE] as $url => $maybe) {
+      $this->assertSame($maybe, Dam::maybe($url), $url);
+    }
+    $right = 'https://mecknc.widen.net/content/fwcjee7hz6/original/Building-Development.pdf';
+    $this->assertSame($right, Dam::inViewer($share, '<meta content="/content/fwcjee7hz6/png/Building-Development.png"><a id="download" href="/content/fwcjee7hz6/original/Building-Development.pdf?u=tythmt&amp;download=true">'));
+    $this->assertSame('', Dam::inViewer($share, '<a href="/content/fwcjee7hz6/original/Photo.jpg?u=1">'));
+    $this->assertSame($right, Dam::original($share, 'fwcjee7hz6', 'Building Development.PDF'));
+    $this->assertSame(['id' => 'fwcjee7hz6', 'format' => 'original', 'name' => 'Building-Development.pdf'], Dam::content($right));
+    $this->assertSame('Building Development.pdf', Dam::filename('inline; filename="Building Development.pdf"'));
+    $this->assertSame('Año.pdf', Dam::filename("inline; filename=\"A.pdf\"; filename*=UTF-8''A%C3%B1o.pdf"));
   }
 
   /**
