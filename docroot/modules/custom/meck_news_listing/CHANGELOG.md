@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.4 – Dec. 27, 2026
+
+- With the view title hidden, cards left at the default H4 are H2 now, so headings no longer skip from H1 to H4 (found by Page health on Top Stories). They look the same.
+
 ## 1.7.3 – Dec. 26, 2026
 
 - With no search server, the search row counts this site's own news instead of saying "No results," and the search error is only logged.

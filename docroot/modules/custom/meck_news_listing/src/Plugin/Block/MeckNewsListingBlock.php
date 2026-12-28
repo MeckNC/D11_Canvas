@@ -544,6 +544,12 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
     if ($show_title && $card_level > $title_level + 1) {
       $card_level = min(6, $title_level + 1);
     }
+    // 1.7.4: with a hidden title, cards that would skip a level take the
+    // title's (the default H4 cards right under the page's H1). H3 cards stay
+    // for a listing under a heading of its own.
+    if (!$show_title && $card_level > $title_level + 1) {
+      $card_level = $title_level;
+    }
     return [
       '#theme' => 'meck_news_listing',
       '#id' => $this->htmlId(),
