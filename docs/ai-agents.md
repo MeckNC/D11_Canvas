@@ -154,7 +154,9 @@ A page goes live only after two checks approve that exact version. Approvals are
 kept in Drupal: Content > Ready to publish, and Publishing checks on each page.
 
 1. An editor sets the page to Ready to publish (or presses Publish, which saves
-   it as Ready to publish). In Canvas, Publish shows a note with "Run the checks".
+   it as Ready to publish). In Canvas, a chip in the top bar shows both
+   approvals for what is on the screen. It runs the checks and lists what to
+   fix, and it opens by itself when Publish is held back.
 2. Code and AI fix what they can in the waiting version. The live page is not
    touched. Every change is listed with before and after and a "Put back" button.
 3. Code decides whether each check passes. AI never decides.

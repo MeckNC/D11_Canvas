@@ -27,7 +27,21 @@ meck_publish_checks.status:
       node:
         type: 'entity:node'
 
-# From the note in Canvas.
+# The chip in the Canvas top bar.
+meck_publish_checks.canvas:
+  path: '/node/{node}/publish-checks/canvas'
+  defaults:
+    _controller: '\Drupal\meck_publish_checks\Controller\ChecksController::canvas'
+  requirements:
+    _entity_access: 'node.update'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+# From Canvas.
 meck_publish_checks.start:
   path: '/node/{node}/publish-checks/start'
   defaults:

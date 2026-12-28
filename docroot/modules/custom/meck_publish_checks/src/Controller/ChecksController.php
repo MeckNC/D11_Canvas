@@ -44,6 +44,42 @@ final class ChecksController extends ControllerBase {
   }
 
   /**
+   * Where the page that is open in Canvas stands.
+   */
+  public function canvas(NodeInterface $node): JsonResponse {
+    $nid = (int) $node->id();
+    if (!$this->gate->applies($node)) {
+      return new JsonResponse(['on' => FALSE]);
+    }
+    $copy = $this->runner->workingCopy($nid);
+    $subject = $copy ?? $this->runner->subject($nid, FALSE);
+    $run = $this->store->run($nid);
+    if ($run && $run['status'] === Store::WAITING && \Drupal::time()->getCurrentTime() - $run['time'] > 8) {
+      $this->runner->resume($nid);
+    }
+    $approval = $this->store->approval($nid, Fingerprint::of($subject));
+    $checks = [];
+    foreach (ChecksForm::names() as $id => $name) {
+      $checks[$id] = [
+        'name' => (string) $name,
+        'pass' => $approval ? !empty($approval[$id]['pass']) : NULL,
+        'problems' => $approval[$id]['problems'] ?? [],
+      ];
+    }
+    return new JsonResponse([
+      'on' => TRUE,
+      'busy' => $this->store->busy($nid),
+      'failed' => ($run['status'] ?? '') === Store::FAILED ? $run['message'] : '',
+      // Nothing was changed since the page went live.
+      'live' => !$approval && $this->gate->goesLive($subject) && $this->gate->allowed($subject),
+      'override' => !empty($approval['override']),
+      'checks' => $checks,
+      'changes' => count(array_filter($this->store->fixes($nid), static fn(array $f): bool => empty($f['undone']))),
+      'url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])->toString(),
+    ]);
+  }
+
+  /**
    * Checks the working copy in Canvas.
    */
   public function start(NodeInterface $node): JsonResponse {
