@@ -31,6 +31,8 @@ final class FixesTest extends UnitTestCase {
       'typed bullets' => ['<p>Bring:</p><p>• An ID</p><p>• A <a href="/x">form</a></p><p>Thanks.</p>', '<p>Bring:</p><ul><li>An ID</li><li>A <a href="/x">form</a></li></ul><p>Thanks.</p>'],
       'typed numbers' => ['<p>1. Call</p><p>2. Pay</p>', '<ol><li>Call</li><li>Pay</li></ol>'],
       'numbers that go on' => ['<p>3. Call</p><p>4. Pay</p>', '<ol start="3"><li>Call</li><li>Pay</li></ol>'],
+      'numbers in bold' => ['<p><strong>1. Keeping Cool: </strong>With heat.</p><p><strong>2. Homes:</strong> Help.</p>', '<ol><li><strong>Keeping Cool: </strong>With heat.</li><li><strong>Homes:</strong> Help.</li></ol>'],
+      'only the number in bold' => ['<p><strong>1.</strong> Call</p><p><strong>2.</strong> Pay</p>', '<ol><li>Call</li><li>Pay</li></ol>'],
       'letters' => ['<p>a. Call</p><p>b. Pay</p>', '<ol type="a"><li>Call</li><li>Pay</li></ol>'],
       'text around a list' => ['<p class="x">Hello.</p><p>- One</p><p>- Two</p><p>Bye.</p>', '<p class="x">Hello.</p><ul><li>One</li><li>Two</li></ul><p>Bye.</p>'],
       'lines in a paragraph' => ['<p class="x">6. Safe sleep:<br>• <strong>A</strong>lone<br />• Back<br>Call us.</p>', '<p class="x">6. Safe sleep:</p><ul><li><strong>A</strong>lone</li><li>Back</li></ul><p class="x">Call us.</p>'],

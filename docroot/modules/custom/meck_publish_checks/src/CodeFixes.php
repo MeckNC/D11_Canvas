@@ -130,17 +130,20 @@ final class CodeFixes {
    */
   private static function lists(array $lines, ?array $whole, string $open = '<p>'): ?string {
     $space = '(?:\s|&nbsp;|\x{00A0})';
-    $kind = static function (string $line) use ($space): ?array {
-      if (preg_match('~^' . $space . '*' . self::BULLET . $space . '*(\S.*)$~isu', $line, $m)) {
-        return ['ul', 0, trim($m[1])];
+    // The bullet or number can be inside bold: "<strong>1. Parks:</strong>".
+    $tags = '((?:<(?:strong|b|em|i|u|span)\\b[^>]*>' . $space . '*)*)';
+    $kind = static function (string $line) use ($space, $tags): ?array {
+      $found = match (TRUE) {
+        (bool) preg_match("~^$space*$tags" . self::BULLET . "$space*(\\S.*)$~isu", $line, $m) => ['ul', 0, $m[1] . $m[2]],
+        (bool) preg_match("~^$space*$tags(\\d{1,2})[.)](?:$space+|(?=</))(\\S.*)$~isu", $line, $m) => ['ol', (int) $m[2], $m[1] . $m[3]],
+        (bool) preg_match("~^$space*$tags([a-z])[.)](?:$space+|(?=</))(\\S.*)$~su", $line, $m) => ['ol type="a"', ord($m[2]) - 96, $m[1] . $m[3]],
+        default => NULL,
+      };
+      if ($found) {
+        // Bold that held only the number is empty now.
+        $found[2] = trim((string) preg_replace('~^(?:<(\\w+)\\b[^>]*>\\s*</\\1>' . $space . '*)+~u', '', $found[2]));
       }
-      if (preg_match('~^' . $space . '*(\d{1,2})[.)]' . $space . '+(\S.*)$~isu', $line, $m)) {
-        return ['ol', (int) $m[1], trim($m[2])];
-      }
-      if (preg_match('~^' . $space . '*([a-z])[.)]' . $space . '+(\S.*)$~su', $line, $m)) {
-        return ['ol type="a"', ord($m[1]) - 96, trim($m[2])];
-      }
-      return NULL;
+      return $found && $found[2] !== '' ? $found : NULL;
     };
     $out = [];
     $found = FALSE;
