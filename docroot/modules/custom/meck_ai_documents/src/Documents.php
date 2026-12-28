@@ -345,7 +345,7 @@ class Documents {
         'pages' => $facts['pages'],
         'bytes' => strlen($data),
         'facts' => json_encode(['title' => $title, 'pictures' => max($facts['pictures'], $facts['figures']), 'scans' => $facts['pages_no_text'], 'date' => $facts['created'], 'fields' => $facts['fields'], 'hash' => md5($data)], JSON_UNESCAPED_UNICODE),
-      ] + $link + (($row['facts']['hash'] ?? '') !== md5($data) ? ['reviewed' => 0, 'reviewer' => 0] : []) + $this->sameFile($row, $link['asset']));
+      ] + $link + $this->betterTitle($row, $link['fix']) + (($row['facts']['hash'] ?? '') !== md5($data) ? ['reviewed' => 0, 'reviewer' => 0] : []) + $this->sameFile($row, $link['asset']));
     }
     catch (\Throwable $e) {
       $why = $e instanceof \RuntimeException && !$e instanceof \GuzzleHttp\Exception\GuzzleException ? $e->getMessage() : 'The file could not be opened.';
@@ -354,6 +354,14 @@ class Documents {
         \Drupal::logger('meck_ai_documents')->warning('@url: @m', ['@url' => $row['url'], '@m' => $e->getMessage()]);
       }
     }
+  }
+
+  /**
+   * The file name instead of link text from the middle of a sentence, such as
+   * "residents take extra precautions".
+   */
+  private function betterTitle(array $row, string $fix): array {
+    return $fix !== '' && preg_match('/^\p{Ll}/u', $row['title']) ? ['title' => mb_substr(self::name(Dam::content($fix)['name']), 0, 255)] : [];
   }
 
   /**
