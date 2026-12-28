@@ -156,13 +156,21 @@ final class DocumentsController extends ControllerBase {
       ];
     }
     $build['views'] = ['#theme' => 'item_list', '#items' => $items, '#attributes' => ['class' => ['meck-documents__states']]];
+    if ($n_wrong = $this->documents->grades(['used' => 'yes'])['wrong']) {
+      $build['fix'] = [
+        '#type' => 'link',
+        '#title' => $this->formatPlural($n_wrong, 'Fix 1 wrong link', 'Fix all @count wrong links'),
+        '#url' => Url::fromRoute('meck_ai_documents.fix_links'),
+        '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+      ];
+    }
     $build['filter'] = $this->formBuilder()->getForm(FilterForm::class, $filter);
 
     $total = $counts[$show] ?? 0;
     $page = $this->pager->createPager($total, self::SIZE)->getCurrentPage();
     $build['title'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $show === '' ? $this->t('All PDFs') : (self::grades()[$show] ?? NULL ? $this->t('Grade @grade: @text', ['@grade' => $show, '@text' => self::grades()[$show]]) : $views[$show])];
     if ($show === 'wrong') {
-      $build['wrong'] = ['#markup' => '<p>' . $this->t('These links were copied from the DAM with the wrong share method. Open one to see the right link and put it in drafts of the pages.') . '</p>'];
+      $build['wrong'] = ['#markup' => '<p>' . $this->t('These links were copied from the DAM with the wrong share method. The button above fixes them all, without opening the pages.') . '</p>'];
     }
     if (!$total) {
       $build['none'] = ['#markup' => '<p>' . ($more || $show !== '' ? $this->t('There are none.') : $this->t('No PDFs have been found so far.')) . '</p>'];

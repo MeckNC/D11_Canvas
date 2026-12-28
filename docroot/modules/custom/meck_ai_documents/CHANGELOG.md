@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 – Dec. 28, 2026
+
+- "Fix all wrong links": every wrong DAM link on one screen, fixed and published with one button, without opening the pages. Each right link is tested first. Only links change.
+- A page with an unpublished draft keeps its draft, and the draft gets the right link too.
+- The button on one PDF also publishes now, instead of making drafts.
+- The list follows at once. The right link keeps the title, the web page and the review of the wrong one.
+
 ## 0.7.1 – Dec. 27, 2026
 
 - A PDF that is linked from the middle of a sentence is listed by its file name, not by the words of the link.

@@ -11,6 +11,8 @@ use Drupal\meck_ai_core\Model;
 use Drupal\meck_ai_documents\Controller\DocumentsController;
 use Drupal\meck_ai_documents\Documents;
 use Drupal\meck_ai_documents\Form\DocumentForm;
+use Drupal\meck_ai_documents\Form\FixLinksForm;
+use Drupal\meck_ai_documents\LinkFixBatch;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -214,12 +216,6 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $state = (new FormState())->addBuildInfo('args', [(string) $row['id']]);
     $form = \Drupal::formBuilder()->buildForm(DocumentForm::class, $state);
     $this->assertSame([(int) $page->id()], array_keys($form['link']['pages']['#options']));
-    // This test site has no draft workflow, so nothing may go live.
-    $state->setValue('pages', [$page->id() => $page->id()]);
-    $state->getFormObject()->fixLinks($form, $state);
-    $this->assertStringContainsString('no draft workflow', (string) \Drupal::messenger()->all()['warning'][0]);
-    $this->assertStringContainsString('view1', json_encode(Node::load($page->id())->get(TemplateBuilder::FIELD)->getValue(), JSON_UNESCAPED_SLASHES));
-
     // A review, which ends when the file changes.
     $state->getFormObject()->reviewed($form, $state);
     $this->assertStringContainsString('Reviewed by', (string) DocumentsController::review($documents->load((int) $row['id'])));
@@ -228,6 +224,53 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $documents->update((int) $row['id'], ['facts' => '{"hash":"old"}']);
     $documents->check((int) $row['id']);
     $this->assertSame('0', (string) $documents->load((int) $row['id'])['reviewed']);
+
+    // All of them at once, without opening a page.
+    $two = $this->page('More codes', '<p><a href="' . $dam . '/s/view1/building">The building code again</a></p>');
+    $documents->readPages(5);
+    $documents->update((int) $row['id'], ['reviewed' => 5, 'reviewer' => 1]);
+    $state2 = new FormState();
+    $form = \Drupal::formBuilder()->buildForm(FixLinksForm::class, $state2);
+    $want = array_filter($documents->rows('', FALSE, 0, 0), static fn($r) => $r['fix'] !== '');
+    $this->assertEqualsCanonicalizing(array_column($want, 'id'), array_keys($form['documents']['#options']));
+    $this->assertStringContainsString('2 pages', (string) $form['intro']['#markup']);
+    $this->assertStringContainsString('Codes, More codes', (string) $form['documents'][$row['id']]['#description']);
+    $context = ['results' => []];
+    $ids = array_map('intval', array_column($want, 'id'));
+    foreach ($ids as $id) {
+      LinkFixBatch::test($id, $context);
+    }
+    $this->assertCount(count($ids), $context['results']['good']);
+    // Another person may not.
+    $me = \Drupal::currentUser()->getAccount();
+    $this->setCurrentUser($this->createUser(['access content', 'use meck ai documents']));
+    LinkFixBatch::page((int) $page->id(), $ids, $context);
+    $this->assertStringContainsString('you may not publish', $context['results']['left'][$page->id()]);
+    unset($context['results']['left']);
+    $this->setCurrentUser($me);
+    $before = Node::load($page->id())->getRevisionId();
+    LinkFixBatch::page((int) $page->id(), $ids, $context);
+    LinkFixBatch::page((int) $two->id(), $ids, $context);
+    foreach ($ids as $id) {
+      LinkFixBatch::move($id, $context);
+    }
+    LinkFixBatch::finish(TRUE, $context['results'], []);
+    $this->assertArrayNotHasKey('left', $context['results']);
+    $this->assertSame([(int) $page->id(), (int) $two->id()], array_keys($context['results']['pages']));
+    $fixed = \Drupal::entityTypeManager()->getStorage('node')->loadUnchanged($page->id());
+    $this->assertTrue($fixed->isPublished());
+    $this->assertNotSame($before, $fixed->getRevisionId());
+    $json = str_replace('\\', '', json_encode($fixed->get(TemplateBuilder::FIELD)->getValue(), JSON_UNESCAPED_SLASHES));
+    $this->assertStringContainsString($row['fix'] . '#page=3', $json);
+    $this->assertStringNotContainsString('/s/view1', $json);
+    // The picture is not touched.
+    $this->assertStringContainsString('/s/photo/park', $json);
+    // The list shows the right links, with the old titles and the review.
+    $after = array_column($documents->rows('', FALSE, 0, 0), NULL, 'url');
+    $this->assertArrayNotHasKey($row['url'], $after);
+    $this->assertSame(['Building development code', '', 'D', '5', '2'], array_map('strval', [$after[$row['fix']]['title'], $after[$row['fix']]['link'], $after[$row['fix']]['grade'], $after[$row['fix']]['reviewed'], $after[$row['fix']]['uses']]));
+    $two->setUnpublished()->save();
+    $page = $fixed;
 
     // A link that no page has any more leaves the list.
     $page->setUnpublished()->save();

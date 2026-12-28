@@ -33,6 +33,11 @@ final class QualityUnitTest extends UnitTestCase {
     $this->assertSame('<a href="https://a.gov/z">x</a>', $data['text']);
     $this->assertSame(2, $n);
 
+    // Escaped the way PHP can store it. Empty objects and numbers stay.
+    $json = json_encode(['text' => '<a href="https://a.gov/x/y">Año</a>', 'o' => new \stdClass(), 'n' => 1.0, 'l' => []], JSON_HEX_TAG | JSON_HEX_QUOT | JSON_PRESERVE_ZERO_FRACTION);
+    $this->assertSame(['{"text":"<a href=\\"https://a.gov/z\\">Año</a>","o":{},"n":1.0,"l":[]}', 1], LinkFixer::replaceIn('component_tree', 'inputs', $json, 'https://a.gov/x/y', 'https://a.gov/z'));
+    $this->assertSame(['[Note] <a href="https://a.gov/z">x</a>', 1], LinkFixer::replaceIn('text_long', 'value', '[Note] <a href="https://a.gov/x/y">x</a>', 'https://a.gov/x/y', 'https://a.gov/z'));
+
     // The same inputs, unpacked.
     [$v, $n] = LinkFixer::replaceInArray(['link' => 'https://a.gov/x/y', 'data' => ['body' => ['value' => '<a href="https://a.gov/x/y">x</a>', 'n' => 3]]], 'https://a.gov/x/y', 'https://a.gov/z');
     $this->assertSame([['link' => 'https://a.gov/z', 'data' => ['body' => ['value' => '<a href="https://a.gov/z">x</a>', 'n' => 3]]], 2], [$v, $n]);
