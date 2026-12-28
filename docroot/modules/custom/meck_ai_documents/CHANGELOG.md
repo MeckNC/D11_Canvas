@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 – Dec. 28, 2026
+
+- Pages read from a browser were answered with a redirect by the site's HTTPS rule, and that was taken for a page without links. They are read as secure now, and a redirect is never taken for the page.
+
 ## 0.8.1 – Dec. 28, 2026
 
 - "Fix and publish" and "Check now" read pages in the theme of the site. In the admin theme the content of Canvas pages is missing, so their links were not found.

@@ -134,4 +134,26 @@ final class LinkFixerKernelTest extends KernelTestBase {
     $this->assertSame('claro', \Drupal::theme()->getActiveTheme()->getName());
   }
 
+  /**
+   * An inner page read is as secure as the visitor's own request, or the
+   * site's HTTPS rule answers with a redirect in place of the page.
+   */
+  public function testInnerRequestIsSecureWhenTheVisitorIs(): void {
+    $stack = \Drupal::requestStack();
+    $visitor = \Symfony\Component\HttpFoundation\Request::create('http://site.example/batch', 'POST', [], [], [], ['HTTP_X_FORWARDED_PROTO' => 'https', 'REMOTE_ADDR' => '10.1.2.3']);
+    $stack->push($visitor);
+    $request = \Drupal\meck_ai_quality\PageFetcher::request('/some-page?a=1');
+    $stack->pop();
+    $this->assertSame('https', $request->server->get('HTTP_X_FORWARDED_PROTO'));
+    $this->assertSame('site.example', $request->getHost());
+    $this->assertSame('/some-page', $request->getPathInfo());
+    $this->assertSame('1', $request->query->get('a'));
+    $this->assertSame('10.1.2.3', $request->server->get('REMOTE_ADDR'));
+    $this->assertSame('GET', $request->getMethod());
+    $stack->push(\Symfony\Component\HttpFoundation\Request::create('http://site.example/x'));
+    $plain = \Drupal\meck_ai_quality\PageFetcher::request('/some-page');
+    $stack->pop();
+    $this->assertNull($plain->server->get('HTTP_X_FORWARDED_PROTO'));
+  }
+
 }
