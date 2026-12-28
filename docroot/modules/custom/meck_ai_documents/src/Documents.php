@@ -160,20 +160,64 @@ class Documents {
       }
       $node = $this->entityTypeManager->getStorage('node')->load($nid);
       if ($node) {
-        try {
-          $found = $this->linksIn($this->pages->node($node), (int) $nid);
-          $this->database->delete('meck_ai_document_link')->condition('nid', $nid)->execute();
-          foreach ($found as $hash) {
-            $this->database->insert('meck_ai_document_link')->fields(['url_hash' => $hash, 'nid' => $nid])->execute();
-          }
-        }
-        catch (\Throwable $e) {
-          \Drupal::logger('meck_ai_documents')->warning('Page @nid could not be read for PDFs: @m', ['@nid' => $nid, '@m' => $e->getMessage()]);
-        }
+        $this->readPage($node);
       }
-      $this->database->merge('meck_ai_document_page')->key('nid', $nid)->fields(['read_at' => $this->time->getCurrentTime()])->execute();
+      else {
+        $this->database->merge('meck_ai_document_page')->key('nid', $nid)->fields(['read_at' => $this->time->getCurrentTime()])->execute();
+      }
       $done++;
     }
+    $this->tidy();
+    return $done;
+  }
+
+  /**
+   * Reads one published page for links to PDFs.
+   */
+  public function readPage(NodeInterface $node): void {
+    $nid = (int) $node->id();
+    try {
+      $found = $this->linksIn($this->pages->node($node), $nid);
+      $this->database->delete('meck_ai_document_link')->condition('nid', $nid)->execute();
+      foreach ($found as $hash) {
+        $this->database->insert('meck_ai_document_link')->fields(['url_hash' => $hash, 'nid' => $nid])->execute();
+      }
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('meck_ai_documents')->warning('Page @nid could not be read for PDFs: @m', ['@nid' => $nid, '@m' => $e->getMessage()]);
+    }
+    $this->database->merge('meck_ai_document_page')->key('nid', $nid)->fields(['read_at' => $this->time->getCurrentTime()])->execute();
+  }
+
+  /**
+   * Gives the row of the right link what is known from the wrong one: its
+   * title, its web page and its review. Checks the new row.
+   */
+  public function move(array $old): void {
+    $id = (int) $this->database->select('meck_ai_document', 'd')->fields('d', ['id'])->condition('url_hash', self::hash($old['fix']))->execute()->fetchField();
+    if (!$id || $this->usedOn($old)) {
+      return;
+    }
+    $new = $this->load($id);
+    if (!$new['checked']) {
+      $this->check($id);
+      $new = $this->load($id);
+    }
+    $fields = ['title' => $old['title']];
+    if ($old['nid'] && (!$new['nid'] || $new['nid'] === $old['nid'])) {
+      $fields += ['nid' => $old['nid'], 'notes' => $old['notes'] ? json_encode($old['notes'], JSON_UNESCAPED_UNICODE) : NULL];
+      $this->update((int) $old['id'], ['nid' => NULL]);
+    }
+    if ($old['reviewed'] && !$new['reviewed'] && ($old['facts']['hash'] ?? '') !== '' && $old['facts']['hash'] === ($new['facts']['hash'] ?? '')) {
+      $fields += ['reviewed' => $old['reviewed'], 'reviewer' => $old['reviewer']];
+    }
+    $this->update($id, $fields);
+  }
+
+  /**
+   * Drops links that are not on a published page any more.
+   */
+  public function tidy(): void {
     // Pages that are gone or no longer published link to nothing.
     $gone = $this->database->select('meck_ai_document_link', 'l');
     $gone->leftJoin('node_field_data', 'n', 'n.nid = l.nid AND n.status = 1');
@@ -188,7 +232,6 @@ class Documents {
     if ($old = $query->execute()->fetchCol()) {
       $this->database->delete('meck_ai_document')->condition('id', $old, 'IN')->execute();
     }
-    return $done;
   }
 
   /**

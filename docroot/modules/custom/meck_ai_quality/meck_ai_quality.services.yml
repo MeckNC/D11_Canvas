@@ -36,3 +36,7 @@ services:
   meck_ai_quality.explainer:
     class: Drupal\meck_ai_quality\Explainer
     arguments: ['@meck_ai_core.model', '@meck_ai_core.gate', '@keyvalue.expirable']
+  meck_ai_quality.quiet_draft:
+    class: Drupal\meck_ai_quality\EventSubscriber\QuietDraftSubscriber
+    tags:
+      - { name: event_subscriber }

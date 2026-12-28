@@ -18,7 +18,7 @@ use Drupal\meck_ai_documents\Dam;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Documents;
 use Drupal\meck_ai_documents\Drafts;
-use Drupal\meck_ai_quality\LinkFixer;
+use Drupal\meck_ai_documents\LinkFixBatch;
 use Drupal\meck_component_base\ApDate;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -47,11 +47,10 @@ final class DocumentForm extends FormBase {
   public function __construct(
     private readonly Documents $documents,
     private readonly Drafts $drafts,
-    private readonly LinkFixer $fixer,
   ) {}
 
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('meck_ai_documents.documents'), $container->get('meck_ai_documents.drafts'), $container->get('meck_ai_quality.fixer'));
+    return new self($container->get('meck_ai_documents.documents'), $container->get('meck_ai_documents.drafts'));
   }
 
   public function getFormId(): string {
@@ -199,7 +198,7 @@ final class DocumentForm extends FormBase {
   }
 
   /**
-   * A wrong DAM link: the right one, and drafts of the pages with it.
+   * A wrong DAM link: the right one, put on the pages.
    */
   private function link(array &$form, array $row): void {
     if ($row['link'] === '') {
@@ -227,12 +226,12 @@ final class DocumentForm extends FormBase {
         '#title' => $this->t('Pages to change'),
         '#options' => array_map(static fn($page) => $page->label(), $pages),
         '#default_value' => array_keys($pages),
-        '#description' => $this->t('Each page gets an unpublished draft with the right link. The published page stays the same until a person publishes the draft.'),
+        '#description' => $this->t('The right link is put on these pages and published. Only the link changes.'),
       ];
       $form['link']['fix'] = [
         '#type' => 'submit',
         '#name' => 'fix',
-        '#value' => $this->t('Put the right link in drafts'),
+        '#value' => $this->t('Fix and publish'),
         '#submit' => ['::fixLinks'],
         '#limit_validation_errors' => [['pages']],
         '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
@@ -250,17 +249,8 @@ final class DocumentForm extends FormBase {
       $this->messenger()->addWarning($this->t('Choose a page first.'));
       return;
     }
-    foreach ($this->documents->usedOn($row) as $id => $page) {
-      if (!isset($chosen[$id]) || !$page->access('update')) {
-        continue;
-      }
-      $links = $this->documents->replacements($page, $row);
-      $result = $links ? $this->fixer->fix($page, $links) : ['applied' => FALSE, 'note' => (string) $this->t('Not changed: the page does not have this link any more.')];
-      $args = ['@page' => $page->label(), '@note' => $result['note'], ':url' => $page->toUrl($page->hasLinkTemplate('latest-version') ? 'latest-version' : 'canonical')->toString()];
-      $result['applied']
-        ? $this->messenger()->addStatus($this->t('"@page" has a draft with the right link. <a href=":url">Check it and publish it</a>.', $args))
-        : $this->messenger()->addWarning($this->t('"@page": @note', $args));
-    }
+    LinkFixBatch::start([(int) $row['id']], array_map('intval', array_keys($chosen)));
+    $form_state->setRedirect('meck_ai_documents.list');
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {

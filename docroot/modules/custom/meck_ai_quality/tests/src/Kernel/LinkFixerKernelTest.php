@@ -7,6 +7,8 @@ namespace Drupal\Tests\meck_ai_quality\Kernel;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Component\EventDispatcher\Event;
+use Drupal\meck_ai_quality\LinkFixer;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
@@ -17,6 +19,8 @@ use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
  * @group meck_ai_quality
  */
 final class LinkFixerKernelTest extends KernelTestBase {
+
+  use \Drupal\Tests\user\Traits\UserCreationTrait;
 
   use ContentModerationTestTrait;
 
@@ -69,6 +73,51 @@ final class LinkFixerKernelTest extends KernelTestBase {
     $r = $fixer->fix($published, ['https://www.mecknc.gov/x' => 'https://www.mecknc.gov/y']);
     $this->assertFalse($r['applied']);
     $this->assertStringContainsString('unpublished draft', $r['note']);
+  }
+
+  /**
+   * A person publishes many fixes at once. A draft on top stays a draft.
+   */
+  public function testFixAndPublish(): void {
+    $old = 'https://mecknc.widen.net/s/abc/guide';
+    $new = 'https://mecknc.widen.net/content/xyz/original/Guide.pdf';
+    $body = static fn(string $text) => ['value' => "<p>$text <a href=\"https://mecknc.widen.net/s/abc/guide\">Guide</a></p>", 'format' => 'plain_text'];
+    $node = Node::create(['type' => 'page', 'title' => 'Parks', 'moderation_state' => 'published', 'body' => $body('Live.')]);
+    $node->save();
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $draft = $storage->createRevision($node, FALSE);
+    $draft->set('body', $body('New text.'))->set('moderation_state', 'draft')->save();
+    $fixer = $this->container->get('meck_ai_quality.fixer');
+
+    // The first user may do everything.
+    $this->createUser();
+    $editor = $this->createUser(['access content', 'edit any page content', 'use editorial transition create_new_draft']);
+    $r = $fixer->fixAndPublish($node, [$old => $new], $editor);
+    $this->assertSame([FALSE, 'Not changed: you may not publish this page.'], [$r['applied'], $r['note']]);
+
+    $seen = 0;
+    \Drupal::service('event_dispatcher')->addListener('content_moderation.state_changed', function () use (&$seen): void {
+      $seen++;
+    });
+    $publisher = $this->createUser(['access content', 'edit any page content', 'use editorial transition publish']);
+    $r = $fixer->fixAndPublish($node, [$old => $new], $publisher);
+    $this->assertSame([TRUE, 1, TRUE], [$r['applied'], $r['count'], $r['draft']], $r['note']);
+    $live = $storage->loadUnchanged($node->id());
+    $this->assertSame(['published', TRUE, (int) $publisher->id()], [$live->moderation_state->value, $live->isPublished(), (int) $live->getRevisionUserId()]);
+    $this->assertStringContainsString('Live. <a href="' . $new, $live->body->value);
+    $latest = $storage->loadRevision($storage->getLatestRevisionId($node->id()));
+    $this->assertSame(['draft', FALSE], [$latest->moderation_state->value, $latest->isDefaultRevision()]);
+    $this->assertStringContainsString('New text. <a href="' . $new, $latest->body->value);
+
+    // No email about a draft that was there already.
+    $this->assertFalse(LinkFixer::$quiet);
+    $dispatcher = \Drupal::service('event_dispatcher');
+    LinkFixer::$quiet = TRUE;
+    $dispatcher->dispatch(new Event(), 'content_moderation.state_changed');
+    $this->assertSame(0, $seen);
+    LinkFixer::$quiet = FALSE;
+    $dispatcher->dispatch(new Event(), 'content_moderation.state_changed');
+    $this->assertSame(1, $seen);
   }
 
 }

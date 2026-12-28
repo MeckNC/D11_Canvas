@@ -17,3 +17,12 @@ meck_ai_documents.document:
     id: '\d+'
   options:
     _admin_route: TRUE
+meck_ai_documents.fix_links:
+  path: '/admin/content/documents/fix-links'
+  defaults:
+    _form: '\Drupal\meck_ai_documents\Form\FixLinksForm'
+    _title: 'Fix PDF links'
+  requirements:
+    _permission: 'use meck ai documents'
+  options:
+    _admin_route: TRUE
