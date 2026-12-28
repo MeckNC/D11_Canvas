@@ -1,0 +1,471 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_publish_checks;
+
+use Drupal\canvas\AutoSave\AutoSaveManager;
+use Drupal\Core\DestructableInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Lock\LockBackendInterface;
+use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\meck_ai_core\Gate;
+use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Style;
+use Drupal\meck_ai_quality\A11yChecker;
+use Drupal\meck_ai_quality\LinkFixer;
+use Drupal\meck_canvas\Controller\DraftController;
+use Drupal\node\NodeInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Runs the two publishing checks: fix, check, approve.
+ *
+ * It works on the version that is waiting to be published, never on the live
+ * page. The work starts after the editor's page has been sent, so nobody waits
+ * for a form. Cron picks up what was interrupted.
+ */
+class Runner implements DestructableInterface {
+
+  public const QUEUE = 'meck_publish_checks';
+
+  private array $pending = [];
+
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly Store $store,
+    private readonly Rules $rules,
+    private readonly Editor $editor,
+    private readonly Photos $photos,
+    private readonly Gate $gate,
+    private readonly LockBackendInterface $lock,
+    private readonly AccountProxyInterface $currentUser,
+    private readonly LoggerInterface $logger,
+    private readonly ?AutoSaveManager $autoSave = NULL,
+  ) {}
+
+  /**
+   * Asks for the checks of a page, to run when this request is done.
+   *
+   * @param bool $canvas
+   *   The working copy in Canvas, not the saved version.
+   */
+  public function request(int $nid, bool $canvas = FALSE): void {
+    $run = $this->store->run($nid);
+    if (($run['status'] ?? '') === 'published') {
+      $this->store->published($nid);
+    }
+    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $canvas, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0]);
+    $this->pending[$nid] = TRUE;
+    // In case the web server stops this request early.
+    \Drupal::queue(self::QUEUE)->createItem(['nid' => $nid]);
+  }
+
+  /**
+   * Starts a run that was asked for but did not start.
+   */
+  public function resume(int $nid): void {
+    $run = $this->store->run($nid);
+    if ($run && in_array($run['status'], [Store::WAITING, Store::RUNNING], TRUE)) {
+      $this->pending[$nid] = TRUE;
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function destruct(): void {
+    foreach (array_keys($this->pending) as $nid) {
+      unset($this->pending[$nid]);
+      $this->process($nid);
+    }
+  }
+
+  /**
+   * Runs the checks that a page is waiting for.
+   */
+  public function process(int $nid): void {
+    $run = $this->store->run($nid);
+    if (!$run || !in_array($run['status'], [Store::WAITING, Store::RUNNING], TRUE)) {
+      return;
+    }
+    if (!$this->lock->acquire("meck_publish_checks:$nid", Store::STALE)) {
+      return;
+    }
+    if (function_exists('set_time_limit')) {
+      @set_time_limit(Store::STALE);
+    }
+    ignore_user_abort(TRUE);
+    $quiet = LinkFixer::$quiet;
+    LinkFixer::$quiet = TRUE;
+    try {
+      $this->store->setRun($nid, ['status' => Store::RUNNING, 'message' => '', 'tries' => $run['tries'] + 1]);
+      $again = $this->work($nid, $run['canvas'], TRUE, (int) $run['uid']);
+      $this->store->setRun($nid, ['status' => Store::DONE, 'message' => '']);
+      if ($again && $run['tries'] < 3) {
+        $this->store->setRun($nid, ['status' => Store::DONE, 'message' => 'retry']);
+        \Drupal::queue(self::QUEUE)->createItem(['nid' => $nid, 'again' => TRUE]);
+      }
+    }
+    catch (\Throwable $e) {
+      $this->store->setRun($nid, ['status' => Store::FAILED, 'message' => mb_strimwidth($e->getMessage(), 0, 200, '…')]);
+      $this->logger->error('The publishing checks of node @nid stopped: @m in @f line @l', ['@nid' => $nid, '@m' => $e->getMessage(), '@f' => basename($e->getFile()), '@l' => $e->getLine()]);
+    }
+    finally {
+      LinkFixer::$quiet = $quiet;
+      $this->lock->release("meck_publish_checks:$nid");
+    }
+  }
+
+  /**
+   * The version that is checked: Canvas's working copy or the newest saved one.
+   */
+  public function subject(int $nid, bool $canvas): ?NodeInterface {
+    $storage = $this->entityTypeManager->getStorage('node');
+    if ($canvas) {
+      $node = $this->workingCopy($nid);
+      if ($node) {
+        return $node;
+      }
+    }
+    $vid = $storage->getLatestRevisionId($nid);
+    $storage->resetCache([$nid]);
+    $node = $vid ? $storage->loadRevision($vid) : NULL;
+    return $node instanceof NodeInterface ? $node->getUntranslated() : NULL;
+  }
+
+  /**
+   * What is open in Canvas and not published yet, or NULL.
+   */
+  public function workingCopy(int $nid): ?NodeInterface {
+    $node = $this->autoSave ? $this->entityTypeManager->getStorage('node')->load($nid) : NULL;
+    if (!$node instanceof NodeInterface) {
+      return NULL;
+    }
+    $node = $node->getUntranslated();
+    if ($this->autoSave->getAutoSaveEntity($node, TRUE)->isEmpty()) {
+      return NULL;
+    }
+    $copy = $this->autoSave->getAutoSaveEntityForPreview($node)->entity;
+    return $copy instanceof NodeInterface ? clone $copy->getUntranslated() : NULL;
+  }
+
+  /**
+   * Fixes, checks and approves.
+   *
+   * @return bool
+   *   TRUE when the AI service was busy and a later try may pass.
+   */
+  private function work(int $nid, bool $canvas, bool $fix, int $uid): bool {
+    $error = NULL;
+    $notes = [];
+    for ($round = 0; $round < 3; $round++) {
+      $node = $this->subject($nid, $canvas);
+      if (!$node) {
+        return FALSE;
+      }
+      $from = $this->version($node, $canvas);
+      $fixes = [];
+      if ($fix && !Style::isRecord($node->bundle())) {
+        [$fixes, $notes, $error] = $this->fix($node);
+      }
+      if (!$fixes) {
+        break;
+      }
+      // Someone saved the page in the meantime: their version comes first.
+      if ($from !== $this->version($this->subject($nid, $canvas), $canvas)) {
+        if ($round === 2) {
+          throw new \RuntimeException('The page is being edited. Check it again when that is done.');
+        }
+        continue;
+      }
+      $this->save($node, $canvas, $uid, count($fixes));
+      $all = $this->store->fixes($nid);
+      foreach ($fixes as $f) {
+        $all[bin2hex(random_bytes(5))] = $f + ['time' => \Drupal::time()->getCurrentTime()];
+      }
+      $this->store->setFixes($nid, $all);
+      $node = $this->subject($nid, $canvas);
+      break;
+    }
+    $this->approve($node, $error, $notes, $uid);
+    return $error !== NULL && !$error instanceof GateDeniedException;
+  }
+
+  /**
+   * Checks a version and keeps the result with its fingerprint.
+   */
+  private function approve(NodeInterface $node, ?\Throwable $error, array $notes, int $uid): void {
+    $why = '';
+    if (!Style::isRecord($node->bundle()) && str_starts_with($node->language()->getId(), 'en')) {
+      foreach (Texts::of($node) as $row) {
+        if ($this->store->reviewed($row['text'], $row['role']) === NULL) {
+          $why = self::reason($error);
+          break;
+        }
+      }
+    }
+    $result = $this->rules->check($node, $why, $notes);
+    $this->store->approve((int) $node->id(), Fingerprint::of($node), $result + ['uid' => $uid]);
+    $this->gate->record(Editor::AGENT, 'site.read', Store::passed($result) ? 'approved' : 'not approved', [
+      'entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId(),
+      'detail' => sprintf('Accessibility: %d problem(s). Editorial: %d problem(s).', count($result['accessibility']['problems']), count($result['editorial']['problems'])),
+    ]);
+  }
+
+  private static function reason(?\Throwable $error): string {
+    if ($error === NULL) {
+      return 'it has not run yet.';
+    }
+    $text = $error->getMessage();
+    return match (TRUE) {
+      $error instanceof GateDeniedException => rtrim($text, '.') . '.',
+      (bool) preg_match('/rate limit|429/i', $text) => 'the AI service is busy. It is tried again by itself.',
+      default => 'the AI service did not answer. It is tried again by itself.',
+    };
+  }
+
+  /**
+   * Makes the fixes on a version that is not saved yet.
+   *
+   * @return array{0: array, 1: string[], 2: ?\Throwable}
+   */
+  private function fix(NodeInterface $node): array {
+    $nid = (int) $node->id();
+    $declined = $this->store->declined($nid);
+    $english = str_starts_with($node->language()->getId(), 'en');
+    $context = ['entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId()];
+    $fixes = $this->codeFixes($node, $declined, $english);
+    $error = NULL;
+    try {
+      array_push($fixes, ...$this->photos->fix($node, Photos::find($node, Texts::of($node)), $declined));
+    }
+    catch (\Exception $e) {
+      $this->logger->warning('Alt text for node @nid was not written: @m', ['@nid' => $nid, '@m' => $e->getMessage()]);
+    }
+    if (!$english) {
+      return [$fixes, [], NULL];
+    }
+    try {
+      array_push($fixes, ...$this->links($node, $declined, $context));
+    }
+    catch (\Exception $e) {
+      $error = $e;
+    }
+    $review = $this->editor->review(Texts::of($node), (string) $node->label(), TRUE, $declined, $context);
+    $changed = [];
+    $error = $review['error'] ?? $error;
+    foreach ($review['texts'] as $key => $text) {
+      if (Texts::set($node, $key, $text)) {
+        $changed[$key] = TRUE;
+      }
+    }
+    array_push($fixes, ...array_filter($review['fixes'], static fn(array $f): bool => isset($changed[$f['key']])));
+    if ($changed && !$review['error']) {
+      $second = $this->editor->review(array_intersect_key(Texts::of($node), $changed), (string) $node->label(), FALSE, $declined, $context);
+      $error = $second['error'] ?? $error;
+      foreach ($second['texts'] as $key => $text) {
+        Texts::set($node, $key, $text);
+      }
+      array_push($fixes, ...$second['fixes']);
+    }
+    // Once more by code: new words follow the same rules.
+    if ($changed) {
+      $before = Texts::of($node);
+      $more = $this->codeFixes($node, $declined, TRUE);
+      foreach ($more ? Texts::of($node) : [] as $key => $row) {
+        if (($before[$key]['text'] ?? '') !== $row['text'] && isset($before[$key]) && $this->store->reviewed($before[$key]['text'], $row['role']) !== NULL) {
+          $this->store->setReviewed($row['text'], $row['role']);
+        }
+      }
+      array_push($fixes, ...$more);
+    }
+    return [$fixes, $review['notes'], $error];
+  }
+
+  private function codeFixes(NodeInterface $node, array $declined, bool $english): array {
+    $fixes = [];
+    $allowed = static fn(string $rule, string $before): bool => !in_array(Store::mark($rule, $before), $declined, TRUE);
+    $levels = CodeFixes::levels($this->rules->dom($node));
+    foreach (Texts::of($node) as $key => $row) {
+      $text = $row['text'];
+      $made = [];
+      if ($row['html']) {
+        [$text, $made] = CodeFixes::html($text, $allowed, $levels);
+        $made = array_map(static fn(array $f): array => ['check' => 'accessibility'] + $f, $made);
+      }
+      if ($english) {
+        [$text, $style] = CodeFixes::ap($text, $allowed);
+        array_push($made, ...array_map(static fn(array $f): array => ['check' => 'editorial'] + $f, $style));
+      }
+      if ($made && Texts::set($node, $key, $text)) {
+        array_push($fixes, ...array_map(static fn(array $f): array => ['key' => $key] + $f, $made));
+      }
+    }
+    return $fixes;
+  }
+
+  /**
+   * New words for "click here" and links that show a web address.
+   */
+  private function links(NodeInterface $node, array $declined, array $context): array {
+    $bad = static fn(string $t): bool => A11yChecker::isVague($t) || preg_match('~^(https?://|www\.)\S{20,}$~i', $t);
+    $found = [];
+    $xpath = new \DOMXPath($this->rules->dom($node));
+    foreach ($xpath->query('//main//a[@href]') as $a) {
+      /** @var \DOMElement $a */
+      $text = Rules::plain($a->textContent);
+      if (!$bad($text) || trim($a->getAttribute('aria-label')) !== '') {
+        continue;
+      }
+      $around = '';
+      for ($up = $a->parentNode; $up instanceof \DOMElement && $up->nodeName !== 'main'; $up = $up->parentNode) {
+        $around = Rules::plain($up->ownerDocument->saveHTML($up));
+        if (mb_strlen($around) > mb_strlen($text) + 25) {
+          break;
+        }
+      }
+      $found[] = ['text' => $text, 'href' => $a->getAttribute('href'), 'target' => $this->title($a->getAttribute('href')), 'around' => $around];
+    }
+    $links = array_slice($found, 0, 40, TRUE);
+    $words = $this->editor->linkWords($links, $context);
+    $fixes = [];
+    $used = [];
+    foreach ($words as $place => $new) {
+      $link = $links[$place];
+      foreach (Texts::of($node) as $key => $row) {
+        if (!$row['html']) {
+          // A button's own label. Two of them are told apart by their order.
+          if (Rules::plain($row['text']) !== $link['text'] || isset($used[$key])) {
+            continue;
+          }
+          $used[$key] = TRUE;
+          $before = $row['text'];
+          $text = $after = $new;
+        }
+        else {
+          $pattern = '~(<a\b[^>]*\bhref\s*=\s*"' . preg_quote(htmlspecialchars($link['href'], ENT_QUOTES), '~') . '"[^>]*>)((?:(?!</a>).)*)</a>~isu';
+          if (!preg_match_all($pattern, str_replace('&#039;', "'", $row['text']), $m, PREG_SET_ORDER)) {
+            continue;
+          }
+          $m = array_values(array_filter($m, static fn(array $x): bool => Rules::plain($x[2]) === $link['text']))[0] ?? NULL;
+          if (!$m || !str_contains($row['text'], $m[0])) {
+            continue;
+          }
+          $before = $m[0];
+          $after = $m[1] . htmlspecialchars($new) . '</a>';
+          $text = substr_replace($row['text'], $after, (int) strpos($row['text'], $before), strlen($before));
+        }
+        if (!in_array(Store::mark('link-words', $before), $declined, TRUE) && Texts::set($node, $key, $text)) {
+          $fixes[] = ['check' => 'accessibility', 'rule' => 'link-words', 'key' => $key, 'before' => $before, 'after' => $after, 'reason' => 'The link now says where it goes.'];
+        }
+        break;
+      }
+    }
+    return $fixes;
+  }
+
+  /**
+   * The title of the page a link opens, for pages on this site.
+   */
+  private function title(string $href): string {
+    $path = (string) parse_url($href, PHP_URL_PATH);
+    $host = parse_url($href, PHP_URL_HOST);
+    if ($path === '' || ($host && $host !== \Drupal::request()->getHost())) {
+      return '';
+    }
+    try {
+      $url = \Drupal::service('path.validator')->getUrlIfValidWithoutAccessCheck($path);
+      $nid = $url && $url->isRouted() && $url->getRouteName() === 'entity.node.canonical' ? $url->getRouteParameters()['node'] ?? NULL : NULL;
+      return $nid ? (string) $this->entityTypeManager->getStorage('node')->load($nid)?->label() : '';
+    }
+    catch (\Throwable) {
+      return '';
+    }
+  }
+
+  private function version(?NodeInterface $node, bool $canvas): string {
+    return $node ? $node->getRevisionId() . ':' . ($canvas ? Fingerprint::of($node) : '') : '';
+  }
+
+  /**
+   * Saves the fixes in the version that waits, and never publishes.
+   */
+  private function save(NodeInterface $node, bool $canvas, int $uid, int $count, string $log = ''): void {
+    if ($canvas) {
+      $this->autoSave->saveEntity($node);
+      // The fixes are part of the saved draft, not changes to keep or undo.
+      if (class_exists(DraftController::class)) {
+        \Drupal::classResolver(DraftController::class)->save($node);
+      }
+      return;
+    }
+    $storage = $this->entityTypeManager->getStorage('node');
+    $revision = $storage->createRevision($node, $node->isDefaultRevision());
+    $revision->setRevisionLogMessage($log ?: \Drupal::translation()->formatPlural($count, 'Publishing checks: 1 fix.', 'Publishing checks: @count fixes.'));
+    $revision->setRevisionUserId($uid);
+    $revision->setRevisionCreationTime(\Drupal::time()->getCurrentTime());
+    $revision->meckAiSkipCheck = TRUE;
+    $revision->meckPublishChecks = TRUE;
+    $revision->save();
+  }
+
+  /**
+   * Puts back what was there before one fix, and checks the page again.
+   *
+   * @return string
+   *   What went wrong, or ''.
+   */
+  public function undo(int $nid, string $id): string {
+    $fixes = $this->store->fixes($nid);
+    $fix = $fixes[$id] ?? NULL;
+    if (!$fix || !empty($fix['undone'])) {
+      return 'That change was already put back.';
+    }
+    if ($this->store->busy($nid) || !$this->lock->acquire("meck_publish_checks:$nid", 120)) {
+      return 'The checks are still running. Try again when they are done.';
+    }
+    $quiet = LinkFixer::$quiet;
+    LinkFixer::$quiet = TRUE;
+    try {
+      $canvas = (bool) ($this->store->run($nid)['canvas'] ?? FALSE);
+      $node = $this->subject($nid, $canvas);
+      $row = NULL;
+      if (is_array($fix['before'])) {
+        $done = $node && Photos::choice($node, $fix['key']) === $fix['after'] && Photos::choose($node, $fix['key'], $fix['before']);
+      }
+      else {
+        $texts = $node ? Texts::of($node) : [];
+        $row = $texts[$fix['key']] ?? NULL;
+        $at = $row && $fix['after'] !== '' ? strpos($row['text'], $fix['after']) : FALSE;
+        if ($at === FALSE) {
+          return $fix['after'] === '' ? 'There is nothing to put back: only empty lines were removed.' : 'The text has changed since then. Edit the page to change it.';
+        }
+        $text = substr_replace($row['text'], $fix['before'], $at, strlen($fix['after']));
+        $left = $this->store->reviewed($row['text'], $row['role']);
+        $done = Texts::set($node, $fix['key'], $text);
+        if ($done && $left !== NULL) {
+          if (in_array($fix['rule'], Editor::MISTAKES, TRUE)) {
+            $left[] = ['what' => sprintf('"%s" should be "%s"', Rules::plain($fix['before']), Rules::plain($fix['after'])), 'how' => $fix['reason']];
+          }
+          $this->store->setReviewed($text, $row['role'], $left);
+        }
+      }
+      if (!$done) {
+        return 'The page has changed since then. Edit the page to change it.';
+      }
+      $uid = (int) $this->currentUser->id();
+      $this->save($node, $canvas, $uid, 1, 'Publishing checks: one fix put back.');
+      $this->store->setDeclined($nid, [...$this->store->declined($nid), $fix['mark'] ?? Store::mark($fix['rule'], $fix['before'])]);
+      $fixes[$id]['undone'] = TRUE;
+      $this->store->setFixes($nid, $fixes);
+      $this->work($nid, $canvas, FALSE, $uid);
+      return '';
+    }
+    finally {
+      LinkFixer::$quiet = $quiet;
+      $this->lock->release("meck_publish_checks:$nid");
+    }
+  }
+
+}

@@ -1,0 +1,282 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_publish_checks\Kernel;
+
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\filter\Entity\FilterFormat;
+use Drupal\KernelTests\KernelTestBase;
+use Drupal\meck_ai_core\GateDeniedException;
+use Drupal\meck_ai_core\Model;
+use Drupal\meck_publish_checks\Fingerprint;
+use Drupal\meck_publish_checks\Store;
+use Drupal\node\Entity\Node;
+use Drupal\node\Entity\NodeType;
+use Drupal\node\NodeInterface;
+use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
+use Drupal\Tests\user\Traits\UserCreationTrait;
+
+/**
+ * A page goes live only after both checks pass.
+ *
+ * @group meck_publish_checks
+ */
+final class PublishChecksKernelTest extends KernelTestBase {
+
+  use ContentModerationTestTrait;
+  use UserCreationTrait;
+
+  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'filter', 'path_alias', 'workflows', 'content_moderation', 'meck_component_base', 'meck_ai_core', 'meck_ai_quality', 'meck_ai_editor', 'meck_publish_checks'];
+
+  /**
+   * The model's answers: words to change => [new words, kind].
+   */
+  public static array $answers = [];
+  public static ?\Exception $fails = NULL;
+  public static int $asked = 0;
+
+  protected function setUp(): void {
+    parent::setUp();
+    $this->installEntitySchema('user');
+    $this->installEntitySchema('node');
+    $this->installEntitySchema('content_moderation_state');
+    $this->installEntitySchema('path_alias');
+    $this->installSchema('node', ['node_access']);
+    $this->installSchema('meck_ai_core', ['meck_ai_audit', 'meck_ai_finding']);
+    $this->installConfig(['system', 'filter', 'node', 'content_moderation', 'meck_ai_core']);
+    FilterFormat::create(['format' => 'open', 'name' => 'Open'])->save();
+    foreach (['page', 'ordinance'] as $type) {
+      NodeType::create(['type' => $type, 'name' => ucfirst($type)])->save();
+    }
+    FieldStorageConfig::create(['field_name' => 'body', 'entity_type' => 'node', 'type' => 'text_long'])->save();
+    foreach (['page', 'ordinance'] as $type) {
+      FieldConfig::create(['field_name' => 'body', 'entity_type' => 'node', 'bundle' => $type, 'label' => 'Body'])->save();
+      \Drupal::service('entity_display.repository')->getViewDisplay('node', $type)->setComponent('body', ['type' => 'text_default'])->save();
+    }
+    $workflow = $this->createEditorialWorkflow();
+    $type = $workflow->getTypePlugin();
+    $configuration = $type->getConfiguration();
+    $configuration['states']['ready_to_publish'] = ['label' => 'Ready to publish', 'weight' => 1, 'published' => FALSE, 'default_revision' => FALSE];
+    $configuration['transitions']['submit_for_publishing'] = ['label' => 'Ready to publish', 'from' => ['draft'], 'to' => 'ready_to_publish', 'weight' => 5];
+    $configuration['transitions']['publish']['from'][] = 'ready_to_publish';
+    $type->setConfiguration($configuration);
+    $type->addEntityTypeAndBundle('node', 'page');
+    $type->addEntityTypeAndBundle('node', 'ordinance');
+    $workflow->save();
+
+    self::$answers = [];
+    self::$fails = NULL;
+    self::$asked = 0;
+    $model = $this->createMock(Model::class);
+    $model->method('available')->willReturn(TRUE);
+    $model->method('json')->willReturnCallback(static function (string $agent, string $system, string $user): array {
+      self::$asked++;
+      if (self::$fails) {
+        throw self::$fails;
+      }
+      if (str_contains($system, 'You write link text')) {
+        return ['links' => [['link' => 1, 'words' => 'Apply for a deck permit']]];
+      }
+      $changes = [];
+      foreach (preg_split('/^--- Text (\d+).*$/m', $user, -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $part) {
+        foreach ($i && $i % 2 === 0 ? self::$answers : [] as $old => [$new, $kind]) {
+          if (str_contains($part, $old)) {
+            $changes[] = ['text' => $i / 2, 'original' => $old, 'proposed' => $new, 'kind' => $kind, 'reason' => 'Because'];
+          }
+        }
+      }
+      return ['changes' => $changes, 'questions' => []];
+    });
+    $this->container->set('meck_ai_core.model', $model);
+    $this->container->get('meck_ai_core.gate')->setEnabled('A17', TRUE);
+    $this->container->get('meck_publish_checks.gate')->enforce = TRUE;
+    $this->setUpCurrentUser([], [], TRUE);
+  }
+
+  private function page(string $body, string $state = 'ready_to_publish', string $type = 'page'): NodeInterface {
+    $node = Node::create(['type' => $type, 'title' => 'Deck permits', 'moderation_state' => $state, 'body' => ['value' => $body, 'format' => 'open']]);
+    $node->save();
+    return $node;
+  }
+
+  private function process(NodeInterface $node): array {
+    $this->container->get('meck_publish_checks.runner')->process((int) $node->id());
+    $latest = $this->latest($node);
+    return [$latest, $this->store()->approval((int) $node->id(), Fingerprint::of($latest))];
+  }
+
+  private function latest(NodeInterface $node): NodeInterface {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    return $storage->loadRevision($storage->getLatestRevisionId($node->id()));
+  }
+
+  private function live(NodeInterface $node): NodeInterface {
+    return \Drupal::entityTypeManager()->getStorage('node')->loadUnchanged($node->id());
+  }
+
+  private static function rules(array $fixes): array {
+    $rules = array_column($fixes, 'rule');
+    sort($rules);
+    return $rules;
+  }
+
+  private function store(): Store {
+    return $this->container->get('meck_publish_checks.store');
+  }
+
+  /**
+   * From "Publish" on a new page to live, with fixes on the way.
+   */
+  public function testNewPage(): void {
+    self::$answers = ['recieve' => ['receive', 'spelling'], 'In order to get' => ['To get', 'plain']];
+    $node = $this->page('<p>In order to get a permit, <a href="https://a.example/x">click here</a>. You recieve it by October 6th.</p><p>• An ID</p><p>• A form</p>', 'published');
+    $this->assertFalse($this->live($node)->isPublished(), 'A new page cannot go live at once.');
+    $this->assertSame('ready_to_publish', $this->latest($node)->moderation_state->value);
+    $this->assertTrue($this->store()->busy((int) $node->id()));
+
+    [$latest, $approval] = $this->process($node);
+    $this->assertSame('<p>To get a permit, <a href="https://a.example/x">Apply for a deck permit</a>. You receive it by Oct. 6.</p><ul><li>An ID</li><li>A form</li></ul>', $latest->body->value);
+    $this->assertSame([], $approval['editorial']['problems']);
+    $this->assertSame([], $approval['accessibility']['problems']);
+    $this->assertTrue(Store::passed($approval));
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value, 'A person publishes.');
+    $this->assertFalse($this->live($node)->isPublished());
+    $this->assertSame(['ap-date', 'link-words', 'list-fake', 'plain', 'spelling'], self::rules($this->store()->fixes((int) $node->id())));
+
+    $this->container->get('meck_publish_checks.gate')->move($latest, 'published', 'Go.');
+    $this->assertTrue($this->live($node)->isPublished());
+  }
+
+  /**
+   * A live page stays as it is until its new version has passed.
+   */
+  public function testEditOfLivePage(): void {
+    $gate = $this->container->get('meck_publish_checks.gate');
+    $gate->enforce = FALSE;
+    $node = $this->page('<p>Old text with <a href="/y">here</a>.</p>', 'published');
+    $gate->enforce = TRUE;
+    $this->assertTrue($this->live($node)->isPublished(), 'Pages that are live stay live.');
+
+    // Saving it without a change is not an edit.
+    $same = $this->live($node);
+    $same->setNewRevision(TRUE);
+    $same->save();
+    $this->assertTrue($this->live($node)->isPublished());
+    $this->assertSame('published', $this->latest($node)->moderation_state->value);
+
+    $edit = $this->live($node);
+    $edit->set('body', ['value' => '<p>New text [Add phone number].</p>', 'format' => 'open']);
+    $edit->save();
+    $this->assertStringContainsString('Old text', $this->live($node)->body->value);
+    $this->assertTrue($this->live($node)->isPublished());
+    [$latest, $approval] = $this->process($node);
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+    $this->assertFalse($approval['editorial']['pass']);
+    $this->assertStringContainsString('[Add phone number]', $approval['editorial']['problems'][0]['what']);
+    $this->assertTrue($approval['accessibility']['pass']);
+
+    // Trying again does not help, and fixing it does.
+    $again = $this->latest($node);
+    $again->set('moderation_state', 'published')->save();
+    $this->assertStringContainsString('Old text', $this->live($node)->body->value);
+    $this->assertFalse(meck_publish_checks_scheduler_publishing_allowed($this->latest($node)));
+    $fixed = $this->latest($node);
+    $fixed->set('body', ['value' => '<p>New text 704-555-0100.</p>', 'format' => 'open'])->save();
+    [$latest, $approval] = $this->process($node);
+    $this->assertTrue(Store::passed($approval));
+    $this->assertNull(meck_publish_checks_scheduler_publishing_allowed($latest));
+
+    // An edit after the approval needs a new one.
+    $latest->set('title', 'Another title')->set('moderation_state', 'published')->save();
+    $this->assertSame('Deck permits', $this->live($node)->label());
+  }
+
+  public function testUndo(): void {
+    self::$answers = ['recieve' => ['receive', 'spelling'], 'In order to get' => ['To get', 'plain']];
+    $node = $this->page('<p>In order to get help, call. You recieve it.</p>');
+    [, $approval] = $this->process($node);
+    $this->assertTrue(Store::passed($approval));
+    $nid = (int) $node->id();
+    $runner = $this->container->get('meck_publish_checks.runner');
+    $asked = self::$asked;
+    $id = static fn(array $fixes, string $rule): string => (string) array_key_first(array_filter($fixes, static fn(array $f): bool => $f['rule'] === $rule));
+
+    // Wording is a choice: the page still passes.
+    $this->assertSame('', $runner->undo($nid, $id($this->store()->fixes($nid), 'plain')));
+    $latest = $this->latest($node);
+    $this->assertSame('<p>In order to get help, call. You receive it.</p>', $latest->body->value);
+    $this->assertTrue(Store::passed($this->store()->approval($nid, Fingerprint::of($latest))));
+
+    // A mistake is not.
+    $this->assertSame('', $runner->undo($nid, $id($this->store()->fixes($nid), 'spelling')));
+    $latest = $this->latest($node);
+    $approval = $this->store()->approval($nid, Fingerprint::of($latest));
+    $this->assertFalse(Store::passed($approval));
+    $this->assertSame('"recieve" should be "receive"', $approval['editorial']['problems'][0]['what']);
+    $this->assertSame($asked, self::$asked, 'Putting something back costs nothing.');
+    $this->assertNotSame('', $runner->undo($nid, $id($this->store()->fixes($nid), 'spelling')));
+
+    // Checking again does not make a change that was put back.
+    $runner->request($nid);
+    [$latest, $approval] = $this->process($node);
+    $this->assertStringContainsString('recieve', $latest->body->value);
+    $this->assertFalse(Store::passed($approval));
+  }
+
+  /**
+   * Without AI a page waits; an administrator can let it through.
+   */
+  public function testAiDownAndOverride(): void {
+    self::$fails = new GateDeniedException('the AI account has no credits left');
+    $node = $this->page('<p>Good text.</p>');
+    [$latest, $approval] = $this->process($node);
+    $this->assertFalse($approval['editorial']['pass']);
+    $this->assertStringContainsString('no credits left', $approval['editorial']['problems'][0]['what']);
+    $this->assertTrue($approval['accessibility']['pass']);
+
+    $gate = $this->container->get('meck_publish_checks.gate');
+    $gate->override($latest, 'Water main break on Trade Street.');
+    $gate->move($latest, 'published', 'Emergency.');
+    $this->assertTrue($this->live($node)->isPublished());
+    $row = \Drupal::database()->query("SELECT detail FROM {meck_ai_audit} WHERE tool = 'override'")->fetchField();
+    $this->assertStringContainsString('Water main break', $row);
+
+    // It counts for that version only.
+    $next = $this->live($node);
+    $next->set('body', ['value' => '<p>Other text.</p>', 'format' => 'open'])->save();
+    $this->assertStringContainsString('Good text', $this->live($node)->body->value);
+  }
+
+  public function testOfficialTextIsOnlyChecked(): void {
+    self::$answers = ['shall' => ['must', 'plain']];
+    $body = '<p>(a) The owner shall apply by October 6th.</p><p>1. One</p><p>2. Two</p><p>The [unclear] board.</p>';
+    $node = $this->page($body, 'ready_to_publish', 'ordinance');
+    [$latest, $approval] = $this->process($node);
+    $this->assertSame($body, $latest->body->value);
+    $this->assertSame(0, self::$asked);
+    $this->assertCount(1, $approval['editorial']['problems']);
+    $this->assertStringContainsString('[unclear]', $approval['editorial']['problems'][0]['what']);
+    $this->assertTrue($approval['accessibility']['pass']);
+  }
+
+  /**
+   * Off in the AI Center, on the command line, and fixes of links only.
+   */
+  public function testWhereItDoesNotApply(): void {
+    $gate = $this->container->get('meck_publish_checks.gate');
+    $node = Node::create(['type' => 'page', 'title' => 'A', 'moderation_state' => 'published']);
+    $node->meckAiSkipCheck = TRUE;
+    $node->save();
+    $this->assertTrue($this->live($node)->isPublished());
+    $gate->enforce = FALSE;
+    $this->assertTrue($this->live($this->page('<p>B</p>', 'published'))->isPublished());
+    $gate->enforce = TRUE;
+    $this->container->get('meck_ai_core.gate')->setStopAll(TRUE);
+    $this->assertFalse($this->live($this->page('<p>C</p>', 'published'))->isPublished(), '"Stop all AI" does not open the gate.');
+    $this->container->get('meck_ai_core.gate')->setEnabled('A17', FALSE);
+    $this->assertTrue($this->live($this->page('<p>D</p>', 'published'))->isPublished());
+  }
+
+}

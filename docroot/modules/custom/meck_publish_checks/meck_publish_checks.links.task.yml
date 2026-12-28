@@ -1,0 +1,10 @@
+meck_publish_checks.page:
+  title: 'Publishing checks'
+  route_name: meck_publish_checks.page
+  base_route: entity.node.canonical
+  weight: 8
+meck_publish_checks.list:
+  title: 'Ready to publish'
+  route_name: meck_publish_checks.list
+  base_route: system.admin_content
+  weight: 5

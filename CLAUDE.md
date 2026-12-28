@@ -64,6 +64,11 @@ settings forms), new or changed.
   the copy (also `/content/ID/pdf/…`) has lost its accessibility tags and its
   language. PDF Check finds the wrong ones (`Dam` in `meck_ai_documents`).
   PDFs are added in the DAM only (Mike's rule): no upload button.
+- No page is published before its accessibility and editorial checks pass
+  (Mike's rule, Dec. 28, 2026; `meck_publish_checks`). Checks approve, a person
+  publishes. New code that publishes pages for a person must go through a normal
+  node save, so that the gate sees it, and must not set `meckAiSkipCheck` unless
+  it changes nothing but link addresses.
 - No Acquia CMS starter kit (Mike's rule, Dec. 28, 2026): never add a
   `drupal/acquia_cms_*` package or module back. Acquia DAM, Connector, Purge
   and Optimize are separate and stay.

@@ -1,0 +1,69 @@
+<?php
+
+/**
+ * @file
+ * Install and status report for the publishing checks.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
+use Drupal\meck_publish_checks\Editor;
+use Drupal\meck_publish_checks\PublishGate;
+use Drupal\user\Entity\Role;
+use Drupal\workflows\Entity\Workflow;
+
+/**
+ * Implements hook_install().
+ */
+function meck_publish_checks_install(bool $is_syncing): void {
+  if ($is_syncing) {
+    return;
+  }
+  $config = \Drupal::configFactory()->getEditable('meck_ai_core.settings');
+  $budgets = $config->get('budgets') ?? [];
+  $budgets[Editor::AGENT] ??= 2000;
+  $config->set('budgets', $budgets)->save();
+  \Drupal::service('meck_ai_core.gate')->setEnabled(Editor::AGENT, TRUE);
+  _meck_publish_checks_workflow();
+  // Web administrators may do everything already.
+  Role::load('webmaster')?->grantPermission('override meck publishing checks')->save();
+}
+
+/**
+ * Lets an edit of a live or waiting page go straight to "Ready to publish".
+ *
+ * It was possible from Draft only, so whoever fixed a problem in a waiting
+ * page had to send it back to draft first.
+ */
+function _meck_publish_checks_workflow(): void {
+  foreach (Workflow::loadMultipleByType('content_moderation') as $workflow) {
+    $type = $workflow->getTypePlugin();
+    if (!$type->hasTransition('submit_for_publishing')) {
+      continue;
+    }
+    $transition = $type->getTransition('submit_for_publishing');
+    $from = array_keys($transition->from());
+    $more = array_filter(['published', PublishGate::READY], static fn(string $s): bool => $type->hasState($s) && !in_array($s, $from, TRUE));
+    if ($more) {
+      $type->setTransitionFromStates('submit_for_publishing', [...$from, ...$more]);
+      $workflow->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function meck_publish_checks_requirements(string $phase): array {
+  if ($phase !== 'runtime') {
+    return [];
+  }
+  $on = \Drupal::service('meck_publish_checks.gate')->on();
+  return ['meck_publish_checks' => [
+    'title' => t('Publishing checks'),
+    'value' => $on ? t('On') : t('Off'),
+    'description' => $on ? '' : t('Pages can be published without passing the accessibility and editorial checks. Turn on A17 in the County AI Center.'),
+    'severity' => $on ? RequirementSeverity::OK : RequirementSeverity::Warning,
+  ]];
+}

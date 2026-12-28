@@ -1,0 +1,4 @@
+override meck publishing checks:
+  title: 'Publish a page that has not passed the publishing checks'
+  description: 'For emergencies. A reason is required, and every use is in the audit log of the County AI Center.'
+  restrict access: true

@@ -5,7 +5,7 @@ for the Public Information IDE. Nothing here publishes; people publish.
 
 | Module | What it does |
 | --- | --- |
-| `meck_ai_core` 0.1.0 | The 15-agent catalog (tiers A0-A4, tools, owners), the gate every AI action passes, the audit log, monthly budgets, a stop-all switch, the County AI Center ("AI Center" in the admin sidebar, `/admin/config/meck-ai`), and a subscriber that puts every Drupal AI module call (AI CKEditor, AI Image Alt Text, AI Translate, Canvas AI) through the gate |
+| `meck_ai_core` 0.1.0 | The agent catalog (tiers A0-A4, tools, owners), the gate every AI action passes, the audit log, monthly budgets, a stop-all switch, the County AI Center ("AI Center" in the admin sidebar, `/admin/config/meck-ai`), and a subscriber that puts every Drupal AI module call (AI CKEditor, AI Image Alt Text, AI Translate, Canvas AI) through the gate |
 | `meck_ai_quality` 0.4.0 | A10 link checks, evidence-backed fixes saved as draft revisions; A05 deterministic accessibility checks |
 | `meck_ai_editor` 0.2.0 | A07 title, summary and description suggestions and A01 plain-language review on the content form; A01 "Draft the summary from the full text" in the Plain Language Summary component (plain_language 1.3.0); the County A06 alt-text prompt |
 
@@ -100,6 +100,7 @@ concept) or refused (setting "deny", the v3.1 default for production).
 | A11 Analytics (`meck_ai_analytics`) | A0/A1 | Monthly brief for each department (Reports > Analytics brief), made on the 3rd: tasks with a start page and a finish click, Google Analytics totals, page feedback, comments grouped into themes, broken links. Two signs of trouble before a page is listed | See or report individuals; count (code counts); keep a number that is not in the data; change a page |
 | A12 Performance | A0/A1 | Page speed: Google PageSpeed Insights for each page's live address, up to 50 a day; Speed and Health columns on the Content page. Each morning: AI service, search, DAM, parent site, scheduled tasks, waiting work, errors, missing pages, security updates, certificate, slow pages by cause. Shown under Site health in the AI Center | Change anything; send email (Mike, Dec. 27, 2026: the Health column on the Content page instead); replace an uptime monitor; test the IDE or Stage (Google opens public pages only) |
 | A16 Documents (`meck_ai_documents`) | A0-A2 | Find the PDFs in files, document media and page links; check tags, scans, language, title, picture descriptions, table headers, form labels (code, no AI). Content > PDF check. On request, an unpublished Canvas page from a PDF with the PDF Alternative component; code compares every word and number with the PDF. Pictures come along, with the PDF's own alt text or AI's. A PDF can also become an Ordinance or Policy, split into sections by code | Publish; change or delete a PDF or a page; say that a PDF is accessible; open files outside this site, County sites and the DAM; read locked files |
+| A17 Publishing checks (`meck_publish_checks`) | A0-A2 | Fix and check a page that is set to Ready to publish; two approvals, accessibility and editorial | Publish; decide whether a page passes (code does); change a fact, a quote or official text; say that a page meets WCAG |
 
 A10 fixes (Mike, Dec. 19, 2026): a replacement is made only with evidence:
 a chain of permanent redirects (301/308) ending on a working page on the
@@ -147,6 +148,46 @@ person (overdue, not updated in two years, broken links): Content > Content
 review, and each owner's own list on the page they land on after signing in.
 Everything is tracked in Drupal only.
 
-## Not built yet
+## Publishing checks (A17, `meck_publish_checks`, Mike, Dec. 28, 2026)
 
-Phase 3: A13-A15.
+A page goes live only after two checks approve that exact version. Approvals are
+kept in Drupal: Content > Ready to publish, and Publishing checks on each page.
+
+1. An editor sets the page to Ready to publish (or presses Publish, which saves
+   it as Ready to publish). In Canvas, Publish shows a note with "Run the checks".
+2. Code and AI fix what they can in the waiting version. The live page is not
+   touched. Every change is listed with before and after and a "Put back" button.
+3. Code decides whether each check passes. AI never decides.
+4. A person publishes. Nothing publishes by itself.
+
+- **Accessibility:** what a program can tell for certain about WCAG 2.1 A and AA:
+  alt text, link words, headings, lists, tables, frames, form labels, alignment.
+  Fixed: alt text for this page only (A06), "click here" links, typed lists,
+  bold lines used as headings, skipped levels, table header rows, centered and
+  justified text, file types in links. It does not show that a page meets WCAG:
+  contrast, keyboard use and screen reader use need a person.
+- **Editorial:** spelling, grammar, AP style, unfinished text such as "[Add ...]"
+  or "[unclear]", and broken links. Plain-language changes are made too, but
+  putting them back does not stop the page. Putting back a mistake does.
+- AI changes are dropped by code when they touch a number, date, amount, name,
+  quote, link, "not", "must", "may", "only" or a time limit.
+- Ordinances and policies are only checked, never changed (`Style::RECORD`).
+- An approval belongs to a fingerprint of the content. Any edit needs a new one.
+  Text that was reviewed once is not reviewed or paid for again.
+- Pages that are live stay live. The next edit has to pass.
+- Every way to publish is covered, because the save itself asks: the edit form,
+  Canvas, Quick edit, the moderation sidebar, Scheduler, restored and reverted
+  versions, JSON:API. Not covered: command line scripts, link addresses that
+  "Fix and publish" corrects, and translations, which follow the English page.
+- "Publish without passing" is for web administrators and Department Webmasters
+  (permission "override meck publishing checks"). It needs a reason, counts for
+  one version, and goes to the audit log.
+- When AI is stopped, over budget or down, the editorial check cannot pass.
+  Turning A17 off in the AI Center takes the requirement away; the status report
+  says so.
+
+## Taken off the plan
+
+A13 (emergency communications), A14 (developer QA) and A15 (staff knowledge):
+the site is for the public, and the other two are not worth the time or cost
+(Mike, Dec. 28, 2026).

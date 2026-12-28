@@ -34,7 +34,8 @@ final class GateKernelTest extends KernelTestBase {
     $this->assertTrue($gate->check('A10', 'links.check')[0]);
     $this->assertSame('A10 may not use content.publish', $gate->check('A10', 'content.publish')[1]);
     $this->assertSame('unknown agent A99', $gate->check('A99', 'site.read')[1]);
-    $this->assertSame('A13 is not built on this site', $gate->check('A13', 'site.read')[1]);
+    // Taken off the plan (Mike, Dec. 28, 2026).
+    $this->assertSame('unknown agent A13', $gate->check('A13', 'site.read')[1]);
 
     $gate->setStopAll(TRUE);
     $this->assertSame('all AI is stopped', $gate->check('A10', 'links.check')[1]);

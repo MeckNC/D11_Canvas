@@ -84,6 +84,8 @@ type_settings:
       label: 'Submit for publishing'
       from:
         - draft
+        - published
+        - ready_to_publish
       to: ready_to_publish
       weight: -2
   entity_types:

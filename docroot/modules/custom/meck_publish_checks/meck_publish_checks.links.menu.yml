@@ -1,0 +1,6 @@
+meck_publish_checks.list:
+  title: 'Ready to publish'
+  description: 'Pages that wait to be published, with their accessibility and editorial approvals.'
+  route_name: meck_publish_checks.list
+  parent: system.admin_content
+  weight: 13

@@ -6,8 +6,11 @@ namespace Drupal\meck_ai_quality;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Render\RendererInterface;
+use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
@@ -101,7 +104,42 @@ final class PageFetcher {
    * changes), wrapped in a minimal page with <main>.
    */
   public function render(NodeInterface $node): string {
-    return $this->inSiteTheme(fn() => $this->renderNode($node));
+    // As if it were live: Layout Builder shows its own blocks only to people
+    // who may see the page, so a draft came out without them.
+    $live = clone $node;
+    $live->setPublished();
+    $access = $this->entityTypeManager->getAccessControlHandler('node');
+    $access->resetCache();
+    try {
+      return $this->inSiteTheme(fn() => $this->asVisitor(fn() => $this->renderNode($live)));
+    }
+    finally {
+      $access->resetCache();
+    }
+  }
+
+  /**
+   * Runs something signed out, in a request with a session of its own.
+   *
+   * Content Moderation adds a form to drafts for people who may publish. The
+   * form is not part of the page, and it opens the session, which fails once
+   * the response has been sent: link checks after saving a draft stopped there
+   * (seen Dec. 28, 2026).
+   */
+  private function asVisitor(callable $do): mixed {
+    $stack = \Drupal::requestStack();
+    $request = $stack->getCurrentRequest()?->duplicate() ?? Request::create('/');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $switcher = \Drupal::service('account_switcher');
+    $stack->push($request);
+    $switcher->switchTo(new AnonymousUserSession());
+    try {
+      return $do();
+    }
+    finally {
+      $switcher->switchBack();
+      $stack->pop();
+    }
   }
 
   private function renderNode(NodeInterface $node): string {

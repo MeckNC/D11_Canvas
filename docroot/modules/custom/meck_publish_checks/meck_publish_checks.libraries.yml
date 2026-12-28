@@ -1,0 +1,13 @@
+checks:
+  css:
+    component:
+      css/checks.css: {}
+  js:
+    js/checks.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+canvas:
+  js:
+    js/canvas.js: {}

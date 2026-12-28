@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_publish_checks\Unit;
+
+use Drupal\meck_publish_checks\CodeFixes;
+use Drupal\meck_publish_checks\Editor;
+use Drupal\meck_publish_checks\Fingerprint;
+use Drupal\Tests\UnitTestCase;
+
+/**
+ * Fixes by code, and which AI changes are let through.
+ *
+ * @group meck_publish_checks
+ */
+final class FixesTest extends UnitTestCase {
+
+  /**
+   * @dataProvider htmlProvider
+   */
+  public function testHtml(string $html, string $expected, array $levels = []): void {
+    $this->assertSame($expected, CodeFixes::html($html, static fn(): bool => TRUE, $levels)[0]);
+  }
+
+  public static function htmlProvider(): array {
+    $long = 'This paragraph is long enough to be body text on the page.';
+    return [
+      'typed bullets' => ['<p>Bring:</p><p>• An ID</p><p>• A <a href="/x">form</a></p><p>Thanks.</p>', '<p>Bring:</p><ul><li>An ID</li><li>A <a href="/x">form</a></li></ul><p>Thanks.</p>'],
+      'typed numbers' => ['<p>1. Call</p><p>2. Pay</p>', '<ol><li>Call</li><li>Pay</li></ol>'],
+      'numbers that mean something' => ['<p>4. Call</p><p>7. Pay</p>', '<p>4. Call</p><p>7. Pay</p>'],
+      'a dash inside a sentence' => ['<p>One - two</p><p>Three - four</p>', '<p>One - two</p><p>Three - four</p>'],
+      'centered body text' => ['<p class="text-align-center lead">' . $long . '</p>', '<p class="lead">' . $long . '</p>'],
+      'centered, only class' => ['<p class="text-align-center">' . $long . '</p>', '<p>' . $long . '</p>'],
+      'centered by style' => ['<p style="text-align: center;">' . $long . '</p>', '<p>' . $long . '</p>'],
+      'short centered caption stays' => ['<p class="text-align-center">Fig. 1</p>', '<p class="text-align-center">Fig. 1</p>'],
+      'bold heading' => ['<p><strong>What to bring</strong></p><p>An ID.</p>', '<h3>What to bring</h3><p>An ID.</p>', ['What to bring' => 3]],
+      'bold sentence stays' => ['<p><strong>Call us first.</strong></p><p>An ID.</p>', '<p><strong>Call us first.</strong></p><p>An ID.</p>'],
+      'skipped level' => ['<h2>Fees</h2><h4 id="a">Adults</h4>', '<h2>Fees</h2><h3 id="a">Adults</h3>', ['Fees' => 2, 'Adults' => 3]],
+      'empty things' => ['<h2>&nbsp;</h2><p>A</p><p>&nbsp;</p><p></p><ul><li>B</li><li> </li></ul>', '<p>A</p><ul><li>B</li></ul>'],
+      'one empty paragraph stays' => ['<p>A</p><p>&nbsp;</p><p>B</p>', '<p>A</p><p>&nbsp;</p><p>B</p>'],
+      'file link' => ['<a href="/a.pdf">Fee schedule</a> and <a href="/b.pdf">the PDF</a>, <a href="/c.docx">Form</a> (Word)', '<a href="/a.pdf">Fee schedule (PDF)</a> and <a href="/b.pdf">the PDF</a>, <a href="/c.docx">Form</a> (Word)'],
+      'table' => ['<table><tbody><tr><td>Permit</td><td>Fee</td></tr><tr><td>Deck</td><td>$50</td></tr></tbody></table>', '<table><tbody><tr><th scope="col">Permit</th><th scope="col">Fee</th></tr><tr><td>Deck</td><td>$50</td></tr></tbody></table>'],
+      'table without labels stays' => ['<table><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>', '<table><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>'],
+    ];
+  }
+
+  /**
+   * @dataProvider apProvider
+   */
+  public function testAp(string $text, string $expected): void {
+    $this->assertSame($expected, CodeFixes::ap($text, static fn(): bool => TRUE)[0]);
+    $this->assertSame([], CodeFixes::ap($expected, static fn(): bool => TRUE)[1], 'Right text is left alone.');
+  }
+
+  public static function apProvider(): array {
+    return [
+      ['Open 9:00 AM to 5:30PM.', 'Open 9 a.m. to 5:30 p.m.'],
+      ['Doors open at 9am. Bring ID.', 'Doors open at 9 a.m. Bring ID.'],
+      ['Closed from 12:00 PM.', 'Closed from noon.'],
+      ['Due October 6th, 2026, or Dec 1.', 'Due Oct. 6, 2026, or Dec. 1.'],
+      ['Due March 1st and Sept 5', 'Due March 1 and Sept. 5'],
+      ['In October 2026 it costs $5.00.', 'In October 2026 it costs $5.'],
+      ['<a href="/October 6th/9:00 AM">See</a> $5.25 at 10:15 a.m.', '<a href="/October 6th/9:00 AM">See</a> $5.25 at 10:15 a.m.'],
+      ['I am here. Section 4.10 amends 2:00.', 'I am here. Section 4.10 amends 2:00.'],
+    ];
+  }
+
+  public function testDeclinedFixIsNotMadeAgain(): void {
+    [$html, $fixes] = CodeFixes::html('<p>• A</p><p>• B</p>', static fn(): bool => FALSE);
+    $this->assertSame('<p>• A</p><p>• B</p>', $html);
+    $this->assertSame([], $fixes);
+  }
+
+  /**
+   * @dataProvider changeProvider
+   */
+  public function testChanges(?string $expected, string $text, string $original, string $proposed, string $kind = 'plain'): void {
+    [$masked, $tags] = Editor::mask($text, $text !== strip_tags($text));
+    $made = Editor::apply($masked, $original, $proposed, $kind, $text !== strip_tags($text));
+    $this->assertSame($expected, $made ? Editor::unmask($made[0], $tags) : NULL);
+  }
+
+  public static function changeProvider(): array {
+    return [
+      'spelling' => ['<p>You can receive help.</p>', '<p>You can recieve help.</p>', 'recieve', 'receive', 'spelling'],
+      'around a link' => ['<p>To apply, <a href="/x" class="y">fill in the form</a>.</p>', '<p>In order to apply, <a href="/x" class="y">fill in the form</a>.</p>', 'In order to apply, <a-1>', 'To apply, <a-1>'],
+      'a link is lost' => [NULL, '<p>Please <a href="/x">apply</a>.</p>', 'Please <a-1>apply</a>', 'Please apply'],
+      'number changed' => [NULL, '<p>It takes 10 days.</p>', 'It takes 10 days', 'It takes 14 days'],
+      'number as a word' => ['<p>It takes five days.</p>', '<p>It takes 5 days.</p>', '5 days', 'five days', 'ap'],
+      'not is lost' => [NULL, 'You may not park here.', 'You may not park here', 'You may park here', 'grammar'],
+      'must becomes may' => [NULL, 'You must register first.', 'You must register first', 'You register first'],
+      'deadline is lost' => [NULL, 'Apply by Friday at noon.', 'Apply by Friday', 'Apply Friday'],
+      'name is lost' => [NULL, 'Residents ask Park and Recreation staff for help.', 'ask Park and Recreation staff', 'ask staff'],
+      'inside a quote' => [NULL, "He said, \u{201C}we was happy to help.\u{201D}", 'we was happy', 'we were happy', 'grammar'],
+      'after a quote' => ["\u{201C}Yes,\u{201D} he said. They were happy.", "\u{201C}Yes,\u{201D} he said. They was happy.", 'They was', 'They were', 'grammar'],
+      'advice' => [NULL, 'Text here now.', 'Text here now', 'Replace this with a real sentence'],
+      'part of a word' => [NULL, 'The catalog is here.', 'cat', 'dog', 'spelling'],
+      'not in the text' => [NULL, 'The catalog is here.', 'The cataloge', 'The catalog', 'spelling'],
+      'ampersand' => ['<p>Parks &amp; pools are open.</p>', '<p>Parks &amp; pools is open.</p>', 'pools is open', 'pools are open', 'grammar'],
+      'nbsp' => ["<p>It costs less to apply.</p>", "<p>It costs less in&nbsp;order to apply.</p>", 'less in order to apply', 'less to apply'],
+    ];
+  }
+
+  public function testFingerprint(): void {
+    $this->assertSame(Fingerprint::clean(['value' => '<p>A&nbsp;b</p> <p>c</p>', 'format' => 'x', 'n' => 1, 'z' => NULL]), Fingerprint::clean(['format' => 'x', 'value' => "<p>A\u{00A0}b</p>\n<p>c</p>", 'n' => '1', 'q' => '']));
+    $this->assertSame(Fingerprint::clean(['inputs' => '{"b":1,"a":"x"}', 'component_version' => 'a1']), Fingerprint::clean(['inputs' => ['a' => 'x', 'b' => 1], 'component_version' => 'b2']));
+    $this->assertNotSame(Fingerprint::clean('five'), Fingerprint::clean('six'));
+    $this->assertNotSame(Fingerprint::clean(['a', 'b']), Fingerprint::clean(['b', 'a']), 'The order counts.');
+  }
+
+}
