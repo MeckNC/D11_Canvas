@@ -34,13 +34,36 @@ final class PageFetcher {
     return $this->inSiteTheme(fn() => $this->fetchNode($node));
   }
 
+  /**
+   * An inner request for a page, at the same secure address as the visitor's.
+   *
+   * Without that, the site's HTTPS rule (Acquia CMS) answered every page read
+   * in a browser with a redirect, taken for a page without links (seen Dec.
+   * 28, 2026). The command line was not affected.
+   */
+  public static function request(string $path): Request {
+    $server = ['HTTP_USER_AGENT' => 'MecklenburgCounty-QA/1.0'];
+    $current = \Drupal::requestStack()->getCurrentRequest();
+    if (!$current) {
+      return Request::create($path, 'GET', [], [], [], $server);
+    }
+    if ($current->isSecure() || strtolower((string) $current->server->get('HTTP_X_FORWARDED_PROTO')) === 'https') {
+      $server['HTTP_X_FORWARDED_PROTO'] = 'https';
+    }
+    if ($current->server->get('REMOTE_ADDR')) {
+      $server['REMOTE_ADDR'] = $current->server->get('REMOTE_ADDR');
+    }
+    return Request::create($current->getSchemeAndHttpHost() . $path, 'GET', [], [], [], $server);
+  }
+
   private function fetchNode(NodeInterface $node): array {
     $path = $node->toUrl()->toString();
     try {
-      $request = Request::create($path, 'GET', [], [], [], ['HTTP_USER_AGENT' => 'MecklenburgCounty-QA/1.0']);
+      $request = self::request($path);
       $response = $this->kernel->handle($request, HttpKernelInterface::SUB_REQUEST, FALSE);
       $html = (string) $response->getContent();
-      if ($response->getStatusCode() < 400 && $html !== '') {
+      // Any other redirect is not the page either: then it is rendered below.
+      if ($response->getStatusCode() < 300 && $html !== '') {
         return ['html' => $html, 'status' => $response->getStatusCode(), 'path' => $path];
       }
     }
