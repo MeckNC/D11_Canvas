@@ -51,6 +51,13 @@
     }
   }
 
+  // A block's lines: a line break ends a line, or it would join two words.
+  const lines = (el) => {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+    return el.querySelector('br') ? copy.textContent.split('\n').map(tidy).filter(Boolean) : [tidy(el.textContent)];
+  };
+
   // The words on the page, one block on each line. A block with an address is
   // left out: the AI service may not repeat addresses.
   function blocks(doc) {
@@ -61,7 +68,7 @@
     });
   }
 
-  const words = (doc) => [...new Set(blocks(doc).map((b) => tidy(b.textContent)))].join('\n');
+  const words = (doc) => [...new Set(blocks(doc).flatMap(lines))].join('\n');
 
   // Page data fields. The title and description are plain boxes.
   const plain = (el) => ({ get: () => el.value, set: (v) => window.meckAssist.setValue(el, v) });
@@ -229,7 +236,7 @@
     // The block is looked up each time: Canvas draws the page again.
     const at = (words) => {
       const found = window.meckCheck.previewDoc();
-      return found ? { found, el: blocks(found.doc).find((b) => tidy(b.textContent).includes(words)) } : {};
+      return found ? { found, el: blocks(found.doc).find((b) => lines(b).join(' ').includes(words)) } : {};
     };
     let used = false;
     find.addEventListener('click', () => {

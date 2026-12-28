@@ -81,7 +81,7 @@ TXT;
    */
   public function plainLanguage(string $html, array $context = []): array {
     $text = self::plain($html);
-    $data = $this->model->json('A01', self::STYLE . "\nTask: review the text for plain language, AP style, grammar and spelling. Return {\"suggestions\": [{\"original\": an exact sentence or phrase copied from the text, \"proposed\": the rewrite, \"reason\": a few words}], \"notes\": [claims that look unsupported or unclear]}. At most 12 suggestions. Copy \"original\" exactly, character for character.", mb_substr($text, 0, 8000), $context);
+    $data = $this->model->json('A01', self::STYLE . "\nTask: review the text for plain language, AP style, grammar and spelling. Return {\"suggestions\": [{\"original\": an exact sentence or phrase copied from the text, \"proposed\": the new words themselves, ready to replace the original (never an instruction to the editor), \"reason\": a few words}], \"notes\": [claims that look unsupported or unclear]}. At most 12 suggestions. Copy \"original\" exactly, character for character. Do not suggest changes to placeholder text such as \"Test text\"; name it in the notes.", mb_substr($text, 0, 8000), $context);
     $out = ['suggestions' => [], 'dropped' => 0, 'notes' => array_values(array_filter(array_map('strval', (array) ($data['notes'] ?? []))))];
     foreach ((array) ($data['suggestions'] ?? []) as $s) {
       $original = trim((string) ($s['original'] ?? ''));
@@ -89,6 +89,12 @@ TXT;
       // The original must really be in the text, and every protected value
       // in it must survive unchanged.
       if ($original === '' || $proposed === '' || $original === $proposed || !str_contains($text, $original)) {
+        $out['dropped']++;
+        continue;
+      }
+      // "Replace the placeholder text with real content" is advice, not a
+      // rewrite, and one click would put it on the page.
+      if (preg_match('/^(replace|remove|delete|insert|rewrite|reword|rephrase|clarify|provide|consider|add|fix|correct)\b/i', $proposed, $m) && stripos($original, $m[1]) === FALSE) {
         $out['dropped']++;
         continue;
       }
