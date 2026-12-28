@@ -1,10 +1,7 @@
 uuid: c404f789-d230-45c8-8c12-d9d30224a48e
 langcode: en
 status: true
-dependencies:
-  enforced:
-    module:
-      - acquia_cms_image
+dependencies: {  }
 _core:
   default_config_hash: OZEdO0xEer3oYEm1x2sq5sQ7VeleMGqBrlC3Yrgvzq0
 name: coh_x_large

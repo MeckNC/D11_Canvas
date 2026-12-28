@@ -6,9 +6,6 @@ dependencies:
     - field.storage.media.field_categories
     - media.type.image
     - taxonomy.vocabulary.categories
-  enforced:
-    module:
-      - acquia_cms_image
 _core:
   default_config_hash: a8mIeYNMC3-FY1241Ou_GAjGdqLx5QrDRFmE69SNyso
 id: media.image.field_categories

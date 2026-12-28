@@ -10,9 +10,6 @@ dependencies:
   module:
     - acquia_dam
     - layout_builder
-  enforced:
-    module:
-      - acquia_cms_image
 third_party_settings:
   layout_builder:
     enabled: false

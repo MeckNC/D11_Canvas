@@ -1,10 +1,7 @@
 uuid: df40c6d5-ff97-4296-a31e-7673fd3afa5b
 langcode: en
 status: true
-dependencies:
-  enforced:
-    module:
-      - acquia_cms_image
+dependencies: {  }
 _core:
   default_config_hash: FDzmBk3us3Q9qC4sGN9OjQlOJHlceUKiqzYNVe51Gd4
 name: coh_medium

@@ -11,9 +11,6 @@ dependencies:
     - media.type.image
   module:
     - image
-  enforced:
-    module:
-      - acquia_cms_image
 _core:
   default_config_hash: wCNTJI1HwnFvU2ttU9buZcqycUEOW97kQV0oriZeqZs
 id: media.image.medium_landscape

@@ -5,13 +5,6 @@ dependencies:
   config:
     - user.role.webmaster
     - workflows.workflow.editorial
-  module:
-    - acquia_cms_common
-third_party_settings:
-  acquia_cms_common:
-    workflow_id: editorial
-    workflow_transitions:
-      - create_new_draft
 _core:
   default_config_hash: Kx5HbQ134GOra0WA1ifauZSHIB7FliU5j3c720ZRs9s
 id: back_to_draft
