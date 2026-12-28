@@ -257,3 +257,13 @@ function meck_canvas_post_update_patterns_page_margins(): string {
 function meck_canvas_post_update_record_translation_rule(): string {
   return \Drupal\meck_canvas\Glossary::apply();
 }
+
+/**
+ * Takes the Acquia CMS starter kit off the site and keeps its media types.
+ */
+function meck_canvas_post_update_starter_kit_removal(): string {
+  $done = \Drupal\meck_canvas\StarterKitRemoval::run();
+  return $done['modules']
+    ? 'Removed: ' . implode(', ', $done['modules']) . '. Kept and released: ' . count($done['released']) . ' settings.'
+    : 'The starter kit was not on this site.';
+}

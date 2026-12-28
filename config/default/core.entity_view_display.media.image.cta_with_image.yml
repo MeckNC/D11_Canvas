@@ -12,9 +12,6 @@ dependencies:
   module:
     - layout_builder
     - responsive_image
-  enforced:
-    module:
-      - acquia_cms_image
 third_party_settings:
   layout_builder:
     enabled: false

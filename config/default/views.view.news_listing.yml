@@ -7,7 +7,6 @@ dependencies:
     - field.storage.node.field_summary
     - search_api.index.content
   module:
-    - acquia_cms_common
     - better_exposed_filters
     - datetime
     - meck_search
@@ -1390,11 +1389,11 @@ display:
         main_listing_pages_view:
           id: main_listing_pages_view
           table: views
-          field: main_listing_pages_view
+          field: area
           relationship: none
           group_type: group
           admin_label: ''
-          plugin_id: main_listing_pages_view
+          plugin_id: text
           empty: true
           tokenize: 0
           content:
@@ -1457,11 +1456,11 @@ display:
         main_listing_pages_view:
           id: main_listing_pages_view
           table: views
-          field: main_listing_pages_view
+          field: area
           relationship: none
           group_type: group
           admin_label: ''
-          plugin_id: main_listing_pages_view
+          plugin_id: text
           empty: true
           tokenize: 0
           content:

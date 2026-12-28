@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.0 – Dec. 28, 2026
+
+- Takes the Acquia CMS starter kit (Common, Document, Image) off a site with `drush updb`. The Image and Document media types, their fields, image styles, DAM image layouts, emails and password rules stay.
+
 ## 0.39.3 – Dec. 28, 2026
 
 - A page whose links alone were corrected (PDF Check, "Fix and publish") is not translated again.

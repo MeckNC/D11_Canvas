@@ -7,9 +7,6 @@ dependencies:
     - media.type.document
   module:
     - file
-  enforced:
-    module:
-      - acquia_cms_document
 _core:
   default_config_hash: qVY-mlkGA-kRIjOiXNhf21kttHXexjZP65XcsPJFGjY
 id: media.document.field_media_file

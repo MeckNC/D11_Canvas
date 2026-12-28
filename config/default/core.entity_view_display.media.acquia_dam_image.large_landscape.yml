@@ -9,9 +9,6 @@ dependencies:
     - media.type.acquia_dam_image
   module:
     - acquia_dam
-  enforced:
-    module:
-      - acquia_cms_image
 _core:
   default_config_hash: I_tYqADLs7lLkVs-zCoPVw8p4TFUDXjvh_BG1Dq9EjA
 id: media.acquia_dam_image.large_landscape

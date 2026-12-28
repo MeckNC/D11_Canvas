@@ -10,9 +10,6 @@ dependencies:
     - media.type.image
   module:
     - image
-  enforced:
-    module:
-      - acquia_cms_image
 id: media.image.x_small_square
 targetEntityType: media
 bundle: image
