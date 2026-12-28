@@ -31,6 +31,10 @@ final class PageFetcher {
    * @return array{html: string, status: int, path: string}
    */
   public function node(NodeInterface $node): array {
+    return $this->inSiteTheme(fn() => $this->fetchNode($node));
+  }
+
+  private function fetchNode(NodeInterface $node): array {
     $path = $node->toUrl()->toString();
     try {
       $request = Request::create($path, 'GET', [], [], [], ['HTTP_USER_AGENT' => 'MecklenburgCounty-QA/1.0']);
@@ -43,7 +47,30 @@ final class PageFetcher {
     catch (\Throwable) {
     }
     // Fallback: the node's own render (no header, menus or footer).
-    return ['html' => $this->render($node), 'status' => 200, 'path' => $path];
+    return ['html' => $this->renderNode($node), 'status' => 200, 'path' => $path];
+  }
+
+  /**
+   * Runs something in the theme that visitors see.
+   *
+   * A form or batch in the admin pages has the admin theme active, and a page
+   * read there came out in it: without the content of Canvas pages, so its
+   * links were not found (seen Dec. 28, 2026, with "Fix and publish").
+   */
+  private function inSiteTheme(callable $do): mixed {
+    $manager = \Drupal::theme();
+    $default = (string) \Drupal::config('system.theme')->get('default');
+    if ($default === '' || $manager->getActiveTheme()->getName() === $default) {
+      return $do();
+    }
+    $before = $manager->getActiveTheme();
+    $manager->setActiveTheme(\Drupal::service('theme.initialization')->getActiveThemeByName($default));
+    try {
+      return $do();
+    }
+    finally {
+      $manager->setActiveTheme($before);
+    }
   }
 
   /**
@@ -51,6 +78,10 @@ final class PageFetcher {
    * changes), wrapped in a minimal page with <main>.
    */
   public function render(NodeInterface $node): string {
+    return $this->inSiteTheme(fn() => $this->renderNode($node));
+  }
+
+  private function renderNode(NodeInterface $node): string {
     $build = $this->entityTypeManager->getViewBuilder('node')->view($node, 'full');
     $html = (string) $this->renderer->renderInIsolation($build);
     // Rendered alone, a page gets its title as a link to itself, which the
