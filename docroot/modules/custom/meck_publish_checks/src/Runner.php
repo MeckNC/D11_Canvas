@@ -362,6 +362,53 @@ class Runner implements DestructableInterface {
         break;
       }
     }
+    return $this->sentences($node, $fixes, $context);
+  }
+
+  /**
+   * Makes the sentences around new link words read well.
+   *
+   * A fix then holds the whole sentence, so that "Put back" does too.
+   */
+  private function sentences(NodeInterface $node, array $fixes, array $context): array {
+    $texts = Texts::of($node);
+    $passages = [];
+    foreach ($fixes as $i => $fix) {
+      $text = $texts[$fix['key']]['text'] ?? '';
+      $at = empty($texts[$fix['key']]['html']) ? FALSE : strpos($text, $fix['after']);
+      if ($at === FALSE) {
+        continue;
+      }
+      [$start, $length] = Editor::passage($text, $at, strlen($fix['after']));
+      $passage = substr($text, $start, $length);
+      // Nothing but the link: there is no sentence to repair.
+      if (Rules::plain($passage) !== Rules::plain($fix['after']) && !in_array($passage, $passages, TRUE)) {
+        $passages[$i] = $passage;
+      }
+    }
+    try {
+      $better = $this->editor->smooth($passages, $context);
+    }
+    catch (\Exception $e) {
+      // The link words are good, and the review reads the sentence as well.
+      $this->logger->warning('Sentences around links of node @nid were not reviewed: @m', ['@nid' => $node->id(), '@m' => $e->getMessage()]);
+      return $fixes;
+    }
+    foreach ($better as $i => $new) {
+      $fix = $fixes[$i];
+      $text = Texts::of($node)[$fix['key']]['text'] ?? '';
+      $at = strpos($text, $passages[$i]);
+      if ($at === FALSE || !Texts::set($node, $fix['key'], substr_replace($text, $new, $at, strlen($passages[$i])))) {
+        continue;
+      }
+      $where = (int) strpos($passages[$i], $fix['after']);
+      $fixes[$i] = [
+        'mark' => Store::mark('link-words', $fix['before']),
+        'before' => substr_replace($passages[$i], $fix['before'], $where, strlen($fix['after'])),
+        'after' => $new,
+        'reason' => 'The link now says where it goes, and the sentence reads well with it.',
+      ] + $fix;
+    }
     return $fixes;
   }
 

@@ -112,6 +112,33 @@ final class FixesTest extends UnitTestCase {
     ];
   }
 
+  /**
+   * @dataProvider passageProvider
+   */
+  public function testPassage(string $html, string $expected): void {
+    [$start, $length] = Editor::passage($html, (int) strpos($html, '<a'), strlen('<a href="/x">X</a>'));
+    $this->assertSame($expected, substr($html, $start, $length));
+  }
+
+  public static function passageProvider(): array {
+    $a = '<a href="/x">X</a>';
+    return [
+      ["<p>One. $a for more. Two.</p>", "$a for more."],
+      ["<p>Come at 9 a.m. $a for more.</p><p>Two.</p>", "Come at 9 a.m. $a for more."],
+      ["<p>It starts Oct. 6.&nbsp;See $a!</p>", "See $a!"],
+      ["<ul><li>One</li><li>Get it $a</li></ul>", "Get it $a"],
+      ["<p>Ask Dr. Lee or see $a, or call. Bye.</p>", "Ask Dr. Lee or see $a, or call."],
+    ];
+  }
+
+  public function testRewrite(): void {
+    $this->assertSame('For more, visit the <a-1>Parks Department</a>.', Editor::rewrite('<a-1>Parks Department</a> for more.', 'For more, visit the <a-1>Parks Department</a>.'));
+    $this->assertNull(Editor::rewrite('<a-1>Parks</a> for more.', 'For more, visit Parks.'), 'The link is lost.');
+    $this->assertNull(Editor::rewrite('<a-1>Parks</a> for more.', 'For more, <a-1>click here</a>.'));
+    $this->assertNull(Editor::rewrite('Pay $5 at <a-1>Parks</a> for more.', 'For more, pay $6 at <a-1>Parks</a>.'));
+    $this->assertNull(Editor::rewrite('<a-1>Parks</a> have more.', '<a-1>Parks</a> have more.'));
+  }
+
   public function testShorterAlt(): void {
     $this->assertSame('Mike Bryant in a suit and pink tie.', Photos::shorter('Photo of Mike Bryant in a suit and pink tie.'));
     $this->assertSame('Red barn', Photos::shorter('An image of a red barn'));

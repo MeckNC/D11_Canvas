@@ -79,6 +79,9 @@ final class PublishChecksKernelTest extends KernelTestBase {
       if (str_contains($system, 'You write link text')) {
         return ['links' => [['link' => 1, 'words' => 'Apply for a deck permit']]];
       }
+      if (str_contains($system, '"passages"')) {
+        return ['passages' => [['passage' => 1, 'text' => str_replace('<a-1>', 'use <a-1>', explode('. ', trim($user), 2)[1])]]];
+      }
       $changes = [];
       foreach (preg_split('/^--- Text (\d+).*$/m', $user, -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $part) {
         foreach ($i && $i % 2 === 0 ? self::$answers : [] as $old => [$new, $kind]) {
@@ -137,7 +140,7 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $this->assertTrue($this->store()->busy((int) $node->id()));
 
     [$latest, $approval] = $this->process($node);
-    $this->assertSame('<p>To get a permit, <a href="https://a.example/x">Apply for a deck permit</a>. You receive it by Oct. 6.</p><ul><li>An ID</li><li>A form</li></ul>', $latest->body->value);
+    $this->assertSame('<p>To get a permit, use <a href="https://a.example/x">Apply for a deck permit</a>. You receive it by Oct. 6.</p><ul><li>An ID</li><li>A form</li></ul>', $latest->body->value);
     $this->assertSame([], $approval['editorial']['problems']);
     $this->assertSame([], $approval['accessibility']['problems']);
     $this->assertTrue(Store::passed($approval));
