@@ -151,6 +151,13 @@ final class LinkChecker {
         }
         return $out;
       }
+      // Some online forms are apps that answer 404 to every address and then
+      // show the page in the browser (marriage certificates, seen Dec. 28,
+      // 2026). A program cannot tell, so they are not called broken.
+      if ($code === 404 && $this->isApp($current)) {
+        $out['status'] = 'ok';
+        return $out;
+      }
       // 401/403: the page exists but needs a sign-in or blocks robots.
       $out['status'] = in_array($code, [401, 403, 429], TRUE) ? 'ok' : (in_array($code, [404, 410], TRUE) ? 'broken' : 'error');
       $out['error'] = $out['status'] === 'ok' ? '' : "HTTP $code";
@@ -159,6 +166,30 @@ final class LinkChecker {
     $out['status'] = 'error';
     $out['error'] = 'Too many redirects';
     return $out;
+  }
+
+  /**
+   * Whether an address opens an app that needs JavaScript to show anything.
+   */
+  private function isApp(string $url): bool {
+    try {
+      $html = $this->httpClient->request('GET', $url, ['http_errors' => FALSE, 'timeout' => 15, 'connect_timeout' => 8, 'stream' => TRUE])->getBody()->read(60000);
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
+    return self::looksLikeApp($html);
+  }
+
+  /**
+   * A page with an empty place for an app, and no words of its own.
+   */
+  public static function looksLikeApp(string $html): bool {
+    if (!preg_match('~<(?:div|main|app-root)\b[^>]*(?:\bid=["\']?(?:root|app|__next|main)["\' >])|<app-root\b|enable JavaScript to run this app~i', $html)) {
+      return FALSE;
+    }
+    $words = strip_tags((string) preg_replace('~<(script|style|noscript|head)\b.*?</\1>~is', ' ', $html));
+    return mb_strlen(trim((string) preg_replace('/\s+/', ' ', $words))) < 60;
   }
 
   /**

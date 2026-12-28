@@ -90,6 +90,14 @@ class Photos {
   }
 
   /**
+   * Alt text without "photo of" in front, or '' when that is not the problem.
+   */
+  public static function shorter(string $alt): string {
+    $rest = (string) preg_replace('~^(?:an? )?(?:image|picture|photo|graphic|photograph) of (?:an? |the )?~i', '', $alt, 1, $n);
+    return $n && mb_strlen($rest) > 4 && !self::poor(mb_strtoupper(mb_substr($rest, 0, 1)) . mb_substr($rest, 1)) ? mb_strtoupper(mb_substr($rest, 0, 1)) . mb_substr($rest, 1) : '';
+  }
+
+  /**
    * Writes alt text for the photos.
    *
    * @return array<int, array>
@@ -101,17 +109,19 @@ class Photos {
     foreach ($photos as $photo) {
       $media = \Drupal::entityTypeManager()->getStorage('media')->load($photo['media']);
       $mark = Store::mark('img-alt', $photo['key'] . $photo['media'] . $photo['tag']);
-      if (!$this->writer || !$media instanceof MediaInterface || in_array($mark, $declined, TRUE)) {
+      if ((!$this->writer && self::shorter($photo['alt']) === '') || !$media instanceof MediaInterface || in_array($mark, $declined, TRUE)) {
         continue;
       }
       $texts = Texts::of($node);
+      $short = self::shorter($photo['alt']);
       $near = $photo['tag'] !== '' ? ($texts[$photo['key']]['text'] ?? '') : implode(' ', array_column(array_filter($texts, static fn(string $k): bool => str_starts_with($k, 'c' . substr($photo['key'], 1) . '|'), ARRAY_FILTER_USE_KEY), 'text'));
-      $draft = $this->writer->suggest($media, $node->label() . '. ' . $near);
+      // "Photo of Ann Lee at her desk" only needs to lose its first words.
+      $draft = $short !== '' ? ['alt' => $short, 'decorative' => FALSE] : $this->writer->suggest($media, $node->label() . '. ' . $near);
       if (!$draft['decorative'] && ($draft['alt'] === '' || self::poor($draft['alt']) || mb_strlen($draft['alt']) > 200)) {
         continue;
       }
       $fix = ['check' => 'accessibility', 'rule' => 'img-alt', 'key' => $photo['key'], 'mark' => $mark, 'media' => $photo['media'],
-        'reason' => $draft['decorative'] ? 'This photo adds nothing to the text, so screen readers skip it now.' : 'This photo had no useful alt text. It was written for this page only.',
+        'reason' => $draft['decorative'] ? 'This photo adds nothing to the text, so screen readers skip it now.' : ($short !== '' ? 'Screen readers already say that it is an image.' : 'This photo had no useful alt text. It was written for this page only.'),
         'show' => [$photo['alt'], $draft['decorative'] ? 'Decorative' : $draft['alt']],
       ];
       if ($photo['tag'] !== '') {
