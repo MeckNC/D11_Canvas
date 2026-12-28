@@ -171,6 +171,8 @@ kept in Drupal: Content > Ready to publish, and Publishing checks on each page.
 - **Editorial:** spelling, grammar, AP style, unfinished text such as "[Add ...]"
   or "[unclear]", and broken links. Plain-language changes are made too, but
   putting them back does not stop the page. Putting back a mistake does.
+- When a link gets new words, AI repairs the sentence around it, and "Put back"
+  returns the whole sentence. Any other broken sentence is repaired as grammar.
 - AI changes are dropped by code when they touch a number, date, amount, name,
   quote, link, "not", "must", "may", "only" or a time limit.
 - Ordinances and policies are only checked, never changed (`Style::RECORD`).
