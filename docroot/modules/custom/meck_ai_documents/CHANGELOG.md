@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 – Dec. 27, 2026
+
+- A PDF that is linked from the middle of a sentence is listed by its file name, not by the words of the link.
+
 ## 0.7.0 – Dec. 27, 2026
 
 - PDF Check is its own item in the admin sidebar, after AI Center.

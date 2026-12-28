@@ -191,22 +191,22 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     });
     $this->container->set('meck_ai_documents.documents', NULL);
     $documents = \Drupal::service('meck_ai_documents.documents');
-    $page = $this->page('Codes', '<p><a href="' . $dam . '/s/view1/building#page=3">Building development code</a> <a href="' . $dam . '/s/copy1/shelter-guide">Shelter rental guide</a> <a href="' . $dam . '/content/real3/pdf/Fees.pdf">Schedule of all fees</a> <a href="' . $dam . '/s/photo/park">Picture of the park</a></p>');
+    $page = $this->page('Codes', '<p><a href="' . $dam . '/s/view1/building#page=3">Building development code</a> <a href="' . $dam . '/s/copy1/shelter-guide">Shelter rental guide</a> <a href="' . $dam . '/content/real3/pdf/Fees.pdf">schedule of all fees</a> <a href="' . $dam . '/s/photo/park">Picture of the park</a></p>');
     $documents->readPages(5);
     $documents->checkDue(10);
     $rows = array_column($documents->rows('', FALSE, 0, 0), NULL, 'title');
-    $this->assertEqualsCanonicalizing(['Building development code', 'Shelter rental guide', 'Schedule of all fees'], array_keys($rows));
+    $this->assertEqualsCanonicalizing(['Building development code', 'Shelter rental guide', 'Fees'], array_keys($rows));
     $this->assertSame(['viewer', "$dam/content/real1/original/Building-Code.pdf", 'D', 'real1'], [$rows['Building development code']['link'], $rows['Building development code']['fix'], $rows['Building development code']['grade'], $rows['Building development code']['asset']]);
     // The other file has another number of pages, so it could be the wrong one.
     $same = (new \Drupal\meck_ai_documents\Pdf($pdf('untagged')->getBody()->getContents()))->pageCount() === 2;
     $this->assertSame(['copy', $same ? "$dam/content/real2/original/Shelter-Guide.pdf" : '', $same ? 'D' : 'F'], [$rows['Shelter rental guide']['link'], $rows['Shelter rental guide']['fix'], $rows['Shelter rental guide']['grade']]);
-    $this->assertSame(['copy', "$dam/content/real3/original/Fees.pdf", 'D'], [$rows['Schedule of all fees']['link'], $rows['Schedule of all fees']['fix'], $rows['Schedule of all fees']['grade']]);
+    $this->assertSame(['copy', "$dam/content/real3/original/Fees.pdf", 'D'], [$rows['Fees']['link'], $rows['Fees']['fix'], $rows['Fees']['grade']]);
     $this->assertSame(3, $documents->grades()['wrong']);
     // The picture is not opened again.
     $documents->checkDue(10);
     $this->assertCount(1, array_keys($asked, "$dam/s/photo/park"));
     // A web page is made from the original.
-    $this->assertStringContainsString('Stormwater', (new \Drupal\meck_ai_documents\Pdf($documents->data($rows['Schedule of all fees'])))->text(0));
+    $this->assertStringContainsString('Stormwater', (new \Drupal\meck_ai_documents\Pdf($documents->data($rows['Fees'])))->text(0));
 
     // Drafts with the right link. The part after # stays.
     $row = $rows['Building development code'];
