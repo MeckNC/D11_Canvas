@@ -62,6 +62,6 @@ function meck_ai_documents_form_meck_ai_center_alter(array &$form, FormStateInte
     '#type' => 'item',
     '#weight' => -3,
     '#title' => t('Documents (A16)'),
-    '#markup' => t('<a href=":list">See the PDFs that screen readers cannot use</a>.', [':list' => Url::fromRoute('meck_ai_documents.list')->toString()]),
+    '#markup' => t('<a href=":list">Open the PDF Check</a>.', [':list' => Url::fromRoute('meck_ai_documents.list')->toString()]),
   ];
 }

@@ -155,6 +155,86 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     ScriptedDocumentModel::$echo = FALSE;
   }
 
+  /**
+   * DAM links with the wrong share method: found, graded and put right.
+   */
+  public function testDamLinks(): void {
+    $gate = \Drupal::service('meck_ai_core.gate');
+    $gate->setEnabled('A16', TRUE);
+    $gate->setEnabled('A10', TRUE);
+    $dam = 'https://mecknc.widen.net';
+    $pdf = static fn(string $name) => new Response(200, ['Content-Disposition' => 'inline; filename="Shelter Guide.pdf"'], (string) file_get_contents(dirname(__DIR__, 2) . "/fixtures/$name.pdf"));
+    $answers = [
+      "$dam/s/view1/building" => static fn() => new Response(200, ['Content-Type' => 'text/html'], '<title>B.pdf</title><a id="download" href="/content/real1/original/Building-Code.pdf?u=x&amp;download=true">'),
+      "$dam/content/real1/original/Building-Code.pdf" => static fn() => $pdf('tagged'),
+      "$dam/s/copy1/shelter-guide" => static fn() => $pdf('untagged'),
+      "$dam/content/real2/original/Shelter-Guide.pdf" => static fn() => $pdf('tagged'),
+      "$dam/content/real3/pdf/Fees.pdf" => static fn() => $pdf('untagged'),
+      "$dam/content/real3/original/Fees.pdf" => static fn() => $pdf('tagged'),
+      "$dam/s/photo/park" => static fn() => new Response(200, [], '<title>park.jpg</title>'),
+    ];
+    $asked = [];
+    $this->container->set('http_client', new Client(['handler' => HandlerStack::create(static function ($request) use ($answers, &$asked) {
+      $asked[] = (string) $request->getUri();
+      return \GuzzleHttp\Promise\Create::promiseFor(($answers[(string) $request->getUri()] ?? static fn() => new Response(404))());
+    })]));
+    $this->container->set('acquia_dam.client.factory', new class() {
+
+      public function getSiteClient(): object {
+        return $this;
+      }
+
+      public function search(string $query): array {
+        return ['items' => $query === 'filename:("Shelter Guide.pdf")' ? [['filename' => 'Shelter guide.pdf', 'external_id' => 'real2'], ['filename' => 'Old Shelter Guide.pdf', 'external_id' => 'old']] : []];
+      }
+
+    });
+    $this->container->set('meck_ai_documents.documents', NULL);
+    $documents = \Drupal::service('meck_ai_documents.documents');
+    $page = $this->page('Codes', '<p><a href="' . $dam . '/s/view1/building#page=3">Building development code</a> <a href="' . $dam . '/s/copy1/shelter-guide">Shelter rental guide</a> <a href="' . $dam . '/content/real3/pdf/Fees.pdf">Schedule of all fees</a> <a href="' . $dam . '/s/photo/park">Picture of the park</a></p>');
+    $documents->readPages(5);
+    $documents->checkDue(10);
+    $rows = array_column($documents->rows('', FALSE, 0, 0), NULL, 'title');
+    $this->assertEqualsCanonicalizing(['Building development code', 'Shelter rental guide', 'Schedule of all fees'], array_keys($rows));
+    $this->assertSame(['viewer', "$dam/content/real1/original/Building-Code.pdf", 'D', 'real1'], [$rows['Building development code']['link'], $rows['Building development code']['fix'], $rows['Building development code']['grade'], $rows['Building development code']['asset']]);
+    // The other file has another number of pages, so it could be the wrong one.
+    $same = (new \Drupal\meck_ai_documents\Pdf($pdf('untagged')->getBody()->getContents()))->pageCount() === 2;
+    $this->assertSame(['copy', $same ? "$dam/content/real2/original/Shelter-Guide.pdf" : '', $same ? 'D' : 'F'], [$rows['Shelter rental guide']['link'], $rows['Shelter rental guide']['fix'], $rows['Shelter rental guide']['grade']]);
+    $this->assertSame(['copy', "$dam/content/real3/original/Fees.pdf", 'D'], [$rows['Schedule of all fees']['link'], $rows['Schedule of all fees']['fix'], $rows['Schedule of all fees']['grade']]);
+    $this->assertSame(3, $documents->grades()['wrong']);
+    // The picture is not opened again.
+    $documents->checkDue(10);
+    $this->assertCount(1, array_keys($asked, "$dam/s/photo/park"));
+    // A web page is made from the original.
+    $this->assertStringContainsString('Stormwater', (new \Drupal\meck_ai_documents\Pdf($documents->data($rows['Schedule of all fees'])))->text(0));
+
+    // Drafts with the right link. The part after # stays.
+    $row = $rows['Building development code'];
+    $this->assertSame(["$dam/s/view1/building#page=3" => $row['fix'] . '#page=3'], $documents->replacements($page, $row));
+    $state = (new FormState())->addBuildInfo('args', [(string) $row['id']]);
+    $form = \Drupal::formBuilder()->buildForm(DocumentForm::class, $state);
+    $this->assertSame([(int) $page->id()], array_keys($form['link']['pages']['#options']));
+    // This test site has no draft workflow, so nothing may go live.
+    $state->setValue('pages', [$page->id() => $page->id()]);
+    $state->getFormObject()->fixLinks($form, $state);
+    $this->assertStringContainsString('no draft workflow', (string) \Drupal::messenger()->all()['warning'][0]);
+    $this->assertStringContainsString('view1', json_encode(Node::load($page->id())->get(TemplateBuilder::FIELD)->getValue(), JSON_UNESCAPED_SLASHES));
+
+    // A review, which ends when the file changes.
+    $state->getFormObject()->reviewed($form, $state);
+    $this->assertStringContainsString('Reviewed by', (string) DocumentsController::review($documents->load((int) $row['id'])));
+    $documents->check((int) $row['id']);
+    $this->assertNotSame('0', (string) $documents->load((int) $row['id'])['reviewed']);
+    $documents->update((int) $row['id'], ['facts' => '{"hash":"old"}']);
+    $documents->check((int) $row['id']);
+    $this->assertSame('0', (string) $documents->load((int) $row['id'])['reviewed']);
+
+    // A link that no page has any more leaves the list.
+    $page->setUnpublished()->save();
+    $documents->readPages(5);
+    $this->assertSame([], $documents->rows('', FALSE, 0, 0));
+  }
+
   public function testAgent(): void {
     $this->file('tagged', 'credit-guide.pdf');
     $this->file('scan', 'old notice.pdf');
@@ -192,9 +272,25 @@ final class DocumentsKernelTest extends CanvasKernelTestBase {
     $this->assertSame(['blocked' => 1, 'trouble' => 1], $documents->counts(TRUE));
 
     // The pages for staff.
-    $build = DocumentsController::create($this->container)->list(Request::create('/', 'GET', ['state' => 'trouble']));
+    $build = DocumentsController::create($this->container)->list(Request::create('/', 'GET', ['show' => 'D']));
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-    $this->assertStringContainsString('linked from 1 web page', $html);
+    $this->assertStringContainsString('1 web page', $html);
+    $this->assertStringContainsString('meck-documents__letter--d', $html);
+    $this->assertStringContainsString('Convert to HTML', $html);
+    $this->assertStringContainsString('/admin/content/documents/' . $rows['credit guide']['id'] . '#convert', $html);
+    $this->assertStringContainsString('class="rtb__label" aria-hidden="true">Grade', $html);
+    $this->assertStringNotContainsString('old notice', $html);
+    $build = DocumentsController::create($this->container)->list(Request::create('/', 'GET', []));
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    foreach (['All: 4', 'Grade F: 2', 'No grade: 1', 'Wrong DAM link: 0', 'old notice', 'No page links to it'] as $text) {
+      $this->assertStringContainsString($text, $html);
+    }
+    $this->assertStringNotContainsString('form_build_id" value', explode('meck-ai-documents-filter', $html)[1] ?? '');
+    $build = DocumentsController::create($this->container)->list(Request::create('/', 'GET', ['text' => 'NOTICE', 'used' => 'no']));
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('All: 1', $html);
+    // Menu and icon.
+    $this->assertSame('PDF Check', (string) \Drupal::service('plugin.manager.menu.link')->createInstance('meck_ai_documents.list')->getTitle());
     $state = (new FormState())->addBuildInfo('args', [(string) $rows['credit guide']['id']]);
     $form = \Drupal::formBuilder()->buildForm(DocumentForm::class, $state);
     $this->assertSame('Stormwater fee credit guide', $form['draft']['title_text']['#default_value']);

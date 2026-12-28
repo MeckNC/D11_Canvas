@@ -1,0 +1,12 @@
+# 0.7.0: its own item in the admin sidebar, after AI Center (Mike, Dec. 27,
+# 2026).
+meck_ai_documents.list:
+  title: 'PDF Check'
+  description: 'All PDFs on this site, their accessibility grades and their web pages.'
+  parent: system.admin
+  route_name: meck_ai_documents.list
+  weight: 7
+  options:
+    icon:
+      pack_id: meck_ai_documents
+      icon_id: pdf-check

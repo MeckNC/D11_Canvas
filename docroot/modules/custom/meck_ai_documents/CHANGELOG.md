@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 – Dec. 27, 2026
+
+- PDF Check is its own item in the admin sidebar, after AI Center.
+- One list of every PDF on the site, with a search. Before, it showed one group at a time and left out PDFs that no page links to. It uses the County responsive table, so rows become cards on a phone.
+- Grades from A to F, as at school, for the automatic checks of WCAG 2.2 AA. An A does not say that a PDF meets it. A person can mark a PDF as reviewed, with their name and the date. The mark goes away when the file changes.
+- "Convert to HTML" on each row.
+- Finds PDFs behind DAM share links (/s/…), which do not say that they are PDFs. They open a viewer page or a converted copy without tags. The list shows them as "Wrong DAM link," finds the right link (/content/ID/original/…) and puts it in unpublished drafts of the pages when a person says so. The grade and the web page come from the original PDF.
+- /content/ID/pdf/ links are marked too: the DAM takes the tags and the language out of that copy.
+- Documents that no page links to any more leave the list, unless they are in the files or the media.
+
 ## 0.6.1 – Dec. 27, 2026
 
 - Scanned pages are read by the larger model of the same family (GPT-5.4 where the site uses GPT-5.4 mini), and the small one checks it. The small one corrected mistakes that are printed in an adopted ordinance: "polices" became "policies" and "A1171" became "A117.1." Its tokens count for 3.5 times as much in the budget.

@@ -14,16 +14,18 @@ use Drupal\Core\StringTranslation\ByteSizeMarkup;
 use Drupal\Core\Url;
 use Drupal\meck_ai_core\GateDeniedException;
 use Drupal\meck_ai_documents\Controller\DocumentsController;
+use Drupal\meck_ai_documents\Dam;
 use Drupal\meck_ai_documents\DocumentRules;
 use Drupal\meck_ai_documents\Documents;
 use Drupal\meck_ai_documents\Drafts;
+use Drupal\meck_ai_quality\LinkFixer;
 use Drupal\meck_component_base\ApDate;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * One PDF: its problems, where it is used, and "Draft a web page" (A16).
+ * One PDF: its grade, its links, where it is used and "Convert to HTML" (A16).
  */
 final class DocumentForm extends FormBase {
 
@@ -45,10 +47,11 @@ final class DocumentForm extends FormBase {
   public function __construct(
     private readonly Documents $documents,
     private readonly Drafts $drafts,
+    private readonly LinkFixer $fixer,
   ) {}
 
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('meck_ai_documents.documents'), $container->get('meck_ai_documents.drafts'));
+    return new self($container->get('meck_ai_documents.documents'), $container->get('meck_ai_documents.drafts'), $container->get('meck_ai_quality.fixer'));
   }
 
   public function getFormId(): string {
@@ -71,20 +74,24 @@ final class DocumentForm extends FormBase {
       $row['bytes'] ? (string) ByteSizeMarkup::create((int) $row['bytes']) : '',
       $row['checked'] ? (string) $this->t('checked @date', ['@date' => ApDate::dateTime((int) $row['checked'])]) : '',
     ]);
-    $url = str_starts_with($row['url'], '/') ? Url::fromUri('base:/', ['absolute' => TRUE])->toString() : '';
-    $url = $url === '' ? $row['url'] : preg_replace('#^(https?://[^/]+).*#', '$1', $url) . $row['url'];
+    // The PDF itself, also when the link on the page is a wrong DAM link.
+    $address = $row['fix'] ?: $row['url'];
+    $url = str_starts_with($address, '/') ? Url::fromUri('base:/', ['absolute' => TRUE])->toString() : '';
+    $url = $url === '' ? $address : preg_replace('#^(https?://[^/]+).*#', '$1', $url) . $address;
     $form['file'] = [
       '#type' => 'container',
       'link' => UrlHelper::isValid($url, TRUE) ? Link::fromTextAndUrl($this->t('Open the PDF'), Url::fromUri($url))->toRenderable() : [],
       'facts' => ['#plain_text' => $facts ? ' (' . implode(', ', $facts) . ')' : ''],
     ];
-    $form['state'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => DocumentsController::states()[$row['state']] ?? $row['state']];
+    $form['state'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $row['grade'] === '' ? DocumentsController::meaning($row) : $this->t('Grade @grade: @text', ['@grade' => $row['grade'], '@text' => DocumentsController::meaning($row)])];
     if ($row['problems']) {
       $form['problems'] = ['#theme' => 'item_list', '#items' => $row['problems']];
     }
     elseif ($row['state'] === DocumentRules::OK) {
       $form['problems'] = ['#markup' => '<p>' . $this->t('Code found nothing wrong. A person still has to try it with a screen reader before anyone says it is accessible.') . '</p>'];
     }
+    $this->review($form, $row);
+    $this->link($form, $row);
 
     $node = $this->documents->webPage($row);
     if ($node) {
@@ -108,7 +115,7 @@ final class DocumentForm extends FormBase {
     }
     else {
       $why = $this->drafts->refuse($row);
-      $form['draft'] = ['#type' => 'container', 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Make a web page from it')]];
+      $form['draft'] = ['#type' => 'container', '#attributes' => ['id' => 'convert'], 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Convert to HTML')]];
       if ($why === '' && !\Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess(Drafts::BUNDLE) && !$this->drafts->types()) {
         $why = (string) $this->t('Your account cannot create pages on this site.');
       }
@@ -140,7 +147,7 @@ final class DocumentForm extends FormBase {
         ] : ['#type' => 'value', '#value' => (string) array_key_first($types)];
         $form['draft']['make'] = [
           '#type' => 'submit',
-          '#value' => $this->t('Draft a web page'),
+          '#value' => $this->t('Convert to HTML'),
           '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
         ];
       }
@@ -155,8 +162,105 @@ final class DocumentForm extends FormBase {
       'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Pages that link to it')],
       'list' => $links ? ['#theme' => 'item_list', '#items' => $links] : ['#markup' => '<p>' . $this->t('No published page was found.') . '</p>'],
     ];
-    $form['back'] = ['#type' => 'link', '#title' => $this->t('Back to the PDF check'), '#url' => Url::fromRoute('meck_ai_documents.list')];
+    $form['back'] = ['#type' => 'link', '#title' => $this->t('Back to the PDF Check'), '#url' => Url::fromRoute('meck_ai_documents.list')];
     return $form;
+  }
+
+  /**
+   * A person says that they checked it. Code cannot say that.
+   */
+  private function review(array &$form, array $row): void {
+    if ($row['grade'] === '' || ($row['grade'] === 'F' && !$row['reviewed'])) {
+      return;
+    }
+    $done = (string) DocumentsController::review($row);
+    $form['review'] = [
+      '#type' => 'container',
+      'text' => ['#markup' => '<p>' . ($done !== ''
+        ? $this->t('@review. If the PDF changes, it has to be reviewed again.', ['@review' => $done])
+        : $this->t('Have you checked this PDF with a screen reader or an accessibility checker? Your name and the date are shown in the list.')) . '</p>'],
+      'button' => [
+        '#type' => 'submit',
+        '#name' => 'review',
+        '#value' => $done !== '' ? $this->t('Remove the review') : $this->t('Mark as reviewed'),
+        '#submit' => ['::reviewed'],
+        '#limit_validation_errors' => [],
+      ],
+    ];
+  }
+
+  public function reviewed(array &$form, FormStateInterface $form_state): void {
+    $row = $this->documents->load((int) $form_state->get('id'));
+    if (!$row || ($row['grade'] === 'F' && !$row['reviewed'])) {
+      return;
+    }
+    $this->documents->update((int) $row['id'], $row['reviewed'] ? ['reviewed' => 0, 'reviewer' => 0] : ['reviewed' => \Drupal::time()->getRequestTime(), 'reviewer' => (int) $this->currentUser()->id()]);
+    $this->messenger()->addStatus($row['reviewed'] ? $this->t('The review was removed.') : $this->t('Marked as reviewed.'));
+  }
+
+  /**
+   * A wrong DAM link: the right one, and drafts of the pages with it.
+   */
+  private function link(array &$form, array $row): void {
+    if ($row['link'] === '') {
+      return;
+    }
+    $what = $row['link'] === Dam::VIEWER
+      ? $this->t('The link opens a viewer page of the DAM, not the PDF.')
+      : $this->t('The link opens a copy that the DAM made. The copy has lost the accessibility tags and the language of the PDF.');
+    $form['link'] = [
+      '#type' => 'container',
+      'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Wrong DAM link')],
+      'what' => ['#plain_text' => $what, '#prefix' => '<p>', '#suffix' => '</p>'],
+    ];
+    if ($row['fix'] === '') {
+      $form['link']['how'] = ['#markup' => '<p>' . $this->t('The right link could not be found. Copy the link to the original PDF in the DAM and put it on the pages below. The address must have /original/ in it and end with .pdf.') . '</p>'];
+      return;
+    }
+    $form['link']['what']['#plain_text'] .= ' ' . $this->t('The grade above is for the original PDF.');
+    $form['link']['now'] = ['#type' => 'item', '#title' => $this->t('Link on the page now'), 'text' => ['#plain_text' => $row['url']]];
+    $form['link']['right'] = ['#type' => 'item', '#title' => $this->t('Right link'), 'text' => ['#type' => 'link', '#title' => $row['fix'], '#url' => Url::fromUri($row['fix'])]];
+    $pages = array_filter($this->documents->usedOn($row), static fn($page) => $page->access('update'));
+    if ($pages) {
+      $form['link']['pages'] = [
+        '#type' => 'checkboxes',
+        '#title' => $this->t('Pages to change'),
+        '#options' => array_map(static fn($page) => $page->label(), $pages),
+        '#default_value' => array_keys($pages),
+        '#description' => $this->t('Each page gets an unpublished draft with the right link. The published page stays the same until a person publishes the draft.'),
+      ];
+      $form['link']['fix'] = [
+        '#type' => 'submit',
+        '#name' => 'fix',
+        '#value' => $this->t('Put the right link in drafts'),
+        '#submit' => ['::fixLinks'],
+        '#limit_validation_errors' => [['pages']],
+        '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+      ];
+    }
+  }
+
+  public function fixLinks(array &$form, FormStateInterface $form_state): void {
+    $row = $this->documents->load((int) $form_state->get('id'));
+    if (!$row || $row['fix'] === '') {
+      return;
+    }
+    $chosen = array_filter((array) $form_state->getValue('pages'));
+    if (!$chosen) {
+      $this->messenger()->addWarning($this->t('Choose a page first.'));
+      return;
+    }
+    foreach ($this->documents->usedOn($row) as $id => $page) {
+      if (!isset($chosen[$id]) || !$page->access('update')) {
+        continue;
+      }
+      $links = $this->documents->replacements($page, $row);
+      $result = $links ? $this->fixer->fix($page, $links) : ['applied' => FALSE, 'note' => (string) $this->t('Not changed: the page does not have this link any more.')];
+      $args = ['@page' => $page->label(), '@note' => $result['note'], ':url' => $page->toUrl($page->hasLinkTemplate('latest-version') ? 'latest-version' : 'canonical')->toString()];
+      $result['applied']
+        ? $this->messenger()->addStatus($this->t('"@page" has a draft with the right link. <a href=":url">Check it and publish it</a>.', $args))
+        : $this->messenger()->addWarning($this->t('"@page": @note', $args));
+    }
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {

@@ -24,15 +24,22 @@ final class DocumentRules {
   public const OK = 'ok';
 
   /**
+   * The grades, best first, as at school (Mike, Dec. 27, 2026).
+   */
+  public const GRADES = ['A', 'B', 'C', 'D', 'F'];
+
+  /**
    * The problems and the state of a file.
    *
    * @param array $f
    *   Pdf::facts().
    *
-   * @return array{state: string, problems: string[]}
+   * @return array{state: string, problems: string[], grade: string}
    */
   public static function check(array $f, string $filename = ''): array {
     $blocked = $trouble = [];
+    // Things that some people cannot get at all.
+    $missing = 0;
     $scans = count($f['pages_no_text']);
     if ($f['letters'] + $f['unknown'] === 0 && !$scans) {
       $blocked[] = 'No text could be found in it, so a screen reader may have nothing to read.';
@@ -51,9 +58,11 @@ final class DocumentRules {
     }
     if ($f['tagged']) {
       if ($f['figures_no_alt']) {
+        $missing++;
         $trouble[] = $f['figures_no_alt'] === 1 ? 'One picture has no description (alt text).' : $f['figures_no_alt'] . ' pictures have no description (alt text).';
       }
       if ($f['tables_no_header']) {
+        $missing++;
         $trouble[] = $f['tables_no_header'] === 1 ? 'One table has no header cells.' : $f['tables_no_header'] . ' tables have no header cells.';
       }
       if (!$f['headings'] && $f['pages'] > 2) {
@@ -61,6 +70,7 @@ final class DocumentRules {
       }
     }
     if ($f['fields_no_label']) {
+      $missing++;
       $trouble[] = $f['fields_no_label'] === 1 ? 'One form field has no label.' : $f['fields_no_label'] . ' form fields have no label.';
     }
     if ($f['lang'] === '') {
@@ -75,7 +85,13 @@ final class DocumentRules {
     if ($f['pages'] > 20 && !$f['bookmarks']) {
       $trouble[] = 'It is ' . $f['pages'] . ' pages long and has no bookmarks.';
     }
-    return ['state' => $blocked ? self::BLOCKED : ($trouble ? self::TROUBLE : self::OK), 'problems' => [...$blocked, ...$trouble]];
+    return ['state' => $blocked ? self::BLOCKED : ($trouble ? self::TROUBLE : self::OK), 'problems' => [...$blocked, ...$trouble], 'grade' => match (TRUE) {
+      $blocked !== [] => 'F',
+      $missing > 0 => 'D',
+      count($trouble) > 1 => 'C',
+      $trouble !== [] => 'B',
+      default => 'A',
+    }];
   }
 
   private static function pages(array $pages): string {
