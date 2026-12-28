@@ -123,6 +123,8 @@ final class LinkFixer {
     $live->setRevisionCreationTime($time);
     $live->setRevisionUserId((int) $account->id());
     $live->meckAiSkipCheck = TRUE;
+    // Every language is corrected here, so none is translated again.
+    $live->meckLinksOnly = TRUE;
     $live->save();
     $out['applied'] = TRUE;
     $out['note'] = 'Published with the right link.';

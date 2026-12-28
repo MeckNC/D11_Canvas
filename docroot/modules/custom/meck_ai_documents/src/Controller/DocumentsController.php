@@ -169,7 +169,7 @@ final class DocumentsController extends ControllerBase {
     $total = $counts[$show] ?? 0;
     $page = $this->pager->createPager($total, self::SIZE)->getCurrentPage();
     $build['title'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $show === '' ? $this->t('All PDFs') : (self::grades()[$show] ?? NULL ? $this->t('Grade @grade: @text', ['@grade' => $show, '@text' => self::grades()[$show]]) : $views[$show])];
-    if ($show === 'wrong') {
+    if ($show === 'wrong' && $total) {
       $build['wrong'] = ['#markup' => '<p>' . $this->t('These links were copied from the DAM with the wrong share method. The button above fixes them all, without opening the pages.') . '</p>'];
     }
     if (!$total) {

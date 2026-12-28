@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.3 – Dec. 28, 2026
+
+- A page whose links alone were corrected (PDF Check, "Fix and publish") is not translated again.
+
 ## 0.39.2 – Dec. 27, 2026
 
 - "Use it" in the plain-language review waits for an item's settings on a slow server. It gave up after 6 seconds.

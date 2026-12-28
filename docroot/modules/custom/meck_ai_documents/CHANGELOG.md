@@ -3,6 +3,7 @@
 ## 0.8.2 – Dec. 28, 2026
 
 - Pages read from a browser were answered with a redirect by the site's HTTPS rule, and that was taken for a page without links. They are read as secure now, and a redirect is never taken for the page.
+- Pages with corrected links are not sent to the AI for translation again.
 
 ## 0.8.1 – Dec. 28, 2026
 

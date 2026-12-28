@@ -189,6 +189,12 @@ final class AutoTranslate implements DestructableInterface {
     if (isset(self::$saving[(int) $node->id()]) || $node->isSyncing()) {
       return;
     }
+    // 0.39.3: only links were corrected, in every language at once (PDF
+    // Check). There are no new words, and translating the page again would
+    // replace wording that a person improved.
+    if (!empty($node->meckLinksOnly)) {
+      return;
+    }
     if (!$node->isDefaultTranslation() || !$node->isPublished() || !$node->isDefaultRevision()) {
       return;
     }
