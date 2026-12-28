@@ -102,8 +102,9 @@ final class LinkFixBatch {
         $links += $documents->replacements($node, $row);
       }
       if (!$links) {
-        // Someone was faster.
+        // Someone was faster, or the page could not be read.
         $documents->readPage($node);
+        $context['results']['left'][$nid] = $node->label() . ': ' . t('The wrong link was not found on the page, so it was not changed.');
         return;
       }
       $result = \Drupal::service('meck_ai_quality.fixer')->fixAndPublish($node, $links, \Drupal::currentUser());

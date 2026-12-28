@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 – Dec. 28, 2026
+
+- "Fix and publish" and "Check now" read pages in the theme of the site. In the admin theme the content of Canvas pages is missing, so their links were not found.
+
 ## 0.8.0 – Dec. 28, 2026
 
 - "Fix all wrong links": every wrong DAM link on one screen, fixed and published with one button, without opening the pages. Each right link is tested first. Only links change.

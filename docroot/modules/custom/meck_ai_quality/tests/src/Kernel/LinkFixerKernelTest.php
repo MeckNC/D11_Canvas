@@ -120,4 +120,18 @@ final class LinkFixerKernelTest extends KernelTestBase {
     $this->assertSame(1, $seen);
   }
 
+  /**
+   * A page is read in the theme of the site, also from an admin page.
+   */
+  public function testSiteTheme(): void {
+    \Drupal::service('theme_installer')->install(['stark', 'claro']);
+    \Drupal::configFactory()->getEditable('system.theme')->set('default', 'stark')->save();
+    $themes = \Drupal::service('theme.initialization');
+    \Drupal::theme()->setActiveTheme($themes->getActiveThemeByName('claro'));
+    $pages = $this->container->get('meck_ai_quality.pages');
+    $method = new \ReflectionMethod($pages, 'inSiteTheme');
+    $this->assertSame('stark', $method->invoke($pages, static fn() => \Drupal::theme()->getActiveTheme()->getName()));
+    $this->assertSame('claro', \Drupal::theme()->getActiveTheme()->getName());
+  }
+
 }
