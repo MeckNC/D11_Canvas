@@ -399,9 +399,13 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertSame(2, $build['#title_level']);
     $this->assertSame(3, $build['#card_level']);
     $this->assertSame('meckco-heading-4', $build['#card_style']);
-    // Title hidden: the cards keep their setting.
+    // Title hidden: the default H4 cards take the title's level (1.7.4), and
+    // H3 cards stay.
     $build = $this->block(['display_title' => FALSE])->build();
-    $this->assertSame(4, $build['#card_level']);
+    $this->assertSame(2, $build['#card_level']);
+    $this->assertSame('meckco-heading-4', $build['#card_style']);
+    $build = $this->block(['display_title' => FALSE, 'teaser_title_tag' => '3'])->build();
+    $this->assertSame(3, $build['#card_level']);
     // Under an H2 tabs heading: the title is an H3 and the cards H4.
     $build = $this->block(['display_title' => TRUE, 'title' => 'News', 'meck_heading_base' => 3])->build();
     $this->assertSame(3, $build['#title_level']);
