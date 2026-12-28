@@ -57,19 +57,25 @@ final class CodeFixes {
       return '<' . $m[1] . rtrim($attributes) . '>' . $m[3] . '</' . $m[1] . '>';
     }, 'Body text is left-aligned on County sites. Centered text is harder to read.');
 
-    // Paragraphs typed to look like a list.
-    $list = static function (array $items, bool $numbered): string {
-      return ($numbered ? '<ol>' : '<ul>') . implode('', array_map(static fn(string $i): string => "<li>$i</li>", $items)) . ($numbered ? '</ol>' : '</ul>');
-    };
-    $run('list-fake', '~(?:<p\b[^>]*>(?:\s|&nbsp;)*' . self::BULLET . '(?:\s|&nbsp;|\x{00A0})*(?:(?!</?p\b|<br).)+</p>\s*){2,}~isu', static function (array $m) use ($list): string {
-      preg_match_all('~<p\b[^>]*>(?:\s|&nbsp;)*' . self::BULLET . '(?:\s|&nbsp;|\x{00A0})*((?:(?!</?p\b).)+)</p>~isu', $m[0], $items);
-      return $list(array_map('trim', $items[1]), FALSE);
-    }, 'Typed bullets became a real list, so screen readers announce it as one.');
-    $run('list-fake', '~(?:<p\b[^>]*>\s*\d{1,2}[.)](?:\s|&nbsp;|\x{00A0})+(?:(?!</?p\b|<br).)+</p>\s*){2,}~isu', static function (array $m) use ($list): ?string {
-      preg_match_all('~<p\b[^>]*>\s*(\d{1,2})[.)](?:\s|&nbsp;|\x{00A0})+((?:(?!</?p\b).)+)</p>~isu', $m[0], $items);
-      // Only a list that counts 1, 2, 3: other numbers mean something.
-      return array_map('intval', $items[1]) === range(1, count($items[1])) ? $list(array_map('trim', $items[2]), TRUE) : NULL;
-    }, 'Typed numbers became a real numbered list, so screen readers announce it as one.');
+    // Paragraphs, or lines inside one paragraph, typed to look like a list.
+    $why = 'Typed bullets or numbers became a real list, so screen readers announce it as one.';
+    $run('list-fake', '~(?:<p\b[^>]*>(?:(?!</?p\b|<br).)+</p>\s*){2,}~isu', static function (array $m): ?string {
+      preg_match_all('~(<p\b[^>]*>)((?:(?!</?p\b).)+)</p>~isu', $m[0], $lines);
+      return self::lists($lines[2], $lines[0]);
+    }, $why);
+    $run('list-fake', '~(<p\b[^>]*>)((?:(?!</?p\b).)*<br\s*/?>(?:(?!</?p\b).)*)</p>~isu', static function (array $m): ?string {
+      $lines = preg_split('~<br\s*/?>~i', $m[2]);
+      // A tag that starts on one line and ends on another cannot be cut.
+      foreach ($lines as $line) {
+        preg_match_all('~<(\w+)\b[^>]*(?<!/)>~', $line, $open);
+        preg_match_all('~</(\w+)>~', $line, $close);
+        $open = array_diff(array_map('strtolower', $open[1]), ['img', 'drupal-media']);
+        if (count($open) !== count($close[1])) {
+          return NULL;
+        }
+      }
+      return self::lists($lines, NULL, $m[1]);
+    }, $why);
 
     // Headings.
     $run('heading-fake', '~<p\b[^>]*>\s*<(strong|b)>((?:(?!<).){1,80})</\1>\s*</p>(?=\s*<(?:p|ul|ol|table)\b)~isu', static function (array $m) use ($plain, $levels): ?string {
@@ -109,6 +115,62 @@ final class CodeFixes {
       return count($cells[1]) > 1 ? substr_replace($m[0], $header, (int) strpos($m[0], $row[0]), strlen($row[0])) : NULL;
     }, 'The first row became the header row, so screen readers read the column name with each cell.');
     return [$html, $fixes];
+  }
+
+  /**
+   * Turns runs of typed list lines into lists.
+   *
+   * @param string[] $lines
+   *   The lines, without their paragraph.
+   * @param string[]|null $whole
+   *   Each line with its paragraph, or NULL for lines inside one paragraph.
+   *
+   * @return string|null
+   *   NULL when there is no list in it.
+   */
+  private static function lists(array $lines, ?array $whole, string $open = '<p>'): ?string {
+    $space = '(?:\s|&nbsp;|\x{00A0})';
+    $kind = static function (string $line) use ($space): ?array {
+      if (preg_match('~^' . $space . '*' . self::BULLET . $space . '*(\S.*)$~isu', $line, $m)) {
+        return ['ul', 0, trim($m[1])];
+      }
+      if (preg_match('~^' . $space . '*(\d{1,2})[.)]' . $space . '+(\S.*)$~isu', $line, $m)) {
+        return ['ol', (int) $m[1], trim($m[2])];
+      }
+      if (preg_match('~^' . $space . '*([a-z])[.)]' . $space . '+(\S.*)$~su', $line, $m)) {
+        return ['ol type="a"', ord($m[1]) - 96, trim($m[2])];
+      }
+      return NULL;
+    };
+    $out = [];
+    $found = FALSE;
+    $text = [];
+    $flush = static function () use (&$text, &$out, $whole, $open): void {
+      if ($text) {
+        $out[] = $whole ? implode('', $text) : (trim(strip_tags(implode('', $text), ['img', 'drupal-media'])) === '' ? '' : $open . trim(implode('<br>', $text)) . '</p>');
+      }
+      $text = [];
+    };
+    for ($i = 0; $i < count($lines); $i++) {
+      $first = $kind($lines[$i]);
+      $items = $first ? [$first[2]] : [];
+      // Numbers have to count on: "4." after "2." means something else.
+      while ($first && isset($lines[$i + count($items)]) && ($next = $kind($lines[$i + count($items)])) && $next[0] === $first[0]
+        && ($first[0] === 'ul' || $next[1] === $first[1] + count($items))) {
+        $items[] = $next[2];
+      }
+      if (count($items) < 2) {
+        $text[] = $whole ? $whole[$i] : $lines[$i];
+        continue;
+      }
+      $flush();
+      $start = $first[0] !== 'ul' && $first[1] !== 1 ? ' start="' . $first[1] . '"' : '';
+      $out[] = '<' . $first[0] . $start . '>' . implode('', array_map(static fn(string $item): string => "<li>$item</li>", $items)) . '</' . substr($first[0], 0, 2) . '>';
+      $found = TRUE;
+      $i += count($items) - 1;
+    }
+    $flush();
+    return $found ? implode('', $out) : NULL;
   }
 
   /**

@@ -78,7 +78,7 @@ class Rules {
     foreach ($photos as $photo) {
       $media = \Drupal::entityTypeManager()->getStorage('media')->load($photo['media']);
       $problems['accessibility'][] = [
-        'what' => sprintf('The photo "%s" has %s.', $media?->label() ?? $photo['media'], $photo['alt'] === '' ? 'no alt text' : 'alt text that does not describe it: "' . $photo['alt'] . '"'),
+        'what' => sprintf('The photo "%s" has %s.', $media?->label() ?? $photo['media'], $photo['alt'] === '' ? 'no alt text' : 'alt text that ' . A11yChecker::poorAlt($photo['alt']) . ': "' . $photo['alt'] . '"'),
         'how' => 'Write alt text for this photo, or mark it decorative if the text next to it already says what it shows.',
       ];
     }

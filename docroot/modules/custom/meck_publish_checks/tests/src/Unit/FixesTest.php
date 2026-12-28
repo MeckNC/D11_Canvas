@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\meck_publish_checks\Unit;
 
+use Drupal\meck_ai_quality\LinkChecker;
 use Drupal\meck_publish_checks\CodeFixes;
 use Drupal\meck_publish_checks\Editor;
 use Drupal\meck_publish_checks\Fingerprint;
+use Drupal\meck_publish_checks\Photos;
 use Drupal\Tests\UnitTestCase;
 
 /**
@@ -28,6 +30,12 @@ final class FixesTest extends UnitTestCase {
     return [
       'typed bullets' => ['<p>Bring:</p><p>• An ID</p><p>• A <a href="/x">form</a></p><p>Thanks.</p>', '<p>Bring:</p><ul><li>An ID</li><li>A <a href="/x">form</a></li></ul><p>Thanks.</p>'],
       'typed numbers' => ['<p>1. Call</p><p>2. Pay</p>', '<ol><li>Call</li><li>Pay</li></ol>'],
+      'numbers that go on' => ['<p>3. Call</p><p>4. Pay</p>', '<ol start="3"><li>Call</li><li>Pay</li></ol>'],
+      'letters' => ['<p>a. Call</p><p>b. Pay</p>', '<ol type="a"><li>Call</li><li>Pay</li></ol>'],
+      'text around a list' => ['<p class="x">Hello.</p><p>- One</p><p>- Two</p><p>Bye.</p>', '<p class="x">Hello.</p><ul><li>One</li><li>Two</li></ul><p>Bye.</p>'],
+      'lines in a paragraph' => ['<p class="x">6. Safe sleep:<br>• <strong>A</strong>lone<br />• Back<br>Call us.</p>', '<p class="x">6. Safe sleep:</p><ul><li><strong>A</strong>lone</li><li>Back</li></ul><p class="x">Call us.</p>'],
+      'a tag over two lines' => ['<p><strong>• A<br>• B<br>• C</strong></p>', '<p><strong>• A<br>• B<br>• C</strong></p>'],
+      'an address' => ['<p>600 E. Fourth St.<br>Charlotte, NC 28202</p>', '<p>600 E. Fourth St.<br>Charlotte, NC 28202</p>'],
       'numbers that mean something' => ['<p>4. Call</p><p>7. Pay</p>', '<p>4. Call</p><p>7. Pay</p>'],
       'a dash inside a sentence' => ['<p>One - two</p><p>Three - four</p>', '<p>One - two</p><p>Three - four</p>'],
       'centered body text' => ['<p class="text-align-center lead">' . $long . '</p>', '<p class="lead">' . $long . '</p>'],
@@ -100,6 +108,19 @@ final class FixesTest extends UnitTestCase {
       'ampersand' => ['<p>Parks &amp; pools are open.</p>', '<p>Parks &amp; pools is open.</p>', 'pools is open', 'pools are open', 'grammar'],
       'nbsp' => ["<p>It costs less to apply.</p>", "<p>It costs less in&nbsp;order to apply.</p>", 'less in order to apply', 'less to apply'],
     ];
+  }
+
+  public function testShorterAlt(): void {
+    $this->assertSame('Mike Bryant in a suit and pink tie.', Photos::shorter('Photo of Mike Bryant in a suit and pink tie.'));
+    $this->assertSame('Red barn', Photos::shorter('An image of a red barn'));
+    $this->assertSame('', Photos::shorter('A red barn'));
+    $this->assertSame('', Photos::shorter('Photo of IMG_1234.jpg'));
+  }
+
+  public function testApps(): void {
+    $this->assertTrue(LinkChecker::looksLikeApp('<html><head><title>Vital Records</title></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div></body></html>'));
+    $this->assertFalse(LinkChecker::looksLikeApp('<html><body><div id="main"><h1>Page not found</h1><p>The page you are looking for is not here. Try the search or the home page.</p></div></body></html>'));
+    $this->assertFalse(LinkChecker::looksLikeApp('<html><body>Not Found</body></html>'));
   }
 
   public function testFingerprint(): void {
