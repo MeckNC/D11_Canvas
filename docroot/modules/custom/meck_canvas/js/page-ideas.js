@@ -186,13 +186,10 @@
   }
 
   const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const boxes = () => [...(document.querySelector('[class*="_contextualPanel_"]') || document).querySelectorAll('input[type="text"], textarea')].filter((i) => i.name && !i.closest('.meck-ideas'));
   // The settings field that holds a sentence, and the sentence as written.
   function holder(from) {
-    const side = document.querySelector('[class*="_contextualPanel_"]') || document;
-    for (const input of side.querySelectorAll('input[type="text"], textarea')) {
-      if (input.closest('.meck-ideas') || !input.name) {
-        continue;
-      }
+    for (const input of boxes()) {
       const value = window.meckAssist.read(input) || '';
       const found = [from, escape(from), escape(from).replace(/'/g, '&#039;'), from.replace(/ /g, '\u00a0')].find((f) => value.includes(f));
       if (found) {
@@ -209,9 +206,14 @@
       if (found) {
         window.meckCheck.show({ el }, found.doc, found.frame);
       }
-      for (let i = 0; i < 30 && !at; i++) {
+      // The settings can take 10 seconds on a slow server. Once their boxes
+      // are there and none holds the sentence, waiting longer is no use.
+      let ready = 0;
+      for (let i = 0; i < 100 && !at && ready < 10; i++) {
         await wait(200);
         at = holder(from);
+        const item = /\/component\//.test(window.location.pathname);
+        ready += item && boxes().some((i) => i.offsetParent) ? 1 : 0;
       }
     }
     if (!at) {

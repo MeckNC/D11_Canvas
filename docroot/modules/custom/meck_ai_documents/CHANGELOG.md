@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 – Dec. 27, 2026
+
+- Scanned pages are read by the larger model of the same family (GPT-5.4 where the site uses GPT-5.4 mini), and the small one checks it. The small one corrected mistakes that are printed in an adopted ordinance: "polices" became "policies" and "A1171" became "A117.1." Its tokens count for 3.5 times as much in the budget.
+- A mark inside a number counts when the two readings are compared.
+- Code finds two more kinds of mistakes in the PDF: a colon with nothing after it, and words that stand there twice in a row. Each mistake is an item of its own in the notes.
+- The heading check no longer reports a skipped level that the page does not have.
+
 ## 0.6.0 – Dec. 27, 2026
 
 - AI proofreads the text of an ordinance or policy and lists places in the PDF itself that look wrong: a missing clause, a misspelled word, two dates that differ, a section that does not exist. Each has to quote the text, and code drops a quote that is not there. Nothing on the page is changed.

@@ -25,6 +25,14 @@ class Model {
    */
   public const EMPTY = 'meck_ai_core.no_credits';
 
+  /**
+   * Tag of a call to the larger model, and how much more its tokens cost.
+   *
+   * GPT-5.4 costs 3.3 times as much as GPT-5.4 mini (December 2026).
+   */
+  public const CAREFUL = 'meck_ai_careful';
+  public const CAREFUL_RATE = 3.5;
+
   public function __construct(
     private readonly Gate $gate,
   ) {}
@@ -43,7 +51,8 @@ class Model {
    * One chat call; returns the reply text.
    *
    * @param array $context
-   *   Audit context (entity_type, entity_id, revision_id).
+   *   Audit context (entity_type, entity_id, revision_id). With "careful" =>
+   *   TRUE the larger model of the same family answers, when there is one.
    *
    * @throws \Drupal\meck_ai_core\GateDeniedException
    *   When the gate refuses.
@@ -53,6 +62,8 @@ class Model {
    * With $json, links in the reply are not filtered yet: use json().
    */
   public function chat(string $agent, string $system, string $user, array $context = [], bool $json = FALSE, array $schema = []): string {
+    $careful = !empty($context['careful']);
+    unset($context['careful']);
     $this->gate->require($agent, 'model.chat', $context);
     if (!$this->available()) {
       throw new \RuntimeException('No AI chat provider is set up (Administration > Configuration > AI).');
@@ -81,7 +92,7 @@ class Model {
       $input->setHostnameFilter(new HostnameFilterDto(fullTrust: TRUE));
     }
     try {
-      $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
+      $output = $this->careful($careful, $provider, $input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]) ?? $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent]);
     }
     catch (\Exception $e) {
       if (!$json || !str_contains($e->getMessage(), 'response_format')) {
@@ -111,6 +122,8 @@ class Model {
    *   When no chat provider is set up.
    */
   public function vision(string $agent, string $system, string $user, string $binary, string $mime, string $filename, array $context = []): string {
+    $careful = !empty($context['careful']);
+    unset($context['careful']);
     $this->gate->require($agent, 'model.chat', $context);
     if (!$this->available()) {
       throw new \RuntimeException('No AI chat provider is set up (Administration > Configuration > AI).');
@@ -130,7 +143,8 @@ class Model {
       $input->setSystemPrompt($system);
     }
     try {
-      $output = $provider->chat($input, $default['model_id'], ['meck_ai', 'meck_ai:' . $agent, 'ai_image_alt_text']);
+      $tags = ['meck_ai', 'meck_ai:' . $agent, 'ai_image_alt_text'];
+      $output = $this->careful($careful, $provider, $input, $default['model_id'], $tags) ?? $provider->chat($input, $default['model_id'], $tags);
     }
     catch (\Exception $e) {
       throw self::plain($e, $provider, $default['model_id']);
@@ -139,6 +153,38 @@ class Model {
       \Drupal::state()->delete(self::EMPTY);
     }
     return trim((string) $output->getNormalized()->getText());
+  }
+
+  /**
+   * The larger model of the same family, for work where every letter counts.
+   *
+   * A small model corrects what it copies: it read "polices" as "policies" and
+   * "A1171" as "A117.1" in an adopted ordinance, also when told not to.
+   */
+  public static function larger(string $model): string {
+    return preg_match('/^(gpt-\d+(?:\.\d+)?)-(?:mini|nano)(?:-\d{4}-\d\d-\d\d)?$/', $model, $m) ? $m[1] : '';
+  }
+
+  /**
+   * Asks the larger model, or NULL when there is none for this site.
+   */
+  private function careful(bool $careful, object $provider, ChatInput $input, string $model, array $tags): ?object {
+    if (!$careful || ($larger = self::larger($model)) === '') {
+      return NULL;
+    }
+    try {
+      return $provider->chat($input, $larger, [...$tags, self::CAREFUL]);
+    }
+    catch (GateDeniedException $e) {
+      throw $e;
+    }
+    catch (\Exception $e) {
+      // An account without that model uses its default one.
+      if (preg_match('/model.{0,80}(?:not (?:exist|found)|does not|access)|DeploymentNotFound/is', $e->getMessage())) {
+        return NULL;
+      }
+      throw $e;
+    }
   }
 
   /**

@@ -52,6 +52,18 @@ final class GateKernelTest extends KernelTestBase {
     $this->assertFalse(\Drupal\meck_ai_core\Model::isEmptyAccount('{"error":{"message":"Rate limit reached for requests per min. Please try again in 20s.","type":"requests","code":"rate_limit_exceeded"}}'));
   }
 
+  /**
+   * The larger model, and what its tokens count for.
+   */
+  public function testCarefulModel(): void {
+    $larger = [\Drupal\meck_ai_core\Model::class, 'larger'];
+    $this->assertSame(['gpt-5.4', 'gpt-5.4', '', ''], array_map($larger, ['gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17', 'gpt-5.4', 'other-model']));
+    $gate = $this->container->get('meck_ai_core.gate');
+    $this->config('meck_ai_core.settings')->set('cents_per_1k_tokens', 1.0)->save();
+    $gate->record('A16', 'model.chat', 'called', ['tokens' => 1000, 'rate' => 3.5]);
+    $this->assertEqualsWithDelta(3.5, $gate->spent('A16'), 0.001);
+  }
+
   public function testBudgetAndAudit(): void {
     $gate = $this->container->get('meck_ai_core.gate');
     $gate->setEnabled('A07', TRUE);

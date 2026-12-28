@@ -154,7 +154,7 @@ class Drafts {
     $halves = Scans::halves($jpeg);
     $n = count($state['halves'] ?? []);
     if ($n < count($halves)) {
-      $state['halves'][] = $this->converter->read($halves[$n], count($halves) > 1 ? ['upper part of a page', 'lower part of a page'][$n] : 'page');
+      $state['halves'][] = $this->converter->read($halves[$n], count($halves) > 1 ? ['upper part of a page', 'lower part of a page'][$n] : 'page', [], TRUE);
       return $state;
     }
     $text = $state['halves'][0];
@@ -413,8 +413,11 @@ class Drafts {
       array_shift($split['items']);
     }
     $page = '';
+    $last = 1;
     foreach ($split['items'] as $item) {
-      $h = 'h' . (array_search($item['level'], Sections::LEVELS, TRUE) + 2);
+      // The page shows a subsection right under an article one level up.
+      $last = min(array_search($item['level'], Sections::LEVELS, TRUE) + 2, $last + 1);
+      $h = 'h' . $last;
       $page .= "<$h>" . htmlspecialchars(trim($item['number'] . ' ' . $item['heading'])) . "</$h>\n" . $item['body'] . "\n";
     }
     $node = $this->store($row, $title, $type, [
@@ -439,7 +442,10 @@ class Drafts {
     $first[] = $summary === '' ? (string) $this->t('Write the summary. AI could not write one that passed the checks.') : (string) $this->t('AI wrote the summary. Check it: "@summary"', ['@summary' => $summary]);
     $first[] = $reference === '' ? (string) $this->t('No @type number was found in the PDF. Add it if there is one.', ['@type' => $type]) : (string) $this->t('The number was read from the PDF. Check it: @number', ['@number' => $reference]);
     if (!empty($text['slips'])) {
-      $notes[] = (string) $this->t('These places in the PDF itself look wrong. The page has them as printed. Compare them with the PDF, and ask the County Attorney before anyone changes the text: @list', ['@list' => implode(' ', array_map(static fn($s) => '"' . $s['quote'] . '": ' . rtrim($s['why'], '.') . '.', $text['slips']))]);
+      $notes[] = (string) $this->t('These places in the PDF itself look wrong. The page has them as printed. Compare them with the PDF, and ask the County Attorney before anyone changes the text:');
+      foreach ($text['slips'] as $slip) {
+        $notes[] = '"' . $slip['quote'] . '": ' . rtrim($slip['why'], '.') . '.';
+      }
     }
     return $this->done($node, $row, [...$first, ...$notes]);
   }

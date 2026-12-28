@@ -125,7 +125,7 @@ final class Scans {
   /**
    * The places where two readings of a page differ.
    *
-   * Capitals, punctuation and spaces do not count.
+   * Capitals, punctuation and spaces do not count, but a mark in a number does.
    *
    * @return array<int, array{at: int, length: int, one: string, two: string, near: string}>
    *   at and length are bytes in the first reading.
@@ -181,7 +181,9 @@ final class Scans {
     preg_match_all('/\S+/u', $text, $m, PREG_OFFSET_CAPTURE);
     $out = [];
     foreach ($m[0] as [$word, $at]) {
-      $key = mb_strtolower((string) preg_replace('/[^\p{L}\p{N}]+/u', '', $word));
+      // Inside a number a mark counts: "A117.1" is not "A1171".
+      $marks = preg_match('/\d/', $word) ? '/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$|[^\p{L}\p{N}.:\/-]+/u' : '/[^\p{L}\p{N}]+/u';
+      $key = mb_strtolower((string) preg_replace($marks, '', $word));
       if ($key !== '') {
         $out[] = [$key, $at, $word];
       }

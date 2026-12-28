@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.2 – Dec. 27, 2026
+
+- "Use it" in the plain-language review waits for an item's settings on a slow server. It gave up after 6 seconds.
+
 ## 0.39.1 – Dec. 27, 2026
 
 - Plain-language review: advice to the editor, such as "Replace the placeholder text," is no longer offered as new wording, and line breaks no longer join two words.
