@@ -7,9 +7,6 @@ dependencies:
     - media.type.image
   module:
     - image
-  enforced:
-    module:
-      - acquia_cms_image
 _core:
   default_config_hash: ECtNK74jpST9OWYEQisJ7OXyweZeT1fDO4RBMy4aVgU
 id: media.image.image

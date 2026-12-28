@@ -59,6 +59,7 @@ function meck_search_form_views_exposed_form_alter(&$form, FormStateInterface $f
     $form['#attributes']['class'][] = 'usa-search usa-search--small';
     $form['#attributes']['role'] = 'search';
     $form['edit-keywords-label']['#markup'] = '<label for="edit-search-api-fulltext" class="visually-hidden">Search</label>';
+    $form['edit-keywords-label']['#allowed_tags'] = ['label'];
     $form['actions']['submit']['#attributes']['class'][] = 'usa-button meckco-search-button';
     $form['sort_by']['#weight'] = 999;
     // 1.8.0 (Mike, Dec. 7, 2026): search every county site (default) or

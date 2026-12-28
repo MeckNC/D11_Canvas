@@ -4,9 +4,6 @@ status: true
 dependencies:
   module:
     - focal_point
-  enforced:
-    module:
-      - acquia_cms_image
 _core:
   default_config_hash: wxPh-0Tb8GDq1hJlfRIJ6SWQHvkRpInYmZ6CJ-B2NT8
 name: coh_xx_large_landscape

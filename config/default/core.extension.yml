@@ -1,9 +1,6 @@
 _core:
   default_config_hash: R4IF-ClDHXxblLcG0L7MgsLvfBIMAvi_skumNFQwkDc
 module:
-  acquia_cms_common: 0
-  acquia_cms_document: 0
-  acquia_cms_image: 0
   acquia_connector: 0
   acquia_dam: 0
   acquia_purge: 0

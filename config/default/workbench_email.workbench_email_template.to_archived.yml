@@ -5,13 +5,6 @@ dependencies:
   config:
     - user.role.webmaster
     - workflows.workflow.editorial
-  module:
-    - acquia_cms_common
-third_party_settings:
-  acquia_cms_common:
-    workflow_id: editorial
-    workflow_transitions:
-      - archive
 _core:
   default_config_hash: ApPzQz6TxHsEpIvQq-muapKfFetDX6-E09005aLVB_o
 id: to_archived
