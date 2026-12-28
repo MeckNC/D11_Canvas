@@ -1,0 +1,24 @@
+services:
+  meck_publish_checks.store:
+    class: Drupal\meck_publish_checks\Store
+    arguments: ['@keyvalue', '@keyvalue.expirable', '@datetime.time']
+  meck_publish_checks.rules:
+    class: Drupal\meck_publish_checks\Rules
+    arguments: ['@meck_ai_quality.pages', '@meck_ai_quality.a11y', '@meck_ai_quality.links', '@meck_publish_checks.store']
+  meck_publish_checks.editor:
+    class: Drupal\meck_publish_checks\Editor
+    arguments: ['@meck_ai_core.model', '@meck_publish_checks.store']
+  meck_publish_checks.photos:
+    class: Drupal\meck_publish_checks\Photos
+    arguments: ['@?meck_ai_editor.alt_text']
+  meck_publish_checks.runner:
+    class: Drupal\meck_publish_checks\Runner
+    arguments: ['@entity_type.manager', '@meck_publish_checks.store', '@meck_publish_checks.rules', '@meck_publish_checks.editor', '@meck_publish_checks.photos', '@meck_ai_core.gate', '@lock', '@current_user', '@logger.channel.meck_publish_checks', '@?Drupal\canvas\AutoSave\AutoSaveManager']
+    tags:
+      - { name: needs_destruction }
+  meck_publish_checks.gate:
+    class: Drupal\meck_publish_checks\PublishGate
+    arguments: ['@config.factory', '@entity_type.manager', '@content_moderation.moderation_information', '@content_moderation.state_transition_validation', '@meck_publish_checks.store', '@meck_ai_core.gate', '@current_user', '@logger.channel.meck_publish_checks']
+  logger.channel.meck_publish_checks:
+    parent: logger.channel_base
+    arguments: ['meck_publish_checks']

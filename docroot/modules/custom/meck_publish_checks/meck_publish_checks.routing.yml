@@ -1,0 +1,54 @@
+meck_publish_checks.page:
+  path: '/node/{node}/publish-checks'
+  defaults:
+    _form: '\Drupal\meck_publish_checks\Form\ChecksForm'
+    _title_callback: '\Drupal\meck_publish_checks\Form\ChecksForm::title'
+  requirements:
+    _entity_access: 'node.update'
+    _custom_access: '\Drupal\meck_publish_checks\Form\ChecksForm::access'
+    node: '\d+'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+meck_publish_checks.status:
+  path: '/node/{node}/publish-checks/status'
+  defaults:
+    _controller: '\Drupal\meck_publish_checks\Controller\ChecksController::status'
+  requirements:
+    _entity_access: 'node.update'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+# From the note in Canvas.
+meck_publish_checks.start:
+  path: '/node/{node}/publish-checks/start'
+  defaults:
+    _controller: '\Drupal\meck_publish_checks\Controller\ChecksController::start'
+  methods: [POST]
+  requirements:
+    _entity_access: 'node.update'
+    _csrf_request_header_token: 'TRUE'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+meck_publish_checks.list:
+  path: '/admin/content/ready-to-publish'
+  defaults:
+    _controller: '\Drupal\meck_publish_checks\Controller\ChecksController::list'
+    _title: 'Ready to publish'
+  requirements:
+    _permission: 'access content overview'
+  options:
+    no_cache: TRUE

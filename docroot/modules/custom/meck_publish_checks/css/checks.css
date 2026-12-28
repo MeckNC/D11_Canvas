@@ -1,0 +1,121 @@
+/* Publishing checks. Left-aligned, readable on a phone. */
+.meck-checks {
+  max-width: 50rem;
+}
+
+.meck-checks__state {
+  margin-block: 0 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #a9aeb1;
+  border-radius: 0.5rem;
+}
+
+.meck-checks__state p:first-child {
+  margin-top: 0;
+  font-weight: 700;
+}
+
+ul.meck-checks__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.meck-checks__badges li {
+  margin: 0;
+  list-style: none;
+}
+
+ul.meck-checks__badges li::marker {
+  content: "";
+}
+
+.meck-checks__badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: #edeff0;
+  color: #1b1b1b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.meck-checks__badge--pass {
+  background: #dff2e1;
+  color: #19311e;
+}
+
+.meck-checks__badge--fail {
+  background: #f8dfe2;
+  color: #6f0b16;
+}
+
+.meck-checks__badge--busy {
+  background: #e1edf8;
+  color: #16324f;
+}
+
+.meck-checks__badge--override {
+  background: #faf3d1;
+  color: #422d19;
+}
+
+.meck-checks__small {
+  color: #565c65;
+  font-size: 0.875rem;
+}
+
+.meck-checks li {
+  overflow-wrap: anywhere;
+}
+
+.meck-checks__how {
+  display: block;
+  color: #565c65;
+}
+
+.meck-checks__change {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a9aeb1;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meck-checks__change.is-undone {
+  opacity: 0.75;
+}
+
+.meck-checks__change p {
+  margin-block: 0 0.5rem;
+}
+
+.meck-checks__change dl {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  gap: 0.15rem 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.meck-checks__change dt {
+  color: #565c65;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.meck-checks__change dd {
+  margin: 0;
+}
+
+.meck-checks__change del {
+  color: #6f0b16;
+}
+
+.meck-checks__change ins {
+  color: #19311e;
+  font-weight: 600;
+  text-decoration: none;
+}

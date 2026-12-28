@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * @file
+ * Publishing checks. Scheduler looks for its hook by function name.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_scheduler_publishing_allowed().
+ *
+ * A page with a publish date waits past that date until it has passed.
+ */
+function meck_publish_checks_scheduler_publishing_allowed(EntityInterface $entity): ?bool {
+  if (!$entity instanceof NodeInterface) {
+    return NULL;
+  }
+  return \Drupal::service('meck_publish_checks.gate')->allowed($entity->getUntranslated()) ? NULL : FALSE;
+}

@@ -14,7 +14,8 @@
  * - a reading grade over 8, with the longest sentences.
  * Each item has "Show me", which scrolls the preview to it and selects its
  * component. "Check page" sits in the panel's Save draft bar; Publish runs
- * the check first and offers "Publish anyway" or "Fix first". The check
+ * the check first and offers "Publish anyway" or "Fix first", unless the
+ * publishing checks (meck_publish_checks) are on. The check
  * never blocks publishing, and if it fails, Publish works as usual.
  */
 (() => {
@@ -576,6 +577,11 @@
   document.addEventListener('click', async (event) => {
     const button = event.target.closest && event.target.closest('button');
     if (!button || bypass || button.closest('.meck-check')) {
+      return;
+    }
+    // The publishing checks (meck_publish_checks) decide on the server, and
+    // there is no "Publish anyway" then.
+    if (window.drupalSettings && drupalSettings.meckPublishChecksOn) {
       return;
     }
     if (skipNext && /^Publish\b/i.test((button.textContent || '').trim())) {
