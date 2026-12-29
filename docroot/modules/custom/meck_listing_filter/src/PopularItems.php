@@ -30,6 +30,12 @@ class PopularItems {
   public const INTERVAL = 86400;
 
   /**
+   * Most pages read from a report (1.9.0). Every listed page is ranked, so
+   * a block kept to one small site still has a Popular list.
+   */
+  public const MAX_PAGES = 10000;
+
+  /**
    * Look-back periods a component can pick (1.3.0), in days.
    */
   public const DAY_CHOICES = [7, 30, 90];
@@ -100,32 +106,40 @@ class PopularItems {
   /**
    * The popular items to show: pins first, then most viewed.
    *
+   * @param string[]|null $sites
+   *   1.9.0: only items on these sites (Sites); NULL for every site.
+   *
    * @return array[]
    *   Snapshot items.
    */
-  public function items(string $source, ?int $count = NULL, ?int $days = NULL): array {
+  public function items(string $source, ?int $count = NULL, ?int $days = NULL, ?array $sites = NULL): array {
     $settings = $this->settings($source);
     if ($count !== NULL) {
       $settings['count'] = min(24, max(1, $count));
     }
     $by_id = [];
     $by_path = [];
-    foreach ($this->snapshot->peek($source) as $item) {
+    $same = [];
+    foreach (Sites::filter($this->snapshot->peek($source), $sites) as $item) {
       $id = static::key((string) ($item['url'] ?? ''));
       $by_id[$id] = $item;
+      // The same item's addresses on other sites count as this item.
+      foreach (Sites::urls($item) as $url) {
+        $same[static::key($url)] ??= $id;
+      }
       $by_path[(string) parse_url($id, PHP_URL_PATH)] ??= $id;
     }
     // Editors may type a full address or just the path (/parks/latta-park).
-    $resolve = static function (string $url) use ($by_path): string {
+    $resolve = static function (string $url) use ($by_path, $same): string {
       $key = static::key($url);
-      return str_starts_with($key, '/') ? ($by_path[$key] ?? $key) : $key;
+      return str_starts_with($key, '/') ? ($by_path[$key] ?? $key) : ($same[$key] ?? $key);
     };
     $hides = array_flip(array_map($resolve, $settings['hides']));
     // 1.3.0: a component's own look-back period, else the site setting;
     // the 1.2 ranking (stored under the listing id) until the first re-rank.
     $ranked = (array) ($this->store()->get(self::rankKey($source, $days ?? $settings['days']))['ranked'] ?? $this->store()->get($source)['ranked'] ?? []);
     $out = [];
-    foreach ([...array_map($resolve, $settings['pins']), ...$ranked] as $id) {
+    foreach ([...array_map($resolve, $settings['pins']), ...array_map($resolve, array_map('strval', $ranked))] as $id) {
       if (!isset($by_id[$id]) || isset($out[$id]) || isset($hides[$id])) {
         continue;
       }
@@ -207,22 +221,23 @@ class PopularItems {
       }
       $items = $this->snapshot->peek($source);
       $hosts = [];
+      $wanted = [];
       foreach ($items as $item) {
-        $host = strtolower((string) parse_url((string) ($item['url'] ?? ''), PHP_URL_HOST));
-        if ($host !== '') {
-          $hosts[$host] = $host;
+        foreach (Sites::urls($item) as $url) {
+          $wanted[static::key($url)] = TRUE;
+          $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+          if ($host !== '') {
+            $hosts[$host] = $host;
+          }
         }
       }
       if (!$hosts) {
         throw new \RuntimeException('the listing has no items with full addresses yet');
       }
-      $wanted = [];
-      foreach ($items as $item) {
-        $wanted[static::key((string) $item['url'])] = TRUE;
-      }
       $ranked = [];
       $client = $this->container->get('meck_hero_search.ga4_client');
-      $hosts = array_slice(array_values($hosts), 0, 20);
+      // 1.9.0: every site in the listing (was the first 20).
+      $hosts = array_values($hosts);
       // 1.6.0: by address, a Stage site's views are its live site's views.
       $back = [];
       if ($this->matchMode() === self::MATCH_ADDRESS) {
@@ -237,25 +252,23 @@ class PopularItems {
         if (!$live) {
           throw new \RuntimeException('none of the listing\'s sites has a live address');
         }
-        $rows = $client->topPages($key, $property, $days, array_values($live));
+        $rows = $client->topPages($key, $property, $days, array_values($live), self::MAX_PAGES);
         $typed = ' (' . $type . ' pages, by live address)';
       }
       else {
         // 1.3.3: ranked only from pages of the listing's content type
         // (dataLayer contentType); no fallback to other pages.
-        $rows = $client->topPagesOfType($key, $property, $days, $hosts, $type);
+        $rows = $client->topPagesOfType($key, $property, $days, $hosts, $type, self::MAX_PAGES);
         $typed = ' (' . $type . ' pages)';
       }
       foreach ($rows as $row) {
         $host = strtolower((string) $row['host']);
         $id = static::key('https://' . ($back[$host] ?? $host) . $row['path']);
-        if (isset($wanted[$id]) && !in_array($id, $ranked, TRUE)) {
-          $ranked[] = $id;
-        }
-        if (count($ranked) >= 100) {
-          break;
+        if (isset($wanted[$id]) && !isset($ranked[$id])) {
+          $ranked[$id] = $id;
         }
       }
+      $ranked = array_values($ranked);
       $this->store()->set($store_key, [
         'ranked' => $ranked,
         'checked' => $now,

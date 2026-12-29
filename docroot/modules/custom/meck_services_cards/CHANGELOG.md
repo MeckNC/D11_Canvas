@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.6 – Dec. 29, 2026
+
+- The services listing's saved copy can ask for every county site and know a service's other addresses. No change to pages.
+
 ## 1.7.5 – Dec. 26, 2026
 
 - A search server that cannot be reached is logged, not shown to visitors.

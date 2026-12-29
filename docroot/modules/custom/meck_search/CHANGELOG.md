@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.5 – Dec. 29, 2026
+
+- A listing that sorts out its sites itself (Meck Listing Filter) can ask for every site. No change to other listings.
+
 ## 1.9.4 – Dec. 20, 2026
 
 - "An error occurred while searching, try again later." (search server unreachable) shows only to people who manage search; visitors no longer see it. Search API Solr logs the details.

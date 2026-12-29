@@ -70,6 +70,16 @@ block.settings.meck_listing_filter:
     source:
       type: string
       label: 'What to list'
+    sites_from:
+      type: string
+      label: 'Services from (all or chosen)'
+      requiredKey: false
+    sites:
+      type: sequence
+      label: 'Chosen sites (addresses)'
+      requiredKey: false
+      sequence:
+        type: string
     heading:
       type: label
       label: 'Filters heading'
@@ -123,6 +133,16 @@ block.settings.meck_listing_explorer:
     source:
       type: string
       label: 'What to explore'
+    sites_from:
+      type: string
+      label: 'Services from (all or chosen)'
+      requiredKey: false
+    sites:
+      type: sequence
+      label: 'Chosen sites (addresses)'
+      requiredKey: false
+      sequence:
+        type: string
     heading:
       type: label
       label: Heading

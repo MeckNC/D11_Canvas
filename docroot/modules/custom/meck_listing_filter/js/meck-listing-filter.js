@@ -305,7 +305,7 @@
         }
         controller = window.AbortController ? new AbortController() : null;
         const query = params().toString();
-        fetch(url + (query ? `?${query}` : ''), { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined })
+        fetch(url + (query ? `${url.includes('?') ? '&' : '?'}${query}` : ''), { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined })
           .then((response) => (response.ok ? response.json() : null))
           .then((data) => {
             if (data && data.facets) {

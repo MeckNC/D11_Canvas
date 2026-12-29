@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 – Dec. 29, 2026
+
+- Services (Listing Explorer and Listing Filter): **Services from** picks All County sites (as
+  before) or Chosen sites. The filters, counts, keyword suggestions, results and Popular list all
+  keep to the choice. The sites offered come from the services themselves, so the list keeps
+  itself up. Sites are saved by live address, so a choice made on Stage holds on the live site.
+- A service on two sites is still listed once; when only its second site is chosen, it opens there.
+- Popular and Most visited read every site in the listing (was the first 20) and rank every listed
+  page (was the top 100), so a small site's own Popular list is not empty.
+
 ## 1.8.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

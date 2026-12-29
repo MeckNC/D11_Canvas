@@ -11,6 +11,7 @@ use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\meck_listing_filter\IconMarkup;
 use Drupal\meck_listing_filter\Query;
 use Drupal\meck_listing_filter\Searcher;
+use Drupal\meck_listing_filter\Sites;
 use Drupal\meck_listing_filter\Snapshot;
 use Drupal\meck_listing_filter\SourceManager;
 use Drupal\meck_listing_filter\Suggestions;
@@ -47,17 +48,18 @@ final class SuggestionsController implements ContainerInjectionInterface {
   /**
    * The suggestions for one listing.
    */
-  public function suggestions(string $source): Response {
+  public function suggestions(string $source, ?Request $request = NULL): Response {
     $listing = $this->sources->get($source);
     $meta = (new CacheableMetadata())
       ->addCacheTags([Snapshot::cacheTag($source), 'config:meck_listing_filter.settings'])
+      ->addCacheContexts(['url.query_args:sites'])
       ->setCacheMaxAge(3600);
     if (!$listing) {
       $response = new CacheableJsonResponse(['error' => 'No such listing.'], 404);
     }
     else {
       $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
-      $suggestions = Suggestions::build($this->snapshot->peek($source), $listing->facets(), $synonyms);
+      $suggestions = Suggestions::build(Sites::filter($this->snapshot->peek($source), Sites::fromParameter($request?->query->all()['sites'] ?? NULL)), $listing->facets(), $synonyms);
       // Amenity icons drawn here, so the browser only places our markup.
       foreach ($suggestions as &$suggestion) {
         if (!empty($suggestion['icon'])) {
@@ -99,7 +101,7 @@ final class SuggestionsController implements ContainerInjectionInterface {
     else {
       $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
       $query = Query::fromParameters($request->query->all());
-      $result = Searcher::run($this->snapshot->peek($source), $listing->facets(), $query, 1, $synonyms);
+      $result = Searcher::run(Sites::filter($this->snapshot->peek($source), Sites::fromParameter($request->query->all()['sites'] ?? NULL)), $listing->facets(), $query, 1, $synonyms);
       $facets = [];
       foreach ($result['facets'] as $key => $group) {
         $facets[$key] = [];
