@@ -84,7 +84,7 @@ class SchedulesResultsController extends ControllerBase {
             '#type' => 'html_tag',
             '#tag' => 'span',
             '#attributes' => ['class' => ['pra-result__kind']],
-            '#value' => $kind === 'tournament' ? $this->t('Tournament') : $this->t('League'),
+            '#value' => $kind === 'tournament' ? $this->t('Playoffs') : $this->t('League'),
           ],
           'title' => ['#plain_text' => (string) $item['title']],
           'canceled' => empty($item['canceled']) ? [] : ['#type' => 'html_tag', '#tag' => 'strong', '#attributes' => ['class' => ['pra-canceled']], '#value' => $this->t('Canceled')],

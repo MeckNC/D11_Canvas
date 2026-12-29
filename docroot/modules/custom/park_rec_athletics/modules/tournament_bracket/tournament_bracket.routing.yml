@@ -2,14 +2,14 @@ tournament_bracket.list:
   path: '/admin/content/tournaments'
   defaults:
     _controller: '\Drupal\tournament_bracket\Controller\TournamentAdminController::list'
-    _title: 'Tournaments'
+    _title: 'Playoff brackets'
   requirements:
     _permission: 'administer tournaments'
 tournament_bracket.add:
   path: '/admin/content/tournaments/add'
   defaults:
     _form: '\Drupal\tournament_bracket\Form\TournamentForm'
-    _title: 'Add tournament'
+    _title: 'Add bracket'
   requirements:
     _permission: 'administer tournaments'
 tournament_bracket.mine:
@@ -47,7 +47,7 @@ tournament_bracket.delete:
   path: '/admin/content/tournaments/{tournament}/delete'
   defaults:
     _form: '\Drupal\tournament_bracket\Form\TournamentDeleteForm'
-    _title: 'Delete tournament'
+    _title: 'Delete bracket'
   requirements:
     tournament: '\d+'
     _permission: 'administer tournaments,administer park and rec athletics'
@@ -105,7 +105,7 @@ tournament_bracket.archive:
   path: '/admin/content/tournaments/{tournament}/archive'
   defaults:
     _form: '\Drupal\tournament_bracket\Form\TournamentArchiveForm'
-    _title: 'Archive tournament'
+    _title: 'Archive bracket'
     mode: archive
   requirements:
     _permission: 'administer tournaments'
@@ -114,7 +114,7 @@ tournament_bracket.restore:
   path: '/admin/content/tournaments/{tournament}/restore'
   defaults:
     _form: '\Drupal\tournament_bracket\Form\TournamentArchiveForm'
-    _title: 'Restore tournament'
+    _title: 'Restore bracket'
     mode: restore
   requirements:
     _permission: 'administer tournaments'

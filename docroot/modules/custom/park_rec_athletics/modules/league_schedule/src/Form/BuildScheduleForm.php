@@ -54,7 +54,7 @@ class BuildScheduleForm extends FormBase {
     $form['#attached']['library'][] = 'league_schedule/admin';
 
     $form['intro'] = [
-      '#markup' => '<p>' . $this->t('Every team plays every other team in turn (round robin). Teams play at most one game a day. Courts booked by other leagues or tournaments are skipped. You will see a preview before anything is saved.') . '</p>',
+      '#markup' => '<p>' . $this->t('Every team plays every other team in turn (round robin). Teams play at most one game a day. Places booked by other leagues or playoffs are skipped. You will see a preview before anything is saved.') . '</p>',
     ];
     if ($teamCount < 2) {
       $form['intro']['#markup'] .= '<p>' . $this->t('Add at least 2 teams on the Teams tab first.') . '</p>';
@@ -127,11 +127,11 @@ class BuildScheduleForm extends FormBase {
     $form['settings']['courts'] = [
       '#ls_required_group' => TRUE,
       '#type' => 'checkboxes',
-      '#title' => $this->t('Courts'),
+      '#title' => $this->t('Places'),
       '#options' => $courtOptions,
       '#required' => TRUE,
       '#default_value' => array_values(array_intersect($s['courts'] ?? array_keys($courtOptions), array_keys($courtOptions))),
-      '#description' => $courtOptions ? '' : $this->t('This league has no courts yet. Choose them on the Details tab.'),
+      '#description' => $courtOptions ? '' : $this->t('This league has no places yet. Choose them on the Details tab.'),
     ];
     $form['settings']['skip'] = [
       '#type' => 'textarea',
@@ -196,7 +196,7 @@ class BuildScheduleForm extends FormBase {
     ] : [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('No conflicts: no team or court is double-booked, and no game is on a skip date.'),
+      '#value' => $this->t('No conflicts: no team or place is double-booked, and no game is on a skip date.'),
       '#attributes' => ['class' => ['ls-ok']],
     ];
     $rows = [];
@@ -212,7 +212,7 @@ class BuildScheduleForm extends FormBase {
     $out['table'] = [
       '#type' => 'table',
       '#caption' => $this->t('New games'),
-      '#header' => [$this->t('Date'), $this->t('Time'), $this->t('Court'), $this->t('Home'), $this->t('Away')],
+      '#header' => [$this->t('Date'), $this->t('Time'), $this->t('Place'), $this->t('Home'), $this->t('Away')],
       '#rows' => $rows,
     ];
     return $out;

@@ -1,0 +1,25 @@
+/* Every Athletics admin page: readable banners, whole titles, visible focus. */
+.messages.messages--status { background: #ecf3ec !important; border: 2px solid #216e1f !important; color: #1b1b1b !important; }
+.messages.messages--error { background: #fbeceb !important; border: 2px solid #b50909 !important; color: #1b1b1b !important; }
+.messages.messages--warning { background: #fef6dd !important; border: 2px solid #936f38 !important; color: #1b1b1b !important; }
+.messages.messages--status .messages__header, .messages.messages--status .messages__title { color: #174f16 !important; }
+.messages.messages--error .messages__header, .messages.messages--error .messages__title { color: #8b0a03 !important; }
+.messages.messages--warning .messages__header, .messages.messages--warning .messages__title { color: #5a4200 !important; }
+.messages .messages__content, .messages .messages__content a { color: #1b1b1b !important; }
+.messages .button--dismiss .icon-close { background-color: #1b1b1b !important; }
+.messages:focus { outline: 4px solid #2491ff; outline-offset: 3px; }
+.page-title { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; }
+.pra-problem { max-width: 54rem; margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 2px solid #b50909; border-radius: 12px; background: #fbeceb; color: #1b1b1b; }
+.pra-problem p { margin: .4rem 0 0; }
+.pra-days { margin: 1rem 0; }
+.pra-days ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: .5rem 0 0; padding: 0; }
+.pra-days li { margin: 0; list-style: none; }
+.pra-days a { display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; padding: .25rem .9rem; box-sizing: border-box; border: 1px solid #8d97a5; border-radius: 10px; background: #fff; color: #172b55; }
+.pra-days a[aria-current] { border: 2px solid #172b55; background: #e8f1f7; font-weight: 700; }
+.pra-days a:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
+.pra-live:empty { display: none; }
+.pra-live { font-weight: 700; }
+.tb-gcard__buttons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.tb-gcard__buttons .button { margin: 0; }
+.form-actions { align-items: center; }
+.form-actions .button { height: auto; }

@@ -268,7 +268,7 @@ class LeagueStorage {
       if ($old['courts'] !== $newCourts) {
         $names = fn(array $tids) => implode(', ', array_map(fn($t) => $this->lists->label((int) $t), $tids));
         $changes[] = [
-          'label' => (string) $this->t('Courts'),
+          'label' => (string) $this->t('Places'),
           'old' => $names($old['courts']),
           'new' => $names($newCourts),
         ];
@@ -604,7 +604,7 @@ class LeagueStorage {
     $labels = [
       'game_date' => $this->t('Date'),
       'game_time' => $this->t('Time'),
-      'court_tid' => $this->t('Court'),
+      'court_tid' => $this->t('Place'),
       'home_team' => $this->t('Home'),
       'away_team' => $this->t('Away'),
       'note' => $this->t('Note'),

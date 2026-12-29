@@ -101,7 +101,7 @@ class TournamentForm extends FormBase {
     ];
     $form['main']['basics']['name'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('Tournament name'),
+      '#title' => $this->t('Bracket name'),
       '#required' => TRUE,
       '#maxlength' => 255,
       '#default_value' => $t['name'] ?? '',
@@ -159,7 +159,7 @@ class TournamentForm extends FormBase {
 
     $form['main']['place'] = [
       '#type' => 'fieldset',
-      '#title' => $this->t('Facility and courts'),
+      '#title' => $this->t('Facility and places'),
       '#attributes' => ['class' => ['tb-panel']],
     ];
     $form['main']['place']['facility_tid'] = [
@@ -175,7 +175,7 @@ class TournamentForm extends FormBase {
     if ($t && $t['facility_tid']) {
       $form['main']['place']['courts'] = [
         '#type' => 'item',
-        '#title' => $this->t('Courts at @facility', ['@facility' => $t['facility']]),
+        '#title' => $this->t('Places at @facility', ['@facility' => $t['facility']]),
         '#plain_text' => $t['court_list'] ? implode(', ', $t['court_list']) : (string) $this->t('None yet. Add courts as child terms of the facility.'),
       ];
       if ($t['address'] !== '') {
@@ -321,7 +321,7 @@ class TournamentForm extends FormBase {
         'show' => ['next_up' => FALSE, 'legend' => FALSE, 'maps' => FALSE, 'updated' => FALSE],
       ]);
       $form['side']['preview']['note'] = [
-        '#markup' => '<p class="tb-help">' . $this->t('The preview shows the saved bracket. Save to see seed changes. Game times and courts are set on the Games and scores tab.') . '</p>',
+        '#markup' => '<p class="tb-help">' . $this->t('The preview shows the saved bracket. Save to see seed changes. Game days and places are set on the Games and scores tab.') . '</p>',
       ];
     }
     else {
@@ -354,7 +354,7 @@ class TournamentForm extends FormBase {
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = [
       '#type' => 'submit',
-      '#value' => $this->t('Save tournament'),
+      '#value' => $this->t('Save bracket'),
       '#button_type' => 'primary',
     ];
     $form['actions']['games'] = [

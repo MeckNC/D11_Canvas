@@ -6,11 +6,15 @@ namespace Drupal\league_schedule\Form;
 
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Ajax\HtmlCommand;
+use Drupal\Core\Ajax\InvokeCommand;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\league_schedule\LeagueStorage;
 use Drupal\league_schedule\Scheduler;
+use Drupal\league_schedule\Season;
 use Drupal\park_rec_athletics\AthleticsLists;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -42,13 +46,6 @@ class StartSeasonForm extends FormBase {
   }
 
   /**
-   * The same season a year later: "Winter 2026-27" is "Winter 2027-28".
-   */
-  public static function nextYear(string $text): string {
-    return (string) preg_replace_callback('/\b(20\d\d)(?:([-–])(\d\d))?\b/u', static fn(array $m): string => ($m[1] + 1) . (isset($m[3]) ? $m[2] . sprintf('%02d', ($m[3] + 1) % 100) : ''), $text);
-  }
-
-  /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
@@ -60,17 +57,29 @@ class StartSeasonForm extends FormBase {
       return $this->chooseLeague($form);
     }
     $form_state->set('from', $id);
-    $settings = $league['settings'];
-    $season = $this->lists->label($league['season_tid']);
-    $next = self::nextYear($season);
-    $name = self::nextYear($league['name']);
+    $old = self::oldSeason($league, $this->lists->label($league['season_tid']));
+    // 52 weeks keeps the day of the week.
+    $first = $old['first'] !== '' ? (new \DateTimeImmutable($old['first']))->modify('+364 days')->format('Y-m-d') : '';
+    $new = self::suggest($league, $old, $first);
     $form['intro'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Copying @league. The rules, places, days and times stay the same. Change what is different.', ['@league' => $league['name']])];
+    $form['start_date'] = [
+      '#type' => 'date',
+      '#title' => $this->t('First day of games'),
+      '#description' => $this->t('The season, the league name and the days with no games follow this day.'),
+      '#required' => TRUE,
+      '#default_value' => $first ?: NULL,
+      '#ajax' => ['callback' => '::follow', 'event' => 'change', 'progress' => ['type' => 'none'], 'disable-refocus' => TRUE],
+      '#limit_validation_errors' => [],
+    ];
+    // What was filled in by the site. A field that a person changed stays.
+    $form['filled'] = ['#type' => 'hidden', '#default_value' => json_encode($new), '#attributes' => ['data-pra-filled' => '']];
+    $form['live'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => '', '#attributes' => ['role' => 'status', 'class' => ['pra-live']]];
     $form['season'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Season'),
       '#required' => TRUE,
       '#maxlength' => 100,
-      '#default_value' => $next,
+      '#default_value' => $new['season'],
     ];
     $form['name'] = [
       '#type' => 'textfield',
@@ -78,7 +87,7 @@ class StartSeasonForm extends FormBase {
       '#description' => $this->t('Visitors see this name.'),
       '#required' => TRUE,
       '#maxlength' => 255,
-      '#default_value' => $name,
+      '#default_value' => $new['name'],
     ];
     $form['teams'] = [
       '#type' => 'textarea',
@@ -88,33 +97,21 @@ class StartSeasonForm extends FormBase {
       '#rows' => max(6, min(16, count($league['teams']) + 1)),
       '#default_value' => implode("\n", array_column($league['teams'], 'name')),
     ];
-    $first = $settings['start_date'] ?? '';
-    if ($first === '' && $league['games']) {
-      $first = (string) min(array_filter(array_column($league['games'], 'game_date')) ?: ['']);
-    }
-    $form['start_date'] = [
-      '#type' => 'date',
-      '#title' => $this->t('First day of games'),
-      '#required' => TRUE,
-      // 52 weeks keeps the day of the week.
-      '#default_value' => $first !== '' ? (new \DateTimeImmutable($first))->modify('+364 days')->format('Y-m-d') : NULL,
-    ];
     $form['when'] = ['#type' => 'item', '#title' => $this->t('Days, times and places'), '#markup' => $this->summary($league)];
     $form['skip'] = [
       '#type' => 'fieldset',
       '#title' => $this->t('Days with no games'),
-      '#description' => $this->t('Holidays, for example. Leave empty what you do not need.'),
+      '#description' => $this->t('Holidays, for example. Check these days, and empty what you do not need.'),
       '#tree' => TRUE,
       '#attributes' => ['class' => ['pra-skip']],
     ];
-    $skip = array_values($settings['skip'] ?? []);
-    for ($i = 0; $i < count($skip) + 2; $i++) {
-      $old = $skip[$i] ?? NULL;
+    $rows = max(count($new['skip']), count($league['settings']['skip'] ?? [])) + 2;
+    for ($i = 0; $i < $rows; $i++) {
       $form['skip'][$i] = [
         '#type' => 'container',
         '#attributes' => ['class' => ['pra-row']],
-        'date' => ['#type' => 'date', '#title' => $this->t('Day'), '#default_value' => $old ? (new \DateTimeImmutable($old['date']))->modify('+1 year')->format('Y-m-d') : NULL],
-        'reason' => ['#type' => 'textfield', '#title' => $this->t('Why'), '#size' => 24, '#maxlength' => 100, '#default_value' => $old['reason'] ?? ''],
+        'date' => ['#type' => 'date', '#title' => $this->t('Day'), '#default_value' => $new['skip'][$i]['date'] ?? NULL],
+        'reason' => ['#type' => 'textfield', '#title' => $this->t('Why'), '#size' => 24, '#maxlength' => 100, '#default_value' => $new['skip'][$i]['reason'] ?? ''],
       ];
     }
     $form['go'] = [
@@ -125,6 +122,66 @@ class StartSeasonForm extends FormBase {
       '#suffix' => '<p>' . $this->t('Visitors see nothing until you publish the league on the next screen.') . '</p>',
     ];
     return $form;
+  }
+
+  /**
+   * The old season: its name, its first day and how many days it lasted.
+   */
+  protected static function oldSeason(array $league, string $label): array {
+    $dates = array_filter(array_column($league['games'], 'game_date'));
+    $first = (string) ($dates ? min($dates) : ($league['settings']['start_date'] ?? ''));
+    $length = $dates ? (int) (new \DateTimeImmutable(min($dates)))->diff(new \DateTimeImmutable(max($dates)))->format('%a') : 120;
+    return ['label' => $label, 'first' => $first, 'length' => $length];
+  }
+
+  /**
+   * The season, name and days off that go with a first day.
+   */
+  protected static function suggest(array $league, array $old, string $first): array {
+    if ($first === '') {
+      return ['season' => '', 'name' => $league['name'], 'skip' => []];
+    }
+    $season = Season::label($old['label'], $old['first'], $first);
+    return [
+      'season' => $season,
+      'name' => Season::name($league['name'], $old['label'], $season),
+      'skip' => Season::skip($league['settings']['skip'] ?? [], $first, $old['length']),
+    ];
+  }
+
+  /**
+   * Fills in the season, the name and the days off for a new first day.
+   */
+  public function follow(array &$form, FormStateInterface $form_state): AjaxResponse {
+    $response = new AjaxResponse();
+    $input = $form_state->getUserInput();
+    $first = (string) ($input['start_date'] ?? '');
+    $league = $this->storage->load((int) $form_state->get('from'), TRUE);
+    // While a year is typed, the browser sends days like 0002-12-29.
+    if (!$league || !\DateTimeImmutable::createFromFormat('!Y-m-d', $first) || $first < '2000') {
+      return $response;
+    }
+    $was = json_decode((string) ($input['filled'] ?? ''), TRUE) ?: [];
+    $new = self::suggest($league, self::oldSeason($league, $this->lists->label($league['season_tid'])), $first);
+    foreach (['season', 'name'] as $key) {
+      if (trim((string) ($input[$key] ?? '')) === ($was[$key] ?? '')) {
+        $response->addCommand(new InvokeCommand('[name="' . $key . '"]', 'val', [$new[$key]]));
+      }
+    }
+    $mine = array_values(array_filter((array) ($input['skip'] ?? []), static fn($r): bool => !empty($r['date']) || !empty($r['reason'])));
+    if ($mine == ($was['skip'] ?? [])) {
+      foreach (array_keys((array) ($input['skip'] ?? [])) as $i) {
+        foreach (['date', 'reason'] as $key) {
+          $response->addCommand(new InvokeCommand('[name="skip[' . (int) $i . '][' . $key . ']"]', 'val', [$new['skip'][$i][$key] ?? '']));
+        }
+      }
+    }
+    else {
+      $new['skip'] = $was['skip'] ?? [];
+    }
+    $response->addCommand(new InvokeCommand('[data-pra-filled]', 'val', [json_encode($new)]));
+    $response->addCommand(new HtmlCommand('.pra-live', $this->t('Season: @season. Check the days with no games below.', ['@season' => $new['season']])));
+    return $response;
   }
 
   /**
@@ -226,6 +283,17 @@ class StartSeasonForm extends FormBase {
     foreach ($teams as $team) {
       if (mb_strlen($team) > 128) {
         $form_state->setErrorByName('teams', $this->t('A team name is too long: @team.', ['@team' => mb_strimwidth($team, 0, 60, '…')]));
+      }
+    }
+    $first = (string) $form_state->getValue('start_date');
+    $season = trim((string) $form_state->getValue('season'));
+    if (!Season::fits($season, $first)) {
+      $form_state->setErrorByName('season', $this->t('The season is @season, but the first day is @day. Change one of them.', ['@season' => $season, '@day' => LeagueStorage::formatDate($first)]));
+    }
+    $far = $first !== '' ? (new \DateTimeImmutable($first))->modify('+1 year')->format('Y-m-d') : '';
+    foreach ((array) $form_state->getValue('skip') as $i => $row) {
+      if ($first !== '' && !empty($row['date']) && ($row['date'] < $first || $row['date'] > $far)) {
+        $form_state->setErrorByName("skip][$i][date", $this->t('@day is not in this season. Change it or empty it.', ['@day' => LeagueStorage::formatDate($row['date'])]));
       }
     }
     $name = trim((string) $form_state->getValue('name'));

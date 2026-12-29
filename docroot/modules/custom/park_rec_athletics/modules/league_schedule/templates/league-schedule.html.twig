@@ -19,16 +19,39 @@
     <p class="ls__updated">{{ icons.clock }} <span>{{ 'Updated @when'|t({'@when': updated}) }}</span></p>
   {% endif %}
 
+  {% if show_schedule and next %}
+    <div class="ls-next">
+      {% if next.games %}
+        <{{ sub_tag }} class="ls__sub">{{ 'Next games'|t }}</{{ sub_tag }}>
+        <p class="ls-next__day">{{ icons.calendar }} {{ next.date }}</p>
+        <ul class="ls-next__list">
+          {% for g in next.games %}
+            <li><strong>{{ g.time }}</strong> <span>{{ g.teams.0.name }} {{ 'vs.'|t }} {{ g.teams.1.name }}</span> <span class="ls-next__where">{{ [g.court, g.facility]|filter(v => v)|join(', ') }}</span>{% if g.note %} <span class="ls-next__where">{{ g.note }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if next.canceled %}
+        <{{ sub_tag }} class="ls__sub">{{ 'Canceled games'|t }}</{{ sub_tag }}>
+        <ul class="ls-next__list ls-next__list--canceled">
+          {% for g in next.canceled %}
+            <li><strong>{{ g.time }} {{ g.date }}</strong> <span>{{ g.teams.0.name }} {{ 'vs.'|t }} {{ g.teams.1.name }}</span> <strong class="ls-game__canceled">{{ 'Canceled'|t }}</strong></li>
+          {% endfor %}
+        </ul>
+        {% if next.more %}<p>{{ 'More canceled games are in the schedule below.'|t }}</p>{% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+
   {% if show_standings and standings %}
     <div class="ls__standings">
       <{{ sub_tag }} class="ls__sub">{{ 'Standings'|t }}</{{ sub_tag }}>
       <div class="ls-scroll" role="region" aria-labelledby="{{ id }}-caption" tabindex="0">
         <table class="ls-table">
-          <caption id="{{ id }}-caption">{{ standings.caption }}</caption>
+          <caption class="visually-hidden" id="{{ id }}-caption">{{ standings.caption }}</caption>
           <thead>
             <tr>
               {% for c in standings.columns %}
-                <th scope="col" class="ls-table__{{ c.key }}">{% if c.abbr %}<abbr title="{{ c.abbr }}">{{ c.label }}</abbr><span class="visually-hidden"> ({{ c.abbr }})</span>{% else %}{{ c.label }}{% endif %}</th>
+                <th scope="col" class="ls-table__{{ c.key }}">{% if c.abbr %}<span aria-hidden="true">{{ c.label }}</span><span class="visually-hidden">{{ c.abbr }}</span>{% else %}{{ c.label }}{% endif %}</th>
               {% endfor %}
             </tr>
           </thead>

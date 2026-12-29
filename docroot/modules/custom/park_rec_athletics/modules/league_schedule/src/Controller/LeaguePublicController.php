@@ -38,6 +38,8 @@ class LeaguePublicController extends ControllerBase {
       'display' => 'both',
       'heading_level' => 'h2',
       'heading_text' => $this->t('Schedule and standings'),
+      // The page title already names the league.
+      'heading_display' => 'hidden',
       'team' => (int) $request->query->get('ls_team', 0),
     ], $league_schedule_league['status'] === 'draft' || !empty($league_schedule_league['archived']));
     if ($league_schedule_league['status'] === 'draft' || !empty($league_schedule_league['archived'])) {

@@ -342,6 +342,9 @@ function park_rec_athletics_taxonomy_term_update(TermInterface $term): void {
 function park_rec_athletics_page_attachments(array &$attachments): void {
   $account = \Drupal::currentUser();
   $attachments['#cache']['contexts'][] = 'user.permissions';
+  if (_park_rec_athletics_is_admin_page()) {
+    $attachments['#attached']['library'][] = 'park_rec_athletics/forms';
+  }
   if ($account->hasPermission('access toolbar') || $account->hasPermission('access navigation')) {
     $attachments['#attached']['library'][] = 'park_rec_athletics/toolbar_icons';
   }
@@ -414,5 +417,33 @@ function park_rec_athletics_menu_links_discovered_alter(array &$links): void {
     if (in_array($link['provider'] ?? '', ['park_rec_athletics', 'league_schedule', 'tournament_bracket'], TRUE)) {
       unset($links[$id]);
     }
+  }
+}
+
+/**
+ * Whether this is one of the Athletics admin pages.
+ */
+function _park_rec_athletics_is_admin_page(): bool {
+  $route = (string) \Drupal::routeMatch()->getRouteName();
+  return (bool) preg_match('/^(park_rec_athletics|league_schedule|tournament_bracket)\./', $route) && \Drupal::service('router.admin_context')->isAdminRoute();
+}
+
+/**
+ * Implements hook_gin_ignore_sticky_form_actions().
+ *
+ * Gin copies the buttons of a form to the top of the page, leaves a hidden
+ * button behind, and moves keyboard focus between the two. On Athletics pages
+ * that kept Tab in a loop, so their buttons stay in the form.
+ */
+function park_rec_athletics_gin_ignore_sticky_form_actions(): array {
+  return _park_rec_athletics_is_admin_page() ? [(string) \Drupal::routeMatch()->getRouteName()] : [];
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for status_messages.
+ */
+function park_rec_athletics_preprocess_status_messages(array &$variables): void {
+  if (_park_rec_athletics_is_admin_page()) {
+    $variables['status_headings'] = ['status' => t('Done'), 'error' => t('Please fix this'), 'warning' => t('Please check')] + ($variables['status_headings'] ?? []);
   }
 }

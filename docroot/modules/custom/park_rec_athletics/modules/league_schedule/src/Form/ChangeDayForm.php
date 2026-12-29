@@ -72,6 +72,30 @@ class ChangeDayForm extends FormBase {
   }
 
   /**
+   * The coming days with games, today included.
+   *
+   * @return array<string, array{on: int, canceled: int}>
+   *   Number of games without a score, by day.
+   */
+  protected function days(int $only): array {
+    $out = [];
+    $today = date('Y-m-d');
+    foreach ($this->storage->listLeagues(['status' => ['draft', 'published']]) as $row) {
+      if (($only && (int) $row['id'] !== $only) || !$this->access->canEditSchedule($row)) {
+        continue;
+      }
+      foreach ($this->storage->load((int) $row['id'])['games'] as $g) {
+        if ($g['game_date'] >= $today && !LeagueStorage::isScored($g)) {
+          $out[$g['game_date']] ??= ['on' => 0, 'canceled' => 0];
+          $out[$g['game_date']][$g['canceled'] ? 'canceled' : 'on']++;
+        }
+      }
+    }
+    ksort($out);
+    return $out;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
@@ -82,8 +106,10 @@ class ChangeDayForm extends FormBase {
     }
     $query = $this->getRequest()->query;
     $date = (string) $query->get('date', '');
-    $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $date) && strlen($date) === 10 ? $date : date('Y-m-d');
     $only = (int) $query->get('league', 0);
+    $days = $this->days($only);
+    // Opens on the next day with games, which is today on a game day.
+    $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $date) && strlen($date) === 10 ? $date : (string) (array_key_first(array_filter($days, static fn(array $n): bool => $n['on'] > 0)) ?? array_key_first($days) ?? date('Y-m-d'));
     $games = $this->games($date, $only);
     $form_state->set('date', $date);
     $form['day'] = [
@@ -93,6 +119,18 @@ class ChangeDayForm extends FormBase {
       'show' => ['#type' => 'submit', '#value' => $this->t('Show this day'), '#name' => 'show', '#submit' => ['::showDay'], '#limit_validation_errors' => [['date']]],
     ];
     $form_state->set('only', $only);
+    if ($days) {
+      $links = [];
+      foreach (array_slice($days, 0, 6, TRUE) as $day => $n) {
+        $links[] = [
+          'url' => Url::fromRoute('league_schedule.change_day', [], ['query' => array_filter(['date' => $day, 'league' => $only])]),
+          'day' => LeagueStorage::formatDate($day),
+          'games' => $n['on'] ? $this->formatPlural($n['on'], '1 game', '@count games') : $this->t('canceled'),
+          'here' => $day === $date,
+        ];
+      }
+      $form['days'] = ['#type' => 'inline_template', '#template' => '<nav class="pra-days" aria-label="{{ title }}"><strong>{{ title }}</strong><ul>{% for l in links %}<li><a href="{{ l.url }}"{% if l.here %} aria-current="date"{% endif %}>{{ l.day }} <span>({{ l.games }})</span></a></li>{% endfor %}</ul></nav>', '#context' => ['title' => $this->t('Next days with games'), 'links' => $links]];
+    }
     $form['which'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('@day. @games', [
       '@day' => LeagueStorage::formatDate($date),
       '@games' => $games ? $this->formatPlural(count($games), '1 game without a score.', '@count games without a score.') : $this->t('No games to change. Pick another day.'),
@@ -135,7 +173,7 @@ class ChangeDayForm extends FormBase {
     $form['what_title'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('2. What happens to the games?')];
     $form['what'] = ['#type' => 'container', '#attributes' => ['class' => ['pra-choices'], 'role' => 'radiogroup', 'aria-label' => $this->t('What happens to the games?')]];
     foreach ($what as $key => [$title, $help]) {
-      $form['what'][$key] = ['#type' => 'radio', '#title' => $title, '#description' => $help, '#return_value' => $key, '#default_value' => 'cancel', '#parents' => ['what']];
+      $form['what'][$key] = ['#type' => 'radio', '#title' => $title, '#description' => $help, '#return_value' => $key, '#default_value' => count($canceled) === count($games) ? 'restore' : 'cancel', '#parents' => ['what']];
     }
     $form['new_date'] = [
       '#type' => 'date',
@@ -181,7 +219,10 @@ class ChangeDayForm extends FormBase {
     }
     $form['row'] = ['#type' => 'container', '#attributes' => ['class' => ['pra-row']]];
     $home = Url::fromRoute('park_rec_athletics.athletics');
-    $form['row']['home'] = ['#type' => 'link', '#title' => $this->t('Done'), '#url' => $home, '#attributes' => ['class' => ['button', 'button--primary']]];
+    if (count($done['leagues']) === 1) {
+      $form['row']['league'] = ['#type' => 'link', '#title' => $this->t('Back to @league', ['@league' => reset($done['leagues'])]), '#url' => Url::fromRoute('league_schedule.schedule', ['league_schedule_league' => array_key_first($done['leagues'])]), '#attributes' => ['class' => ['button', 'button--primary']]];
+    }
+    $form['row']['home'] = ['#type' => 'link', '#title' => count($done['leagues']) === 1 ? $this->t('Athletics main page') : $this->t('Done'), '#url' => $home, '#attributes' => ['class' => count($done['leagues']) === 1 ? ['button'] : ['button', 'button--primary']]];
     if ($done['before']) {
       $form['row']['undo'] = ['#type' => 'submit', '#value' => $this->t('Undo'), '#name' => 'undo', '#submit' => ['::undo'], '#limit_validation_errors' => []];
     }
@@ -325,7 +366,7 @@ class ChangeDayForm extends FormBase {
       'restore' => $this->formatPlural($n, '1 game is back on.', '@count games are back on.'),
       default => $this->formatPlural($n, '1 game is canceled.', '@count games are canceled.'),
     };
-    $form_state->set('done', ['what' => $what, 'message' => (string) $message, 'items' => $items, 'before' => $before]);
+    $form_state->set('done', ['what' => $what, 'message' => (string) $message, 'items' => $items, 'before' => $before, 'leagues' => array_column($games, 'league', 'league_id')]);
     $form_state->setRebuild();
   }
 
@@ -337,7 +378,7 @@ class ChangeDayForm extends FormBase {
     foreach ($done['before'] as $id => $values) {
       $this->storage->updateGame((int) $values['league_id'], (int) $id, array_diff_key($values, ['league_id' => 0]));
     }
-    $form_state->set('done', ['what' => 'undo', 'message' => (string) $this->formatPlural(count($done['before']), 'Undone. 1 game is as it was.', 'Undone. @count games are as they were.'), 'items' => [], 'before' => []]);
+    $form_state->set('done', ['what' => 'undo', 'message' => (string) $this->formatPlural(count($done['before']), 'Undone. 1 game is as it was.', 'Undone. @count games are as they were.'), 'items' => [], 'before' => [], 'leagues' => $done['leagues']]);
     $form_state->setRebuild();
   }
 

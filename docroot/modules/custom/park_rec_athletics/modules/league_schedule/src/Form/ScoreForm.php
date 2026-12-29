@@ -129,9 +129,7 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       '#value' => $league['ties_allowed'] ? $this->t('Ties are allowed in this league.') : $this->t('Ties are not allowed in this league.'),
       '#attributes' => ['class' => ['description']],
     ];
-    // With many games on a page, each keeps its own button beside it.
-    // The admin theme moves "actions" to one button at the top of the page. With
-    // many small forms on a page, each one keeps its own button.
+    // Many small forms on one page: each keeps its own button.
     $row = $this->inlineGame ? 'save_row' : 'actions';
     $form[$row] = ['#type' => $this->inlineGame ? 'container' : 'actions'];
     $form[$row]['submit'] = [

@@ -156,9 +156,6 @@
 .ls-table thead th {
   font-weight: 700;
 }
-.ls-table abbr {
-  text-decoration: none;
-}
 .ls-table .ls-table__team {
   text-align: left;
   white-space: normal;
@@ -178,6 +175,45 @@
 }
 .ls__note {
   font-size: 0.9375rem;
+}
+
+/* Next games and canceled games, before the standings (1.5.3). */
+.ls-next {
+  margin: 0.5rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--ls-surface);
+  border: 2px solid var(--ls-line);
+  border-radius: var(--ls-radius);
+}
+.ls-next .ls__sub {
+  margin: 0 0 0.25rem;
+}
+.ls-next__list + .ls__sub {
+  margin-top: 1.25rem;
+}
+.ls-next__day {
+  margin: 0;
+  font-weight: 700;
+}
+.ls .ls-next__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ls .ls-next__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  max-width: none;
+}
+.ls .ls-next__list li + li {
+  border-top: 1px solid var(--ls-soft);
+}
+.ls-next__where {
+  color: var(--ls-muted);
 }
 
 /* Filter */

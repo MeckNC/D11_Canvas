@@ -224,7 +224,7 @@ class TournamentAdminController extends ControllerBase {
     $seasons = $this->lists->options(AthleticsLists::SEASON, $used('season_tid'));
 
     $header = [
-      'name' => ['data' => $this->t('Tournament'), 'field' => 't.name'],
+      'name' => ['data' => $this->t('Bracket'), 'field' => 't.name'],
       'sport' => ['data' => $this->t('Sport'), 'field' => 'sport_name'],
       'age_group' => ['data' => $this->t('Age group'), 'field' => 'age_group_name'],
       'season' => ['data' => $this->t('Season'), 'field' => 'season_name'],
@@ -335,7 +335,7 @@ class TournamentAdminController extends ControllerBase {
       ],
     ];
     $build['intro'] = [
-      '#markup' => '<p>' . $this->t('Each tournament has its own bracket, teams, courts and change log. Scorekeepers see only the sports and age groups they are allowed to score.') . '</p>',
+      '#markup' => '<p>' . $this->t('Each bracket has its own teams, places and change log. Scorekeepers see only the sports and age groups they are allowed to score.') . '</p>',
     ];
     if ($hasArchive) {
       $tab = function (string $key, $label) use ($view, $counts) {
@@ -354,13 +354,13 @@ class TournamentAdminController extends ControllerBase {
       $build['tabs'] = [
         '#type' => 'html_tag',
         '#tag' => 'nav',
-        '#attributes' => ['class' => ['tb-tabs'], 'aria-label' => $this->t('Tournament lists')],
+        '#attributes' => ['class' => ['tb-tabs'], 'aria-label' => $this->t('Bracket lists')],
         'list' => ['#theme' => 'item_list', '#items' => [$tab('active', $this->t('Active')), $tab('archived', $this->t('Archived'))]],
         '#weight' => -10,
       ];
       $build['intro']['#markup'] .= '<p>' . ($view === 'archived'
-        ? $this->t('Archived tournaments are hidden from the public. Tournaments from a league come back when you restore the league.')
-        : $this->t('Tournaments from a league are archived with their league. Stand-alone tournaments can be archived when finished.')) . '</p>';
+        ? $this->t('Archived brackets are hidden from the public. Brackets from a league come back when you restore the league.')
+        : $this->t('Brackets from a league are archived with their league. Other brackets can be archived when finished.')) . '</p>';
     }
     $build['filters'] = $this->filterForm($filters, $sports, $ages, $seasons);
     if ($view === 'archived') {
@@ -373,13 +373,13 @@ class TournamentAdminController extends ControllerBase {
       }
       unset($r);
     }
-    $caption = $view === 'archived' ? $this->t('Archived tournaments') : $this->t('Tournaments');
+    $caption = $view === 'archived' ? $this->t('Archived brackets') : $this->t('Playoff brackets');
     $build['table'] = [
       '#type' => 'table',
       '#header' => $header,
       '#rows' => $rows,
       '#caption' => $caption,
-      '#empty' => $this->t('No tournaments match. <a href=":add">Add a tournament</a>.', [':add' => Url::fromRoute('tournament_bracket.add')->toString()]),
+      '#empty' => $this->t('No brackets match. <a href=":add">Add a bracket</a>.', [':add' => Url::fromRoute('tournament_bracket.add')->toString()]),
       '#attributes' => ['class' => ['tb-admin-table', 'tb-rsp']],
       '#prefix' => self::scrollPrefix($caption),
       '#suffix' => '</div>',
@@ -422,7 +422,7 @@ class TournamentAdminController extends ControllerBase {
         'action' => Url::fromRoute('<current>')->toString(),
         'class' => ['tb-filters'],
         'role' => 'search',
-        'aria-label' => $this->t('Filter tournaments'),
+        'aria-label' => $this->t('Filter brackets'),
       ],
       'q' => [
         '#type' => 'search',
@@ -479,13 +479,18 @@ class TournamentAdminController extends ControllerBase {
       'status' => self::statusTag($t['status']),
     ];
     if (!$t['rounds']) {
-      $build['empty'] = ['#markup' => '<p>' . $this->t('This tournament has no teams yet.') . '</p>'];
+      $build['empty'] = ['#markup' => '<p>' . $this->t('This bracket has no teams yet.') . '</p>'];
       return $build;
+    }
+    $canSchedule = $this->access->canSchedule($account, $t);
+    $unset = count(array_filter($t['games'], static fn(array $g): bool => $g['outcome'] !== 'bye' && ($g['game_date'] === '' || $g['game_time'] === '')));
+    if ($unset && $canSchedule) {
+      $build['unset'] = ['#markup' => '<p><strong>' . $this->formatPlural($unset, '1 game has no day or time yet.', '@count games have no day or time yet.') . '</strong> ' . $this->t('Press "Set day and place" beside a game. You can do this before the teams are known.') . '</p>'];
     }
     for ($r = 1; $r <= $t['rounds']; $r++) {
       $items = [];
       foreach ($t['index'][$r] as $gid) {
-        $items[] = $this->gameCard($t, $t['games'][$gid], $nextUp, $canScore);
+        $items[] = $this->gameCard($t, $t['games'][$gid], $nextUp, $canScore, FALSE, '', $canSchedule);
       }
       $build['round_' . $r] = [
         '#type' => 'container',
@@ -515,7 +520,7 @@ class TournamentAdminController extends ControllerBase {
   /**
    * One game row card (shared with the scorekeeper pages).
    */
-  public function gameCard(array $t, array $g, ?array $nextUp, bool $canScore, bool $showTournament = FALSE, string $back = ''): array {
+  public function gameCard(array $t, array $g, ?array $nextUp, bool $canScore, bool $showTournament = FALSE, string $back = '', bool $canSchedule = FALSE): array {
     $a = $this->storage->teamName($t, $g['team1'], $this->renderer->slotPlaceholder($t, $g, 1));
     $b = $this->storage->teamName($t, $g['team2'], $this->renderer->slotPlaceholder($t, $g, 2));
     [$statusKey, $statusLabel] = $this->renderer->gameStatus($g, $nextUp);
@@ -562,13 +567,23 @@ class TournamentAdminController extends ControllerBase {
     elseif ($canScore && $g['outcome'] !== 'bye') {
       $button = ['#markup' => '<span class="tb-sub">' . $this->t('Waiting for teams') . '</span>'];
     }
+    $set = [];
+    if ($canSchedule && $g['outcome'] !== 'bye' && !$played) {
+      $new = $g['game_date'] === '' || $g['game_time'] === '';
+      $set = [
+        '#type' => 'link',
+        '#title' => $new ? $this->t('Set day and place<span class="visually-hidden"> for Game @n</span>', ['@n' => $g['number']]) : $this->t('Change day or place<span class="visually-hidden"> for Game @n</span>', ['@n' => $g['number']]),
+        '#url' => Url::fromRoute('tournament_bracket.score', ['tournament' => $t['id'], 'game' => $g['id']], ['query' => ['set' => 1]]),
+        '#attributes' => ['class' => ['button', 'tb-gbtn']],
+      ];
+    }
     return [
       '#wrapper_attributes' => ['class' => ['tb-gcard', 'tb-gcard--' . $statusKey]],
       'when' => [
         '#type' => 'html_tag',
         '#tag' => 'div',
         '#attributes' => ['class' => ['tb-gcard__when']],
-        '#value' => Html::escape($g['game_time'] !== '' ? TournamentStorage::formatTime($g['game_time']) : (string) $this->t('Time TBA')),
+        '#value' => Html::escape($g['game_time'] !== '' ? TournamentStorage::formatTime($g['game_time']) : (string) $this->t('No time yet')),
         'sub' => [
           '#type' => 'html_tag',
           '#tag' => 'small',
@@ -595,7 +610,7 @@ class TournamentAdminController extends ControllerBase {
           'text' => ['#plain_text' => ' ' . implode(' · ', array_map('strval', $sub))],
         ],
       ],
-      'btn' => $button,
+      'btn' => $set ? ['#type' => 'container', '#attributes' => ['class' => ['tb-gcard__buttons']], 'score' => $button, 'set' => $set] : $button,
     ];
   }
 

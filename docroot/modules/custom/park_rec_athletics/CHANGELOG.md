@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.3 – Dec. 29, 2026
+
+- Buttons of Athletics forms stay in the form (Gin's copy at the top trapped the Tab key).
+- Leaving a form with unsaved work asks first; after a save the message has the focus.
+- Start a season: the season, league name and days off follow the first day of games (`Season`).
+- Public league page: next games and canceled games come before the standings.
+- One name for each thing: Rainout or change, Playoffs, bracket, place. No update hook.
+
 ## 1.5.2 – Dec. 29, 2026
 
 - Content Contributors run Athletics (Mike, Dec. 29): update 10005 gives the role "Administer

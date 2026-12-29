@@ -161,6 +161,7 @@ class LeagueRenderer {
         $team = 0;
       }
       $build['#schedule'] = $this->scheduleVars($league, $team, $scoreLabel);
+      $build['#next'] = $this->nextVars($league, $team);
       $build['#filter'] = $o['show_filter'] && count($league['teams']) > 1 ? [
         'id' => $uid . '-team',
         'teams' => array_map(static fn($t) => ['id' => $t['id'], 'name' => $t['name'], 'selected' => $t['id'] === $team], array_values($league['teams'])),
@@ -212,7 +213,7 @@ class LeagueRenderer {
     if ($showTies) {
       $key[] = (string) $this->t('T = ties');
     }
-    $key[] = $points ? (string) $this->t('Pts = points (win 3, tie 1, loss 0)') : (string) $this->t('GB = games back from first place');
+    $key[] = $points ? (string) $this->t('Pts = points') : (string) $this->t('GB = games back from first place');
     return [
       'caption' => $this->t('Standings for @league', ['@league' => $league['name']]),
       'columns' => $columns,
@@ -301,6 +302,28 @@ class LeagueRenderer {
       'count' => count($games),
       'score_label' => $scoreLabel,
       'empty' => $games ? '' : (string) $this->t('No games scheduled yet.'),
+    ];
+  }
+
+  /**
+   * What a visitor looks for first: the next games, and canceled ones.
+   */
+  public function nextVars(array $league, int $team): ?array {
+    $today = date('Y-m-d');
+    $games = array_filter($league['games'], static fn($g) => $g['game_date'] >= $today && !LeagueStorage::isScored($g) && (!$team || $g['home_team'] === $team || $g['away_team'] === $team));
+    usort($games, static fn(array $a, array $b): int => [$a['game_date'], $a['game_time'], $a['court_tid']] <=> [$b['game_date'], $b['game_time'], $b['court_tid']]);
+    $on = array_filter($games, static fn(array $g): bool => !$g['canceled']);
+    $date = $on ? reset($on)['game_date'] : '';
+    $row = fn(array $g): array => $this->gameVars($league, $g) + ['date' => LeagueStorage::formatDate($g['game_date'], 'l, F j')];
+    $canceled = array_filter($games, static fn(array $g): bool => (bool) $g['canceled']);
+    if (!$on && !$canceled) {
+      return NULL;
+    }
+    return [
+      'date' => $date !== '' ? LeagueStorage::formatDate($date, 'l, F j') : '',
+      'games' => array_values(array_map($row, array_filter($on, static fn(array $g): bool => $g['game_date'] === $date))),
+      'canceled' => array_values(array_map($row, array_slice($canceled, 0, 6))),
+      'more' => max(0, count($canceled) - 6),
     ];
   }
 

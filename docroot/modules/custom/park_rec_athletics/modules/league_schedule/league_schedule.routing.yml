@@ -192,7 +192,7 @@ league_schedule.seed:
   path: '/admin/content/leagues/{league_schedule_league}/seed'
   defaults:
     _form: '\Drupal\league_schedule\Form\SeedTournamentForm'
-    _title: 'Seed a tournament from standings'
+    _title: 'Make the bracket'
   requirements:
     _custom_access: 'league_schedule.access:accessSeed'
     league_schedule_league: '\d+'
@@ -234,7 +234,7 @@ league_schedule.tournaments:
   path: '/admin/content/leagues/{league_schedule_league}/tournaments'
   defaults:
     _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::tournaments'
-    _title: 'Tournaments'
+    _title: 'Playoffs'
   requirements:
     _permission: 'administer leagues'
     league_schedule_league: '\d+'
