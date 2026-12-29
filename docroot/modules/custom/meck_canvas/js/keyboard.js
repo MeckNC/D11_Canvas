@@ -5,8 +5,8 @@
  * Canvas takes the space bar for moving the page around ("space" in its
  * EditorFrame.tsx) and cancels what the key does anywhere else. Someone who
  * works with the keyboard could then not select a change to publish. Here only
- * that cancelling is ignored, and only on a control that has the keyboard
- * focus. Everything else about the key stays as it is.
+ * that cancelling is ignored, and only on a control that was reached with
+ * the keyboard. Everything else about the key stays as it is.
  */
 (() => {
   if (window.meckKeyboard) {
@@ -15,8 +15,20 @@
   window.meckKeyboard = true;
 
   const CONTROL = 'button, summary, input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"]';
+  // After a click the space bar still moves the page, and does not press the
+  // button that was clicked once more.
+  let pointer = false;
+  window.addEventListener('pointerdown', () => {
+    pointer = true;
+  }, true);
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab' || event.key.startsWith('Arrow')) {
+      pointer = false;
+    }
+  }, true);
+
   const applies = (event) => (event.key === ' ' || event.code === 'Space')
-    && event.target instanceof Element && event.target.matches(CONTROL) && event.target.matches(':focus-visible');
+    && event.target instanceof Element && event.target.matches(CONTROL) && !pointer;
   const ignore = (event) => {
     if (applies(event)) {
       event.preventDefault = () => {};
