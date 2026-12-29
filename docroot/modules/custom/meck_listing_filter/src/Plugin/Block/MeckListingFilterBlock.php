@@ -18,6 +18,7 @@ use Drupal\meck_listing_filter\IconMarkup;
 use Drupal\meck_listing_filter\Pager;
 use Drupal\meck_listing_filter\Query;
 use Drupal\meck_listing_filter\Searcher;
+use Drupal\meck_listing_filter\Sites;
 use Drupal\meck_listing_filter\Snapshot;
 use Drupal\meck_listing_filter\SourceManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -65,6 +66,9 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     'heading_display' => '',
     'card_level' => '3',
     'card_display' => '',
+    // 1.9.0: services from all County sites or chosen ones.
+    'sites_from' => Sites::ALL,
+    'sites' => [],
   ];
 
   /**
@@ -251,6 +255,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#required' => TRUE,
       '#description' => $this->t('Each kind of content has its own filters. Results come from a saved copy of the search index, refreshed on the schedule in Appearance > Meck Listing Filter.'),
     ];
+    $form += Sites::formElements($config, $this->snapshot->peek('services'), $this->t('Which sites\' services are listed. If a Listing Explorer opens this page, choose the same there.'));
     $form['heading'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Filters heading'),
@@ -326,9 +331,17 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
   /**
    * {@inheritdoc}
    */
+  public function blockValidate($form, FormStateInterface $form_state): void {
+    Sites::validate($form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function blockSubmit($form, FormStateInterface $form_state): void {
     $values = $form_state->getValues();
     $this->configuration['source'] = (string) ($values['source'] ?? '');
+    $this->configuration = Sites::submitted($values) + $this->configuration;
     $this->configuration['heading'] = trim((string) ($values['heading'] ?? ''));
     [$this->configuration['heading_level'], $this->configuration['heading_display']] = static::headingValues($values['heading_level'] ?? '2', $values['heading_display'] ?? '', '2');
     [$this->configuration['card_level'], $this->configuration['card_display']] = static::headingValues($values['card_level'] ?? '3', $values['card_display'] ?? '', '3', FALSE);
@@ -360,6 +373,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $request = $this->requestStack->getCurrentRequest();
     $query = Query::fromParameters($request ? $request->query->all() : []);
     $snapshot = $this->snapshot->get($source->id());
+    $sites = Sites::fromConfig($config, $source->id());
     $synonyms = Searcher::parseSynonyms((string) $this->configFactory->get('meck_listing_filter.settings')->get('synonyms'));
     // 1.8.0: leave out the groups this block hides.
     $facets = array_diff_key($source->facets(), array_flip((array) $config['hidden_groups']));
@@ -376,7 +390,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     $view = $grid && $query->view === 'list' ? 'list' : 'grid';
     // 1.5.0: "Most visited" (Google Analytics page views), when ranked.
     $rank = \Drupal::hasService('meck_listing_filter.popular') ? \Drupal::service('meck_listing_filter.popular')->rank($source->id()) : [];
-    $result = Searcher::run($snapshot['items'], $facets, $query, $per_page, $synonyms, $rank);
+    $result = Searcher::run(Sites::filter($snapshot['items'], $sites), $facets, $query, $per_page, $synonyms, $rank);
     $closed = static::closedGroups($config, [$source]);
 
     $groups = [];
@@ -471,8 +485,8 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
       '#icons' => $show_icons,
       '#nouns' => array_values($source->nouns()) + ['item', 'items'],
       '#site_search_url' => $this->siteSearchUrl($query->keys),
-      '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
-      '#counts_url' => Url::fromRoute('meck_listing_filter.counts', ['source' => $source->id()])->toString(),
+      '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()] + Sites::parameters($sites))->toString(),
+      '#counts_url' => Url::fromRoute('meck_listing_filter.counts', ['source' => $source->id()] + Sites::parameters($sites))->toString(),
       '#attached' => [
         'library' => [
           'meck_listing_filter/search',

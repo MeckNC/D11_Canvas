@@ -93,7 +93,27 @@ class ServiceSource {
    */
   public const ONLINE = 'online';
 
+  /**
+   * 1.7.6: read every county site, whatever Listing settings say.
+   */
+  protected bool $allSites = FALSE;
+
   public function __construct(protected CardImage $cardImage) {}
+
+  /**
+   * 1.7.6: every service of every county site, with images.
+   *
+   * A card lists the same service's addresses on other sites in 'also'.
+   */
+  public function allSitesCards(): array {
+    $this->allSites = TRUE;
+    try {
+      return $this->cards(['all', 'all', 'all', 'all'], 0, TRUE);
+    }
+    finally {
+      $this->allSites = FALSE;
+    }
+  }
 
   /**
    * Cards for the given filters.
@@ -132,9 +152,13 @@ class ServiceSource {
       // The same service published on two sites shows once.
       $key = mb_strtolower($card['title'] . '|' . $card['summary']);
       if (isset($seen[$key]) || isset($seen[$card['url']])) {
+        if ($this->allSites && !isset($seen[$card['url']])) {
+          $out[$seen[$key]]['also'][] = $card['url'];
+          $seen[$card['url']] = $seen[$key];
+        }
         continue;
       }
-      $seen[$key] = $seen[$card['url']] = TRUE;
+      $seen[$key] = $seen[$card['url']] = count($out);
       $out[] = $card;
       if ($limit > 0 && count($out) >= $limit) {
         break;
@@ -271,6 +295,17 @@ class ServiceSource {
    * the Board).
    */
   public static function departmentForUrl(string $url): string {
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    return static::departmentSites()[$host] ?? '';
+  }
+
+  /**
+   * 1.7.6: department names by the web address in the department list.
+   *
+   * @return array<string, string>
+   *   Host => department name.
+   */
+  public static function departmentSites(): array {
     static $hosts = NULL;
     if ($hosts === NULL) {
       $hosts = [];
@@ -296,8 +331,7 @@ class ServiceSource {
         }
       }
     }
-    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-    return $hosts[$host]['name'] ?? '';
+    return array_map(static fn(array $h): string => $h['name'], $hosts);
   }
 
   /**
@@ -366,6 +400,8 @@ class ServiceSource {
       ]);
       $view->setArguments(array_values($args));
       $view->block_preview = $preview;
+      // Read by the view's site argument (meck_search MeckSiteHash).
+      $view->meck_all_sites = $this->allSites;
       try {
         // 1.4.4 (Mike, Dec. 7, 2026): the view asks the index only for the
         // fields it shows, so audience, category, location and the other

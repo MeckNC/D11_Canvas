@@ -15,6 +15,7 @@ use Drupal\meck_listing_filter\IconMarkup;
 use Drupal\meck_listing_filter\PopularItems;
 use Drupal\meck_listing_filter\Query;
 use Drupal\meck_listing_filter\Searcher;
+use Drupal\meck_listing_filter\Sites;
 use Drupal\meck_listing_filter\Snapshot;
 use Drupal\meck_listing_filter\SourceManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -57,6 +58,9 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     'popular_days' => 30,
     'popular_override' => FALSE,
     'popular_items' => [],
+    // 1.9.0: services from all County sites or chosen ones.
+    'sites_from' => Sites::ALL,
+    'sites' => [],
     'tone' => 'navy',
   ];
 
@@ -118,6 +122,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#default_value' => isset($options[$config['source']]) ? $config['source'] : array_key_first($options),
       '#required' => TRUE,
     ];
+    $form += Sites::formElements($config, $this->snapshot->peek('services'), $this->t('Which sites\' services the filters, the keyword suggestions and the Popular list use. Choose the same on the filter page, so its results match.'));
     $form['heading'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Heading'),
@@ -247,6 +252,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
    * {@inheritdoc}
    */
   public function blockValidate($form, FormStateInterface $form_state): void {
+    Sites::validate($form_state);
     $target = trim((string) $form_state->getValue('target'));
     // 1.5.2: "~" delimiters; with "#" the "#" inside the pattern ended it,
     // so every value failed and the block could not be saved.
@@ -261,6 +267,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
   public function blockSubmit($form, FormStateInterface $form_state): void {
     $values = $form_state->getValues();
     $this->configuration['source'] = (string) ($values['source'] ?? '');
+    $this->configuration = Sites::submitted($values) + $this->configuration;
     $this->configuration['heading'] = trim((string) ($values['heading'] ?? ''));
     [$this->configuration['heading_level'], $this->configuration['heading_display']] = MeckListingFilterBlock::headingValues($values['heading_level'] ?? '2', $values['heading_display'] ?? '', '2');
     [$this->configuration['popular_heading_level'], $this->configuration['popular_heading_display']] = MeckListingFilterBlock::headingValues($values['popular_heading_level'] ?? '3', $values['popular_heading_display'] ?? '', '3');
@@ -299,7 +306,8 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     }
     $facets = $source->facets();
     // Every option once, with how many items have it, as on the filter page.
-    $result = Searcher::run($this->snapshot->get($source->id())['items'], $facets, new Query(), 1);
+    $sites = Sites::fromConfig($config, $source->id());
+    $result = Searcher::run(Sites::filter($this->snapshot->get($source->id())['items'], $sites), $facets, new Query(), 1);
     $groups = [];
     $first = TRUE;
     foreach ($facets as $key => $facet) {
@@ -340,7 +348,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       $tags[] = 'node_list';
     }
     elseif ($config['popular']) {
-      foreach ($this->popular->items($source->id(), (int) $config['popular_count'], (int) $config['popular_days']) as $item) {
+      foreach ($this->popular->items($source->id(), (int) $config['popular_count'], (int) $config['popular_days'], $sites) as $item) {
         $popular[] = ['title' => $item['title'], 'url' => $item['url']];
       }
     }
@@ -357,7 +365,7 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
       '#groups' => $groups,
       '#button' => (string) $config['button'],
       '#tone' => (string) $config['tone'],
-      '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()])->toString(),
+      '#suggest_url' => Url::fromRoute('meck_listing_filter.suggestions', ['source' => $source->id()] + Sites::parameters($sites))->toString(),
       '#popular_heading' => (string) ($config['popular_heading'] ?: $this->t('Popular @things', ['@things' => ucwords($nouns[1])])),
       '#popular_heading_level' => (int) $popular_level,
       '#popular_heading_class' => MeckListingFilterBlock::headingClass($popular_display),

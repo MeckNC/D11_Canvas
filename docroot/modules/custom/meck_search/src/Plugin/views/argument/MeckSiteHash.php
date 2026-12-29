@@ -47,7 +47,9 @@ class MeckSiteHash extends SearchApiStandard {
       }
     }
     // Which sites: Listing settings, through \Drupal\meck_search\SiteScope.
-    $sites = SiteScope::forView($this->view->id());
+    // 1.9.5: a caller that sorts out the sites itself (the services listing's
+    // saved copy) asks for every site, whatever Listing settings say.
+    $sites = !empty($this->view->meck_all_sites) ? NULL : SiteScope::forView($this->view->id());
     if ($sites === NULL) {
       // 1.8.2: every site means the sites on this platform, so old items
       // left in the index under earlier site ids never show.

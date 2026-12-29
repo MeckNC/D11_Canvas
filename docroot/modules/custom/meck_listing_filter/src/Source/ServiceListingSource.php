@@ -11,8 +11,7 @@ use Drupal\meck_services_cards\ServiceSource;
 /**
  * Services, from the services listing search.
  *
- * This site or every county site, as Services listing is set in
- * meck_search.
+ * Every county site (1.9.0); each block picks all of them or some (Sites).
  *
  * Facets: Department, Facility, Audience and Category. Department and
  * Facility come from the index today (Facility from Meck Service Locations
@@ -79,7 +78,7 @@ class ServiceListingSource implements ListingSourceInterface {
       $labels = ['audience' => $lists->options('audiences'), 'category' => $lists->options('categories')];
     }
     $out = [];
-    foreach ($this->services->cards(['all', 'all', 'all', 'all'], 0, TRUE) as $card) {
+    foreach ($this->services->allSitesCards() as $card) {
       // 1.4.0 (Mike, Dec. 7, 2026): county services only. A service with
       // no county department (outside organizations listed on a resource
       // directory) is left out.
@@ -154,7 +153,7 @@ class ServiceListingSource implements ListingSourceInterface {
       'icons' => [],
       'facets' => array_filter($facets),
       'text' => '',
-    ];
+    ] + (empty($card['also']) ? [] : ['also' => array_values((array) $card['also'])]);
   }
 
 }

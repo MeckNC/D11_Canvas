@@ -1,0 +1,226 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_listing_filter;
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_services_cards\ServiceSource;
+
+/**
+ * Which county sites a services block lists (1.9.0; Mike, Dec. 29, 2026).
+ *
+ * "All County sites" or "Chosen sites". A site is known by its live address
+ * (health.mecknc.gov), so a choice made on a Stage site still holds on the
+ * live one. The sites offered are read from the listing's own saved copy:
+ * every site that has a service in it, with nothing to keep up by hand.
+ */
+final class Sites {
+
+  public const ALL = 'all';
+
+  public const CHOSEN = 'chosen';
+
+  /**
+   * Listings that can be kept to some sites (the others are one site's own).
+   */
+  public const SOURCES = ['services'];
+
+  /**
+   * Block settings and their defaults.
+   */
+  public const DEFAULTS = ['sites_from' => self::ALL, 'sites' => []];
+
+  /**
+   * The site an address is on, as its live address; '' when it has none.
+   */
+  public static function key(string $url): string {
+    $host = strtolower((string) parse_url(trim($url), PHP_URL_HOST));
+    if ($host === '') {
+      return '';
+    }
+    $host = LiveHosts::live($host) ?? $host;
+    return $host === 'mecknc.gov' ? 'www.mecknc.gov' : $host;
+  }
+
+  /**
+   * Site addresses, cleaned, sorted and once each.
+   *
+   * @return string[]
+   *   For example ['health.mecknc.gov'].
+   */
+  public static function clean(mixed $sites): array {
+    $out = [];
+    foreach (is_array($sites) ? $sites : [] as $site) {
+      $site = is_string($site) ? strtolower(trim($site)) : '';
+      if ($site !== '' && strlen($site) <= 253 && preg_match('/^[a-z0-9][a-z0-9.-]*$/', $site)) {
+        $out[$site] = $site;
+      }
+    }
+    sort($out);
+    return array_values($out);
+  }
+
+  /**
+   * The sites a block keeps to; NULL for every site.
+   *
+   * @return string[]|null
+   *   Site addresses, or NULL.
+   */
+  public static function fromConfig(array $config, string $source): ?array {
+    if (!in_array($source, self::SOURCES, TRUE) || ($config['sites_from'] ?? self::ALL) !== self::CHOSEN) {
+      return NULL;
+    }
+    return self::clean($config['sites'] ?? []);
+  }
+
+  /**
+   * Every address an item has: its own, then the same item on other sites.
+   *
+   * @return string[]
+   *   Addresses.
+   */
+  public static function urls(array $item): array {
+    return array_values(array_filter(array_map('strval', [$item['url'] ?? '', ...(array) ($item['also'] ?? [])])));
+  }
+
+  /**
+   * The items on the chosen sites.
+   *
+   * A service published on two sites is listed once. When only its second
+   * site is chosen, it is listed with that site's address.
+   *
+   * @param array[] $items
+   *   Snapshot items.
+   * @param string[]|null $sites
+   *   Site addresses; NULL for every site.
+   */
+  public static function filter(array $items, ?array $sites): array {
+    if ($sites === NULL) {
+      return $items;
+    }
+    $wanted = array_flip($sites);
+    $out = [];
+    foreach ($items as $item) {
+      foreach (self::urls($item) as $i => $url) {
+        if (isset($wanted[self::key($url)])) {
+          if ($i > 0) {
+            $item['url'] = $url;
+            $item['id'] = PopularItems::key($url);
+          }
+          $out[] = $item;
+          break;
+        }
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * The ?sites= part of the suggestions and counts addresses.
+   */
+  public static function parameters(?array $sites): array {
+    return $sites === NULL ? [] : ['sites' => implode(',', $sites)];
+  }
+
+  /**
+   * The sites a suggestions or counts request asks for; NULL for all.
+   */
+  public static function fromParameter(mixed $value): ?array {
+    return is_string($value) ? self::clean(array_slice(explode(',', $value), 0, 200)) : NULL;
+  }
+
+  /**
+   * The sites to offer: address => "Public Health: health.mecknc.gov (42)".
+   *
+   * @param array[] $items
+   *   The listing's saved copy.
+   * @param string[] $saved
+   *   Sites already chosen, always offered.
+   */
+  public static function options(array $items, array $saved = []): array {
+    $counts = [];
+    foreach ($items as $item) {
+      foreach (array_unique(array_map([self::class, 'key'], self::urls($item))) as $site) {
+        if ($site !== '') {
+          $counts[$site] = ($counts[$site] ?? 0) + 1;
+        }
+      }
+    }
+    $names = [];
+    if (method_exists(ServiceSource::class, 'departmentSites')) {
+      foreach (ServiceSource::departmentSites() as $host => $name) {
+        $names[self::key('https://' . $host)] ??= $name;
+      }
+    }
+    // No copy yet: the County's department list, by its web addresses.
+    $sites = $counts ? array_keys($counts) : array_filter(array_keys($names), static fn($s) => str_ends_with((string) $s, '.mecknc.gov'));
+    $out = [];
+    foreach (array_unique([...$sites, ...self::clean($saved)]) as $site) {
+      $label = $site === 'www.mecknc.gov' ? 'Mecklenburg County' : ($names[$site] ?? '');
+      $out[$site] = ($label !== '' ? $label . ': ' : '') . $site
+        . ($counts ? ' (' . (isset($counts[$site]) ? $counts[$site] : 'no services now') . ')' : '');
+    }
+    natcasesort($out);
+    return $out;
+  }
+
+  /**
+   * The "Services from" settings of a block form.
+   */
+  public static function formElements(array $config, array $items, TranslatableMarkup $note): array {
+    $saved = self::clean($config['sites'] ?? []);
+    $service = [];
+    foreach (self::SOURCES as $source) {
+      $service[] = ['value' => $source];
+    }
+    return [
+      'sites_from' => [
+        '#type' => 'radios',
+        '#title' => new TranslatableMarkup('Services from'),
+        '#options' => [
+          self::ALL => new TranslatableMarkup('All County sites'),
+          self::CHOSEN => new TranslatableMarkup('Chosen sites'),
+        ],
+        '#default_value' => ($config['sites_from'] ?? '') === self::CHOSEN ? self::CHOSEN : self::ALL,
+        '#description' => $note,
+        '#states' => ['visible' => [':input[name="settings[source]"]' => $service]],
+      ],
+      'sites' => [
+        '#type' => 'checkboxes',
+        '#title' => new TranslatableMarkup('Sites'),
+        '#options' => self::options($items, $saved),
+        '#default_value' => $saved,
+        '#description' => new TranslatableMarkup('Every County site that has a service, with how many it has. The list updates by itself.'),
+        '#states' => ['visible' => [
+          ':input[name="settings[source]"]' => $service,
+          ':input[name="settings[sites_from]"]' => ['value' => self::CHOSEN],
+        ]],
+      ],
+    ];
+  }
+
+  /**
+   * "Chosen sites" needs at least one site.
+   */
+  public static function validate(FormStateInterface $form_state): void {
+    if (in_array($form_state->getValue('source'), self::SOURCES, TRUE)
+      && $form_state->getValue('sites_from') === self::CHOSEN
+      && !self::clean(array_filter((array) $form_state->getValue('sites')))) {
+      $form_state->setErrorByName('sites', new TranslatableMarkup('Choose at least one site, or pick All County sites.'));
+    }
+  }
+
+  /**
+   * The submitted settings.
+   */
+  public static function submitted(array $values): array {
+    $chosen = ($values['sites_from'] ?? '') === self::CHOSEN;
+    return [
+      'sites_from' => $chosen ? self::CHOSEN : self::ALL,
+      'sites' => $chosen ? self::clean(array_filter((array) ($values['sites'] ?? []))) : [],
+    ];
+  }
+
+}
