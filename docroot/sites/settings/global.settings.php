@@ -45,8 +45,16 @@ foreach ($additionalSettingsFiles as $settingsFile) {
  */
 $meck_secrets_group = getenv('AH_SITE_GROUP') ?: ($_ENV['AH_SITE_GROUP'] ?? '');
 $meck_secrets_env = getenv('AH_SITE_ENVIRONMENT') ?: ($_ENV['AH_SITE_ENVIRONMENT'] ?? '');
+// A Cloud IDE that wakes up for a visitor of its website, and not for someone
+// who opens the IDE, has no /mnt/files yet: it links to /home/ide/.files, and
+// the site's folder there is called <group><env>. Without this the site has no
+// keys, and every AI check fails (Dec. 29, 2026).
+$meck_secrets_dir = sprintf('/mnt/files/%s.%s', $meck_secrets_group, $meck_secrets_env);
+if ($meck_secrets_env === 'ide' && !is_dir($meck_secrets_dir) && is_dir("/home/ide/.files/{$meck_secrets_group}ide")) {
+  $meck_secrets_dir = "/home/ide/.files/{$meck_secrets_group}ide";
+}
 if (!defined('MECK_SECRETS_LOADED') && $meck_secrets_group !== '' && $meck_secrets_env !== '') {
-  $meck_secrets_file = sprintf('/mnt/files/%s.%s/secrets.settings.php', $meck_secrets_group, $meck_secrets_env);
+  $meck_secrets_file = $meck_secrets_dir . '/secrets.settings.php';
   if (is_readable($meck_secrets_file)) {
     define('MECK_SECRETS_LOADED', TRUE);
     // phpcs:ignore
@@ -57,7 +65,7 @@ if (!defined('MECK_SECRETS_LOADED') && $meck_secrets_group !== '' && $meck_secre
 // file; they win over it (meck_keys 1.3.0). Other sites' Keys and settings
 // pages are read-only.
 if ($meck_secrets_group !== '' && $meck_secrets_env !== '') {
-  $settings['meck_keys_platform_file'] = sprintf('/mnt/files/%s.%s/meck-keys.platform.json', $meck_secrets_group, $meck_secrets_env);
+  $settings['meck_keys_platform_file'] = $meck_secrets_dir . '/meck-keys.platform.json';
 }
 
 if (Environment::isProdEnv()) {

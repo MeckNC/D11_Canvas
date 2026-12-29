@@ -194,6 +194,11 @@
     if (!after && m && m[1] === 'preview') {
       after = [...document.querySelectorAll('[class*="_previewLeft_"] button, [class*="_previewLeft_"] [role="combobox"]')].pop() || null;
     }
+    // Preview draws its controls a moment later. Until then there is no place
+    // beside them, and the old place is on top of them.
+    if (!after && m && m[1] === 'preview') {
+      close.hidden = true;
+    }
     if (after && m) {
       const rr = after.getBoundingClientRect();
       close.href = m[2] === 'node' ? `/node/${m[3]}` : `/${m[2].replace(/_/g, '-')}/${m[3]}`;
@@ -327,7 +332,9 @@
     if (result && result.ok) {
       unsaved = false;
       savedTime = result.savedTime || Math.floor(Date.now() / 1000);
-      say(`Draft saved at ${clock(savedTime).replace(/\.$/, '')}. Only editors can see it; visitors still see the published page. Publish it with "${reviewName()}" at the top right when it is ready.`);
+      document.dispatchEvent(new CustomEvent('meck-draft-saved'));
+      const online = /\bPublished\b|\bChanged\b/.test([...document.querySelectorAll('[class*="Badge"]')].filter((b) => b.getBoundingClientRect().top < 60).map((b) => b.textContent).join(' '));
+      say(`Draft saved at ${clock(savedTime).replace(/\.$/, '')}. Only editors can see it; ${online ? 'visitors still see the published page' : 'visitors cannot see this page yet'}. Publish it with "${reviewName()}" at the top right when it is ready.`);
     }
     else {
       say('The draft could not be saved. Check your connection and try again. Your changes are still here.', 10000);
@@ -397,6 +404,18 @@
     }
   };
 
+  // The width control of Preview grows while it loads: follow it closely.
+  let shownAt = '';
+  let until = 0;
+  setInterval(() => {
+    if (shownAt !== window.location.pathname) {
+      shownAt = window.location.pathname;
+      until = Date.now() + 6000;
+    }
+    if (Date.now() < until && shownAt.includes('/canvas/preview/')) {
+      place();
+    }
+  }, 60);
   setInterval(() => { place(); firstCheck(); }, 400);
   window.addEventListener('resize', place);
 })();

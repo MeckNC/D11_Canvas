@@ -5,14 +5,14 @@
   max-width: 64rem;
 }
 
-.meck-new-page .meck-new-page__choices {
+.meck-new-page .form-radios {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: 1rem;
   margin-block: 0.5rem 1.5rem;
 }
 
-.meck-new-page .meck-new-page__choices > .form-item {
+.meck-new-page .form-radios > .form-item {
   position: relative;
   margin: 0;
   padding: 1rem 1rem 1rem 2.75rem;
@@ -22,35 +22,37 @@
   text-align: left;
 }
 
-.meck-new-page .meck-new-page__choices > .form-item:has(input:checked) {
+.meck-new-page .form-radios > .form-item:has(input:checked) {
   border-color: #004b87;
   box-shadow: 0 0 0 2px #004b87;
 }
 
-.meck-new-page .meck-new-page__choices > .form-item:focus-within {
+.meck-new-page .form-radios > .form-item:focus-within {
   outline: 3px solid #f2a900;
   outline-offset: 2px;
 }
 
-.meck-new-page .meck-new-page__choices input[type="radio"] {
+.meck-new-page .form-radios input[type="radio"] {
   position: absolute;
   top: 1.15rem;
   left: 1rem;
+  margin: 0;
+  transform: none;
 }
 
-.meck-new-page .meck-new-page__choices label {
+.meck-new-page .form-radios label {
   display: block;
   cursor: pointer;
 }
 
 
-.meck-new-page .meck-new-page__choices label {
+.meck-new-page .form-radios label {
   font-weight: 700;
   font-size: 1.05rem;
 }
 
-.meck-new-page .meck-new-page__choices .form-item__description,
-.meck-new-page .meck-new-page__choices .description {
+.meck-new-page .form-radios .form-item__description,
+.meck-new-page .form-radios .description {
   margin: 0;
   padding: 0;
   color: inherit;

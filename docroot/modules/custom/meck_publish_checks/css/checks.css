@@ -131,3 +131,13 @@ ul.meck-checks__badges li::marker {
 .meck-checks__reading h2 {
   margin-top: 0;
 }
+
+.meck-checks__badge--wait {
+  background: #faf3d1;
+  color: #422d19;
+}
+
+.meck-checks__state:focus {
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}

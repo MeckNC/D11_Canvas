@@ -23,3 +23,9 @@ dam_media_library:
   css:
     theme:
       css/dam-media-library.css: { weight: 100 }
+
+top_bar:
+  version: VERSION
+  css:
+    theme:
+      css/top-bar.css: { weight: 100 }

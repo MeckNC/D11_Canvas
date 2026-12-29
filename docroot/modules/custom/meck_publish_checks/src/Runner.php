@@ -33,10 +33,6 @@ class Runner implements DestructableInterface {
 
   private array $pending = [];
 
-  /**
-   * Whether AI could not review the page in the last run.
-   */
-  private bool $unread = FALSE;
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -76,6 +72,54 @@ class Runner implements DestructableInterface {
     if ($run && in_array($run['status'], [Store::WAITING, Store::RUNNING], TRUE)) {
       $this->pending[$nid] = TRUE;
     }
+  }
+
+  /**
+   * Whether AI did not answer and the checks are tried again by themselves.
+   */
+  public function retries(int $nid): bool {
+    $run = $this->store->run($nid);
+    return $run && $run['status'] === Store::DONE && $run['message'] === 'retry';
+  }
+
+  /**
+   * Tries again when it is time, for anyone who looks at the page.
+   *
+   * Cron does it too, but not every site runs cron often. Each try waits twice
+   * as long as the one before.
+   */
+  public function retry(int $nid): void {
+    $run = $this->retries($nid) ? $this->store->run($nid) : NULL;
+    if ($run && \Drupal::time()->getCurrentTime() - $run['time'] >= 60 * 2 ** max(0, $run['tries'] - 1)) {
+      $this->store->setRun($nid, ['status' => Store::WAITING, 'message' => '']);
+      $this->pending[$nid] = TRUE;
+    }
+  }
+
+  /**
+   * Submits a page, with the changes that are open in Canvas.
+   *
+   * @return array|null
+   *   What is still missing, nothing when it was submitted, or NULL when the
+   *   person may not submit it now.
+   */
+  public function submit(int $nid, string $log = 'Submitted.'): ?array {
+    $gate = $this->publishGate();
+    $saved = $this->subject($nid, FALSE);
+    if (!$saved || !$gate->applies($saved) || !$gate->maySubmit($saved) || $this->store->busy($nid)) {
+      return NULL;
+    }
+    $copy = $this->workingCopy($nid);
+    if (!$copy) {
+      $gate->move($saved, $gate->submitState($saved), $log);
+      return [];
+    }
+    $needs = $this->blockers($copy);
+    if (!$needs) {
+      $gate->saveCopy($copy, $gate->submitState($saved), $log);
+      $this->closeCopy($saved);
+    }
+    return $needs;
   }
 
   /**
@@ -124,7 +168,7 @@ class Runner implements DestructableInterface {
         $this->settle($nid, (int) $run['uid']);
       }
       $this->store->setRun($nid, ['status' => Store::DONE, 'message' => '']);
-      if ($again && $run['tries'] < 3) {
+      if ($again && $run['tries'] < 5) {
         $this->store->setRun($nid, ['status' => Store::DONE, 'message' => 'retry']);
         \Drupal::queue(self::QUEUE)->createItem(['nid' => $nid, 'again' => TRUE]);
       }
@@ -147,8 +191,8 @@ class Runner implements DestructableInterface {
   /**
    * After the checks: "Ready to publish", or back to Draft with the list.
    *
-   * A page stays Submitted when AI could not read it: that is not something
-   * that its writer can fix.
+   * A page stays Submitted when all that is missing is AI's answer: that is not
+   * something that its writer can fix.
    */
   private function settle(int $nid, int $uid): void {
     $node = $this->subject($nid, FALSE);
@@ -160,10 +204,11 @@ class Runner implements DestructableInterface {
     if (!$approval) {
       return;
     }
-    $count = count($approval['accessibility']['problems']) + count($approval['editorial']['problems']);
+    $count = count($approval['accessibility']['problems']) + count($approval['editorial']['problems']) - (int) !empty($approval['editorial']['waiting']);
     $state = match (TRUE) {
       Store::passed($approval) => PublishGate::READY,
-      $this->unread => PublishGate::SUBMITTED,
+      // Nothing for the writer to fix.
+      $count === 0 => PublishGate::SUBMITTED,
       default => 'draft',
     };
     if ($gate->state($node) === $state) {
@@ -244,6 +289,17 @@ class Runner implements DestructableInterface {
     }
     $copy = $this->autoSave->getAutoSaveEntityForPreview($node)->entity;
     return $copy instanceof NodeInterface ? clone $copy->getUntranslated() : NULL;
+  }
+
+  /**
+   * Whether what is open in Canvas reads differently from the saved version.
+   *
+   * Canvas makes a copy as soon as a page is opened, also without any change.
+   */
+  public function changedInCanvas(int $nid): bool {
+    $copy = $this->workingCopy($nid);
+    $saved = $copy ? $this->subject($nid, FALSE) : NULL;
+    return $copy && (!$saved || Fingerprint::of($copy) !== Fingerprint::of($saved));
   }
 
   /**
@@ -497,7 +553,6 @@ class Runner implements DestructableInterface {
     if ($canvas && class_exists(DraftController::class)) {
       \Drupal::classResolver(DraftController::class)->save($node);
     }
-    $this->unread = $error !== NULL;
     $this->approve($node, $error, $notes, $uid, $canvas);
     return $error !== NULL && !$error instanceof GateDeniedException;
   }
@@ -516,6 +571,7 @@ class Runner implements DestructableInterface {
       }
     }
     $result = $this->rules->check($node, $why, $notes);
+    $result['editorial']['waiting'] = $why !== '';
     foreach ($canvas ? $this->blockers($node) : [] as $line) {
       $result['editorial']['problems'][] = $line;
       $result['editorial']['pass'] = FALSE;
@@ -534,8 +590,9 @@ class Runner implements DestructableInterface {
     $text = $error->getMessage();
     return match (TRUE) {
       $error instanceof GateDeniedException => rtrim($text, '.') . '.',
-      (bool) preg_match('/rate limit|429/i', $text) => 'the AI service is busy. It is tried again by itself.',
-      default => 'the AI service did not answer. It is tried again by itself.',
+      (bool) preg_match('/rate limit|429/i', $text) => 'the AI service is busy.',
+      (bool) preg_match('/bearer|authentication|api key|\b401\b/i', $text) => 'the site could not sign in to the AI service. A web administrator has to check the AI key.',
+      default => 'the AI service did not answer.',
     };
   }
 

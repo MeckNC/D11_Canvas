@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_moderation_bar\Plugin\TopBarItem;
 
+use Drupal\canvas\AutoSave\AutoSaveManager;
 use Drupal\content_moderation\ModerationInformationInterface;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\ContentEntityInterface;
@@ -161,7 +162,22 @@ final class ModerationStatus extends TopBarItemBase implements ContainerFactoryP
       );
     }
 
-    // 3. Unsaved Layout Builder changes.
+    // 3. Newer changes in Canvas: this page shows the last saved version, which
+    // on a new page is the sample text of its template.
+    if ($route_name === "entity.$type.canonical" && \Drupal::hasService(AutoSaveManager::class)) {
+      $cacheability->addCacheTags([AutoSaveManager::CACHE_TAG]);
+      $url = Url::fromRoute('canvas.boot.entity', ['entity_type' => $type, 'entity' => $entity->id()]);
+      if (!\Drupal::service(AutoSaveManager::class)->getAutoSaveEntity($published, TRUE)->isEmpty() && $this->changedInCanvas($entity) && $url->access($this->currentUser)) {
+        $items['canvas'] = $this->button(
+          (string) $this->t('Newer draft in Canvas'),
+          $url,
+          'pencil',
+          (string) $this->t('This page shows the last saved version. Your newer changes are in Canvas. Open them there.'),
+        );
+      }
+    }
+
+    // 4. Unsaved Layout Builder changes.
     if ($on_layout) {
       // Depends on the layout tempstore, which has no cache tag.
       $cacheability->setCacheMaxAge(0);
@@ -270,6 +286,16 @@ final class ModerationStatus extends TopBarItemBase implements ContainerFactoryP
       }
     }
     return array_map(static::normalize(...), $value);
+  }
+
+  /**
+   * Whether the copy in Canvas reads differently from the saved version.
+   *
+   * Without the publishing checks nothing can tell, and any copy counts.
+   */
+  private function changedInCanvas(ContentEntityInterface $entity): bool {
+    $runner = 'meck_publish_checks.runner';
+    return $entity->getEntityTypeId() !== 'node' || !\Drupal::hasService($runner) || \Drupal::service($runner)->changedInCanvas((int) $entity->id());
   }
 
 }

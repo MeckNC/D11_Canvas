@@ -237,3 +237,12 @@ function admin_theme_fixes_preprocess_html__entity_browser__iframe__video_embed_
 function admin_theme_fixes_search_api_results_TAG_alter(\Drupal\search_api\Query\ResultSetInterface &$results) {
 
 }
+
+/**
+ * Implements hook_page_attachments().
+ */
+function admin_theme_fixes_page_attachments(array &$attachments): void {
+  if (\Drupal::theme()->getActiveTheme()->getName() === 'gin') {
+    $attachments['#attached']['library'][] = 'admin_theme_fixes/top_bar';
+  }
+}
