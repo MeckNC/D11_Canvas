@@ -181,7 +181,7 @@ class Scheduler {
     $times = array_values($settings['times']);
     $courts = array_values($settings['courts']);
     if (!$rounds || !$dates || !$times || !$courts) {
-      $result['errors'][] = (string) $this->t('Add at least 2 teams, one game day with open dates, one time slot and one court.');
+      $result['errors'][] = (string) $this->t('Add at least two teams, one game day with open dates, one time slot and one place.');
       return $result;
     }
     $length = $this->gameLength($league);
@@ -288,13 +288,17 @@ class Scheduler {
    *
    * @return array<int, array>
    *   Bookings with game_date, game_time (H:i), court_tid, facility_tid,
-   *   length (minutes) and owner (plain-text league or tournament name).
+   *   length (minutes) and owner (plain text: the game and its league, or the tournament).
    */
   public function busySlots(int $exceptLeagueId): array {
     $busy = [];
     $hasLength = $this->database->schema()->fieldExists(LeagueStorage::T_LEAGUE, 'game_length');
     $query = $this->database->select(LeagueStorage::T_GAME, 'g');
     $query->join(LeagueStorage::T_LEAGUE, 'l', 'l.id = g.league_id');
+    $query->leftJoin(LeagueStorage::T_TEAM, 'h', 'h.id = g.home_team');
+    $query->leftJoin(LeagueStorage::T_TEAM, 'a', 'a.id = g.away_team');
+    $query->addField('h', 'name', 'home');
+    $query->addField('a', 'name', 'away');
     $query->fields('g', ['game_date', 'game_time', 'court_tid'])->fields('l', $hasLength ? ['name', 'sport_tid', 'game_length'] : ['name', 'sport_tid'])
       ->condition('g.league_id', $exceptLeagueId, '<>')
       ->condition('g.court_tid', 0, '>')
@@ -310,7 +314,7 @@ class Scheduler {
         'game_date' => (string) $r->game_date,
         'game_time' => (string) $r->game_time,
         'court_tid' => (int) $r->court_tid,
-      ], $length) + ['owner' => (string) $r->name];
+      ], $length) + ['owner' => $r->home . ' vs. ' . $r->away . ' (' . $r->name . ')'];
     }
     if ($this->moduleHandler->moduleExists('tournament_bracket') && $this->database->schema()->tableExists('tournament_bracket_game')) {
       $query = $this->database->select('tournament_bracket_game', 'g');
@@ -384,6 +388,7 @@ class Scheduler {
     // A canceled game holds no court.
     $games = array_filter($games, static fn(array $g): bool => empty($g['canceled']));
     $length = $this->gameLength($league);
+    $vs = static fn(array $g): string => ($league['teams'][(int) $g['home_team']]['name'] ?? '') . ' vs. ' . ($league['teams'][(int) $g['away_team']]['name'] ?? '');
     $busyByDate = [];
     foreach ($this->busySlots((int) $league['id']) as $b) {
       $busyByDate[$b['game_date']][] = $b;
@@ -411,8 +416,8 @@ class Scheduler {
       if ($b['court_tid']) {
         foreach ($busyByDate[$b['game_date']] ?? [] as $other) {
           if (GameOverlap::clash($b, $other)) {
-            $out[] = ['type' => 'error', 'games' => [$gid], 'message' => self::sentence((string) $this->t('@court is already booked by @owner on @date, @other. This game is @this.', [
-              '@court' => $this->lists ? $this->lists->place($b['court_tid']) : (string) $this->t('The court'),
+            $out[] = ['type' => 'error', 'games' => [$gid], 'message' => self::sentence((string) $this->t('@owner is at @court on @date, @other. This game is @this.', [
+              '@court' => $this->lists ? $this->lists->place($b['court_tid']) : (string) $this->t('the same place'),
               '@owner' => $other['owner'],
               '@date' => LeagueStorage::formatDate($b['game_date']),
               '@other' => self::span($other['game_time'], $other['length']),
@@ -434,12 +439,13 @@ class Scheduler {
       $ga = $bookings[$a];
       $gb = $bookings[$b];
       $court = $this->lists ? $this->lists->place($ga['court_tid'] === $ga['facility_tid'] ? $gb['court_tid'] : $ga['court_tid']) : '';
-      $out[] = ['type' => 'error', 'games' => [(int) ($ga['id'] ?? 0), (int) ($gb['id'] ?? 0)], 'message' => self::sentence((string) $this->t('2 games overlap on the same court@court on @date: @first and @second. Games last @length minutes.', [
-        '@court' => $court !== '' ? ' (' . $court . ')' : '',
+      $out[] = ['type' => 'error', 'games' => [(int) ($ga['id'] ?? 0), (int) ($gb['id'] ?? 0)], 'message' => self::sentence((string) $this->t('Two games overlap at @court on @date: @one, @first, and @two, @second.', [
+        '@court' => $court !== '' ? $court : $this->t('the same place'),
+        '@one' => $vs($ga),
+        '@two' => $vs($gb),
         '@date' => LeagueStorage::formatDate($ga['game_date']),
         '@first' => self::span($ga['game_time'], $length),
         '@second' => self::span($gb['game_time'], $length),
-        '@length' => $length,
       ])),
       ];
     }
@@ -451,7 +457,9 @@ class Scheduler {
       }
       foreach (GameOverlap::clashingPairs($list) as [$a, $b]) {
         $teamOverlap[$team . '|' . $list[$a]['game_date']] = TRUE;
-        $out[] = ['type' => 'error', 'games' => [(int) ($list[$a]['id'] ?? 0), (int) ($list[$b]['id'] ?? 0)], 'message' => self::sentence((string) $this->t('@team has 2 games at the same time on @date: @first and @second.', [
+        $out[] = ['type' => 'error', 'games' => [(int) ($list[$a]['id'] ?? 0), (int) ($list[$b]['id'] ?? 0)], 'message' => self::sentence((string) $this->t('@team has two games at the same time on @date: @one, @first, and @two, @second.', [
+          '@one' => $vs($list[$a]),
+          '@two' => $vs($list[$b]),
           '@team' => $league['teams'][(int) $team]['name'] ?? '',
           '@date' => LeagueStorage::formatDate($list[$a]['game_date']),
           '@first' => self::span($list[$a]['game_time'], $length),

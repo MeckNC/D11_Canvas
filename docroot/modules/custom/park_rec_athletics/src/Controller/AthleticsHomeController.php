@@ -49,7 +49,7 @@ class AthleticsHomeController extends ControllerBase {
           }
           elseif (LeagueStorage::isMissing($g, $today)) {
             $counts['missing']++;
-            if (!$counts['oldest'] || $g['game_date'] < $counts['oldest'][1]['game_date']) {
+            if (!$counts['oldest'] || self::order($league, $g) < self::order(...$counts['oldest'])) {
               $counts['oldest'] = [$league, $g];
             }
           }
@@ -113,7 +113,7 @@ class AthleticsHomeController extends ControllerBase {
     }
     foreach (array_slice($pairs, 0, 3) as [$a, $b]) {
       $todo[] = [
-        $this->t('Two games need the same court at the same time.'),
+        $this->t('Two games need the same place at the same time.'),
         $this->t('@place: @a and @b.', [
           '@place' => $lists->place($a['court_tid']),
           '@a' => $storage->describeGame($leagues[$a['league_id']], $a),
@@ -150,7 +150,7 @@ class AthleticsHomeController extends ControllerBase {
     $more = [];
     foreach ([
       'league_schedule.list' => $this->t('All leagues'),
-      'tournament_bracket.list' => $this->t('All tournaments'),
+      'tournament_bracket.list' => $this->t('All playoff brackets'),
       'league_schedule.scorekeepers' => $this->t('Scorekeepers'),
       'park_rec_athletics.settings' => $this->t('Athletics settings'),
     ] as $route => $label) {
@@ -175,6 +175,13 @@ class AthleticsHomeController extends ControllerBase {
     catch (\Exception) {
       return NULL;
     }
+  }
+
+  /**
+   * The order of the list of games without a score.
+   */
+  private static function order(array $league, array $g): string {
+    return $g['game_date'] . ($g['game_time'] ?: '99:99') . '|' . $league['name'] . '|' . sprintf('%08d', $g['id']);
   }
 
   private static function icon(string $key): string {

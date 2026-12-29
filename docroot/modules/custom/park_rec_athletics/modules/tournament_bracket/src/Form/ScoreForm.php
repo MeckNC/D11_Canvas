@@ -82,6 +82,9 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       return '';
     }
     $played = in_array($g['outcome'], TournamentStorage::RESULT_OUTCOMES, TRUE);
+    if (!$played && $this->getRequest()->query->get('set')) {
+      return (string) $this->t('Day, time and place: Game @n', ['@n' => $g['number']]);
+    }
     return $played
       ? (string) $this->t('Correct result: Game @n', ['@n' => $g['number']])
       : (string) $this->t('Enter score: Game @n', ['@n' => $g['number']]);
@@ -161,12 +164,14 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
     $form_state->set('gid', $g['id']);
     $played = in_array($g['outcome'], TournamentStorage::RESULT_OUTCOMES, TRUE);
     $form_state->set('played', $played);
-    $ready = $g['team1'] !== NULL && $g['team2'] !== NULL && $g['outcome'] !== 'bye';
+    $ready = $g['team1'] !== NULL && $g['team2'] !== NULL && $g['outcome'] !== 'bye' && !(!$this->inlineGame && !$played && $this->getRequest()->query->get('set'));
     $a = $this->storage->teamName($t, $g['team1'], $this->renderer->slotPlaceholder($t, $g, 1));
     $b = $this->storage->teamName($t, $g['team2'], $this->renderer->slotPlaceholder($t, $g, 2));
     $seedA = $t['teams'][$g['team1']]['seed'] ?? NULL;
     $seedB = $t['teams'][$g['team2']]['seed'] ?? NULL;
 
+    // Opened from "Set day and place": only the day, time and place.
+    $set = !$this->inlineGame && !$played && $this->getRequest()->query->get('set');
     $form['#attributes']['class'][] = 'tb-score';
     $form['#attached']['library'][] = 'tournament_bracket/score';
     foreach (Icons::libraries() as $library) {
@@ -196,7 +201,7 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       ];
     }
 
-    if (!$ready) {
+    if (!$ready && !$set) {
       $form['not_ready'] = [
         '#type' => 'html_tag',
         '#tag' => 'p',
@@ -287,8 +292,9 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       }
       $form['schedule'] = [
         '#type' => 'details',
-        '#title' => $this->t('Change date, time, or court'),
-        '#open' => !$played && $g['game_date'] === '',
+        '#title' => $this->t('Day, time and place'),
+        '#open' => $set || (!$played && $g['game_date'] === ''),
+        '#weight' => $set ? -10 : 0,
         '#tree' => TRUE,
         'game_date' => [
           '#type' => 'date',
@@ -296,21 +302,19 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
           '#default_value' => $g['game_date'],
         ],
         'game_time' => [
-          '#type' => 'textfield',
+          '#type' => 'date',
           '#title' => $this->t('Time'),
           '#default_value' => $g['game_time'],
-          '#size' => 8,
-          '#maxlength' => 5,
-          '#attributes' => ['type' => 'time'],
+          '#attributes' => ['type' => 'time', 'step' => 300],
         ],
         'court_tid' => [
           '#type' => 'select',
-          '#title' => $this->t('Court'),
+          '#title' => $this->t('Place'),
           '#options' => $courts,
           '#empty_option' => $this->t('- Not set -'),
           '#empty_value' => 0,
           '#default_value' => $g['court_tid'] ?: 0,
-          '#description' => $courts ? NULL : $this->t('No courts are set up for this facility yet.'),
+          '#description' => $courts ? NULL : $this->t('This bracket has no facility yet. Pick one on the Edit tab.'),
         ],
         'help' => [
           '#markup' => '<p class="tb-help">' . $this->t('Changes show on the public bracket right away and are logged.') . '</p>',
@@ -321,7 +325,7 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = [
       '#type' => 'submit',
-      '#value' => $ready ? ($played ? $this->t('Save correction') : $this->t('Save score')) : $this->t('Save date, time and court'),
+      '#value' => $ready ? ($played ? $this->t('Save correction') : $this->t('Save score')) : $this->t('Save day, time and place'),
       '#button_type' => 'primary',
       '#access' => $ready || isset($form['schedule']),
     ];
@@ -428,7 +432,7 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
     if ($report['schedule_changed']) {
       $this->messenger()->addStatus($this->t('Game @n is now set for @when. The public bracket is updated.', [
         '@n' => $g['number'],
-        '@when' => $this->renderer->whenText($g, TRUE) ?: $this->t('no date or time'),
+        '@when' => rtrim($this->renderer->whenText($g, TRUE), '.') ?: $this->t('no date or time'),
       ]));
     }
     if (!$this->inlineGame) {

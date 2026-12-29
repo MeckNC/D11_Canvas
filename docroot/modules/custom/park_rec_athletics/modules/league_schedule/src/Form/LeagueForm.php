@@ -131,7 +131,7 @@ class LeagueForm extends FormBase {
       '#size' => 6,
       '#required' => TRUE,
       '#default_value' => !empty($league['game_length']) ? $league['game_length'] : $sportLength,
-      '#description' => $this->t('How long each game holds its court. Games on the same court or facility that overlap are flagged as conflicts. Filled in from the sport (@sport: @n minutes); set on Park and Rec Athletics Settings.', [
+      '#description' => $this->t('How long each game holds its place. Games on the same court, field or facility that overlap are flagged as conflicts. Filled in from the sport (@sport: @n minutes); set on Park and Rec Athletics Settings.', [
         '@sport' => $sportTid ? $this->lists->label((int) $sportTid) : $this->t('no sport'),
         '@n' => $sportLength,
       ]),
@@ -144,13 +144,13 @@ class LeagueForm extends FormBase {
       '#type' => 'item',
       '#title' => $this->t('Region'),
       '#markup' => $regions ? implode(', ', array_map('htmlspecialchars', $regions)) : (string) $this->t('Not set'),
-      '#description' => $this->t('Set on the facility, under Athletics settings > Regions. It follows the courts this league uses.'),
+      '#description' => $this->t('Set on the facility, under Athletics settings > Regions. It follows the places this league uses.'),
       '#weight' => 50,
     ];
     $form['courts'] = [
       '#type' => 'fieldset',
-      '#title' => $this->t('Courts and fields'),
-      '#description' => $this->t('Courts this league can use. The schedule builder only places games on these.'),
+      '#title' => $this->t('Places'),
+      '#description' => $this->t('Courts and fields this league can use. The schedule builder only places games on these.'),
       '#tree' => TRUE,
     ];
     // Each saved court is offered once, under the facility it belongs to.
@@ -234,11 +234,18 @@ class LeagueForm extends FormBase {
     ];
     $delete = $league ? Url::fromRoute('league_schedule.delete', ['league_schedule_league' => $league['id']]) : NULL;
     if ($delete?->access()) {
-      $form['actions']['delete'] = [
-        '#type' => 'link',
-        '#title' => $this->t('Delete league'),
-        '#url' => $delete,
-        '#attributes' => ['class' => ['button', 'button--danger', 'usa-button', 'usa-button--secondary']],
+      // Away from Save, and closed.
+      $form['remove'] = [
+        '#type' => 'details',
+        '#title' => $this->t('Delete this league'),
+        '#weight' => 200,
+        'help' => ['#markup' => '<p>' . $this->t('Its teams, games and scores are gone for good. To hide a league that is over, archive it instead.') . '</p>'],
+        'delete' => [
+          '#type' => 'link',
+          '#title' => $this->t('Delete league'),
+          '#url' => $delete,
+          '#attributes' => ['class' => ['button', 'button--danger', 'usa-button', 'usa-button--secondary']],
+        ],
       ];
     }
     return $form;
@@ -285,7 +292,7 @@ class LeagueForm extends FormBase {
       AthleticsLists::SPORT => $this->t('Sports'),
       AthleticsLists::AGE_GROUP => $this->t('Age groups'),
       AthleticsLists::SEASON => $this->t('Seasons'),
-      AthleticsLists::FACILITY => $this->t('Facilities and courts'),
+      AthleticsLists::FACILITY => $this->t('Facilities, courts and fields'),
     ];
     foreach ($labels as $vid => $label) {
       $url = Url::fromRoute('entity.taxonomy_vocabulary.overview_form', ['taxonomy_vocabulary' => $vid]);

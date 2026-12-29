@@ -1,5 +1,5 @@
 tournament_bracket.add:
   route_name: tournament_bracket.add
-  title: 'Add tournament'
+  title: 'Add bracket'
   appears_on:
     - tournament_bracket.list

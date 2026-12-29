@@ -68,6 +68,12 @@ class GameForm extends FormBase {
       $form['#title'] = $this->t('Move or change game: @g', ['@g' => $this->storage->describeGame($league, $g)]);
     }
 
+    // The conflict that brought a person here, in the same words.
+    $problems = $g && !$form_state->getUserInput() ? array_filter($this->scheduler->conflicts($league, array_values($league['games']), (int) $g['id']), static fn(array $c): bool => $c['type'] === 'error') : [];
+    if ($problems) {
+      $form['problem'] = ['#type' => 'inline_template', '#template' => '<div class="pra-problem" role="note"><strong>{{ title }}</strong>{% for p in problems %}<p>{{ p }}</p>{% endfor %}<p>{{ help }}</p></div>', '#context' => ['title' => $this->t('This game has a conflict'), 'problems' => array_unique(array_column($problems, 'message')), 'help' => $this->t('Pick another date, time or place for this game.')]];
+    }
+
     $teams = array_map(static fn($t) => $t['name'], $league['teams']);
     $courts = [];
     foreach (array_unique(array_merge($league['courts'], $g && $g['court_tid'] ? [$g['court_tid']] : [])) as $tid) {
@@ -108,11 +114,11 @@ class GameForm extends FormBase {
       '#attributes' => ['type' => 'time', 'step' => 300],
       '#required' => TRUE,
       '#default_value' => $g['game_time'] ?? NULL,
-      '#description' => $this->t('Games in this league last @n minutes. A game that overlaps another on the same court is a conflict.', ['@n' => $this->scheduler->gameLength($league)]),
+      '#description' => $this->t('Games in this league last @n minutes. A game that overlaps another at the same place is a conflict.', ['@n' => $this->scheduler->gameLength($league)]),
     ];
     $form['court_tid'] = [
       '#type' => 'select',
-      '#title' => $this->t('Court'),
+      '#title' => $this->t('Place'),
       '#options' => $courts,
       '#empty_option' => $this->t('- Not set -'),
       '#default_value' => $g['court_tid'] ?? NULL,
@@ -122,7 +128,7 @@ class GameForm extends FormBase {
         '#type' => 'checkbox',
         '#title' => $this->t('This game is canceled'),
         '#default_value' => $g['canceled'],
-        '#description' => $this->t('Visitors see "Canceled". Pick a new date and uncheck this when the game is on again.'),
+        '#description' => $this->t('Visitors see "Canceled". Turn this off when the game is on again.'),
       ];
     }
     if ($admin) {
@@ -207,7 +213,7 @@ class GameForm extends FormBase {
     $warnings = [];
     foreach ($conflicts as $c) {
       if ($c['type'] === 'error') {
-        $form_state->setErrorByName('game_time', $this->t('Conflict: @m Choose another date, time or court.', ['@m' => $c['message']]));
+        $form_state->setErrorByName('game_time', $this->t('Conflict: @m Choose another date, time or place.', ['@m' => $c['message']]));
       }
       else {
         $warnings[] = $c['message'];

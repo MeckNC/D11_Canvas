@@ -15,6 +15,7 @@ use Drupal\league_schedule\LeagueAccess;
 use Drupal\league_schedule\LeagueRenderer;
 use Drupal\league_schedule\LeagueStorage;
 use Drupal\league_schedule\Scheduler;
+use Drupal\league_schedule\Season;
 use Drupal\park_rec_athletics\AthleticsLists;
 use Drupal\park_rec_athletics\ScorekeeperAccess;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -151,8 +152,8 @@ class LeagueAdminController extends ControllerBase {
     ];
     $build['help'] = [
       '#markup' => '<p>' . ($view === 'archived'
-        ? $this->t('Archived leagues and their tournaments are hidden from the public. Data is kept. Restore a league to bring it back with its tournaments.')
-        : $this->t('Leagues in progress, in draft or with the season over. Archive a league to hide it and its tournaments from the public.')) . '</p>',
+        ? $this->t('Archived leagues and their playoffs are hidden from the public. Data is kept. Restore a league to bring it back with its playoffs.')
+        : $this->t('Leagues in progress, in draft or with the season over. Archive a league to hide it and its playoffs from the public.')) . '</p>',
     ];
     $select = function (string $name, $label, array $options) use ($f) {
       return [
@@ -239,7 +240,7 @@ class LeagueAdminController extends ControllerBase {
     $league = $league_schedule_league;
     $build = ['#attached' => ['library' => ['league_schedule/admin']], '#cache' => ['max-age' => 0]];
     $build['help'] = [
-      '#markup' => '<p>' . $this->t('Tournaments seeded from this league are archived and restored with the league. They have no separate Archive button.') . '</p>',
+      '#markup' => '<p>' . $this->t('The brackets made from this league. They are archived and restored with the league.') . '</p>',
     ];
     $rows = [];
     $labels = ['upcoming' => $this->t('Upcoming'), 'in_progress' => $this->t('In progress'), 'finished' => $this->t('Finished')];
@@ -252,17 +253,17 @@ class LeagueAdminController extends ControllerBase {
     }
     $build['table'] = [
       '#type' => 'table',
-      '#caption' => $this->t('Tournaments from this league'),
-      '#header' => [$this->t('Tournament'), $this->t('Status')],
+      '#caption' => $this->t('Playoff brackets'),
+      '#header' => [$this->t('Bracket'), $this->t('Status')],
       '#rows' => $rows,
-      '#empty' => $this->t('No tournaments seeded from this league yet.'),
+      '#empty' => $this->t('No bracket yet.'),
     ];
     $build['links'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['ls-actions']],
       'seed' => [
         '#type' => 'link',
-        '#title' => $this->t('Seed a tournament from standings'),
+        '#title' => $this->t('Make the bracket'),
         '#url' => Url::fromRoute('league_schedule.seed', ['league_schedule_league' => $league['id']]),
         '#attributes' => ['class' => ['usa-button', 'button', 'button--primary']],
         '#access' => $this->access->canSeed() && !$league['archived'],
@@ -303,7 +304,7 @@ class LeagueAdminController extends ControllerBase {
         'url' => Url::fromRoute('league_schedule.seed', ['league_schedule_league' => $row['id']]),
       ];
     }
-    usort($rows, static fn(array $a, array $b): int => [(bool) $a['brackets'], $a['open'], $a['name']] <=> [(bool) $b['brackets'], $b['open'], $b['name']]);
+    usort($rows, static fn(array $a, array $b): int => [$a['open'] > 0, (bool) $a['brackets'], $a['open'], $a['name']] <=> [$b['open'] > 0, (bool) $b['brackets'], $b['open'], $b['name']]);
     return [
       '#attached' => ['library' => ['park_rec_athletics/home']],
       '#cache' => ['max-age' => 0],
@@ -337,7 +338,7 @@ class LeagueAdminController extends ControllerBase {
         '#type' => 'html_tag',
         '#tag' => 'div',
         '#attributes' => ['class' => ['messages', 'messages--warning'], 'role' => 'status'],
-        'text' => ['#markup' => $this->t('Archived on @date. This league and its tournaments are hidden from the public.', ['@date' => ApDate::date($league['archived'], FALSE, TRUE, date_default_timezone_get())])],
+        'text' => ['#markup' => $this->t('Archived on @date. This league and its playoffs are hidden from the public.', ['@date' => ApDate::date($league['archived'], FALSE, TRUE, date_default_timezone_get())])],
         'restore' => [
           '#type' => 'link',
           '#title' => $this->t('Restore league'),
@@ -355,8 +356,8 @@ class LeagueAdminController extends ControllerBase {
         '#attributes' => ['class' => ['ls-actions']],
         'change' => [
           '#type' => 'link',
-          '#title' => $this->t('Cancel or move a day'),
-          '#url' => Url::fromRoute('league_schedule.change_day', [], ['query' => array_filter(['league' => $league['id'], 'date' => $this->nextDay($league)])]),
+          '#title' => $this->t('Rainout or change'),
+          '#url' => Url::fromRoute('league_schedule.change_day', [], ['query' => ['league' => $league['id']]]),
           '#attributes' => ['class' => ['usa-button', 'button']],
           '#access' => $league['games'] && $league['status'] !== 'completed' && !$league['archived'],
         ],
@@ -394,6 +395,12 @@ class LeagueAdminController extends ControllerBase {
         $flagged[$gid][] = $c['message'];
       }
     }
+    // A season name that does not match the first day of games.
+    $dates = array_filter(array_column($league['games'], 'game_date'));
+    $season = $this->lists->label($league['season_tid']);
+    if ($dates && !Season::fits($season, min($dates))) {
+      $conflicts[] = ['type' => 'warning', 'games' => [], 'message' => (string) $this->t('The season is @season, but the first game is on @day. Change the season on the Details tab.', ['@season' => $season, '@day' => LeagueStorage::formatDate(min($dates))])];
+    }
     $build['conflicts'] = $conflicts ? [
       '#theme' => 'item_list',
       '#title' => $this->formatPlural(count($conflicts), '1 schedule problem', '@count schedule problems'),
@@ -401,7 +408,7 @@ class LeagueAdminController extends ControllerBase {
       '#attributes' => ['class' => ['ls-conflicts', 'messages', 'messages--warning']],
       '#wrapper_attributes' => ['role' => 'status'],
     ] : [
-      '#markup' => '<p class="ls-ok" role="status">' . Icons::markup('check') . ' ' . $this->t('No conflicts: no team or court is double-booked.') . '</p>',
+      '#markup' => '<p class="ls-ok" role="status">' . Icons::markup('check') . ' ' . $this->t('No conflicts: no team or place is double-booked.') . '</p>',
     ];
 
     $rows = [];
@@ -457,14 +464,6 @@ class LeagueAdminController extends ControllerBase {
   }
 
   /**
-   * The next day this league plays, today included.
-   */
-  protected function nextDay(array $league): string {
-    $dates = array_filter(array_column($league['games'], 'game_date'), static fn(string $d): bool => $d >= date('Y-m-d'));
-    return $dates ? min($dates) : '';
-  }
-
-  /**
    * Games to score: today's and earlier unscored games in allowed leagues.
    */
   public function scores(): array {
@@ -513,7 +512,7 @@ class LeagueAdminController extends ControllerBase {
           $this->t('League'),
           $this->t('Date'),
           $this->t('Time'),
-          $this->t('Court'),
+          $this->t('Place'),
           $this->t('Game'),
           $this->t('Score'),
           $this->t('Action'),
@@ -585,7 +584,7 @@ class LeagueAdminController extends ControllerBase {
     if ($this->access->canSeed()) {
       $build['seed'] = [
         '#type' => 'link',
-        '#title' => $this->t('Seed a tournament from these standings'),
+        '#title' => $this->t('Make the bracket'),
         '#url' => Url::fromRoute('league_schedule.seed', ['league_schedule_league' => $league['id']]),
         '#attributes' => ['class' => ['usa-button', 'button', 'button--primary']],
       ];
@@ -608,7 +607,7 @@ class LeagueAdminController extends ControllerBase {
       'game' => $this->t('Game changes'),
       'score' => $this->t('Scores'),
       'publish' => $this->t('Status'),
-      'seeding' => $this->t('Tournament seeding'),
+      'seeding' => $this->t('Playoff bracket'),
       'archive' => $this->t('Archive and restore'),
     ];
     $type = (string) $request->query->get('type', '');

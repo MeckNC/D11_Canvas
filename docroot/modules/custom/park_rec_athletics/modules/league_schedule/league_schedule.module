@@ -70,6 +70,7 @@ function league_schedule_theme(): array {
         'show_schedule' => TRUE,
         'standings' => NULL,
         'schedule' => NULL,
+        'next' => NULL,
         'filter' => NULL,
       ],
     ],

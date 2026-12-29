@@ -55,11 +55,11 @@ class LeagueArchiveForm extends ConfirmFormBase {
    */
   public function getDescription() {
     if ($this->mode === 'restore') {
-      return $this->t('Shows this league and the tournaments archived with it to the public again. It goes back to its status before archiving: @status.', [
+      return $this->t('Shows this league and the playoffs archived with it to the public again. It goes back to its status before archiving: @status.', [
         '@status' => LeagueStorage::statusLabels()[$this->league['status']] ?? $this->league['status'],
       ]);
     }
-    return $this->t('Hides this league and its tournaments from the public. Data is kept. You can restore it anytime.');
+    return $this->t('Hides this league and its playoffs from the public. Data is kept. You can restore it anytime.');
   }
 
   /**
@@ -99,7 +99,7 @@ class LeagueArchiveForm extends ConfirmFormBase {
       '#theme' => 'item_list',
       '#title' => $this->mode === 'restore' ? $this->t('Tournaments restored with it') : $this->t('Tournaments archived with it'),
       '#items' => $items,
-      '#empty' => $this->t('None. No tournaments were seeded from this league.'),
+      '#empty' => $this->t('None. This league has no playoffs.'),
       '#weight' => 5,
     ];
     $form['actions']['submit']['#attributes']['class'][] = 'usa-button';
