@@ -19,7 +19,7 @@ results:
     - park_rec_athletics/home
 
 forms:
-  version: 1.5.3
+  version: 1.5.4
   css:
     theme:
       css/forms.css: {}
@@ -30,7 +30,7 @@ forms:
     - core/once
 
 home:
-  version: 1.5.3
+  version: 1.5.4
   css:
     theme:
       css/home.css: {}

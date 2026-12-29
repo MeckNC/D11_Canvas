@@ -7,6 +7,7 @@ namespace Drupal\league_schedule\Form;
 use Drupal\Core\Form\BaseFormIdInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\league_schedule\LeagueStorage;
 use Drupal\park_rec_athletics\AthleticsLists;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -138,6 +139,15 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       '#button_type' => 'primary',
       '#attributes' => ['class' => ['usa-button']] + ($this->inlineGame ? ['aria-label' => (LeagueStorage::isScored($g) ? $this->t('Save corrected score') : $this->t('Save score')) . ': ' . $home . ' vs. ' . $away] : []),
     ];
+    if (!$this->inlineGame) {
+      $form['actions']['back'] = [
+        '#type' => 'link',
+        // Not "Cancel": that word is for games here.
+        '#title' => $this->t('Back to the league'),
+        '#url' => Url::fromRoute('league_schedule.schedule', ['league_schedule_league' => $league['id']]),
+        '#attributes' => ['class' => ['button']],
+      ];
+    }
     if (LeagueStorage::isScored($g)) {
       // Away from Save, and closed: it is for mistakes only.
       $form['remove'] = [

@@ -308,8 +308,8 @@ class LeagueAdminController extends ControllerBase {
     return [
       '#attached' => ['library' => ['park_rec_athletics/home']],
       '#cache' => ['max-age' => 0],
-      'intro' => ['#markup' => '<p>' . $this->t('Pick a league. Its standings become the bracket: first place is seed 1. Leagues that are done playing come first.') . '</p>'],
-      'list' => $rows ? ['#type' => 'inline_template', '#template' => '<ul class="pra-todo">{% for r in rows %}<li><span><strong>{{ r.name }}</strong><br>{{ r.text }}{% for b in r.brackets %} {{ has }} <a href="{{ b.url }}">{{ b.name }}</a>.{% endfor %}</span><a class="button{{ r.brackets or r.open ? "" : " button--primary" }}" href="{{ r.url }}" aria-label="{{ make }}: {{ r.name }}">{{ make }}</a></li>{% endfor %}</ul>', '#context' => ['rows' => $rows, 'has' => $this->t('Bracket:'), 'make' => $this->t('Make the bracket')]]
+      'intro' => ['#markup' => '<p>' . $this->t('Pick a league. Its standings become the bracket: first place is seed 1. Leagues that are done playing come first. To make a bracket again, open the league and its Playoffs tab.') . '</p>'],
+      'list' => $rows ? ['#type' => 'inline_template', '#template' => '<ul class="pra-todo">{% for r in rows %}<li><span><strong>{{ r.name }}</strong><br>{{ r.text }}{% for b in r.brackets %} {{ has }} <a href="{{ b.url }}">{{ b.name }}</a>.{% endfor %}</span>{% if r.brackets %}<a class="button" href="{{ r.brackets.0.url }}" aria-label="{{ open }}: {{ r.name }}">{{ open }}</a>{% else %}<a class="button{{ r.open ? "" : " button--primary" }}" href="{{ r.url }}" aria-label="{{ make }}: {{ r.name }}">{{ make }}</a>{% endif %}</li>{% endfor %}</ul>', '#context' => ['rows' => $rows, 'has' => $this->t('Bracket:'), 'make' => $this->t('Make the bracket'), 'open' => $this->t('Open the bracket')]]
         : ['#markup' => '<p>' . $this->t('No league has a schedule yet.') . '</p>'],
     ];
   }
@@ -414,28 +414,32 @@ class LeagueAdminController extends ControllerBase {
     $rows = [];
     foreach ($league['games'] as $g) {
       $ops = [];
-      $ops['score'] = [
-        'title' => LeagueStorage::isScored($g) ? $this->t('Correct score') : $this->t('Enter score'),
-        'url' => Url::fromRoute('league_schedule.score', ['league_schedule_league' => $league['id'], 'game' => $g['id']]),
-      ];
+      $off = $g['canceled'] && !LeagueStorage::isScored($g);
+      // A canceled game has no score to enter until it is back on.
+      if (!$off) {
+        $ops['score'] = [
+          'title' => LeagueStorage::isScored($g) ? $this->t('Correct score') : $this->t('Enter score'),
+          'url' => Url::fromRoute('league_schedule.score', ['league_schedule_league' => $league['id'], 'game' => $g['id']]),
+        ];
+      }
       if ($canEdit) {
         $ops['edit'] = [
-          'title' => $this->t('Move game'),
+          'title' => $off ? $this->t('Put back on or move') : $this->t('Move game'),
           'url' => Url::fromRoute('league_schedule.game_edit', [
             'league_schedule_league' => $league['id'],
             'game' => $g['id'],
           ]),
         ];
       }
-      $score = LeagueStorage::isScored($g) ? $g['home_score'] . '–' . $g['away_score'] : ($g['canceled'] ? $this->t('Canceled') : $this->t('Not scored'));
+      $score = LeagueStorage::isScored($g) ? $g['home_score'] . '–' . $g['away_score'] : ($off ? '' : $this->t('Not scored'));
       $rows[] = [
         'data' => [
           ['data' => LeagueStorage::formatDate($g['game_date']), 'data-label' => $this->t('Date')],
-          ['data' => LeagueStorage::formatTime($g['game_time']), 'data-label' => $this->t('Time')],
+          ['data' => ['#type' => 'inline_template', '#template' => '{{ time }}{% if off %} <strong class="ls-off">{{ off }}</strong>{% endif %}', '#context' => ['time' => LeagueStorage::formatTime($g['game_time']), 'off' => $off ? $this->t('Canceled') : '']], 'data-label' => $this->t('Time')],
           ['data' => $g['court_tid'] ? $this->lists->place($g['court_tid']) : $this->t('Not set'), 'data-label' => $this->t('Place')],
           ['data' => $this->storage->teamName($league, $g['home_team']), 'data-label' => $this->t('Home')],
           ['data' => $this->storage->teamName($league, $g['away_team']), 'data-label' => $this->t('Away')],
-          ['data' => $score, 'data-label' => $this->t('Score')],
+          ['data' => $score, 'data-label' => $this->t('Score'), 'class' => $off ? ['ls-empty'] : []],
           ['data' => isset($flagged[$g['id']]) ? implode(' ', array_unique($flagged[$g['id']])) : '', 'data-label' => $this->t('Problems'), 'class' => isset($flagged[$g['id']]) ? [] : ['ls-empty']],
           ['data' => ['#type' => 'inline_template', '#template' => '<div class="ls-game-links">{% for o in ops %}<a class="button button--small" href="{{ o.url }}" aria-label="{{ o.title }}: {{ game }}">{{ o.title }}</a>{% endfor %}</div>', '#context' => ['ops' => $ops, 'game' => $this->storage->describeGame($league, $g)]]],
         ],

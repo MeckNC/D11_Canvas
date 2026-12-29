@@ -122,6 +122,9 @@
   border-radius: 12px;
   background: #fff;
 }
+/* Gin sets the padding of list items to 0; the class twice wins over that. */
+.tb-gcard.tb-gcard.tb-gcard { margin: 0 0 10px; padding: 12px 16px; }
+.tb-gcard.tb-gcard.tb-gcard--nextup { padding-left: 24px; }
 .tb-gcard--nextup { border: 2px solid var(--meck-county-2020-purple, #211746); box-shadow: inset 6px 0 0 var(--meck-county-2020-poppy-red, #ef3e3d); }
 .tb-gcard__when { font-size: 1.05rem; font-weight: 700; }
 .tb-gcard__when small { display: block; color: #545560; font-size: 0.85rem; font-weight: 400; }

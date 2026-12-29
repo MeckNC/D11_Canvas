@@ -212,6 +212,12 @@
 .ls .ls-next__list li + li {
   border-top: 1px solid var(--ls-soft);
 }
+.ls .ls-next__more {
+  margin: 0.5rem 0 0;
+}
+.ls-next__more + .ls__sub {
+  margin-top: 1.25rem;
+}
 .ls-next__where {
   color: var(--ls-muted);
 }
