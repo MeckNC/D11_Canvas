@@ -1284,6 +1284,15 @@ roles:
       - 'view meck_facility revisions'
       - 'view meck_news revisions'
       - 'view meck_service revisions'
+      # Athletics (Mike, Dec. 29, 2026): contributors run leagues and tournaments.
+      - 'administer leagues'
+      - 'administer tournaments'
+      - 'edit league game schedule'
+      - 'edit tournament game schedule'
+      - 'manage league scores'
+      - 'manage tournament scores'
+      - 'view league change log'
+      - 'view tournament change log'
     remove:
       - 'access administration pages'
       - 'access media overview'

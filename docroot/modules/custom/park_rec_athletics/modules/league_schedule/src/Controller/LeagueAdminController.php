@@ -103,6 +103,7 @@ class LeagueAdminController extends ControllerBase {
         $ops['archive'] = ['title' => $this->t('Archive'), 'url' => Url::fromRoute('league_schedule.archive', $p)];
       }
       $ops['delete'] = ['title' => $this->t('Delete'), 'url' => Url::fromRoute('league_schedule.delete', $p)];
+      $ops = array_filter($ops, static fn(array $op): bool => $op['url']->access());
       foreach ($ops as &$op) {
         $op['attributes']['aria-label'] = $op['title'] . ': ' . $name;
       }

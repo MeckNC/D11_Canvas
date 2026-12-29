@@ -99,7 +99,7 @@ function league_schedule_modules_installed(array $modules, bool $is_syncing): vo
   if (!$role) {
     return;
   }
-  foreach (_league_schedule_scorekeeper_permissions() as $permission) {
+  foreach ([...(_league_schedule_scorekeeper_permissions()), 'administer leagues'] as $permission) {
     $role->grantPermission($permission);
   }
   $role->save();

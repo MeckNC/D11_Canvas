@@ -315,12 +315,12 @@ class TournamentAdminController extends ControllerBase {
                   'title' => $this->t('Change log'),
                   'url' => Url::fromRoute('tournament_bracket.log', ['tournament' => $row->id]),
                 ],
-              ] + $this->archiveOps($row) + [
+              ] + $this->archiveOps($row) + ($this->currentUser()->hasPermission('administer park and rec athletics') ? [
                 'delete' => [
                   'title' => $this->t('Delete'),
                   'url' => Url::fromRoute('tournament_bracket.delete', ['tournament' => $row->id]),
                 ],
-              ],
+              ] : []),
             ],
           ],
         ],

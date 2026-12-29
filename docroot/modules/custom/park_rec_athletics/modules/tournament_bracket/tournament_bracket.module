@@ -129,7 +129,7 @@ function tournament_bracket_modules_installed(array $modules, bool $is_syncing):
   if (!$role) {
     return;
   }
-  foreach (['manage tournament scores', 'edit tournament game schedule', 'view tournament change log'] as $permission) {
+  foreach (['administer tournaments', 'manage tournament scores', 'edit tournament game schedule', 'view tournament change log'] as $permission) {
     $role->grantPermission($permission);
   }
   $role->save();
