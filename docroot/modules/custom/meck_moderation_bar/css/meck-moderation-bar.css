@@ -11,6 +11,10 @@
 .meck-moderation-bar .toolbar-button {
   white-space: nowrap;
 }
+/* Moderation Sidebar draws a dark strip for the old admin toolbar. */
+.meck-moderation-bar .toolbar-icon-moderation-sidebar::after {
+  content: none;
+}
 .meck-moderation-bar__unsaved {
   display: inline-flex;
   align-items: center;
