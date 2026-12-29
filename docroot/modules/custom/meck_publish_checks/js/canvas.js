@@ -307,10 +307,9 @@
       return;
     }
     const wasBusy = state && state.busy && nid === id;
-    const before = state && nid === id ? state.changes : null;
     state = next;
     nid = id;
-    if (wasBusy && state && !state.busy && state.changes === before) {
+    if (wasBusy && state && !state.busy && !state.made) {
       // Nothing was changed: the page on the screen is the one that was checked.
       drawChip();
       toggle(true);
