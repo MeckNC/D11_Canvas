@@ -84,7 +84,7 @@ final class ChecksForm extends FormBase {
     $form_state->set('nid', $nid);
     $run = $this->store->run($nid) ?? ['status' => '', 'canvas' => FALSE, 'message' => ''];
     $busy = $this->store->busy($nid);
-    $canvas = $run['canvas'] && $run['status'] !== 'published' && $this->runner->workingCopy($nid);
+    $canvas = $this->runner->workingCopy($nid) !== NULL;
     $subject = $this->runner->subject($nid, $canvas);
     $form_state->set('canvas', $canvas);
     $approval = $this->store->approval($nid, Fingerprint::of($subject));
@@ -114,6 +114,7 @@ final class ChecksForm extends FormBase {
       ]),
       $passed && $canvas => $this->t('Both checks have passed. Go back to Canvas to publish.'),
       $passed => $this->t('Both checks have passed. A person can publish the page now.'),
+      $canvas => $this->t('The page cannot be published yet. Fix what is listed below in Canvas, then check again.'),
       default => $this->t('The page cannot be published yet. Fix what is listed below. The checks run again when you save.'),
     }];
     if (!$live || $approval) {
@@ -121,6 +122,10 @@ final class ChecksForm extends FormBase {
     }
     if ($approval && !$busy) {
       $form['state']['time'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Checked @date.', ['@date' => ApDate::dateTime((int) $approval['time'])]), '#attributes' => ['class' => ['meck-checks__small']]];
+    }
+
+    if ($canvas) {
+      $form['state']['canvas'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('This is about the version with your changes in Canvas, not the version that was saved before.')];
     }
 
     $edit = $canvas ? Url::fromRoute('canvas.boot.entity', ['entity_type' => 'node', 'entity' => $nid]) : $node->toUrl('edit-form');
@@ -209,7 +214,7 @@ final class ChecksForm extends FormBase {
       }
       $form['changes'][$check] = ['#type' => 'details', '#title' => $name . ' (' . count($mine) . ')', '#open' => TRUE];
       foreach ($mine as $id => $f) {
-        [$before, $after] = $f['show'] ?? [Rules::plain((string) $f['before']), Rules::plain((string) $f['after'])];
+        [$before, $after] = $this->words($f);
         $item = ['#type' => 'container', '#attributes' => ['class' => ['meck-checks__change', ...(empty($f['undone']) ? [] : ['is-undone'])]]];
         $item['why'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => htmlspecialchars((string) $f['reason']), '#attributes' => ['class' => ['meck-checks__why']]];
         if ($before === $after) {
@@ -241,6 +246,23 @@ final class ChecksForm extends FormBase {
   }
 
   /**
+   * What a fix changed, in words.
+   */
+  private function words(array $f): array {
+    if (isset($f['show'])) {
+      return $f['show'];
+    }
+    if ($f['rule'] === 'img-empty') {
+      return [(string) $this->t('A picture with no file'), ''];
+    }
+    $words = [Rules::plain((string) $f['before']), Rules::plain((string) $f['after'])];
+    if ($f['rule'] === 'heading-order' && preg_match('~^<h([1-6])~i', $f['before'], $a) && preg_match('~^<h([1-6])~i', $f['after'], $b)) {
+      return [(string) $this->t('@text (heading level @n)', ['@text' => $words[0], '@n' => $a[1]]), (string) $this->t('@text (heading level @n)', ['@text' => $words[1], '@n' => $b[1]])];
+    }
+    return $words;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {}
@@ -252,7 +274,7 @@ final class ChecksForm extends FormBase {
   public function check(array &$form, FormStateInterface $form_state): void {
     $nid = (int) $form_state->get('nid');
     if (!$this->store->busy($nid)) {
-      $this->runner->request($nid, (bool) $form_state->get('canvas'));
+      $this->runner->request($nid);
     }
   }
 
@@ -273,7 +295,7 @@ final class ChecksForm extends FormBase {
 
   public function publish(array &$form, FormStateInterface $form_state): void {
     $node = $this->current($form_state);
-    if (!$node || !$this->gate->mayPublish($node) || !$this->gate->allowed($node)) {
+    if (!$node || $this->runner->workingCopy((int) $node->id()) || !$this->gate->mayPublish($node) || !$this->gate->allowed($node)) {
       $this->messenger()->addError($this->t('The page has changed since it was checked, so it was not published.'));
       return;
     }

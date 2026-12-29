@@ -229,6 +229,35 @@ final class PublishChecksKernelTest extends KernelTestBase {
   }
 
   /**
+   * A mistake that was put back stops the page until someone corrects it.
+   */
+  public function testPutBackMistakeStays(): void {
+    self::$answers = ['help they should' => ['help should', 'grammar']];
+    $node = $this->page('<p>Residents who need help they should call.</p>');
+    $this->process($node);
+    $nid = (int) $node->id();
+    $runner = $this->container->get('meck_publish_checks.runner');
+    $this->assertSame('', $runner->undo($nid, (string) array_key_first($this->store()->fixes($nid))));
+
+    // Another part of the same text changes, and it is reviewed again; also
+    // when AI does not see the mistake this time.
+    foreach (['Open <a href="https://a.example/x">click here</a> by October 6th.' => self::$answers, 'Bring an ID.' => []] as $more => $answers) {
+      self::$answers = $answers;
+      $edit = $this->latest($node);
+      $edit->set('body', ['value' => $edit->body->value . "<p>$more</p>", 'format' => 'open'])->save();
+      [$latest, $approval] = $this->process($node);
+      $this->assertStringContainsString('help they should', $latest->body->value);
+      $this->assertFalse($approval['editorial']['pass'], $more);
+      $this->assertSame(['"help they should" should be "help should"'], array_column($approval['editorial']['problems'], 'what'));
+    }
+
+    $edit = $this->latest($node);
+    $edit->set('body', ['value' => str_replace('help they should', 'help should', $edit->body->value), 'format' => 'open'])->save();
+    [, $approval] = $this->process($node);
+    $this->assertTrue(Store::passed($approval));
+  }
+
+  /**
    * Without AI a page waits; an administrator can let it through.
    */
   public function testAiDownAndOverride(): void {

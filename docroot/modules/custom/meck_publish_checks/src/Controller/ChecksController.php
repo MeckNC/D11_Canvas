@@ -88,7 +88,7 @@ final class ChecksController extends ControllerBase {
       return new JsonResponse(['ok' => FALSE], 400);
     }
     if (!$this->store->busy($nid)) {
-      $this->runner->request($nid, TRUE);
+      $this->runner->request($nid);
     }
     return new JsonResponse(['ok' => TRUE, 'url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])->toString()]);
   }
@@ -97,7 +97,7 @@ final class ChecksController extends ControllerBase {
     $rows = [];
     foreach ($this->waiting() as $node) {
       $nid = (int) $node->id();
-      $approval = $this->store->approval($nid, Fingerprint::of($node));
+      $approval = $this->store->approval($nid, Fingerprint::of($this->runner->current($nid) ?? $node));
       $busy = $this->store->busy($nid);
       $rows[] = [
         ['data' => ['#type' => 'link', '#title' => $node->label(), '#url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])]],

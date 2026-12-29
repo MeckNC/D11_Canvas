@@ -131,6 +131,33 @@ final class Store {
     $this->keyValue->get('meck_publish_checks_fixes')->delete((string) $nid);
   }
 
+  /**
+   * Mistakes that someone has put back, and that are still in a text.
+   *
+   * @return array<int, array{what: string, how: string}>
+   */
+  public function putBack(int $nid, string $key, string $text): array {
+    $out = [];
+    $plain = Rules::plain($text);
+    foreach ($this->fixes($nid) as $fix) {
+      if (empty($fix['undone']) || $fix['key'] !== $key || !in_array($fix['rule'], Editor::MISTAKES, TRUE)) {
+        continue;
+      }
+      $before = Rules::plain((string) $fix['before']);
+      if (mb_strlen($before) > 3 && preg_match('~(?<![\p{L}\p{N}])' . preg_quote($before, '~') . '(?![\p{L}\p{N}])~u', $plain)) {
+        $out[] = self::mistake($fix);
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * A mistake as a problem that stops the page.
+   */
+  public static function mistake(array $fix): array {
+    return ['what' => sprintf('"%s" should be "%s"', Rules::plain($fix['before']), Rules::plain($fix['after'])), 'how' => $fix['reason']];
+  }
+
   public function forget(int $nid): void {
     foreach (['approval', 'run', 'fixes', 'declined'] as $name) {
       $this->keyValue->get('meck_publish_checks_' . $name)->delete((string) $nid);

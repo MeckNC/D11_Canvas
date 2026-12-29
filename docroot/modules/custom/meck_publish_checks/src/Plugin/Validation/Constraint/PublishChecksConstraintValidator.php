@@ -22,7 +22,7 @@ class PublishChecksConstraintValidator extends ConstraintValidator {
     }
     $gate = \Drupal::service('meck_publish_checks.gate');
     $main = $value->getUntranslated();
-    if (($gate->goesLive($value) || $gate->goesLive($main)) && !$gate->allowed($main)) {
+    if (($gate->goesLive($value) || $gate->goesLive($main) || $gate->publishesInCanvas($main)) && !$gate->allowed($main)) {
       $this->context->buildViolation($constraint->message, ['@title' => $value->label()])->addViolation();
     }
   }

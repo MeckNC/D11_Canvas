@@ -190,6 +190,20 @@ kept in Drupal: Content > Ready to publish, and Publishing checks on each page.
   Turning A17 off in the AI Center takes the requirement away; the status report
   says so.
 
+One version counts (Dec. 28, 2026): when a page has changes in Canvas that are
+not published, those changes are what gets checked, whatever screen the checks
+are started from. The checks page, the list, the edit form and Canvas all show
+the result of that version (`Runner::current()`). What someone saves in the edit
+form is added to the changes in Canvas (`Runner::carryOver()`), and the form says
+so. In Canvas, Publish means go live: it is refused until both checks pass, and
+then the page is published, also when it was a draft. For someone who may not
+publish, it saves the page in the state it has.
+
+A mistake that someone put back stops the page until the sentence is corrected,
+also when other text changes or AI misses it the next time. A picture with no
+file is taken out and listed. New words for a link never ask people to contact,
+call or apply when the sentence did not.
+
 ## Taken off the plan
 
 A13 (emergency communications), A14 (developer QA) and A15 (staff knowledge):

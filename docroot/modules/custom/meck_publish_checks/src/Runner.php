@@ -47,15 +47,15 @@ class Runner implements DestructableInterface {
   /**
    * Asks for the checks of a page, to run when this request is done.
    *
-   * @param bool $canvas
-   *   The working copy in Canvas, not the saved version.
+   * Changes that are open in Canvas are what the page will become, so they are
+   * checked, whatever screen the checks are started from.
    */
-  public function request(int $nid, bool $canvas = FALSE): void {
+  public function request(int $nid): void {
     $run = $this->store->run($nid);
     if (($run['status'] ?? '') === 'published') {
       $this->store->published($nid);
     }
-    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $canvas, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0]);
+    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $this->workingCopy($nid) !== NULL, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0]);
     $this->pending[$nid] = TRUE;
     // In case the web server stops this request early.
     \Drupal::queue(self::QUEUE)->createItem(['nid' => $nid]);
@@ -99,8 +99,9 @@ class Runner implements DestructableInterface {
     $quiet = LinkFixer::$quiet;
     LinkFixer::$quiet = TRUE;
     try {
-      $this->store->setRun($nid, ['status' => Store::RUNNING, 'message' => '', 'tries' => $run['tries'] + 1]);
-      $again = $this->work($nid, $run['canvas'], TRUE, (int) $run['uid']);
+      $canvas = $this->workingCopy($nid) !== NULL;
+      $this->store->setRun($nid, ['status' => Store::RUNNING, 'canvas' => $canvas, 'message' => '', 'tries' => $run['tries'] + 1]);
+      $again = $this->work($nid, $canvas, TRUE, (int) $run['uid']);
       $this->store->setRun($nid, ['status' => Store::DONE, 'message' => '']);
       if ($again && $run['tries'] < 3) {
         $this->store->setRun($nid, ['status' => Store::DONE, 'message' => 'retry']);
@@ -148,6 +149,58 @@ class Runner implements DestructableInterface {
     }
     $copy = $this->autoSave->getAutoSaveEntityForPreview($node)->entity;
     return $copy instanceof NodeInterface ? clone $copy->getUntranslated() : NULL;
+  }
+
+  /**
+   * The version that will go live next, and that the checks are about.
+   *
+   * Every screen that shows an approval asks this, so they all agree.
+   */
+  public function current(int $nid): ?NodeInterface {
+    return $this->workingCopy($nid) ?? $this->subject($nid, FALSE);
+  }
+
+  /**
+   * After a save outside Canvas: takes it over in the open Canvas changes.
+   *
+   * Without this, Canvas would put the old values back when it publishes, and
+   * would refuse to publish because the page is newer than its own copy.
+   */
+  public function carryOver(NodeInterface $saved): void {
+    $nid = (int) $saved->id();
+    $saved = $saved->getUntranslated();
+    $before = $saved->getOriginal()?->getUntranslated();
+    $copy = $before instanceof NodeInterface ? $this->workingCopy($nid) : NULL;
+    if (!$copy) {
+      return;
+    }
+    foreach ($saved->getFields(FALSE) as $name => $items) {
+      if (in_array($name, Fingerprint::SKIP, TRUE)) {
+        continue;
+      }
+      $new = serialize(Fingerprint::clean($items->getValue()));
+      $old = serialize(Fingerprint::clean($before->get($name)->getValue()));
+      if ($new === $old) {
+        continue;
+      }
+      // Both sides changed the layout: that is for a person to settle, and
+      // Canvas says so when it publishes.
+      if (in_array($items->getFieldDefinition()->getType(), ['component_tree', 'layout_section'], TRUE)
+        && !in_array(serialize(Fingerprint::clean($copy->get($name)->getValue())), [$new, $old], TRUE)) {
+        return;
+      }
+      $copy->set($name, $items->getValue());
+    }
+    if ($saved->isDefaultRevision()) {
+      $copy->set('moderation_state', $saved->get('moderation_state')->value);
+      $copy->setChangedTime(max((int) $copy->getChangedTime(), (int) $saved->getChangedTime()));
+    }
+    $draft = class_exists(DraftController::class) ? \Drupal::classResolver(DraftController::class) : NULL;
+    $kept = $draft && !json_decode((string) $draft->status($saved)->getContent(), TRUE)['unsaved'];
+    $this->autoSave->saveEntity($copy);
+    if ($kept) {
+      $draft->save($saved);
+    }
   }
 
   /**
@@ -274,8 +327,9 @@ class Runner implements DestructableInterface {
       $before = Texts::of($node);
       $more = $this->codeFixes($node, $declined, TRUE);
       foreach ($more ? Texts::of($node) : [] as $key => $row) {
-        if (($before[$key]['text'] ?? '') !== $row['text'] && isset($before[$key]) && $this->store->reviewed($before[$key]['text'], $row['role']) !== NULL) {
-          $this->store->setReviewed($row['text'], $row['role']);
+        $left = isset($before[$key]) && $before[$key]['text'] !== $row['text'] ? $this->store->reviewed($before[$key]['text'], $row['role']) : NULL;
+        if ($left !== NULL) {
+          $this->store->setReviewed($row['text'], $row['role'], $left);
         }
       }
       array_push($fixes, ...$more);
@@ -418,7 +472,13 @@ class Runner implements DestructableInterface {
   private function title(string $href): string {
     $path = (string) parse_url($href, PHP_URL_PATH);
     $host = parse_url($href, PHP_URL_HOST);
-    if ($path === '' || ($host && $host !== \Drupal::request()->getHost())) {
+    if ($host && $host !== \Drupal::request()->getHost()) {
+      return '';
+    }
+    if ($path === '/' || ($host && $path === '')) {
+      return trim(\Drupal::config('system.site')->get('name') . ' home page');
+    }
+    if ($path === '') {
       return '';
     }
     try {
@@ -475,7 +535,7 @@ class Runner implements DestructableInterface {
     $quiet = LinkFixer::$quiet;
     LinkFixer::$quiet = TRUE;
     try {
-      $canvas = (bool) ($this->store->run($nid)['canvas'] ?? FALSE);
+      $canvas = $this->workingCopy($nid) !== NULL;
       $node = $this->subject($nid, $canvas);
       $row = NULL;
       if (is_array($fix['before'])) {
@@ -493,7 +553,7 @@ class Runner implements DestructableInterface {
         $done = Texts::set($node, $fix['key'], $text);
         if ($done && $left !== NULL) {
           if (in_array($fix['rule'], Editor::MISTAKES, TRUE)) {
-            $left[] = ['what' => sprintf('"%s" should be "%s"', Rules::plain($fix['before']), Rules::plain($fix['after'])), 'how' => $fix['reason']];
+            $left[] = Store::mistake($fix);
           }
           $this->store->setReviewed($text, $row['role'], $left);
         }

@@ -20,7 +20,7 @@ final class Fingerprint {
   /**
    * Fields that are about the page, not in it.
    */
-  private const SKIP = [
+  public const SKIP = [
     'nid', 'uuid', 'vid', 'langcode', 'type', 'status', 'uid', 'created', 'changed', 'promote', 'sticky',
     'default_langcode', 'revision_default', 'revision_timestamp', 'revision_uid', 'revision_log',
     'revision_translation_affected', 'moderation_state', 'path', 'publish_on', 'unpublish_on',
