@@ -263,7 +263,10 @@ class Editor {
       }
     }
     $fixes = [];
-    foreach (array_chunk($found, 15) as $chunk) {
+    $chunks = array_map(static fn(array $c): array => [$c, FALSE], array_chunk($found, 15));
+    while ($chunks) {
+      [$chunk, $again] = array_shift($chunks);
+      $done = [];
       $user = '';
       foreach ($chunk as $n => $piece) {
         $user .= ($n + 1) . '. ' . trim($piece[3]) . "\n";
@@ -272,7 +275,8 @@ class Editor {
         . 'Return JSON: {"passages": [{"passage": 1, "text": "..."}]}' . "\n"
         . "- text: the whole passage at a 6th to 8th grade reading level: short sentences (under 20 words), everyday words, active voice. Split long sentences. A passage that is already easy comes back as it is.\n"
         . "- Keep every tag such as <a-1> and </a>, in the same order, and the words between them.\n"
-        . "- Keep every fact, condition and step. Never change, add or leave out a number, date, time, amount, phone number, address, name, program name or quote. Never change what someone must, may or may not do, or a word such as only, not, before, after, until or at least.", $user, $context, [
+        . "- Keep every fact, condition and step. Never change, add or leave out a number, date, time, amount, phone number, address, name, program name or quote. Never change what someone must, may or may not do, or a word such as only, not, before, after, until or at least. Say each number once."
+        . ($again ? "\n- Your last version of these passages was refused, because it changed a number, a name, a tag, or a word such as must, may, not, only, before or at least. Keep every one of those, and make the rest easier." : ''), $user, $context, [
           'type' => 'object', 'additionalProperties' => FALSE, 'required' => ['passages'],
           'properties' => ['passages' => ['type' => 'array', 'items' => [
             'type' => 'object', 'additionalProperties' => FALSE, 'required' => ['passage', 'text'],
@@ -281,7 +285,14 @@ class Editor {
         ]);
       foreach ((array) ($reply['passages'] ?? []) as $answer) {
         [$key, $i, $piece, $masked, $tags] = $chunk[(int) ($answer['passage'] ?? 0) - 1] ?? [NULL, 0, '', '', []];
-        $new = $key === NULL ? NULL : self::rewrite($masked, (string) ($answer['text'] ?? ''));
+        if ($key === NULL) {
+          continue;
+        }
+        $new = self::rewrite($masked, (string) ($answer['text'] ?? ''), FALSE);
+        // Already easy: there is nothing to ask again.
+        if ($new !== NULL || trim((string) ($answer['text'] ?? '')) === trim($masked)) {
+          $done[] = (int) $answer['passage'] - 1;
+        }
         if ($new === NULL || $pieces[$key][$i] !== $piece) {
           continue;
         }
@@ -289,6 +300,10 @@ class Editor {
         $after = self::unmask($new, $tags);
         $pieces[$key][$i] = str_replace($before, $after, $piece);
         $fixes[] = ['check' => 'editorial', 'rule' => 'reading', 'key' => $key, 'before' => $before, 'after' => $after, 'reason' => 'Easier to read.', 'mark' => Store::mark('reading', $piece)];
+      }
+      $left = array_values(array_diff_key($chunk, array_flip($done)));
+      if ($left && !$again) {
+        $chunks[] = [$left, TRUE];
       }
     }
     $out = [];
@@ -301,7 +316,7 @@ class Editor {
   /**
    * A rewritten passage, or NULL when it is the same or not safe.
    */
-  public static function rewrite(string $masked, string $new): ?string {
+  public static function rewrite(string $masked, string $new, bool $link = TRUE): ?string {
     $old = trim($masked);
     $new = trim($new);
     if ($new === '' || $new === $old || mb_strlen($new) > 2 * mb_strlen($old) + 60 || self::unsafe($old, $new, 'plain')) {
@@ -314,7 +329,7 @@ class Editor {
     }
     // A link that opens a page is not an invitation to call or to apply.
     preg_match_all('~\b(contact|call|phone|email|e-mail|write to|apply|register|sign up|pay|report)\b~i', strip_tags($new), $asks);
-    foreach ($asks[1] as $verb) {
+    foreach ($link ? $asks[1] : [] as $verb) {
       if (stripos(strip_tags($old), $verb) === FALSE) {
         return NULL;
       }
@@ -482,11 +497,13 @@ class Editor {
     if (self::values($original) !== self::values($proposed)) {
       return TRUE;
     }
+    $original = self::sameWords($original);
+    $proposed = self::sameWords($proposed);
     $count = static fn(string $pattern, string $text): int => (int) preg_match_all($pattern, str_replace("\u{2019}", "'", $text));
     if ($count("/\b(?:not|no|never|none|without|unless|except|cannot)\b|n't\b/i", $original) !== $count("/\b(?:not|no|never|none|without|unless|except|cannot)\b|n't\b/i", $proposed)) {
       return TRUE;
     }
-    foreach (['/\b(?:must|shall|required?|requires|have to|has to|need to|needs to|mandatory)\b/i', '/\b(?:may|might|optional|can|could)\b/i', '/\bonly\b/i', '/\b(?:before|by|until|after|within|at least|at most|up to|more than|less than|minimum|maximum)\b/i'] as $meaning) {
+    foreach (['/\b(?:must|shall|required?|requires|have to|has to|need to|needs to|mandatory)\b/i', '/\b(?:may|might|optional|can|could)\b/i', '/\bonly\b/i', '/\bbefore\b/i', '/\buntil\b/i', '/\bafter\b/i', '/\bwithin\b/i', '/\bby (?=\d|noon|midnight|the end|mon|tues|wed|thurs|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i', '/\b(?:at least|minimum)\b/i', '/\b(?:at most|up to|maximum)\b/i', '/\bmore than\b/i', '/\bless than\b/i'] as $meaning) {
       if ($kind === 'plain' && ($count($meaning, $original) > 0) !== ($count($meaning, $proposed) > 0)) {
         return TRUE;
       }
@@ -501,6 +518,29 @@ class Editor {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Office phrases in the plain words that mean the same.
+   *
+   * So "prior to" may become "before", and "before" can still not be lost.
+   */
+  private static function sameWords(string $text): string {
+    $same = [
+      '/\b(?:not|no) (?:less|fewer) than\b|\ba minimum of\b/i' => 'at least',
+      '/\b(?:not|no) more than\b|\bnot (?:to )?exceed(?:ing)?\b|\ba maximum of\b/i' => 'at most',
+      '/\b(?:not|no) later than\b/i' => 'by',
+      '/\bin excess of\b|\bexceed(?:s|ing)?\b|\bover (?=\d)/i' => 'more than',
+      '/\b(?:fewer than|under (?=\d))/i' => 'less than ',
+      '/\b(?:prior to|in advance of|ahead of)\b/i' => 'before',
+      '/(?<=days|hours|weeks|months) in advance\b/i' => ' before',
+      '/\b(?:subsequent to|following (?=the|your|approval|receipt))\b/i' => 'after',
+      '/\b(?:is|are) (?:permitted|allowed|eligible|able) to\b/i' => 'may',
+      '/\b(?:is|are) not (?:permitted|allowed) to\b/i' => 'may not',
+      '/\bcannot\b/i' => 'can not',
+      '/\bsolely\b|\bexclusively\b/i' => 'only',
+    ];
+    return (string) preg_replace(array_keys($same), array_values($same), $text);
   }
 
   /**

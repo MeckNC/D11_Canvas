@@ -188,4 +188,29 @@ final class FixesTest extends UnitTestCase {
     }
   }
 
+  /**
+   * Easier words may stand for office phrases, but the meaning stays.
+   */
+  public function testEasierWords(): void {
+    $same = [
+      ['Residents may communicate with the department prior to the submission of an application.', 'You may contact the department before you apply.'],
+      ['Organizations anticipating attendance in excess of 50 individuals must obtain authorization not less than 10 business days in advance of the event.', 'If you expect more than 50 people, you must get approval at least 10 business days before the event.'],
+      ['Applications must be received no later than 5 p.m. Friday.', 'We must get your application by 5 p.m. Friday.'],
+      ['Pets are permitted to enter.', 'Pets may enter.'],
+    ];
+    foreach ($same as [$old, $new]) {
+      $this->assertSame($new, Editor::rewrite($old, $new, FALSE), $new);
+    }
+    $other = [
+      ['Applications must be received no later than 5 p.m. Friday.', 'We must get your application after 5 p.m. Friday.'],
+      ['Applications must be received no later than 5 p.m. Friday.', 'Send your application by 5 p.m. Friday.'],
+      ['You must apply at least 10 days before the event.', 'You must apply up to 10 days before the event.'],
+      ['Dogs are not permitted to enter.', 'Dogs may enter.'],
+      ['Bring at least 2 forms.', 'Bring at most 2 forms.'],
+    ];
+    foreach ($other as [$old, $new]) {
+      $this->assertNull(Editor::rewrite($old, $new, FALSE), $new);
+    }
+  }
+
 }
