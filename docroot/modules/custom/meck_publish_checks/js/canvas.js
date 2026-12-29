@@ -114,9 +114,10 @@
     // Everything else in the bar that the chip must not cover.
     let end = box.left;
     let start = 0;
-    // Not what has scrolled up behind the bar.
+    // Not what has scrolled up behind the bar. What the chip itself covers
+    // counts: the Preview button moves when the Review button gets wider.
     const seen = (b, r) => {
-      const top = document.elementFromPoint(r.left + r.width / 2, Math.max(1, r.top + r.height / 2));
+      const top = document.elementsFromPoint(r.left + r.width / 2, Math.max(1, r.top + r.height / 2)).find((e) => !chip.contains(e) && !panel.contains(e));
       return !!top && (b === top || b.contains(top) || top.contains(b) && top.getBoundingClientRect().height < 60);
     };
     document.querySelectorAll('button, a, [class*="Badge"], .meck-draft-btn').forEach((b) => {
