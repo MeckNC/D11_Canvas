@@ -193,6 +193,20 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $this->assertFalse($gate->isLive($latest), 'Approved is not yet live.');
     $this->assertTrue($gate->isLive($this->live($node)));
 
+    // Canvas checks a copy of a translated page, and tidies what it saves. The
+    // approval belongs to that one save.
+    $gate->clear(clone $latest, $gate->allowed($latest));
+    $saved = $this->latest($node);
+    $saved->set('body', ['value' => '<p>New text 704-555-0100.</p><p></p>', 'format' => 'open'])->set('moderation_state', 'published')->save();
+    $this->assertTrue($gate->isLive($saved));
+    $this->assertStringContainsString('<p></p>', $this->live($node)->body->value);
+    $this->assertFalse($gate->isCleared($saved));
+    $refused = $this->latest($node)->set('title', 'Not checked');
+    $gate->clear($refused, $gate->allowed($refused));
+    $refused->save();
+    $this->assertSame('Deck permits', $this->live($node)->label());
+    $latest = $this->latest($node);
+
     // An edit after the approval needs a new one.
     $latest->set('title', 'Another title')->set('moderation_state', 'published')->save();
     $this->assertSame('Deck permits', $this->live($node)->label());

@@ -41,6 +41,31 @@ class PublishGate {
   ) {}
 
   /**
+   * Fingerprints of the pages that Canvas may save in this request, by ID.
+   *
+   * Kept here and not on the page: Canvas checks a copy of a page that has
+   * translations, and saves another object.
+   */
+  private array $cleared = [];
+
+  /**
+   * Remembers what was let through, or not, right before Canvas saves it.
+   */
+  public function clear(NodeInterface $node, bool $allowed): void {
+    unset($this->cleared[(int) $node->id()]);
+    if ($allowed) {
+      $this->cleared[(int) $node->id()] = Fingerprint::of($node);
+    }
+  }
+
+  /**
+   * Whether Canvas is saving a page that has just been let through.
+   */
+  public function isCleared(NodeInterface $node): bool {
+    return !$node->isNew() && isset($this->cleared[(int) $node->id()]);
+  }
+
+  /**
    * Whether the checks are on. "Stop all AI" does not turn them off.
    */
   public function on(): bool {
@@ -96,7 +121,7 @@ class PublishGate {
    * words are the same, but the fingerprint can be another one.
    */
   public function keepApproval(NodeInterface $node): void {
-    $checked = (string) ($node->meckApproved ?? '');
+    $checked = $this->cleared[(int) $node->id()] ?? '';
     $now = $checked === '' ? '' : Fingerprint::of($node);
     if ($checked === $now) {
       return;
@@ -154,13 +179,15 @@ class PublishGate {
    *   TRUE when it was held back.
    */
   public function hold(NodeInterface $node): bool {
+    $cleared = $this->isCleared($node);
+    unset($this->cleared[(int) $node->id()]);
     // Links that moved are corrected on live pages by "Fix and publish" in
     // PDF Check: only addresses change there, and a person starts it.
     if (!$this->enforce || $node->isSyncing() || !empty($node->meckAiSkipCheck)) {
       return FALSE;
     }
     $main = $node->getUntranslated();
-    if (!$this->applies($main) || (!$this->goesLive($node) && !$this->goesLive($main)) || $this->allowed($main)) {
+    if (!$this->applies($main) || (!$this->goesLive($node) && !$this->goesLive($main)) || $cleared || $this->allowed($main)) {
       return FALSE;
     }
     foreach ([$main, $node] as $translation) {
