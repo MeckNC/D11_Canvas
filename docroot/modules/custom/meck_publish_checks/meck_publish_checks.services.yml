@@ -24,6 +24,11 @@ services:
     arguments: ['@meck_publish_checks.runner', '@meck_publish_checks.gate']
     tags:
       - { name: event_subscriber }
+  meck_publish_checks.pio_publishing:
+    class: Drupal\meck_publish_checks\Access\PioPublishing
+    arguments: ['@request_stack']
+    tags:
+      - { name: access_policy }
   logger.channel.meck_publish_checks:
     parent: logger.channel_base
     arguments: ['meck_publish_checks']

@@ -109,7 +109,9 @@
 
   // Beside Canvas's Review button. Icons only when there is little room.
   function place() {
-    if (chip.hidden) {
+    // An open Canvas menu takes everything behind it out of reach of the mouse,
+    // and then nothing can be measured. The chip stays where it is.
+    if (chip.hidden || getComputedStyle(document.body).pointerEvents === 'none') {
       return;
     }
     const review = [...document.querySelectorAll('button')].find((b) => /^(Review \d+ change|No changes|Review)/i.test((b.textContent || '').trim()) && b.getBoundingClientRect().top < 60);
@@ -229,8 +231,7 @@
     button.textContent = 'Putting it back…';
     let result = null;
     try {
-      const token = await (await realFetch('/session/token', { credentials: 'same-origin' })).text();
-      result = await (await realFetch(`/node/${nid}/publish-checks/undo/${encodeURIComponent(id)}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': token, Accept: 'application/json' } })).json();
+      result = await (await post(`undo/${encodeURIComponent(id)}`)).json();
     }
     catch (e) {
       // Told below.
@@ -306,7 +307,9 @@
     const focused = panel.contains(document.activeElement);
     panel.replaceChildren();
     let title = 'Not checked yet';
-    let text = 'A page goes live after both checks pass. AI fixes what it can, and you can put back any change.';
+    let text = state.publisher
+      ? 'A page goes live after both checks pass. AI fixes what it can, and you can put back any change.'
+      : 'Submit the page when it is done. AI fixes what it can, and you can put back any change. When both checks pass, a webmaster can publish it.';
     if (state.busy) {
       title = 'Checking and fixing the page…';
       text = 'This usually takes a minute or two. Please do not edit until it is done. The editor then opens again with the changes.';
@@ -323,9 +326,19 @@
       title = 'The checks stopped';
       text = state.failed;
     }
+    else if (state.waiting === 'ready_to_publish' && passed()) {
+      title = 'Ready to publish';
+      text = state.publisher ? 'Both checks have passed for this version.' : 'Both checks have passed. A webmaster can publish it now. Any new edit has to be submitted again.';
+    }
     else if (state.checks.accessibility.pass !== null) {
       title = passed() ? 'Both checks passed' : 'Cannot be published yet';
-      text = passed() ? 'Both checks have passed for this version. To put it online, use Review and then Publish. Any new edit needs a new check.' : 'Fix what is listed, then run the checks again.';
+      text = 'Fix what is listed, then run the checks again.';
+      if (passed()) {
+        text = state.publisher ? 'Both checks have passed for this version. To put it online, use Review and then Publish. Any new edit needs a new check.' : 'Both checks have passed for this version. Submit it, and a webmaster can publish it.';
+      }
+      else if (!state.publisher) {
+        text = 'Fix what is listed, then submit the page again.';
+      }
     }
     else if (held) {
       title = 'Not published yet';
@@ -334,6 +347,9 @@
     panel.append(el('h2', title), el('p', text));
     if (!state.live && !state.busy) {
       panel.append(el('p', standing()));
+    }
+    if (state.note && !state.live && !state.busy) {
+      panel.append(el('p', state.note));
     }
     if (state.needs && state.needs.length && !state.busy) {
       panel.append(el('h3', 'Also needed before it can be published'), problems(state.needs));
@@ -352,16 +368,36 @@
     if (!state.busy && !state.live && state.changes.length) {
       panel.append(changes());
     }
+    if (!state.busy && !state.live && state.grade) {
+      panel.append(el('h3', `Reading level: grade ${state.grade}`), el('p', `Aim for grade 8 or lower. This is a warning and does not stop the page. ${state.publisher ? 'Publish it as it is, have AI make it easier to read, or edit the text yourself.' : 'Shorter sentences help most.'}`));
+      if (state.publisher) {
+        const easier = el('button', 'Simplify with AI', { type: 'button', class: 'meck-checks-panel__back' });
+        easier.addEventListener('click', () => start(easier, '?simplify=1'));
+        panel.append(easier);
+      }
+    }
     const actions = el('div', '', { class: 'meck-checks-panel__actions' });
-    if (!state.busy && !state.live && !state.same && !(state.checks.accessibility.pass !== null && passed())) {
+    if (!state.busy && !state.live && !state.same && !state.publisher) {
+      if (state.submits && !(state.waiting && passed())) {
+        const send = el('button', state.checks.accessibility.pass === null || passed() ? 'Submit' : 'Submit again', { type: 'button', class: 'is-main' });
+        send.addEventListener('click', () => submit(send));
+        actions.append(send);
+      }
+    }
+    else if (!state.busy && !state.live && !state.same && !(state.checks.accessibility.pass !== null && passed())) {
       const run = el('button', state.checks.accessibility.pass === null ? 'Run the checks' : 'Check again', { type: 'button', class: 'is-main' });
       run.addEventListener('click', () => start(run));
       actions.append(run);
     }
+    if (!state.busy && !state.live && !state.draft && state.publisher && passed()) {
+      const go = el('button', 'Publish', { type: 'button', class: 'is-main' });
+      go.addEventListener('click', () => publishSaved(go));
+      actions.append(go);
+    }
     // Named as the button it presses.
     drawn = reviewName();
     const ready = state.same || (state.checks.accessibility.pass !== null && passed());
-    if (!state.busy && !state.live && drawn && (ready || state.changes.length)) {
+    if (!state.busy && !state.live && drawn && state.publisher && (ready || state.changes.length)) {
       const go = el('button', drawn, { type: 'button', class: ready ? 'is-main' : '' });
       go.addEventListener('click', () => {
         toggle(false);
@@ -470,7 +506,7 @@
     if (state && state.on && !state.busy && (state.live || state.same || passed())) {
       dropErrors();
     }
-    if (wasBusy && state && !state.busy && !state.made) {
+    if (wasBusy && state && !state.busy && !state.made && !submitted) {
       // Nothing was changed: the page on the screen is the one that was checked.
       drawChip();
       toggle(true);
@@ -491,12 +527,72 @@
     }
   }
 
-  async function start(button) {
+  const post = async (action) => {
+    const token = await (await realFetch('/session/token', { credentials: 'same-origin' })).text();
+    return realFetch(`/node/${nid}/publish-checks/${action}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': token, Accept: 'application/json' } });
+  };
+
+  // For someone who does not publish: the changes are saved and handed in.
+  let submitted = false;
+  async function submit(button) {
+    const name = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Submitting…';
+    let result = null;
+    try {
+      result = await (await post('submit')).json();
+    }
+    catch (e) {
+      // Told below.
+    }
+    if (result && result.ok) {
+      submitted = true;
+      window.meckReopening = true;
+      state.busy = true;
+      live.textContent = 'The page is submitted, and the checks have started.';
+      drawChip();
+      drawPanel();
+      timer = setTimeout(refresh, 3000);
+      return;
+    }
+    button.disabled = false;
+    button.textContent = name;
+    if (result && result.needs && result.needs.length) {
+      state.needs = result.needs;
+      drawPanel();
+      live.textContent = 'The page was not submitted. Something is still missing.';
+      return;
+    }
+    button.textContent = 'Could not submit. Try again';
+  }
+
+  async function publishSaved(button) {
+    button.disabled = true;
+    button.textContent = 'Publishing…';
+    let result = null;
+    try {
+      result = await (await post('publish')).json();
+    }
+    catch (e) {
+      // Told below.
+    }
+    if (result && result.ok) {
+      remember(nid);
+      window.meckReopening = true;
+      window.location.reload();
+      return;
+    }
+    button.textContent = 'Not published';
+    const text = (result && result.message) || 'It could not be published. Try again.';
+    live.textContent = text;
+    button.after(el('small', text));
+  }
+
+  async function start(button, option = '') {
     button.disabled = true;
     button.textContent = 'Starting…';
     try {
-      const token = await (await realFetch('/session/token', { credentials: 'same-origin' })).text();
-      const response = await realFetch(`/node/${nid}/publish-checks/start`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': token, Accept: 'application/json' } });
+      const response = await post(`start${option}`);
       if (!response.ok) {
         throw new Error('refused');
       }

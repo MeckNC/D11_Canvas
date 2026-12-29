@@ -33,6 +33,11 @@ class Runner implements DestructableInterface {
 
   private array $pending = [];
 
+  /**
+   * Whether AI could not review the page in the last run.
+   */
+  private bool $unread = FALSE;
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Store $store,
@@ -52,12 +57,12 @@ class Runner implements DestructableInterface {
    * Changes that are open in Canvas are what the page will become, so they are
    * checked, whatever screen the checks are started from.
    */
-  public function request(int $nid): void {
+  public function request(int $nid, bool $simplify = FALSE): void {
     $run = $this->store->run($nid);
     if (($run['status'] ?? '') === 'published') {
       $this->store->published($nid);
     }
-    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $this->workingCopy($nid) !== NULL, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0, 'made' => 0]);
+    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $this->workingCopy($nid) !== NULL, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0, 'made' => 0, 'simplify' => $simplify, 'note' => '']);
     $this->pending[$nid] = TRUE;
     // In case the web server stops this request early.
     \Drupal::queue(self::QUEUE)->createItem(['nid' => $nid]);
@@ -101,9 +106,23 @@ class Runner implements DestructableInterface {
     $quiet = LinkFixer::$quiet;
     LinkFixer::$quiet = TRUE;
     try {
-      $canvas = $this->workingCopy($nid) !== NULL;
+      $copy = $this->workingCopy($nid);
+      $saved = $this->subject($nid, FALSE);
+      // The editor opened the page that was just submitted. Nothing was changed
+      // there, so the submitted version is the one that counts.
+      if ($copy && $saved && $this->publishGate()->isSubmitted($saved) && Fingerprint::of($copy) === Fingerprint::of($saved)) {
+        $this->closeCopy($saved);
+        $copy = NULL;
+      }
+      $canvas = $copy !== NULL;
+      if (!empty($run['simplify'])) {
+        $this->simplify($nid, $canvas, (int) $run['uid']);
+      }
       $this->store->setRun($nid, ['status' => Store::RUNNING, 'canvas' => $canvas, 'message' => '', 'tries' => $run['tries'] + 1]);
       $again = $this->work($nid, $canvas, TRUE, (int) $run['uid']);
+      if (!$canvas) {
+        $this->settle($nid, (int) $run['uid']);
+      }
       $this->store->setRun($nid, ['status' => Store::DONE, 'message' => '']);
       if ($again && $run['tries'] < 3) {
         $this->store->setRun($nid, ['status' => Store::DONE, 'message' => 'retry']);
@@ -119,6 +138,79 @@ class Runner implements DestructableInterface {
       $this->lock->release("meck_publish_checks:$nid");
       $this->refreshList();
     }
+  }
+
+  private function publishGate(): PublishGate {
+    return \Drupal::service('meck_publish_checks.gate');
+  }
+
+  /**
+   * After the checks: "Ready to publish", or back to Draft with the list.
+   *
+   * A page stays Submitted when AI could not read it: that is not something
+   * that its writer can fix.
+   */
+  private function settle(int $nid, int $uid): void {
+    $node = $this->subject($nid, FALSE);
+    $gate = $this->publishGate();
+    if (!$node || !$gate->isWaiting($node) || $gate->submitState($node) !== PublishGate::SUBMITTED) {
+      return;
+    }
+    $approval = $this->store->approval($nid, Fingerprint::of($node));
+    if (!$approval) {
+      return;
+    }
+    $count = count($approval['accessibility']['problems']) + count($approval['editorial']['problems']);
+    $state = match (TRUE) {
+      Store::passed($approval) => PublishGate::READY,
+      $this->unread => PublishGate::SUBMITTED,
+      default => 'draft',
+    };
+    if ($gate->state($node) === $state) {
+      return;
+    }
+    $node->set('moderation_state', $state);
+    $this->save($node, FALSE, $uid, 0, match ($state) {
+      PublishGate::READY => 'Both publishing checks passed.',
+      'draft' => $count === 1 ? 'Publishing checks: back to draft, 1 thing to fix.' : "Publishing checks: back to draft, $count things to fix.",
+      default => 'Publishing checks: waiting for AI.',
+    });
+  }
+
+  /**
+   * Makes hard sentences easier to read, when a person asks for it.
+   */
+  private function simplify(int $nid, bool $canvas, int $uid): void {
+    $this->store->setRun($nid, ['simplify' => FALSE]);
+    $node = $this->subject($nid, $canvas);
+    if (!$node || Style::isRecord($node->bundle())) {
+      return;
+    }
+    try {
+      $made = $this->editor->simplify(Texts::of($node), $this->store->declined($nid), ['entity_type' => 'node', 'entity_id' => $nid, 'revision_id' => $node->getRevisionId()]);
+    }
+    catch (\Exception $e) {
+      $this->store->setRun($nid, ['note' => 'The text was not simplified: ' . self::reason($e)]);
+      return;
+    }
+    $changed = [];
+    foreach ($made['texts'] as $key => $text) {
+      if (Texts::set($node, $key, $text)) {
+        $changed[$key] = TRUE;
+      }
+    }
+    $fixes = array_filter($made['fixes'], static fn(array $f): bool => isset($changed[$f['key']]));
+    if (!$fixes) {
+      $this->store->setRun($nid, ['note' => 'AI found nothing that it could safely make easier to read. You can publish the page as it is, or edit it.']);
+      return;
+    }
+    $this->save($node, $canvas, $uid, count($fixes));
+    $all = $this->store->fixes($nid);
+    foreach ($fixes as $f) {
+      $all[bin2hex(random_bytes(5))] = $f + ['time' => \Drupal::time()->getCurrentTime()];
+    }
+    $this->store->setFixes($nid, $all);
+    $this->store->setRun($nid, ['made' => count($fixes), 'note' => count($fixes) === 1 ? 'AI made 1 sentence or paragraph easier to read.' : 'AI made ' . count($fixes) . ' sentences or paragraphs easier to read.']);
   }
 
   /**
@@ -405,6 +497,7 @@ class Runner implements DestructableInterface {
     if ($canvas && class_exists(DraftController::class)) {
       \Drupal::classResolver(DraftController::class)->save($node);
     }
+    $this->unread = $error !== NULL;
     $this->approve($node, $error, $notes, $uid, $canvas);
     return $error !== NULL && !$error instanceof GateDeniedException;
   }
@@ -735,6 +828,9 @@ class Runner implements DestructableInterface {
       $fixes[$id]['undone'] = TRUE;
       $this->store->setFixes($nid, $fixes);
       $this->work($nid, $canvas, FALSE, $uid);
+      if (!$canvas) {
+        $this->settle($nid, $uid);
+      }
       return '';
     }
     finally {

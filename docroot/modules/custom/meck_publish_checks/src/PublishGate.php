@@ -17,12 +17,18 @@ use Psr\Log\LoggerInterface;
  * No page goes live before both checks have passed.
  *
  * Every way to publish ends in a save, and the save asks this. A page that may
- * not go live is kept as "Ready to publish", so no work is lost, and the live
- * version stays as it is.
+ * not go live is kept as "Submitted", so no work is lost, and the live version
+ * stays as it is.
+ *
+ * The states (Mike, Dec. 28, 2026): Draft, while someone writes; Submitted,
+ * which starts the checks; Ready to publish, which only the checks set, when
+ * both passed; Published, by a webmaster.
  */
 class PublishGate {
 
   public const READY = 'ready_to_publish';
+
+  public const SUBMITTED = 'submitted';
 
   /**
    * Command line work (imports, upgrades) is not stopped.
@@ -90,6 +96,46 @@ class PublishGate {
   }
 
   /**
+   * The state that asks for the checks.
+   *
+   * A site that did not get the Submitted state yet uses "Ready to publish".
+   */
+  public function submitState(NodeInterface $node): string {
+    return $this->moderation->getWorkflowForEntity($node)?->getTypePlugin()->hasState(self::SUBMITTED) ? self::SUBMITTED : self::READY;
+  }
+
+  /**
+   * Whether this version asks for the checks.
+   */
+  public function isSubmitted(NodeInterface $node): bool {
+    return $this->state($node) === $this->submitState($node);
+  }
+
+  /**
+   * Whether this version waits for the checks or for a webmaster.
+   */
+  public function isWaiting(NodeInterface $node): bool {
+    return in_array($this->state($node), [self::SUBMITTED, self::READY], TRUE);
+  }
+
+  /**
+   * Before a save: "Ready to publish" says that the checks passed.
+   *
+   * An edit of such a page has to be checked again, and a page that is
+   * submitted as it was approved does not.
+   */
+  public function settle(NodeInterface $node): void {
+    $main = $node->getUntranslated();
+    if (!$this->enforce || $node->isSyncing() || !empty($node->meckPublishChecks) || !$this->applies($main) || !$this->isWaiting($main) || $this->submitState($main) !== self::SUBMITTED) {
+      return;
+    }
+    $passed = !$main->isNew() && Store::passed($this->store->approval((int) $main->id(), Fingerprint::of($main)));
+    foreach ([$main, $node] as $translation) {
+      $translation->set('moderation_state', $passed ? self::READY : self::SUBMITTED);
+    }
+  }
+
+  /**
    * Whether saving puts this version in public.
    */
   public function goesLive(NodeInterface $node): bool {
@@ -110,7 +156,7 @@ class PublishGate {
       return FALSE;
     }
     $saved = $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
-    return $saved instanceof NodeInterface && in_array($this->state($node), ['draft', self::READY], TRUE)
+    return $saved instanceof NodeInterface && in_array($this->state($node), ['draft', self::SUBMITTED, self::READY], TRUE)
       && $this->state($node) === $this->state($saved->getUntranslated()) && $this->mayPublish($saved);
   }
 
@@ -136,11 +182,18 @@ class PublishGate {
    * Publishes the changes that are open in Canvas, as Canvas itself does.
    */
   public function publishCopy(NodeInterface $copy): void {
+    $this->saveCopy($copy, 'published', 'Published after both publishing checks passed.');
+  }
+
+  /**
+   * Saves the changes that are open in Canvas as a version of the page.
+   */
+  public function saveCopy(NodeInterface $copy, string $state, string $log): void {
     $copy = $copy->getUntranslated();
     $copy->enforceIsNew(FALSE);
     $copy->setNewRevision(TRUE);
-    $copy->set('moderation_state', 'published');
-    $copy->setRevisionLogMessage('Published after both publishing checks passed.');
+    $copy->set('moderation_state', $state);
+    $copy->setRevisionLogMessage($log);
     $copy->setRevisionUserId((int) $this->currentUser->id());
     $copy->setRevisionCreationTime(\Drupal::time()->getRequestTime());
     $copy->setChangedTime(\Drupal::time()->getRequestTime());
@@ -192,7 +245,7 @@ class PublishGate {
     }
     foreach ([$main, $node] as $translation) {
       $translation->setUnpublished();
-      $translation->set('moderation_state', self::READY);
+      $translation->set('moderation_state', $this->submitState($main));
     }
     return TRUE;
   }
@@ -214,7 +267,7 @@ class PublishGate {
    */
   public function maySubmit(NodeInterface $node): bool {
     foreach ($this->transitions->getValidTransitions($node, $this->currentUser) as $transition) {
-      if ($transition->to()->id() === self::READY) {
+      if ($transition->to()->id() === $this->submitState($node)) {
         return TRUE;
       }
     }

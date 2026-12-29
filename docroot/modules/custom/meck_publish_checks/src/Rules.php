@@ -145,7 +145,7 @@ class Rules {
     if (!$record && $english && class_exists(ContentHealth::class)) {
       $grade = ContentHealth::grade(self::plain(implode('. ', array_column(array_filter($texts, static fn(array $t): bool => $t['html']), 'text'))));
       if ($grade !== NULL && $grade > 8) {
-        $advice['editorial'][] = ['what' => sprintf('Reading grade %d. Aim for 8 or lower.', (int) round($grade)), 'how' => 'Shorter sentences help most.'];
+        $advice['editorial'][] = ['what' => sprintf('Reading grade %d. Aim for 8 or lower.', max(9, (int) round($grade))), 'how' => 'Shorter sentences help most.', 'grade' => max(9, (int) round($grade))];
       }
     }
     $out = [];

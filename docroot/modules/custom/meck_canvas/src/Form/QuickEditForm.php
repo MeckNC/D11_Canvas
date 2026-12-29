@@ -166,7 +166,7 @@ final class QuickEditForm extends FormBase {
     }
     $node->save();
     if ($publish && !empty($node->meckHeldBack)) {
-      // Saved as "Ready to publish": the publishing checks come first.
+      // Saved as "Submitted": the publishing checks come first.
       $form_state->setRedirect('meck_publish_checks.page', ['node' => $node->id()]);
       return;
     }

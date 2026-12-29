@@ -57,6 +57,36 @@ meck_publish_checks.start:
       node:
         type: 'entity:node'
 
+meck_publish_checks.submit:
+  path: '/node/{node}/publish-checks/submit'
+  defaults:
+    _controller: '\Drupal\meck_publish_checks\Controller\ChecksController::submit'
+  methods: [POST]
+  requirements:
+    _entity_access: 'node.update'
+    _csrf_request_header_token: 'TRUE'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
+meck_publish_checks.publish:
+  path: '/node/{node}/publish-checks/publish'
+  defaults:
+    _controller: '\Drupal\meck_publish_checks\Controller\ChecksController::publish'
+  methods: [POST]
+  requirements:
+    _entity_access: 'node.update'
+    _csrf_request_header_token: 'TRUE'
+    node: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: 'entity:node'
+
 meck_publish_checks.undo:
   path: '/node/{node}/publish-checks/undo/{fix}'
   defaults:

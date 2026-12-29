@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 /**
  * Canvas publishes only pages that have passed the publishing checks.
  *
- * Other forms save the page as "Ready to publish" instead. In Canvas the
+ * Other forms save the page as "Submitted" instead. In Canvas the
  * working copy stays open, so nothing is lost there either.
  */
 #[Constraint(

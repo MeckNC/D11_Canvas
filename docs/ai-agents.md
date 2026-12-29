@@ -153,8 +153,17 @@ Everything is tracked in Drupal only.
 A page goes live only after two checks approve that exact version. Approvals are
 kept in Drupal: Content > Ready to publish, and Publishing checks on each page.
 
-1. An editor sets the page to Ready to publish (or presses Publish, which saves
-   it as Ready to publish). In Canvas, a chip in the top bar shows both
+The workflow (Mike, Dec. 28, 2026): **Draft** (a contributor writes) >
+**Submitted** (the checks run) > **Ready to publish** (set by the site when both
+checks pass, never by hand) > **Published** (by a Department Webmaster). A page
+that does not pass goes back to Draft with the list of what to fix. An edit of a
+page that is ready is submitted again. When AI cannot read a page, it stays
+Submitted. PIOs (Communication Specialist role) also publish, on the news and
+calendar site only (`PioPublishing`). A reading level above grade 8 is a warning:
+the webmaster publishes the page as it is, has AI simplify it, or edits it.
+
+1. An editor submits the page (or presses Publish, which saves it as
+   Submitted when it has not passed). In Canvas, a chip in the top bar shows both
    approvals for what is on the screen. It runs the checks and lists what to
    fix, and it opens by itself when Publish is held back.
 2. Code and AI fix what they can in the waiting version. The live page is not
