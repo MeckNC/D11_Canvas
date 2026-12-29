@@ -49,7 +49,8 @@ final class Season {
    * The season name for a new first day, in the old season's own style.
    */
   public static function label(string $label, string $old, string $new): string {
-    $years = $old === '' ? NULL : self::years($old, $new);
+    // A name that never fitted its own dates is not carried on.
+    $years = $old === '' || !self::fits($label, $old) ? NULL : self::years($old, $new);
     return $years === NULL ? self::forDate($new) : self::shift($label, $years);
   }
 

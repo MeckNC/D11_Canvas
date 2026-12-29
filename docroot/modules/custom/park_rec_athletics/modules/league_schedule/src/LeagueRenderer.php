@@ -252,6 +252,13 @@ class LeagueRenderer {
       }
     }
     $games = array_filter($league['games'], static fn($g) => $g['game_date'] !== '' && (!$team || $g['home_team'] === $team || $g['away_team'] === $team));
+    // Days off show only next to games, not a year away from them.
+    $played = array_filter(array_column($league['games'], 'game_date'));
+    if ($played) {
+      $from = (new \DateTimeImmutable(min($played)))->modify('-7 days')->format('Y-m-d');
+      $to = (new \DateTimeImmutable(max($played)))->modify('+7 days')->format('Y-m-d');
+      $skip = array_filter($skip, static fn(string $d): bool => $d >= $from && $d <= $to, ARRAY_FILTER_USE_KEY);
+    }
     $dates = array_unique(array_merge(array_column($games, 'game_date'), array_keys($skip)));
     sort($dates);
     $first = $dates ? $this->monday($dates[0]) : NULL;
