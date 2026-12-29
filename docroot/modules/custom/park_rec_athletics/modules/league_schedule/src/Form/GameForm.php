@@ -65,13 +65,13 @@ class GameForm extends FormBase {
     $form_state->set('full', $admin);
     $form['#attached']['library'][] = 'league_schedule/admin';
     if ($g) {
-      $form['#title'] = $this->t('Edit game: @g', ['@g' => $this->storage->describeGame($league, $g)]);
+      $form['#title'] = $this->t('Move or change game: @g', ['@g' => $this->storage->describeGame($league, $g)]);
     }
 
     $teams = array_map(static fn($t) => $t['name'], $league['teams']);
     $courts = [];
     foreach (array_unique(array_merge($league['courts'], $g && $g['court_tid'] ? [$g['court_tid']] : [])) as $tid) {
-      $courts[$tid] = $this->lists->label($tid);
+      $courts[$tid] = $this->lists->place($tid);
     }
     if ($admin) {
       $form['home_team'] = [
@@ -117,6 +117,14 @@ class GameForm extends FormBase {
       '#empty_option' => $this->t('- Not set -'),
       '#default_value' => $g['court_tid'] ?? NULL,
     ];
+    if ($g && !LeagueStorage::isScored($g)) {
+      $form['canceled'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('This game is canceled'),
+        '#default_value' => $g['canceled'],
+        '#description' => $this->t('Visitors see "Canceled". Pick a new date and uncheck this when the game is on again.'),
+      ];
+    }
     if ($admin) {
       $form['note'] = [
         '#type' => 'textfield',
@@ -134,7 +142,14 @@ class GameForm extends FormBase {
       '#attributes' => ['class' => ['usa-button']],
     ];
     if ($g && $admin) {
-      $form['actions']['delete'] = [
+      // Away from Save, and closed: a game that is not played is canceled.
+      $form['remove'] = [
+        '#type' => 'details',
+        '#title' => $this->t('Delete this game'),
+        '#weight' => 200,
+        'help' => ['#markup' => '<p>' . $this->t('Delete a game only when it was added by mistake. It disappears from the website. For rain or a closed gym, check "This game is canceled" above, so that visitors know.') . '</p>'],
+      ];
+      $form['remove']['delete'] = [
         '#type' => 'submit',
         '#value' => $this->t('Delete game'),
         '#submit' => ['::deleteSubmit'],
@@ -154,6 +169,9 @@ class GameForm extends FormBase {
       'game_time' => substr((string) $form_state->getValue('game_time'), 0, 5),
       'court_tid' => (int) $form_state->getValue('court_tid'),
     ];
+    if ($form_state->hasValue('canceled')) {
+      $values['canceled'] = (bool) $form_state->getValue('canceled');
+    }
     if ($form_state->get('full')) {
       $values += [
         'home_team' => (int) $form_state->getValue('home_team'),

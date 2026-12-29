@@ -36,6 +36,17 @@ class LeagueStatusForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state, ?array $league = NULL): array {
     $form_state->set('league_id', $league['id']);
     $form['#attributes']['class'][] = 'ls-status-form';
+    if ($league['status'] === 'draft' && $league['games'] && !$league['archived']) {
+      $form['draft'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Visitors cannot see this league yet.')];
+      $form['publish'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Publish this league'),
+        '#button_type' => 'primary',
+        '#submit' => ['::publish'],
+        '#attributes' => ['class' => ['usa-button']],
+      ];
+      return $form;
+    }
     $form['status'] = [
       '#type' => 'select',
       '#title' => $this->t('League status'),
@@ -50,6 +61,14 @@ class LeagueStatusForm extends FormBase {
       '#attributes' => ['class' => ['usa-button']],
     ];
     return $form;
+  }
+
+  /**
+   * Makes a draft public.
+   */
+  public function publish(array &$form, FormStateInterface $form_state): void {
+    $this->storage->setStatus((int) $form_state->get('league_id'), 'published');
+    $this->messenger()->addStatus($this->t('The league is published. Visitors can see it now.'));
   }
 
   /**

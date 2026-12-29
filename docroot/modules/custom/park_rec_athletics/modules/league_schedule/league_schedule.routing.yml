@@ -273,3 +273,37 @@ league_schedule.restore:
     parameters:
       league_schedule_league:
         type: league_schedule_league
+
+# 1.5.0: the simple tools behind the buttons on /admin/athletics.
+league_schedule.change_day:
+  path: '/admin/athletics/change-games'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\ChangeDayForm'
+    _title: 'Rainout or change'
+  requirements:
+    _permission: 'administer leagues+edit league game schedule'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+league_schedule.start_season:
+  path: '/admin/athletics/start-season'
+  defaults:
+    _form: '\Drupal\league_schedule\Form\StartSeasonForm'
+    _title: 'Start a season'
+  requirements:
+    _permission: 'administer leagues'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+
+league_schedule.playoffs:
+  path: '/admin/athletics/playoffs'
+  defaults:
+    _controller: '\Drupal\league_schedule\Controller\LeagueAdminController::playoffs'
+    _title: 'Playoffs'
+  requirements:
+    _custom_access: 'league_schedule.access:accessSeed'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE

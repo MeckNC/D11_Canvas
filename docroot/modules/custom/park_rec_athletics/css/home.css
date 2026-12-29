@@ -1,0 +1,50 @@
+/* Athletics main page, and the simple forms behind its buttons. */
+.pra-home__today { font-size: 1.25rem; margin: 0 0 1.5rem; }
+.pra-home__buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; margin: 0 0 2rem; }
+.pra-big { display: flex; align-items: center; gap: 1.25rem; min-height: 7rem; padding: 1.25rem 1.5rem; box-sizing: border-box; border: 2px solid #172b55; border-radius: 12px; background: #fff; color: #1b1b1b; text-decoration: none; }
+.pra-big:hover, .pra-cards a:hover { background: #e8f1f7; color: #1b1b1b; }
+.pra-big:focus-visible, .pra-cards a:focus-visible { outline: 4px solid #2491ff; outline-offset: 3px; }
+.pra-big svg { flex: none; color: #00707c; }
+.pra-big strong { display: block; font-size: 1.5rem; line-height: 1.25; color: #172b55; }
+.pra-big span span { color: #3d4551; }
+.pra-todo { list-style: none; margin: 0 0 2rem; padding: 0; background: #fff; border: 1px solid #c3cad4; border-radius: 12px; }
+.pra-todo li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin: 0; padding: 1rem 1.5rem; }
+.pra-todo li + li { border-top: 1px solid #dfe3e8; }
+.pra-todo li > span { flex: 1 1 20rem; }
+.pra-todo .button { margin: 0; min-height: 2.75rem; padding-block: .4rem !important; height: auto !important; display: inline-flex; align-items: center; }
+.pra-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin: 0 0 2rem; }
+.pra-cards a { display: flex; flex-direction: column; padding: 1rem 1.25rem; border: 1px solid #8d97a5; border-radius: 12px; background: #fff; color: #1b1b1b; text-decoration: none; }
+.pra-cards strong { font-size: 1.25rem; color: #172b55; }
+.pra-more { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+.pra-more li { margin: 0; list-style: none; }
+
+.pra-simple { max-width: 54rem; font-size: 1.0625rem; }
+.pra-simple h2 { margin: 2rem 0 .75rem; }
+.pra-simple .form-item { margin-block: 0 .75rem; }
+.pra-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; }
+.pra-row .form-item, .pra-row .button { margin: 0; }
+.pra-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+.pra-choices .form-item, .pra-games .form-item { position: relative; display: grid; grid-template-columns: 1.75rem 1fr; gap: 0 1rem; align-items: center; margin: 0; }
+.pra-choices .form-item { min-height: 4rem; padding: .6rem 1rem; box-sizing: border-box; border: 2px solid #8d97a5; border-radius: 10px; background: #fff; }
+.pra-choices .form-item:has(input:checked) { border-color: #172b55; background: #e8f1f7; }
+.pra-choices input, .pra-games input { grid-column: 1; grid-row: 1 / span 2; width: 1.625rem !important; height: 1.625rem !important; margin: 0 !important; position: static !important; }
+.pra-choices label, .pra-games label { grid-column: 2; margin: 0; padding: 0; font-weight: 700; font-size: 1.0625rem; cursor: pointer; }
+/* The whole card or row is the target. */
+.pra-choices label::after, .pra-games label::after { content: ""; position: absolute; inset: 0; }
+.pra-choices .form-item__description, .pra-choices .description, .pra-games .form-item__description, .pra-games .description { grid-column: 2; margin: 0; font-size: 1rem; color: #3d4551; }
+.pra-games { border: 1px solid #c3cad4; border-radius: 12px; background: #fff; overflow: hidden; margin: 0 0 1.25rem; }
+.pra-games > .form-item, .pra-games > [data-pra-place] { padding: .75rem 1rem; }
+.pra-games > [data-pra-place] + [data-pra-place]:not([hidden]) { border-top: 1px solid #dfe3e8; }
+.pra-games [data-pra-place] .form-item { padding: 0; }
+.pra-simple .pra-go { min-height: 3.5rem; padding-inline: 2rem; font-size: 1.25rem; }
+.pra-done { margin: 0 0 1.25rem; padding: 1.25rem 1.5rem; border: 2px solid #216e1f; border-radius: 12px; background: #ecf3ec; color: #174f16; font-size: 1.5rem; font-weight: 700; }
+.pra-seen { list-style: none; margin: 0 0 1.5rem; padding: 0; border: 1px solid #c3cad4; border-radius: 12px; background: #fff; }
+.pra-seen li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin: 0; padding: .75rem 1rem; }
+.pra-seen li + li { border-top: 1px solid #dfe3e8; }
+.pra-seen li > span:first-child { flex: 1 1 16rem; }
+.pra-canceled { display: inline-block; padding: .1rem .6rem; border-radius: 4px; background: #8f1d14; color: #fff; font-size: .9375rem; font-weight: 700; }
+.pra-result h3 .pra-canceled { margin-left: .5rem; }
+/* Plain check marks: Gin draws a switch, which does not fit here. */
+.pra-choices input, .pra-games input { appearance: auto !important; -webkit-appearance: auto !important; accent-color: #172b55; background: none !important; box-shadow: none !important; border: 0 !important; cursor: pointer; }
+.pra-choices input::before, .pra-choices input::after, .pra-games input::before, .pra-games input::after { content: none !important; }
+.pra-choices input:focus-visible, .pra-games input:focus-visible { outline: 3px solid #2491ff !important; outline-offset: 2px; }

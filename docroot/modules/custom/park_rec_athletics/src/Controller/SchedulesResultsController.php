@@ -62,10 +62,11 @@ class SchedulesResultsController extends ControllerBase {
    * The page.
    */
   public function page(Request $request): array {
-    $date = $this->requestDate($request);
+    $missing = $request->query->get('show') === 'missing';
+    $date = $missing ? $this->today() : $this->requestDate($request);
     $account = $this->currentUser();
     $items = [];
-    foreach ($this->moduleHandler()->invokeAll('park_rec_athletics_day_games', [$date, $account]) as $item) {
+    foreach ($this->moduleHandler()->invokeAll('park_rec_athletics_day_games', [$missing ? 'missing' : $date, $account]) as $item) {
       $items[] = $item;
     }
     usort($items, static fn($a, $b) => strcmp((string) ($a['sort'] ?? ''), (string) ($b['sort'] ?? '')));
@@ -86,6 +87,7 @@ class SchedulesResultsController extends ControllerBase {
             '#value' => $kind === 'tournament' ? $this->t('Tournament') : $this->t('League'),
           ],
           'title' => ['#plain_text' => (string) $item['title']],
+          'canceled' => empty($item['canceled']) ? [] : ['#type' => 'html_tag', '#tag' => 'strong', '#attributes' => ['class' => ['pra-canceled']], '#value' => $this->t('Canceled')],
         ],
         'meta' => [
           '#type' => 'html_tag',
@@ -106,9 +108,11 @@ class SchedulesResultsController extends ControllerBase {
       '#attached' => ['library' => ['park_rec_athletics/results']],
       '#cache' => ['max-age' => 0],
       'intro' => [
-        '#markup' => '<p>' . $this->t('Games you can score, one day at a time. Each game has its own Save button. Saved scores show on the public schedule, standings and bracket right away.') . '</p>',
+        '#markup' => '<p>' . $this->t('Type both scores and press Save score. The website changes right away.') . '</p>',
       ],
+      'missing' => $missing ? ['#markup' => '<p><a href="' . Url::fromRoute('park_rec_athletics.schedules_results')->toString() . '">' . $this->t("Today's games") . '</a></p>'] : ['#markup' => '<p><a href="' . Url::fromRoute('park_rec_athletics.schedules_results', [], ['query' => ['show' => 'missing']])->toString() . '">' . $this->t('Show every earlier game that has no score') . '</a></p>'],
       'day' => [
+        '#access' => !$missing,
         '#type' => 'html_tag',
         '#tag' => 'form',
         '#attributes' => ['method' => 'get', 'class' => ['pra-day'], 'role' => 'search', 'aria-label' => $this->t('Choose a day')],
@@ -139,10 +143,10 @@ class SchedulesResultsController extends ControllerBase {
       'h' => [
         '#type' => 'html_tag',
         '#tag' => 'h2',
-        '#value' => Html::escape(self::apDate($date)) . ($date === $this->today() ? ' ' . $this->t('(today)') : ''),
+        '#value' => $missing ? $this->t('Earlier games with no score') : Html::escape(self::apDate($date)) . ($date === $this->today() ? ' ' . $this->t('(today)') : ''),
       ],
       'count' => [
-        '#markup' => '<p>' . $this->formatPlural(count($list), '1 game you can score.', '@count games you can score.') . '</p>',
+        '#markup' => '<p>' . $this->formatPlural(count($list), '1 game.', '@count games.') . '</p>',
         '#access' => (bool) $list,
       ],
       'list' => $list ? [
@@ -150,7 +154,7 @@ class SchedulesResultsController extends ControllerBase {
         '#list_type' => 'ol',
         '#items' => $list,
         '#attributes' => ['class' => ['pra-results']],
-      ] : ['#markup' => '<p>' . $this->t('No games to score on this day. Try another day.') . '</p>'],
+      ] : ['#markup' => '<p>' . ($missing ? $this->t('None. Every earlier game has a score.') : $this->t('No games to score on this day. Try another day.')) . '</p>'],
     ];
   }
 

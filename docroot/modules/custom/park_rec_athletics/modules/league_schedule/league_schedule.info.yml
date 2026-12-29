@@ -2,7 +2,7 @@ name: 'League Schedule & Standings'
 type: module
 description: 'Season league schedules (auto round robin or manual), scorekeeper score entry, live standings and a Layout Builder block. Uses the shared Park and Rec Athletics lists.'
 package: 'Mecklenburg Components'
-version: '1.4.0'
+version: '1.5.0'
 core_version_requirement: ^10.3 || ^11
 configure: league_schedule.list
 dependencies:

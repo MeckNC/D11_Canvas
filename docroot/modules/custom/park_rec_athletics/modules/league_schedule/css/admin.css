@@ -178,3 +178,19 @@
 .ls-table-scroll:focus-visible {
   outline: 3px solid var(--meck-county-2020-purple, #211746);
 }
+
+/* 1.5.0: two plain buttons for each game, and cards instead of a wide table
+   on a phone. */
+.ls-game-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ls-game-links .button { margin: 0; white-space: nowrap; }
+@media (max-width: 60rem) {
+  .ls-admin-games, .ls-admin-games tbody, .ls-admin-games tr, .ls-admin-games td, .ls-admin-games caption { display: block; }
+  .ls-admin-games thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ls-admin-games tr { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid #c3cad4; border-radius: 12px; background: #fff; }
+  .ls-admin-games tr.ls-row--conflict { border: 2px solid #b50909; }
+  .ls-admin-games td { height: auto; padding: 0.2rem 0; border: 0; }
+  .ls-admin-games td:first-child { box-shadow: none; }
+  .ls-admin-games td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; }
+  .ls-admin-games td.ls-empty { display: none; }
+  .ls-game-links { padding-top: 0.5rem; }
+}

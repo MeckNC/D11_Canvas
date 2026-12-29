@@ -298,6 +298,7 @@ class Scheduler {
     $query->fields('g', ['game_date', 'game_time', 'court_tid'])->fields('l', $hasLength ? ['name', 'sport_tid', 'game_length'] : ['name', 'sport_tid'])
       ->condition('g.league_id', $exceptLeagueId, '<>')
       ->condition('g.court_tid', 0, '>')
+      ->condition('g.canceled', 0)
       // Leagues whose season is over, or that are archived, do not hold courts.
       ->condition('l.status', ['archived', 'completed'], 'NOT IN');
     if ($this->database->schema()->fieldExists(LeagueStorage::T_LEAGUE, 'archived')) {
@@ -331,6 +332,37 @@ class Scheduler {
   }
 
   /**
+   * One period where "p.m." ends a sentence.
+   */
+  private static function sentence(string $text): string {
+    return str_replace('.m..', '.m.', $text);
+  }
+
+  /**
+   * Pairs of games, in any league, that need the same court at one time.
+   *
+   * @param array<int, array> $leagues
+   *   Loaded leagues by ID.
+   * @param string $from
+   *   The first day to look at (Y-m-d).
+   *
+   * @return array<int, array{0: array, 1: array}>
+   *   Pairs of games.
+   */
+  public function doubleBookings(array $leagues, string $from): array {
+    $bookings = [];
+    foreach ($leagues as $league) {
+      $length = $this->gameLength($league);
+      foreach ($league['games'] as $id => $g) {
+        if ($g['game_date'] >= $from && $g['court_tid'] && !$g['canceled']) {
+          $bookings[$id] = $this->booking($g, $length);
+        }
+      }
+    }
+    return array_map(static fn(array $pair): array => [$bookings[$pair[0]], $bookings[$pair[1]]], GameOverlap::clashingPairs($bookings));
+  }
+
+  /**
    * Finds conflicts in a set of games.
    *
    * @param array $league
@@ -349,6 +381,8 @@ class Scheduler {
    */
   public function conflicts(array $league, array $games, ?int $onlyGame = NULL): array {
     $out = [];
+    // A canceled game holds no court.
+    $games = array_filter($games, static fn(array $g): bool => empty($g['canceled']));
     $length = $this->gameLength($league);
     $busyByDate = [];
     foreach ($this->busySlots((int) $league['id']) as $b) {
@@ -377,12 +411,13 @@ class Scheduler {
       if ($b['court_tid']) {
         foreach ($busyByDate[$b['game_date']] ?? [] as $other) {
           if (GameOverlap::clash($b, $other)) {
-            $out[] = ['type' => 'error', 'games' => [$gid], 'message' => (string) $this->t('Court already booked by @owner on @date, @other. This game is @this.', [
+            $out[] = ['type' => 'error', 'games' => [$gid], 'message' => self::sentence((string) $this->t('@court is already booked by @owner on @date, @other. This game is @this.', [
+              '@court' => $this->lists ? $this->lists->place($b['court_tid']) : (string) $this->t('The court'),
               '@owner' => $other['owner'],
               '@date' => LeagueStorage::formatDate($b['game_date']),
               '@other' => self::span($other['game_time'], $other['length']),
               '@this' => self::span($b['game_time'], $length),
-            ]),
+            ])),
             ];
           }
         }
@@ -398,14 +433,14 @@ class Scheduler {
     foreach (GameOverlap::clashingPairs($bookings) as [$a, $b]) {
       $ga = $bookings[$a];
       $gb = $bookings[$b];
-      $court = $this->lists ? $this->lists->label($ga['court_tid'] === $ga['facility_tid'] ? $gb['court_tid'] : $ga['court_tid']) : '';
-      $out[] = ['type' => 'error', 'games' => [(int) ($ga['id'] ?? 0), (int) ($gb['id'] ?? 0)], 'message' => (string) $this->t('2 games overlap on the same court@court on @date: @first and @second. Games last @length minutes.', [
+      $court = $this->lists ? $this->lists->place($ga['court_tid'] === $ga['facility_tid'] ? $gb['court_tid'] : $ga['court_tid']) : '';
+      $out[] = ['type' => 'error', 'games' => [(int) ($ga['id'] ?? 0), (int) ($gb['id'] ?? 0)], 'message' => self::sentence((string) $this->t('2 games overlap on the same court@court on @date: @first and @second. Games last @length minutes.', [
         '@court' => $court !== '' ? ' (' . $court . ')' : '',
         '@date' => LeagueStorage::formatDate($ga['game_date']),
         '@first' => self::span($ga['game_time'], $length),
         '@second' => self::span($gb['game_time'], $length),
         '@length' => $length,
-      ]),
+      ])),
       ];
     }
     // A team in two games whose times overlap (any court).
@@ -416,12 +451,12 @@ class Scheduler {
       }
       foreach (GameOverlap::clashingPairs($list) as [$a, $b]) {
         $teamOverlap[$team . '|' . $list[$a]['game_date']] = TRUE;
-        $out[] = ['type' => 'error', 'games' => [(int) ($list[$a]['id'] ?? 0), (int) ($list[$b]['id'] ?? 0)], 'message' => (string) $this->t('@team has 2 games at the same time on @date: @first and @second.', [
+        $out[] = ['type' => 'error', 'games' => [(int) ($list[$a]['id'] ?? 0), (int) ($list[$b]['id'] ?? 0)], 'message' => self::sentence((string) $this->t('@team has 2 games at the same time on @date: @first and @second.', [
           '@team' => $league['teams'][(int) $team]['name'] ?? '',
           '@date' => LeagueStorage::formatDate($list[$a]['game_date']),
           '@first' => self::span($list[$a]['game_time'], $length),
           '@second' => self::span($list[$b]['game_time'], $length),
-        ]),
+        ])),
         ];
       }
     }

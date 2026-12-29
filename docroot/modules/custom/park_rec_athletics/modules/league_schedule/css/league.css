@@ -561,3 +561,15 @@ button.ls-week__toggle {
     display: none;
   }
 }
+
+/* A canceled game: said in words, and the time is struck through. */
+.ls .ls-game__canceled {
+  padding: 0.1rem 0.55rem;
+  border-radius: 4px;
+  background: var(--ls-accent);
+  color: #fff;
+  font-weight: 700;
+}
+.ls .is-canceled time {
+  text-decoration: line-through;
+}

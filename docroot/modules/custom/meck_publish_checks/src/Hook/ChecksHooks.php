@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_publish_checks\Hook;
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
@@ -93,6 +94,16 @@ final class ChecksHooks {
     }
     else {
       $this->messenger->addStatus($this->t('The page is submitted. The accessibility and editorial checks have started. @link.', ['@link' => $link]));
+    }
+  }
+
+  /**
+   * "Save draft" in Canvas.
+   */
+  #[Hook('meck_canvas_draft_saved')]
+  public function draftSaved(EntityInterface $entity): void {
+    if ($entity instanceof NodeInterface) {
+      $this->runner->draftSaved((int) $entity->id());
     }
   }
 

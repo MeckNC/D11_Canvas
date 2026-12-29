@@ -75,6 +75,15 @@ settings forms), new or changed.
   Department Webmasters publish, and PIOs on the news and calendar site
   (`PioPublishing`). A high reading level only warns; the webmaster approves it,
   has AI simplify it or edits it. Official text is never simplified.
+- The automatic checks only correct mistakes (spelling, grammar, AP style). Hard
+  wording is a warning on the page, and nothing is reworded until a person
+  presses the button for it.
+- Athletics stays simple (Mike's rule, Dec. 29, 2026): it is run by a recreation
+  admin with no technical background. The main page has four buttons (Enter
+  scores, Rainout or change, Start a season, Playoffs). Every change can be
+  undone, and nothing asks for a file. Rainouts only update the website; teams
+  are told in a different system. Delete and "Remove this score" stay in a closed
+  section away from Save.
 - No Acquia CMS starter kit (Mike's rule, Dec. 28, 2026): never add a
   `drupal/acquia_cms_*` package or module back. Acquia DAM, Connector, Purge
   and Optimize are separate and stay.

@@ -14,7 +14,7 @@ park_rec_athletics.athletics:
   parent: system.admin
   weight: -20
 park_rec_athletics.schedules_results:
-  title: 'Schedules & results'
+  title: 'Enter scores'
   description: 'Enter scores for league and tournament games, one day at a time.'
   route_name: park_rec_athletics.schedules_results
   parent: park_rec_athletics.athletics

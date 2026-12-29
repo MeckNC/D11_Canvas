@@ -393,7 +393,8 @@ function park_rec_athletics_module_implements_alter(&$implementations, $hook) {
  *
  * 1.3.5: the Athletics admin menu (and its League Schedule and Tournament
  * links) shows only on the Park and Recreation site. The pages still work
- * by address; other sites just do not list them.
+ * by address; other sites just do not list them. The Cloud IDE, where
+ * everything is tested, lists them too.
  */
 function park_rec_athletics_menu_links_discovered_alter(array &$links): void {
   if (!function_exists('meck_meo_site_key')) {
@@ -405,7 +406,8 @@ function park_rec_athletics_menu_links_discovered_alter(array &$links): void {
   catch (\Throwable) {
     return;
   }
-  if ($key === '' || $key === 'parkandrec') {
+  // The Cloud IDE is a test site for every department.
+  if ($key === '' || $key === 'parkandrec' || getenv('AH_SITE_ENVIRONMENT') === 'ide') {
     return;
   }
   foreach ($links as $id => $link) {

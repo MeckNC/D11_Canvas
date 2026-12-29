@@ -99,6 +99,7 @@ function league_schedule_schema(): array {
       'away_team' => $uint('Team ID.'),
       'home_score' => ['type' => 'int', 'not null' => FALSE, 'description' => 'NULL until scored.'],
       'away_score' => ['type' => 'int', 'not null' => FALSE, 'description' => 'NULL until scored.'],
+      'canceled' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0, 'description' => '1 when the game is canceled. Visitors see "Canceled".'],
       'note' => $varchar(255, '', 'Plain-text public note, for example "Moved from Oct. 20, 2026".'),
       'changed' => $int(),
       'changed_by' => $uint(),
@@ -224,4 +225,16 @@ function league_schedule_update_10003(): string {
     \Drupal::service('module_installer')->install(['meck_component_base']);
   }
   return (string) t('The shared heading code (meck_component_base) is installed.');
+}
+
+/**
+ * Games can be canceled, for example when it rains.
+ */
+function league_schedule_update_10004(): string {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('league_schedule_game', 'canceled')) {
+    $schema->addField('league_schedule_game', 'canceled', ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0, 'description' => '1 when the game is canceled. Visitors see "Canceled".']);
+  }
+  \Drupal::service('cache_tags.invalidator')->invalidateTags(['league_schedule_list']);
+  return (string) t('Games can now be canceled. Visitors see "Canceled" on the schedule.');
 }

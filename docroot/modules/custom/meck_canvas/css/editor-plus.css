@@ -7,7 +7,8 @@
 }
 .meck-plus {
   position: fixed;
-  transform: translate(-50%, -50%);
+  /* Under the item, so that it does not cover its last line. */
+  transform: translate(-50%, -1px);
   pointer-events: auto;
   padding: 0.2rem 0.65rem;
   border: 1px solid #fff;
@@ -26,6 +27,7 @@
   outline-offset: 1px;
 }
 .meck-plus--empty {
+  transform: translate(-50%, -50%);
   background: #fff;
   color: #00768a;
   border: 2px dashed #00768a;

@@ -83,11 +83,11 @@ final class ContentHealth {
   /**
    * Flesch-Kincaid grade, or NULL with too little text (under 80 words).
    */
-  public static function grade(string $text): ?float {
+  public static function grade(string $text, int $least = 80): ?float {
     $sentences = array_filter(preg_split('/(?<=[.!?])\s+/u', $text), static fn($s) => preg_match('/[A-Za-z]/', $s));
     $words = preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY);
     $words = array_values(array_filter($words, static fn($w) => preg_match('/[A-Za-z]/', $w)));
-    if (count($words) < 80 || !$sentences) {
+    if (count($words) < $least || !$sentences) {
       return NULL;
     }
     $syllables = 0;

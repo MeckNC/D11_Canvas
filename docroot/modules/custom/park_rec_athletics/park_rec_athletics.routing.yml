@@ -9,7 +9,7 @@ park_rec_athletics.settings:
 park_rec_athletics.athletics:
   path: '/admin/athletics'
   defaults:
-    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _controller: '\Drupal\park_rec_athletics\Controller\AthleticsHomeController::page'
     _title: 'Athletics'
   requirements:
     _permission: 'administer park and rec athletics+administer leagues+manage league scores+administer tournaments+manage tournament scores'
@@ -20,7 +20,7 @@ park_rec_athletics.schedules_results:
   path: '/admin/athletics/schedules-results'
   defaults:
     _controller: '\Drupal\park_rec_athletics\Controller\SchedulesResultsController::page'
-    _title: 'Schedules & results'
+    _title: 'Enter scores'
   requirements:
     _permission: 'administer leagues+manage league scores+administer tournaments+manage tournament scores'
   options:

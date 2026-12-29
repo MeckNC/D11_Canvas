@@ -74,9 +74,9 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
     $label = $this->lists->sportDefaults($league['sport_tid'])['score_label'];
     $home = $this->storage->teamName($league, $g['home_team']);
     $away = $this->storage->teamName($league, $g['away_team']);
-    $form_state->set('label', $home . ' vs ' . $away);
+    $form_state->set('label', $home . ' vs. ' . $away);
     if (!$this->inlineGame) {
-      $form['#title'] = $this->t('Score: @home vs @away', ['@home' => $home, '@away' => $away]);
+      $form['#title'] = $this->t('Score: @home vs. @away', ['@home' => $home, '@away' => $away]);
     }
     $form['#attached']['library'][] = 'league_schedule/admin';
     $form['#attributes']['class'][] = 'ls-score-form';
@@ -88,7 +88,7 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       '#plain_text' => implode(' · ', array_filter([
         LeagueStorage::formatDate($g['game_date']),
         LeagueStorage::formatTime($g['game_time']),
-        $g['court_tid'] ? $this->lists->label($g['court_tid']) : '',
+        $g['court_tid'] ? $this->lists->place($g['court_tid']) : '',
       ])),
     ];
     if (LeagueStorage::isScored($g)) {
@@ -129,20 +129,31 @@ class ScoreForm extends FormBase implements BaseFormIdInterface {
       '#value' => $league['ties_allowed'] ? $this->t('Ties are allowed in this league.') : $this->t('Ties are not allowed in this league.'),
       '#attributes' => ['class' => ['description']],
     ];
-    $form['actions'] = ['#type' => 'actions'];
-    $form['actions']['submit'] = [
+    // With many games on a page, each keeps its own button beside it.
+    // The admin theme moves "actions" to one button at the top of the page. With
+    // many small forms on a page, each one keeps its own button.
+    $row = $this->inlineGame ? 'save_row' : 'actions';
+    $form[$row] = ['#type' => $this->inlineGame ? 'container' : 'actions'];
+    $form[$row]['submit'] = [
       '#type' => 'submit',
       '#value' => LeagueStorage::isScored($g) ? $this->t('Save corrected score') : $this->t('Save score'),
       '#button_type' => 'primary',
-      '#attributes' => ['class' => ['usa-button']] + ($this->inlineGame ? ['aria-label' => (LeagueStorage::isScored($g) ? $this->t('Save corrected score') : $this->t('Save score')) . ': ' . $home . ' vs ' . $away] : []),
+      '#attributes' => ['class' => ['usa-button']] + ($this->inlineGame ? ['aria-label' => (LeagueStorage::isScored($g) ? $this->t('Save corrected score') : $this->t('Save score')) . ': ' . $home . ' vs. ' . $away] : []),
     ];
     if (LeagueStorage::isScored($g)) {
-      $form['actions']['clear'] = [
+      // Away from Save, and closed: it is for mistakes only.
+      $form['remove'] = [
+        '#type' => 'details',
+        '#title' => $this->t('Entered on the wrong game?'),
+        '#weight' => 200,
+      ];
+      $form['remove']['clear'] = [
         '#type' => 'submit',
-        '#value' => $this->t('Clear score'),
+        '#name' => 'clear',
+        '#value' => $this->t('Remove this score'),
         '#submit' => ['::clearSubmit'],
         '#limit_validation_errors' => [],
-        '#attributes' => ['class' => ['usa-button', 'usa-button--outline']] + ($this->inlineGame ? ['aria-label' => $this->t('Clear score') . ': ' . $home . ' vs ' . $away] : []),
+        '#attributes' => ['class' => ['usa-button', 'usa-button--outline']] + ($this->inlineGame ? ['aria-label' => $this->t('Remove this score') . ': ' . $home . ' vs. ' . $away] : []),
       ];
     }
     return $form;

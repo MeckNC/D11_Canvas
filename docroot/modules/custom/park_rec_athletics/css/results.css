@@ -3,10 +3,19 @@
 .pra-day .form-item { margin: 0; }
 .pra-day__nav a { color: var(--meck-county-2020-purple, #211746); }
 .pra-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-.pra-result { border: 1px solid #c6c6cf; border-left: 4px solid var(--meck-county-2020-purple, #211746); border-radius: 12px; padding: 1rem 1.25rem; background: #fff; }
+.pra-results > .pra-result { list-style: none; margin: 0; border: 1px solid #c6c6cf; border-left: 4px solid var(--meck-county-2020-purple, #211746); border-radius: 12px; padding: 1rem 1.25rem; background: #fff; }
 .pra-result--tournament { border-left-color: var(--meck-county-2020-poppy-red, #ef3e3d); }
 .pra-result h3 { margin: 0 0 .25rem; font-size: 1.125rem; color: var(--meck-county-2020-purple, #211746); }
 .pra-result__meta { margin: 0 0 .75rem; color: #3d3d47; }
 .pra-result__kind { display: inline-block; font-size: .8125rem; font-weight: 600; border: 1px solid var(--meck-county-2020-purple, #211746); color: var(--meck-county-2020-purple, #211746); border-radius: 12px; padding: 0 .5rem; margin-right: .5rem; }
 .pra-result form .form-actions { margin-bottom: 0; }
 .pra-result .usa-button, .pra-result .button { border-radius: 12px; }
+
+/* 1.5.0: both scores and Save on one line. */
+.pra-result .ls-score-fields { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+.pra-result .ls-score-fields > legend, .pra-result .ls-score-fields .description { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pra-result .ls-score-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.5rem; }
+.pra-result .fieldset__wrapper { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 0; padding: 0; }
+.pra-result .form-item { margin: 0; }
+.pra-result input[type=number] { width: 7rem; min-height: 3rem; font-size: 1.25rem; }
+.pra-result .ls-score-form details { flex-basis: 100%; margin: 0; }
