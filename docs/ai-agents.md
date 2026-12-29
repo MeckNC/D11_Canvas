@@ -169,7 +169,7 @@ kept in Drupal: Content > Ready to publish, and Publishing checks on each page.
   justified text, file types in links. It does not show that a page meets WCAG:
   contrast, keyboard use and screen reader use need a person.
 - **Editorial:** spelling, grammar, AP style, unfinished text such as "[Add ...]"
-  or "[unclear]", and broken links. Plain-language changes are made too, but
+  or "[unclear]", template text that was never replaced, and broken links. Plain-language changes are made too, but
   putting them back does not stop the page. Putting back a mistake does.
 - When a link gets new words, AI repairs the sentence around it, and "Put back"
   returns the whole sentence. Any other broken sentence is repaired as grammar.

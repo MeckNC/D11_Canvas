@@ -9,6 +9,7 @@ use Drupal\meck_publish_checks\CodeFixes;
 use Drupal\meck_publish_checks\Editor;
 use Drupal\meck_publish_checks\Fingerprint;
 use Drupal\meck_publish_checks\Photos;
+use Drupal\meck_publish_checks\Rules;
 use Drupal\Tests\UnitTestCase;
 
 /**
@@ -167,6 +168,24 @@ final class FixesTest extends UnitTestCase {
     $this->assertNull(Editor::rewrite('<a-1>Public Information</a> for more.', 'For more information, contact <a-1>Public Information</a>.'));
     $this->assertSame('For more, visit <a-1>Public Information</a>.', Editor::rewrite('<a-1>Public Information</a> for more.', 'For more, visit <a-1>Public Information</a>.'));
     $this->assertSame('To apply, see <a-1>Permits</a>.', Editor::rewrite('Apply: <a-1>Permits</a>.', 'To apply, see <a-1>Permits</a>.'));
+  }
+
+  /**
+   * Every text of the County templates and patterns is known as a sample.
+   */
+  public function testTemplateText(): void {
+    $this->assertSame(['Replace this with one or two sentences that say what this page is for and who it helps.'], Rules::samples('<p>Replace this with one or two sentences that say what this page is for and who it helps.</p><p>Bring an ID.</p>'));
+    $this->assertSame([], Rules::samples('<h2>Services</h2><p>Your section heading comes first. Replace this form every year.</p>'));
+    $source = '';
+    foreach (['PatternBuilder', 'PageTemplates'] as $class) {
+      $source .= file_get_contents(dirname(__DIR__, 4) . "/meck_canvas/src/$class.php");
+    }
+    preg_match_all("~->text\\('(<p>.+?</p>)'\\)|INTRO = '(<p>.+?</p>)'|'text' => '([A-Z][^']+)'~u", $source, $m, PREG_SET_ORDER);
+    $this->assertGreaterThan(8, count($m));
+    foreach ($m as $found) {
+      $text = end($found);
+      $this->assertTrue($text === 'Learn more' || Rules::samples($text) !== [], $text);
+    }
   }
 
 }
