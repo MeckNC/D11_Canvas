@@ -146,6 +146,12 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $this->assertTrue(Store::passed($approval));
     $this->assertSame('ready_to_publish', $latest->moderation_state->value, 'A person publishes.');
     $this->assertFalse($this->live($node)->isPublished());
+    $this->assertSame(5, $this->store()->run((int) $node->id())['made'], 'The editor opens again to show them.');
+    $this->process($latest);
+    $this->assertSame(5, $this->store()->run((int) $node->id())['made']);
+    $this->container->get('meck_publish_checks.runner')->request((int) $node->id());
+    $this->process($latest);
+    $this->assertSame(0, $this->store()->run((int) $node->id())['made'], 'Nothing new in a second run.');
     $this->assertSame(['ap-date', 'link-words', 'list-fake', 'plain', 'spelling'], self::rules($this->store()->fixes((int) $node->id())));
 
     $this->container->get('meck_publish_checks.gate')->move($latest, 'published', 'Go.');

@@ -58,7 +58,7 @@ final class Store {
   /**
    * The page's run.
    *
-   * @return array{status: string, canvas: bool, uid: int, time: int, message: string, tries: int}|null
+   * @return array{status: string, canvas: bool, uid: int, time: int, message: string, tries: int, made: int}|null
    */
   public function run(int $nid): ?array {
     return $this->keyValue->get('meck_publish_checks_run')->get((string) $nid);
@@ -66,7 +66,7 @@ final class Store {
 
   public function setRun(int $nid, array $values): void {
     $this->keyValue->get('meck_publish_checks_run')->set((string) $nid, ['time' => $this->time->getCurrentTime()] + $values + ($this->run($nid) ?? []) + [
-      'status' => self::WAITING, 'canvas' => FALSE, 'uid' => 0, 'message' => '', 'tries' => 0,
+      'status' => self::WAITING, 'canvas' => FALSE, 'uid' => 0, 'message' => '', 'tries' => 0, 'made' => 0,
     ]);
   }
 

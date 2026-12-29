@@ -57,7 +57,7 @@ class Runner implements DestructableInterface {
     if (($run['status'] ?? '') === 'published') {
       $this->store->published($nid);
     }
-    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $this->workingCopy($nid) !== NULL, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0]);
+    $this->store->setRun($nid, ['status' => Store::WAITING, 'canvas' => $this->workingCopy($nid) !== NULL, 'uid' => (int) $this->currentUser->id(), 'message' => '', 'tries' => 0, 'made' => 0]);
     $this->pending[$nid] = TRUE;
     // In case the web server stops this request early.
     \Drupal::queue(self::QUEUE)->createItem(['nid' => $nid]);
@@ -337,6 +337,7 @@ class Runner implements DestructableInterface {
         $all[bin2hex(random_bytes(5))] = $f + ['time' => \Drupal::time()->getCurrentTime()];
       }
       $this->store->setFixes($nid, $all);
+      $this->store->setRun($nid, ['made' => ($this->store->run($nid)['made'] ?? 0) + count($fixes)]);
       $node = $this->subject($nid, $canvas);
       break;
     }

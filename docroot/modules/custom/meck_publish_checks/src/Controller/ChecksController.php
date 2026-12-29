@@ -86,6 +86,8 @@ final class ChecksController extends ControllerBase {
       'override' => !empty($approval['override']),
       'checks' => $checks,
       'saved' => $saved ? $this->gate->stateLabel($saved) : '',
+      // How many the last run made: with any, the editor opens again.
+      'made' => (int) ($run['made'] ?? 0),
       'changes' => count(array_filter($this->store->fixes($nid), static fn(array $f): bool => empty($f['undone']))),
       'url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])->toString(),
     ]);
