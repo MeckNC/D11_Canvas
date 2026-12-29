@@ -11,7 +11,7 @@
  *   none, since the published page) and reloads the editor.
  * - Leaving the editor with unsaved changes asks first; opening it with
  *   unsaved changes from before offers to keep or undo them.
- * Publishing is unchanged ("Review changes"). The buttons sit outside
+ * Publishing is unchanged (Canvas's Review button). The buttons sit outside
  * Canvas's React app (in <body>), placed beside the Review button.
  * Server side: \Drupal\meck_canvas\Controller\DraftController.
  */
@@ -22,7 +22,7 @@
   window.meckSaveDraft = true;
 
   const entityPath = () => {
-    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
+    const m = /\/canvas\/(?:editor|preview)\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
     return m ? `/meck-canvas/draft/${m[1]}/${m[2]}` : null;
   };
 
@@ -31,6 +31,14 @@
   let unsaved = false;
   let checked = false;
   let published = false;
+  // When the editor last typed, clicked or dropped something: a write right
+  // after that is an edit, and the buttons need not wait for the server.
+  let acted = 0;
+  ['input', 'pointerup', 'drop', 'keydown'].forEach((type) => document.addEventListener(type, (event) => {
+    if (event.isTrusted && !(event.target instanceof Element && event.target.closest('.meck-draft-btn, .meck-draft-note'))) {
+      acted = Date.now();
+    }
+  }, true));
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init = {}) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -41,12 +49,17 @@
       return realFetch(input, init);
     }
     busy += 1;
+    if (write && !unsaved && /\/(layout|form)\//.test(url) && Date.now() - acted < 3000) {
+      unsaved = true;
+      published = false;
+      place();
+    }
     return realFetch(input, init).then((response) => {
       if (write && response.ok) {
         // Ask the server whether this differs from the saved draft (an edit
         // put back the way it was is not a change).
         clearTimeout(window.meckDraftCheck);
-        window.meckDraftCheck = setTimeout(() => { refresh(); }, 700);
+        window.meckDraftCheck = setTimeout(() => { refresh(); }, 250);
       }
       if (publish && response.ok) {
         // Published: nothing is waiting, nothing to undo.
@@ -54,7 +67,7 @@
         savedTime = 0;
         published = true;
         place();
-        setTimeout(refresh, 1500);
+        setTimeout(refresh, 500);
       }
       return response;
     }).finally(() => {
@@ -127,6 +140,10 @@
   };
 
   const review = () => [...document.querySelectorAll('button')].find((b) => b !== save && b !== undo && /^(Review \d+ changes?|No changes)$/.test(b.textContent.trim()));
+  const reviewName = () => {
+    const button = review();
+    return button && /^Review/.test(button.textContent.trim()) ? button.textContent.trim() : 'Review';
+  };
   const clock = (seconds) => {
     const d = seconds ? new Date(seconds * 1000) : new Date();
     let h = d.getHours();
@@ -171,11 +188,15 @@
     const r = target.getBoundingClientRect();
     const left = Math.min(group.getBoundingClientRect().left, r.left);
     // Close sits after Canvas's Redo button, on the left.
-    const redo = document.querySelector('button[aria-label="Redo"]');
-    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
-    if (redo && m) {
-      const rr = redo.getBoundingClientRect();
-      close.href = m[1] === 'node' ? `/node/${m[2]}` : `/${m[1].replace(/_/g, '-')}/${m[2]}`;
+    // In Preview there is no Redo: there it sits after the width control.
+    const m = /\/canvas\/(editor|preview)\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
+    let after = document.querySelector('button[aria-label="Redo"]');
+    if (!after && m && m[1] === 'preview') {
+      after = [...document.querySelectorAll('[class*="_previewLeft_"] button, [class*="_previewLeft_"] [role="combobox"]')].pop() || null;
+    }
+    if (after && m) {
+      const rr = after.getBoundingClientRect();
+      close.href = m[2] === 'node' ? `/node/${m[3]}` : `/${m[2].replace(/_/g, '-')}/${m[3]}`;
       close.hidden = false;
       close.style.top = `${Math.round(rr.top + (rr.height - 32) / 2)}px`;
       close.style.left = `${Math.round(rr.right + 12)}px`;
@@ -306,7 +327,7 @@
     if (result && result.ok) {
       unsaved = false;
       savedTime = result.savedTime || Math.floor(Date.now() / 1000);
-      say(`Draft saved at ${clock(savedTime).replace(/\.$/, '')}. Only editors can see it; visitors still see the published page. Publish it with "Review changes" when it is ready.`);
+      say(`Draft saved at ${clock(savedTime).replace(/\.$/, '')}. Only editors can see it; visitors still see the published page. Publish it with "${reviewName()}" at the top right when it is ready.`);
     }
     else {
       say('The draft could not be saved. Check your connection and try again. Your changes are still here.', 10000);

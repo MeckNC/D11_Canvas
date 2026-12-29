@@ -221,6 +221,7 @@ class Runner implements DestructableInterface {
       $violations->addAll($this->autoSave->getEntityFormViolations($copy));
     }
     $out = [];
+    $names = $this->blockNames($copy);
     foreach ($violations as $violation) {
       $path = (string) $violation->getPropertyPath();
       // The photo's alt text is part of the accessibility check, and the state
@@ -229,19 +230,78 @@ class Runner implements DestructableInterface {
         continue;
       }
       $message = Rules::plain((string) $violation->getMessage());
+      // "Summary field is required.", as everywhere else: "Summary is required."
+      $message = (string) preg_replace('/ field is required\.$/', ' is required.', $message);
       [$name, $where] = explode('.', $path) + ['', ''];
       $items = $name !== '' && $copy->hasField($name) ? $copy->get($name) : NULL;
       $item = $items && is_numeric($where) ? $items->get((int) $where) : NULL;
       if ($item instanceof ComponentTreeItem) {
-        $block = (string) ($item->getComponent()?->label() ?? $item->getComponentId());
+        $block = $names[$item->getUuid()] ?? (string) $item->getComponentId();
         $out[] = ['what' => "$block: $message", 'how' => 'Open the settings of this block in Canvas and correct it.'];
       }
       else {
         $label = $items ? (string) $items->getFieldDefinition()->getLabel() : '';
+        // Drupal's own words for an empty field say nothing to an editor.
+        if ($label !== '' && preg_match('/^This value should not be (null|blank)\.$/', $message)) {
+          $message = "$label is required.";
+        }
         $out[] = ['what' => $label !== '' && !str_contains($message, $label) ? "$label: $message" : $message, 'how' => $items ? 'Correct it under Page data in Canvas.' : ''];
       }
     }
     return array_values(array_combine(array_column($out, 'what'), $out));
+  }
+
+  /**
+   * What to call each block, so that two of the same type can be told apart.
+   *
+   * @return array<string, string>
+   *   By UUID: the block's name and, when the page has more than one of that
+   *   type, its own words or else its position ("Image, 2 of 3").
+   */
+  private function blockNames(NodeInterface $node): array {
+    $types = [];
+    foreach ($node->getFieldDefinitions() as $field => $definition) {
+      if ($definition->getType() !== ComponentTreeItem::PLUGIN_ID) {
+        continue;
+      }
+      foreach ($node->get($field) as $item) {
+        if ($item instanceof ComponentTreeItem) {
+          $types[(string) ($item->getComponent()?->label() ?? $item->getComponentId())][(string) $item->getUuid()] = self::ownWords($item);
+        }
+      }
+    }
+    $names = [];
+    foreach ($types as $type => $blocks) {
+      $n = 0;
+      foreach ($blocks as $uuid => $words) {
+        $n++;
+        $place = $n . ' of ' . count($blocks);
+        $names[$uuid] = match (TRUE) {
+          count($blocks) === 1 => $type,
+          $words === '' => "$type, $place",
+          default => "$type, $place (\"$words\")",
+        };
+      }
+    }
+    return $names;
+  }
+
+  /**
+   * The start of a block's own text, or ''.
+   */
+  private static function ownWords(ComponentTreeItem $item): string {
+    $inputs = $item->getInputs() ?? [];
+    foreach (['caption', 'label', 'title', 'heading', 'text', 'body'] as $key) {
+      $value = $inputs[$key] ?? '';
+      while (is_array($value)) {
+        $value = $value['value'] ?? '';
+      }
+      $words = trim(Rules::plain((string) $value));
+      if ($words !== '') {
+        return mb_strimwidth($words, 0, 40, '…');
+      }
+    }
+    return '';
   }
 
   /**

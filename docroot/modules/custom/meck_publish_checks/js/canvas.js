@@ -20,7 +20,7 @@
   let held = false;
   let timer = null;
 
-  const pageId = () => (/\/canvas\/editor\/node\/(\d+)/.exec(window.location.pathname) || [])[1] || null;
+  const pageId = () => (/\/canvas\/(?:editor|preview)\/node\/(\d+)/.exec(window.location.pathname) || [])[1] || null;
 
   const style = document.createElement('style');
   style.textContent = `
@@ -43,6 +43,12 @@
     .meck-checks-panel ul { margin: .2rem 0 .5rem; padding-left: 1.2rem; list-style: disc; }
     .meck-checks-panel li { margin: 0 0 .35rem; overflow-wrap: anywhere; }
     .meck-checks-panel li small { display: block; color: #565c65; font-size: 13px; }
+    .meck-checks-panel details { margin: .8rem 0 0; }
+    .meck-checks-panel summary { font-weight: 600; cursor: pointer; }
+    .meck-checks-panel summary:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
+    .meck-checks-panel del { color: #b50909; }
+    .meck-checks-panel ins { color: #216e1f; text-decoration: none; font-weight: 600; }
+    .meck-checks-panel__back { display: block; margin: .25rem 0 0; padding: .25rem .5rem; border: 1px solid #283e79; border-radius: 4px; background: #fff; color: #283e79; font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer; }
     .meck-checks-panel__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
     .meck-checks-panel__actions button, .meck-checks-panel__actions a { padding: .5rem .9rem; border: 2px solid #283e79; border-radius: 6px; background: #fff; color: #283e79; font: 600 14px/1.2 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
     .meck-checks-panel__actions .is-main { background: #283e79; color: #fff; }
@@ -68,6 +74,9 @@
     }
     if (state.live) {
       return ['pass', '✓', 'live, no changes'];
+    }
+    if (state.same) {
+      return ['pass', '✓', 'same as the live page'];
     }
     if (state.override) {
       return ['none', '!', 'let through'];
@@ -150,6 +159,145 @@
     }
   }
 
+  const review = () => document.querySelector('[data-testid="canvas-publish-review"]');
+  const reviewName = () => (/^Review \d.*/.exec((review()?.textContent || '').trim()) || [''])[0];
+  let drawn = '';
+
+  const clock = (seconds) => {
+    const d = new Date(seconds * 1000);
+    const m = d.getMinutes();
+    return `${d.getHours() % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${d.getHours() >= 12 ? 'p.m.' : 'a.m.'}`;
+  };
+
+  // Which version this is about, in words.
+  function standing() {
+    const draft = state.draft;
+    const visitors = state.online ? 'Visitors still see the published page.' : 'Visitors cannot see this page yet.';
+    if (!draft) {
+      return state.saved ? `Last saved as: ${state.saved}.` : '';
+    }
+    if (!draft.time) {
+      return `This is about your changes, which are not saved as a draft yet. ${visitors}`;
+    }
+    return `This is about the draft saved at ${clock(draft.time)}${draft.unsaved ? ' and what you changed since then' : ''}. ${visitors}`.replace('.m.. ', '.m. ');
+  }
+
+  function problems(lines) {
+    const list = el('ul');
+    lines.slice(0, 12).forEach((problem) => {
+      const item = el('li', problem.what);
+      if (problem.how) {
+        item.append(el('small', problem.how));
+      }
+      list.append(item);
+    });
+    if (lines.length > 12) {
+      list.append(el('li', `And ${lines.length - 12} more.`));
+    }
+    return list;
+  }
+
+  // What the checks changed, with a way to put each change back.
+  let shown = false;
+  function changes() {
+    const box = el('details');
+    box.open = shown;
+    box.addEventListener('toggle', () => { shown = box.open; });
+    const list = el('ul');
+    state.changes.forEach((change) => {
+      const item = el('li');
+      if (change.before !== change.after) {
+        item.append(el('del', change.before || '(nothing)'), ' → ', el('ins', change.after || '(removed)'));
+      }
+      else {
+        item.append(change.after);
+      }
+      item.append(el('small', change.why));
+      if (change.undo) {
+        const back = el('button', 'Put back', { type: 'button', class: 'meck-checks-panel__back', 'aria-label': `Put back: ${(change.before || change.after).slice(0, 80)}` });
+        back.addEventListener('click', () => putBack(change.id, back));
+        item.append(back);
+      }
+      list.append(item);
+    });
+    box.append(el('summary', state.changes.length === 1 ? 'What was corrected (1)' : `What was corrected (${state.changes.length})`), list);
+    return box;
+  }
+
+  async function putBack(id, button) {
+    button.disabled = true;
+    button.textContent = 'Putting it back…';
+    let result = null;
+    try {
+      const token = await (await realFetch('/session/token', { credentials: 'same-origin' })).text();
+      result = await (await realFetch(`/node/${nid}/publish-checks/undo/${encodeURIComponent(id)}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': token, Accept: 'application/json' } })).json();
+    }
+    catch (e) {
+      // Told below.
+    }
+    if (result && result.ok) {
+      remember(nid);
+      window.meckReopening = true;
+      window.location.reload();
+      return;
+    }
+    button.textContent = 'Put back';
+    const text = (result && result.message) || 'It could not be put back. Try again.';
+    live.textContent = text;
+    button.after(el('small', text));
+  }
+
+  // The errors Canvas keeps from the last "Publish" go when they are out of
+  // date: after an edit, and when the page has passed.
+  function dropErrors() {
+    const store = window.drupalSettings && drupalSettings.canvas && drupalSettings.canvas.store;
+    const kept = store && store.getState().publishReview && store.getState().publishReview.errors;
+    if (!kept || !Array.isArray(kept.errors)) {
+      return;
+    }
+    const others = kept.errors.filter((e) => e.meta && (e.meta.entity_type !== 'node' || String(e.meta.entity_id) !== String(pageId())));
+    if (others.length !== kept.errors.length) {
+      store.dispatch({ type: 'publishReview/setErrors', payload: others.length ? { ...kept, errors: others } : undefined });
+    }
+  }
+
+  // "Published" as soon as Canvas says so: its badge waits until the whole page
+  // was loaded again.
+  function markPublished() {
+    const store = window.drupalSettings && drupalSettings.canvas && drupalSettings.canvas.store;
+    const api = store && store.getState().componentAndLayoutApi;
+    Object.entries((api && api.queries) || {}).forEach(([key, query]) => {
+      const args = (query && query.originalArgs) || {};
+      if (query && query.data && query.endpointName === 'getPageLayout' && args.entityType === 'node' && String(args.entityId) === String(nid) && !query.data.isPublished) {
+        store.dispatch({ type: 'componentAndLayoutApi/queries/queryResultPatched', payload: { queryCacheKey: key, patches: [{ op: 'replace', path: ['isPublished'], value: true }, { op: 'replace', path: ['isNew'], value: false }] } });
+      }
+    });
+  }
+
+  // Every reason once, in words an editor can use.
+  function plainErrors(errors) {
+    const field = (e) => {
+      const name = /field_([a-z0-9_]+)/.exec((e.source && e.source.pointer) || '');
+      return name ? name[1].charAt(0).toUpperCase() + name[1].slice(1).replace(/_/g, ' ') : '';
+    };
+    const seen = new Set();
+    return errors.map((e) => {
+      const words = new DOMParser().parseFromString(String(e.detail || ''), 'text/html').body.textContent || '';
+      let detail = words.trim().replace(/ field is required\.$/, ' is required.');
+      if (/^This value should not be (null|blank)\.?$/.test(detail)) {
+        detail = field(e) ? `${field(e)} is required.` : (errors.length > 1 ? '' : 'Something required is empty. Look under Page data.');
+      }
+      return { ...e, detail };
+    }).filter((e) => {
+      const key = `${e.meta && e.meta.entity_id}|${e.detail}`;
+      if (!e.detail || seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  }
+
   function drawPanel() {
     if (!open || !state || !state.on) {
       panel.remove();
@@ -167,6 +315,10 @@
       title = 'This page is live';
       text = 'Nothing has changed since it was published. After you edit it, run the checks before you publish.';
     }
+    else if (state.same) {
+      title = 'This draft reads the same as the live page';
+      text = 'It can be published without another check. Any other edit needs a new check.';
+    }
     else if (state.failed && state.checks.accessibility.pass === null) {
       title = 'The checks stopped';
       text = state.failed;
@@ -180,8 +332,11 @@
       text = `${text} Your work is kept.`;
     }
     panel.append(el('h2', title), el('p', text));
-    if (state.saved && !state.live) {
-      panel.append(el('p', `Last saved as: ${state.saved}.`));
+    if (!state.live && !state.busy) {
+      panel.append(el('p', standing()));
+    }
+    if (state.needs && state.needs.length && !state.busy) {
+      panel.append(el('h3', 'Also needed before it can be published'), problems(state.needs));
     }
     if (!state.live) {
       Object.values(state.checks).forEach((check) => {
@@ -190,29 +345,29 @@
         head.append(el('span', `${sign} ${word.charAt(0).toUpperCase()}${word.slice(1)}`, { 'data-state': name }));
         panel.append(head);
         if (check.problems.length && !state.busy) {
-          const list = el('ul');
-          check.problems.slice(0, 12).forEach((problem) => {
-            const item = el('li', problem.what);
-            if (problem.how) {
-              item.append(el('small', problem.how));
-            }
-            list.append(item);
-          });
-          if (check.problems.length > 12) {
-            list.append(el('li', `And ${check.problems.length - 12} more.`));
-          }
-          panel.append(list);
+          panel.append(problems(check.problems));
         }
       });
     }
+    if (!state.busy && !state.live && state.changes.length) {
+      panel.append(changes());
+    }
     const actions = el('div', '', { class: 'meck-checks-panel__actions' });
-    if (!state.busy && !state.live && !(state.checks.accessibility.pass !== null && passed())) {
+    if (!state.busy && !state.live && !state.same && !(state.checks.accessibility.pass !== null && passed())) {
       const run = el('button', state.checks.accessibility.pass === null ? 'Run the checks' : 'Check again', { type: 'button', class: 'is-main' });
       run.addEventListener('click', () => start(run));
       actions.append(run);
     }
-    if (!state.busy && state.changes) {
-      actions.append(el('a', state.changes === 1 ? 'See 1 change' : `See ${state.changes} changes`, { href: state.url }));
+    // Named as the button it presses.
+    drawn = reviewName();
+    const ready = state.same || (state.checks.accessibility.pass !== null && passed());
+    if (!state.busy && !state.live && drawn && (ready || state.changes.length)) {
+      const go = el('button', drawn, { type: 'button', class: ready ? 'is-main' : '' });
+      go.addEventListener('click', () => {
+        toggle(false);
+        review()?.click();
+      });
+      actions.append(go);
     }
     const close = el('button', 'Close', { type: 'button' });
     close.addEventListener('click', () => { toggle(false); chip.focus(); });
@@ -246,7 +401,7 @@
   });
 
   // Canvas's Review list opens in the same corner, so only one of the two is
-  // open. Its message that the checks have not passed goes when they have.
+  // open.
   let list = null;
   function tidyReview() {
     const dialog = [...document.querySelectorAll('[role="dialog"]')].find((d) => d !== panel && /Unpublished changes/.test(d.textContent || ''));
@@ -254,20 +409,22 @@
       toggle(false);
     }
     list = dialog || null;
-    if (!dialog || !state || state.busy || state.live || !passed()) {
-      return;
-    }
-    const count = [...dialog.querySelectorAll('button')].find((b) => /^\d+ Errors?$/.test((b.textContent || '').trim()));
-    const block = count && count.parentElement;
-    if (block && !block.hidden && /^1 /.test(count.textContent.trim()) && /has not passed the publishing checks/.test(block.textContent) && block.querySelector(`a[href*="/node/${nid}"]`)) {
-      // With the colored strip around it.
-      let strip = block;
-      while (strip.parentElement !== dialog && strip.parentElement.textContent.trim() === block.textContent.trim()) {
-        strip = strip.parentElement;
-      }
-      block.hidden = true;
-      strip.style.display = 'none';
-    }
+    // Canvas puts its close control on the icon itself, which screen readers
+    // announce as an image.
+    dialog?.querySelectorAll('svg[aria-label="Close"]:not([role="button"])').forEach((icon) => {
+      icon.setAttribute('role', 'button');
+      icon.setAttribute('tabindex', '0');
+      icon.setAttribute('focusable', 'true');
+      icon.style.cursor = 'pointer';
+      icon.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          icon.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+          setTimeout(() => review()?.focus(), 50);
+        }
+      });
+    });
   }
 
   const remember = (value) => {
@@ -310,6 +467,9 @@
     const wasBusy = state && state.busy && nid === id;
     state = next;
     nid = id;
+    if (state && state.on && !state.busy && (state.live || state.same || passed())) {
+      dropErrors();
+    }
     if (wasBusy && state && !state.busy && !state.made) {
       // Nothing was changed: the page on the screen is the one that was checked.
       drawChip();
@@ -357,15 +517,26 @@
   window.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-    const response = await realFetch(input, init);
     const publish = url.includes('/auto-saves/publish');
+    // What Canvas publishes, read before it is sent.
+    const sent = !publish ? '' : (input instanceof Request ? input.clone().text() : Promise.resolve(String(init.body || ''))).catch(() => '');
+    const response = await realFetch(input, init);
     if (method !== 'GET' && (url.includes('/canvas/api/') || url.includes('/meck-canvas/draft/')) && !(state && state.busy)) {
       clearTimeout(timer);
-      timer = setTimeout(refresh, publish ? 600 : 1500);
+      timer = setTimeout(refresh, publish ? 300 : 700);
+    }
+    if (method !== 'GET' && response.ok && /\/canvas\/api\/v0\/(layout|form)\//.test(url)) {
+      dropErrors();
+    }
+    if (publish && response.ok && state && state.publisher && nid === pageId() && (await sent).includes(`"node:${nid}`)) {
+      setTimeout(markPublished, 0);
+      setTimeout(markPublished, 100);
     }
     if (publish && response.status === 422) {
       try {
-        const errors = ((await response.clone().json()).errors || []).filter((e) => /has not passed the publishing checks/.test(e.detail || ''));
+        const body = await response.clone().json();
+        const all = plainErrors(body.errors || []);
+        const errors = all.filter((e) => /has not passed the publishing checks/.test(e.detail || ''));
         if (errors.length) {
           const other = errors.find((e) => e.meta && String(e.meta.entity_id) !== String(pageId()));
           held = true;
@@ -375,6 +546,9 @@
             panel.insertBefore(el('p', `The page that was held back is "${other.meta.label}". Open it to run its checks.`), panel.children[1]);
           }
         }
+        const headers = new Headers(response.headers);
+        headers.delete('content-length');
+        return new Response(JSON.stringify({ ...body, errors: all }), { status: response.status, statusText: response.statusText, headers });
       }
       catch (e) {
         // Canvas shows the error itself.
@@ -414,6 +588,10 @@
       }
       place();
       tidyReview();
+      // Canvas counts the changes a little later than the checks answer.
+      if (open && state && !state.busy && drawn !== reviewName()) {
+        drawPanel();
+      }
     }, 800);
     document.addEventListener('click', () => setTimeout(tidyReview, 60));
     window.addEventListener('resize', place);

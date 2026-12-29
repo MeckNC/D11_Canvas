@@ -354,6 +354,7 @@ final class CanvasHooks {
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/this_page_changes';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/inline_actions';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/panel_save';
+      $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/editor_help';
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/settings_assist';
       // 0.29.0: "+ Add", the trail, Layout, More settings.
       $libraries['canvas-ui']['dependencies'][] = 'meck_canvas/editor_plus';
