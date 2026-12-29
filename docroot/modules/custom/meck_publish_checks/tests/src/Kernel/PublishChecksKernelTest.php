@@ -18,6 +18,7 @@ use Drupal\node\NodeInterface;
 use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\user\Entity\Role;
+use Symfony\Component\Routing\Route;
 
 /**
  * A page goes live only after both checks pass.
@@ -288,6 +289,43 @@ final class PublishChecksKernelTest extends KernelTestBase {
     // A webmaster publishes, and the next draft that says the same is ready.
     $gate->move($latest, 'published', 'Go.');
     $this->assertTrue($this->live($node)->isPublished());
+  }
+
+  /**
+   * "Publish" in Canvas, for a page that is ready to publish and was edited.
+   */
+  public function testPublishReadyPageInCanvas(): void {
+    meck_publish_checks_update_11001();
+    foreach (['editor' => 'submit_for_publishing', 'webmaster' => 'publish', 'reader' => 'create_new_draft'] as $id => $transition) {
+      Role::create(['id' => $id, 'label' => $id])->grantPermission("use editorial transition $transition")->grantPermission('use text format open')->save();
+    }
+    $node = $this->page('<p>You receive it.</p>', 'submitted');
+    [$latest] = $this->process($node);
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+    $messages = static fn(NodeInterface $copy): array => array_map(static fn($v): string => strip_tags((string) $v->getMessage()), iterator_to_array($copy->validate()));
+    $as = function (string $role): void {
+      $user = $this->createUser();
+      $user->addRole($role)->save();
+      $this->container->get('current_user')->setAccount($user);
+    };
+    $wrong = 'Invalid state transition from Ready to publish to Ready to publish';
+    $refused = 'Not published: "Deck permits" has not passed the publishing checks yet.';
+
+    // Any other form keeps to the steps of the workflow.
+    $as('webmaster');
+    $this->assertSame([$wrong], $messages($latest));
+
+    $request = \Drupal::requestStack()->getCurrentRequest();
+    $request->attributes->set('_route', 'canvas.api.auto-save.post');
+    $request->attributes->set('_route_object', new Route('/canvas/api/v0/auto-saves/publish'));
+    \Drupal::service('current_route_match')->resetRouteMatch();
+    $this->assertSame([], $messages($latest));
+    $latest->set('body', ['value' => '<p>You receive it by mail.</p>', 'format' => 'open']);
+    $this->assertSame([$refused], $messages($latest), 'Only the reason that counts.');
+    $as('editor');
+    $this->assertSame([], $messages($latest), 'Saved, and submitted again.');
+    $as('reader');
+    $this->assertSame([$wrong], $messages($latest));
   }
 
   /**

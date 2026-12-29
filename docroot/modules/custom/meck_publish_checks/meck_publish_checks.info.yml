@@ -3,7 +3,7 @@ type: module
 description: 'A page goes live only after it passes an accessibility check and an editorial check. AI fixes what it can in the version that waits, each change can be put back, and a person publishes.'
 package: 'Mecklenburg AI'
 core_version_requirement: ^11
-version: 0.7.1
+version: 0.7.2
 dependencies:
   - drupal:node
   - drupal:content_moderation

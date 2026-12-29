@@ -161,6 +161,21 @@ class PublishGate {
   }
 
   /**
+   * Whether Canvas saves a waiting page without a new state.
+   *
+   * A person who may publish it, or submit it, needs no other permission: the
+   * save publishes it, or submits it again.
+   */
+  public function keepsStateInCanvas(NodeInterface $node): bool {
+    if (\Drupal::routeMatch()->getRouteName() !== 'canvas.api.auto-save.post' || $node->isNew() || !$this->applies($node) || !$this->isWaiting($node)) {
+      return FALSE;
+    }
+    $saved = $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
+    return $saved instanceof NodeInterface && $this->state($node) === $this->state($saved->getUntranslated())
+      && ($this->mayPublish($saved) || $this->maySubmit($saved));
+  }
+
+  /**
    * Gives the version that Canvas saves the approval of what it checked.
    *
    * Canvas brings components up to date between its check and the save. The
