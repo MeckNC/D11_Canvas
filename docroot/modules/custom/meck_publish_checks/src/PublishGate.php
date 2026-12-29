@@ -136,8 +136,15 @@ class PublishGate {
     if (Store::passed($this->store->approval((int) $node->id(), $fingerprint))) {
       return TRUE;
     }
-    $live = $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
-    return $live instanceof NodeInterface && $live->getUntranslated()->isPublished() && Fingerprint::of($live) === $fingerprint;
+    return $this->isLive($node);
+  }
+
+  /**
+   * Whether this is what visitors see now, with no change waiting.
+   */
+  public function isLive(NodeInterface $node): bool {
+    $live = $node->isNew() ? NULL : $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
+    return $live instanceof NodeInterface && $live->getUntranslated()->isPublished() && Fingerprint::of($live) === Fingerprint::of($node);
   }
 
   /**
