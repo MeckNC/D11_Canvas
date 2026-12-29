@@ -167,7 +167,7 @@
     }
     else if (state.checks.accessibility.pass !== null) {
       title = passed() ? 'Ready to publish' : 'Cannot be published yet';
-      text = passed() ? 'Both checks have passed for this version. Any new edit needs a new check.' : 'Fix what is listed, then run the checks again.';
+      text = passed() ? 'Both checks have passed for this version. To put it online, use Review and then Publish. Any new edit needs a new check.' : 'Fix what is listed, then run the checks again.';
     }
     else if (held) {
       title = 'Not published yet';
@@ -251,6 +251,10 @@
     }
   };
 
+  const announce = () => {
+    live.textContent = passed() ? 'Both publishing checks have passed.' : 'The publishing checks are done. The page cannot be published yet.';
+  };
+
   async function refresh() {
     clearTimeout(timer);
     const id = pageId();
@@ -270,9 +274,17 @@
       return;
     }
     const wasBusy = state && state.busy && nid === id;
+    const before = state && nid === id ? state.changes : null;
     state = next;
     nid = id;
-    if (wasBusy && !state.busy) {
+    if (wasBusy && state && !state.busy && state.changes === before) {
+      // Nothing was changed: the page on the screen is the one that was checked.
+      drawChip();
+      toggle(true);
+      announce();
+      return;
+    }
+    if (wasBusy && !(state && state.busy)) {
       // The changes are on the server: open the editor again to show them.
       remember(id);
       window.location.reload();
@@ -342,7 +354,7 @@
     refresh().then(() => {
       if (remember() === pageId() && state && state.on) {
         toggle(true);
-        live.textContent = passed() ? 'Both publishing checks have passed.' : 'The publishing checks are done. The page cannot be published yet.';
+        announce();
       }
     });
     // Canvas changes pages without loading them, and redraws its bar.

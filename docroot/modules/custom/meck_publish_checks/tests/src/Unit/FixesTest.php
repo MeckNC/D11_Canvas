@@ -48,6 +48,7 @@ final class FixesTest extends UnitTestCase {
       'bold sentence stays' => ['<p><strong>Call us first.</strong></p><p>An ID.</p>', '<p><strong>Call us first.</strong></p><p>An ID.</p>'],
       'skipped level' => ['<h2>Fees</h2><h4 id="a">Adults</h4>', '<h2>Fees</h2><h3 id="a">Adults</h3>', ['Fees' => 2, 'Adults' => 3]],
       'empty things' => ['<h2>&nbsp;</h2><p>A</p><p>&nbsp;</p><p></p><ul><li>B</li><li> </li></ul>', '<p>A</p><ul><li>B</li></ul>'],
+      'picture without a file' => ['<p>A</p><p><img data-align="left"></p><p>B <img src=""> C</p><p><img src="/x.png" alt="X"></p>', '<p>A</p><p>B  C</p><p><img src="/x.png" alt="X"></p>'],
       'one empty paragraph stays' => ['<p>A</p><p>&nbsp;</p><p>B</p>', '<p>A</p><p>&nbsp;</p><p>B</p>'],
       'file link' => ['<a href="/a.pdf">Fee schedule</a> and <a href="/b.pdf">the PDF</a>, <a href="/c.docx">Form</a> (Word)', '<a href="/a.pdf">Fee schedule (PDF)</a> and <a href="/b.pdf">the PDF</a>, <a href="/c.docx">Form</a> (Word)'],
       'table' => ['<table><tbody><tr><td>Permit</td><td>Fee</td></tr><tr><td>Deck</td><td>$50</td></tr></tbody></table>', '<table><tbody><tr><th scope="col">Permit</th><th scope="col">Fee</th></tr><tr><td>Deck</td><td>$50</td></tr></tbody></table>'],
@@ -157,6 +158,15 @@ final class FixesTest extends UnitTestCase {
     $this->assertSame(Fingerprint::clean(['inputs' => '{"b":1,"a":"x"}', 'component_version' => 'a1']), Fingerprint::clean(['inputs' => ['a' => 'x', 'b' => 1], 'component_version' => 'b2']));
     $this->assertNotSame(Fingerprint::clean('five'), Fingerprint::clean('six'));
     $this->assertNotSame(Fingerprint::clean(['a', 'b']), Fingerprint::clean(['b', 'a']), 'The order counts.');
+  }
+
+  /**
+   * A link to a page does not ask people to call or to apply.
+   */
+  public function testRewriteKeepsWhatTheLinkDoes(): void {
+    $this->assertNull(Editor::rewrite('<a-1>Public Information</a> for more.', 'For more information, contact <a-1>Public Information</a>.'));
+    $this->assertSame('For more, visit <a-1>Public Information</a>.', Editor::rewrite('<a-1>Public Information</a> for more.', 'For more, visit <a-1>Public Information</a>.'));
+    $this->assertSame('To apply, see <a-1>Permits</a>.', Editor::rewrite('Apply: <a-1>Permits</a>.', 'To apply, see <a-1>Permits</a>.'));
   }
 
 }

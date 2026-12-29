@@ -40,6 +40,12 @@ final class ChecksHooks {
    */
   #[Hook('node_presave')]
   public function presave(NodeInterface $node): void {
+    $main = $node->getUntranslated();
+    if ($this->gate->publishesInCanvas($main) && $this->gate->allowed($main)) {
+      foreach ([$main, $node] as $translation) {
+        $translation->set('moderation_state', 'published');
+      }
+    }
     if ($this->gate->hold($node)) {
       $node->meckHeldBack = TRUE;
     }
@@ -61,6 +67,10 @@ final class ChecksHooks {
       return;
     }
     $nid = (int) $node->id();
+    // Canvas removes its own copy after it has published it.
+    if (!$node->isSyncing() && \Drupal::routeMatch()->getRouteName() !== 'canvas.api.auto-save.post') {
+      $this->runner->carryOver($node);
+    }
     if ($this->gate->goesLive($main) && $main->isPublished()) {
       if ($this->store->run($nid)) {
         $this->store->setRun($nid, ['status' => 'published', 'message' => '']);
@@ -71,13 +81,13 @@ final class ChecksHooks {
       return;
     }
     $link = Link::fromTextAndUrl($this->t('See the publishing checks'), Url::fromRoute('meck_publish_checks.page', ['node' => $nid]))->toString();
-    if (Store::passed($this->store->approval($nid, Fingerprint::of($main)))) {
+    if (Store::passed($this->store->approval($nid, Fingerprint::of($this->runner->current($nid) ?? $main)))) {
       $this->messenger->addStatus($this->t('Both publishing checks have passed. @link.', ['@link' => $link]));
       return;
     }
     $this->runner->request($nid);
     if (!empty($node->meckHeldBack)) {
-      $this->messenger->addWarning($this->t('"@title" is not published yet. It is saved as Ready to publish, and the accessibility and editorial checks have started. @link.', ['@title' => $node->label(), '@link' => $link]));
+      $this->messenger->addWarning($this->t('"@title" was not published. A page can go live only after its accessibility and editorial checks pass. Your changes are saved, the page is set to Ready to publish, and the checks have started. @link.', ['@title' => $node->label(), '@link' => $link]));
     }
     else {
       $this->messenger->addStatus($this->t('The accessibility and editorial checks have started. @link.', ['@link' => $link]));
@@ -117,8 +127,18 @@ final class ChecksHooks {
       'text' => ['#markup' => '<p>' . $this->t('Set the page to Ready to publish. AI fixes what it can, and the page can be published when both checks pass.') . '</p>'],
     ];
     if (!$node->isNew()) {
-      $form['meck_publish_checks']['badges'] = ChecksForm::badges($this->store->approval((int) $node->id(), Fingerprint::of($node)), $this->store->busy((int) $node->id())) + ['#weight' => -1];
+      $form['meck_publish_checks']['badges'] = ChecksForm::badges($this->store->approval((int) $node->id(), Fingerprint::of($this->runner->current((int) $node->id()) ?? $node)), $this->store->busy((int) $node->id())) + ['#weight' => -1];
       $form['meck_publish_checks']['link'] = ['#type' => 'link', '#title' => $this->t('See the checks'), '#url' => Url::fromRoute('meck_publish_checks.page', ['node' => $node->id()])];
+    }
+    if (!$node->isNew() && $this->runner->workingCopy((int) $node->id())) {
+      $form['meck_publish_canvas'] = [
+        '#theme' => 'status_messages',
+        '#message_list' => ['warning' => [$this->t('This page has changes in Canvas that are not published yet, and this form does not show them. What you change here is added to them. @link', [
+          '@link' => Link::fromTextAndUrl($this->t('Open the page in Canvas'), Url::fromRoute('canvas.boot.entity', ['entity_type' => 'node', 'entity' => $node->id()]))->toString(),
+        ])]],
+        '#status_headings' => ['warning' => $this->t('Warning message')],
+        '#weight' => -100,
+      ];
     }
     $form['#attached']['library'][] = 'meck_publish_checks/checks';
     foreach (['submit', 'publish'] as $button) {

@@ -99,6 +99,10 @@ class Editor {
         $before = self::unmask($before, $chunk[$i]['tags']);
         $after = self::unmask($after, $chunk[$i]['tags']);
         if (in_array(Store::mark($kind, $before), $declined, TRUE)) {
+          // Someone put this back. It stays, and a mistake stays a mistake.
+          if ($kind !== 'plain') {
+            $chunk[$i]['left'][] = Store::mistake(['before' => $before, 'after' => $after, 'reason' => 'Someone put this back. Edit the sentence to correct it.']);
+          }
           continue;
         }
         $chunk[$i]['masked'] = $masked;
@@ -121,7 +125,7 @@ class Editor {
         }
         // New wording is read once more, for mistakes only.
         if (empty($piece['changed']) || !$wording) {
-          $this->store->setReviewed($text, $piece['role']);
+          $this->store->setReviewed($text, $piece['role'], $piece['left'] ?? []);
         }
       }
     }
@@ -213,6 +217,7 @@ class Editor {
       . 'Return JSON: {"passages": [{"passage": 1, "text": "..."}]}' . "\n"
       . "- text: the whole passage, with every sentence correct, complete and natural. Example: \"<a-1>County parks</a> for more.\" becomes \"For more, visit <a-1>County parks</a>.\"\n"
       . "- Keep every tag such as <a-1> and </a>, in the same order. Keep the link words, or fit them to the sentence. Never use click here, here, read more or learn more.\n"
+      . "- The link only opens a page. Say visit, see or go to. Never say contact, call, email or apply unless the passage already does.\n"
       . "- Change as little as you can. A passage that already reads well comes back as it is.\n"
       . "- Never change, add or leave out a fact, number, date, name or quote. Do not add can, may, must, only, not, by, before or after.", $user, $context, [
         'type' => 'object', 'additionalProperties' => FALSE, 'required' => ['passages'],
@@ -248,6 +253,13 @@ class Editor {
     preg_match_all('~<[^>]*>~', $new, $b);
     if ($a[0] !== $b[0]) {
       return NULL;
+    }
+    // A link that opens a page is not an invitation to call or to apply.
+    preg_match_all('~\b(contact|call|phone|email|e-mail|write to|apply|register|sign up|pay|report)\b~i', strip_tags($new), $asks);
+    foreach ($asks[1] as $verb) {
+      if (stripos(strip_tags($old), $verb) === FALSE) {
+        return NULL;
+      }
     }
     preg_match_all('~<a-\d+>(.*?)</a>~su', $new, $links);
     foreach ($links[1] as $words) {

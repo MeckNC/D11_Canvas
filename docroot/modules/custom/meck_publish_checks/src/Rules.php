@@ -118,7 +118,7 @@ class Rules {
       foreach (CodeFixes::ap($row['text'], static fn(): bool => TRUE)[1] as $fix) {
         $problems['editorial'][] = ['what' => 'Not AP style: "' . self::plain($fix['before']) . '"', 'how' => 'Write "' . self::plain($fix['after']) . '".'];
       }
-      foreach ($this->store->reviewed($row['text'], $row['role']) ?? [] as $left) {
+      foreach ([...$this->store->putBack((int) $node->id(), $key, $row['text']), ...$this->store->reviewed($row['text'], $row['role']) ?? []] as $left) {
         $problems['editorial'][] = $left;
       }
     }

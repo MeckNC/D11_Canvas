@@ -43,6 +43,8 @@ final class CodeFixes {
     $plain = static fn(string $h): string => trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags($h), ENT_QUOTES | ENT_HTML5)));
     $blank = '(?:\s|&nbsp;|\x{00A0}|<br\s*/?>)*';
 
+    $img = '<img\b(?![^>]*\ssrc\s*=\s*["\']?[^"\'\s>])[^>]*>';
+    $run('img-empty', "~<p\\b[^>]*>$blank$img$blank</p>\\s*|$img~iu", static fn(): string => '', 'This picture had no file, so nothing showed. To add a photo, use a photo component. It opens the DAM.');
     $run('heading-empty', "~<(h[1-6])\\b[^>]*>$blank</\\1>\\s*~iu", static fn(): string => '', 'An empty heading was removed. Screen readers announce it.');
     $run('list-empty-item', "~<li\\b[^>]*>$blank</li>\\s*~iu", static fn(): string => '', 'An empty bullet was removed. Screen readers announce it.');
     $run('empty-paragraphs', "~(?:<p\\b[^>]*>$blank</p>\\s*){2,}~iu", static fn(): string => '', 'Empty paragraphs used for space were removed. Screen readers read each one as "blank."');

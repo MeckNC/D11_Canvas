@@ -68,6 +68,22 @@ class PublishGate {
   }
 
   /**
+   * Whether "Publish" in Canvas asks for this page to go live.
+   *
+   * That is what the button says, also when the page is a draft and nobody
+   * chose another state in Page data. For someone who may not publish, it
+   * saves the page in the state it has.
+   */
+  public function publishesInCanvas(NodeInterface $node): bool {
+    if (\Drupal::routeMatch()->getRouteName() !== 'canvas.api.auto-save.post' || $node->isNew() || !$this->applies($node) || $this->goesLive($node)) {
+      return FALSE;
+    }
+    $saved = $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
+    return $saved instanceof NodeInterface && in_array($this->state($node), ['draft', self::READY], TRUE)
+      && $this->state($node) === $this->state($saved->getUntranslated()) && $this->mayPublish($saved);
+  }
+
+  /**
    * Whether this content may be live: approved, or live already.
    */
   public function allowed(NodeInterface $node): bool {
