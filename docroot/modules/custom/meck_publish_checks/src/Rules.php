@@ -34,6 +34,14 @@ class Rules {
    */
   private const PLACEHOLDER = '~\[(?:Add|Insert|Enter|Your|TBD|TK|Placeholder|unclear)\b[^\[\]]{0,400}\]|\blorem ipsum\b|\bTKTK\b|\btest text\b~iu';
 
+  /**
+   * Text that comes with County templates and patterns, never replaced.
+   *
+   * A heading or paragraph that is only this. Keep in step with
+   * \Drupal\meck_canvas\PatternBuilder and PageTemplates.
+   */
+  private const SAMPLE = '~^(?:replace this with .*|section heading|(?:left|right) heading|heading \d|page or program name|card \d title|question \d|action \d|link \d|main action|second action|the answer\.|ask visitors to act|a few sentences\.|a sentence about this item\.|one sentence about it\.|the main text of this section\.|the rest of the section\.|text for the (?:left|right) column\.|something visitors should know|closures, deadlines or changes\.|say what they get and what happens next, in a sentence or two\.|one or two sentences that say what visitors can do here\.|a short paragraph that stands out from the rest of the page\.)$~iu';
+
   private const MAX_LINKS = 100;
 
   public function __construct(
@@ -112,6 +120,9 @@ class Rules {
           $problems['editorial'][] = ['what' => 'Unfinished text: "' . mb_strimwidth($found, 0, 120, '…') . '"', 'how' => 'Replace it with the real text, or take it out.'];
         }
       }
+      foreach (self::samples($row['text']) as $found) {
+        $problems['editorial'][] = ['what' => 'Template text: "' . mb_strimwidth($found, 0, 120, '…') . '"', 'how' => 'Replace it with your own text, or take it out.'];
+      }
       if ($record || !$english) {
         continue;
       }
@@ -142,6 +153,16 @@ class Rules {
       $out[$check] = ['pass' => !$lines, 'problems' => self::unique($lines), 'advice' => self::unique($advice[$check])];
     }
     return $out;
+  }
+
+  /**
+   * Headings and paragraphs that still say what the template said.
+   *
+   * @return string[]
+   */
+  public static function samples(string $text): array {
+    $parts = preg_split('~</?(?:p|h[1-6]|li|td|th|div)\b[^>]*>|<br\s*/?>~i', $text) ?: [];
+    return array_values(array_unique(array_filter(array_map(self::plain(...), $parts), static fn(string $part): bool => (bool) preg_match(self::SAMPLE, $part))));
   }
 
   /**
