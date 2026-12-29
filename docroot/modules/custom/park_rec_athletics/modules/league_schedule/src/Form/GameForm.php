@@ -6,6 +6,7 @@ namespace Drupal\league_schedule\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\league_schedule\LeagueAccess;
 use Drupal\league_schedule\LeagueStorage;
 use Drupal\league_schedule\Scheduler;
@@ -146,6 +147,13 @@ class GameForm extends FormBase {
       '#value' => $g ? $this->t('Save game') : $this->t('Add game'),
       '#button_type' => 'primary',
       '#attributes' => ['class' => ['usa-button']],
+    ];
+    $form['actions']['back'] = [
+      '#type' => 'link',
+      // Not "Cancel": that word is for games here.
+      '#title' => $this->t('Back to the league'),
+      '#url' => Url::fromRoute('league_schedule.schedule', ['league_schedule_league' => $league['id']]),
+      '#attributes' => ['class' => ['button']],
     ];
     if ($g && $admin) {
       // Away from Save, and closed: a game that is not played is canceled.

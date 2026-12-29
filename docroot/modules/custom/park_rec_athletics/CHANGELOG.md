@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.4 – Dec. 29, 2026
+
+- Bracket rows on the admin page keep their padding, so the time is clear of the border.
+- Rainout or change lists every coming day, and says before the button that the website changes right away.
+- Canceled games: marked beside the time, with "Put back on or move" instead of a score button.
+- Links on a form with unsaved work ask first, with "Stay" picked. Game and score forms link back to the league.
+- League tabs stay in view on phones. No update hook.
+
 ## 1.5.3 – Dec. 29, 2026
 
 - Buttons of Athletics forms stay in the form (Gin's copy at the top trapped the Tab key).

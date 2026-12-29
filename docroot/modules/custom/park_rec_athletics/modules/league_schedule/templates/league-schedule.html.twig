@@ -22,13 +22,14 @@
   {% if show_schedule and next %}
     <div class="ls-next">
       {% if next.games %}
-        <{{ sub_tag }} class="ls__sub">{{ 'Next games'|t }}</{{ sub_tag }}>
+        <{{ sub_tag }} class="ls__sub">{{ 'Next game day'|t }}</{{ sub_tag }}>
         <p class="ls-next__day">{{ icons.calendar }} {{ next.date }}</p>
         <ul class="ls-next__list">
           {% for g in next.games %}
             <li><strong>{{ g.time }}</strong> <span>{{ g.teams.0.name }} {{ 'vs.'|t }} {{ g.teams.1.name }}</span> <span class="ls-next__where">{{ [g.court, g.facility]|filter(v => v)|join(', ') }}</span>{% if g.note %} <span class="ls-next__where">{{ g.note }}</span>{% endif %}</li>
           {% endfor %}
         </ul>
+        <p class="ls-next__more">{{ 'Only games on this day that are still to be played. All other games are in the schedule below.'|t }}</p>
       {% endif %}
       {% if next.canceled %}
         <{{ sub_tag }} class="ls__sub">{{ 'Canceled games'|t }}</{{ sub_tag }}>

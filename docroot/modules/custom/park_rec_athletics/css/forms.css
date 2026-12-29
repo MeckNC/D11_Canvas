@@ -23,3 +23,21 @@
 .tb-gcard__buttons .button { margin: 0; }
 .form-actions { align-items: center; }
 .form-actions .button { height: auto; }
+.pra-days details { margin-top: .75rem; }
+.pra-days summary { min-height: 2.75rem; display: inline-flex; align-items: center; cursor: pointer; font-weight: 700; color: #172b55; }
+.pra-days summary:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
+.pra-now { max-width: 54rem; margin: 1.5rem 0 1rem; padding: .85rem 1.1rem; border: 2px solid #936f38; border-radius: 12px; background: #fef6dd; color: #1b1b1b; }
+.ls-off { display: inline-block; padding: .1rem .5rem; border-radius: 4px; background: #8b0a03; color: #fff; font-size: .85rem; }
+.pra-leave { max-width: 28rem; padding: 1.5rem; border: 2px solid #172b55; border-radius: 12px; background: #fff; color: #1b1b1b; }
+.pra-leave::backdrop { background: rgb(0 0 0 / 50%); }
+.pra-leave h2 { margin: 0 0 .5rem; font-size: 1.35rem; }
+.pra-leave__row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.pra-leave__row .button { margin: 0; }
+/* Phones: the tabs of a league stay in view instead of behind a menu button. */
+@media (max-width: 47.99em) {
+  .tabs-wrapper.is-collapsible .tabs__trigger { display: none; }
+  .tabs-wrapper.is-collapsible .tabs { display: flex; flex-flow: row wrap; gap: .5rem; border: 0; box-shadow: none; background: none; }
+  .tabs-wrapper.is-collapsible .tabs__tab { display: block; width: auto; margin: 0; border: 0; }
+  .tabs-wrapper.is-collapsible .tabs__link { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .9rem; border: 1px solid #8d97a5; border-radius: 10px; background: #fff; }
+  .tabs-wrapper.is-collapsible .tabs__link.is-active { border: 2px solid #172b55; background: #e8f1f7; font-weight: 700; }
+}

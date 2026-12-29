@@ -1,5 +1,5 @@
 league:
-  version: 1.5.3
+  version: 1.5.4
   css:
     component:
       css/league.css: {}
@@ -9,7 +9,7 @@ league:
     - core/drupal
     - core/once
 admin:
-  version: 1.5.3
+  version: 1.5.4
   css:
     theme:
       css/admin.css: {}
@@ -24,7 +24,7 @@ fontawesome:
   dependencies:
     - meck/icon-fa
 change_day:
-  version: 1.5.3
+  version: 1.5.4
   js:
     js/change-day.js: {}
   dependencies:

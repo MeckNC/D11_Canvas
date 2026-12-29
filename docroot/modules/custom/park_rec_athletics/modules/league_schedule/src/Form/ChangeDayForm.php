@@ -121,7 +121,7 @@ class ChangeDayForm extends FormBase {
     $form_state->set('only', $only);
     if ($days) {
       $links = [];
-      foreach (array_slice($days, 0, 6, TRUE) as $day => $n) {
+      foreach ($days as $day => $n) {
         $links[] = [
           'url' => Url::fromRoute('league_schedule.change_day', [], ['query' => array_filter(['date' => $day, 'league' => $only])]),
           'day' => LeagueStorage::formatDate($day),
@@ -129,7 +129,7 @@ class ChangeDayForm extends FormBase {
           'here' => $day === $date,
         ];
       }
-      $form['days'] = ['#type' => 'inline_template', '#template' => '<nav class="pra-days" aria-label="{{ title }}"><strong>{{ title }}</strong><ul>{% for l in links %}<li><a href="{{ l.url }}"{% if l.here %} aria-current="date"{% endif %}>{{ l.day }} <span>({{ l.games }})</span></a></li>{% endfor %}</ul></nav>', '#context' => ['title' => $this->t('Next days with games'), 'links' => $links]];
+      $form['days'] = ['#type' => 'inline_template', '#template' => '<nav class="pra-days" aria-label="{{ title }}"><strong>{{ title }}</strong>{% set first = links|length > 12 ? 6 : 12 %}{% macro day(l) %}<li><a href="{{ l.url }}"{% if l.here %} aria-current="date"{% endif %}>{{ l.day }} <span>({{ l.games }})</span></a></li>{% endmacro %}{% import _self as m %}<ul>{% for l in links|slice(0, first) %}{{ m.day(l) }}{% endfor %}</ul>{% if links|length > first %}<details><summary>{{ more }}</summary><ul>{% for l in links|slice(first) %}{{ m.day(l) }}{% endfor %}</ul></details>{% endif %}</nav>', '#context' => ['title' => $this->t('Days with games'), 'more' => $this->t('Show @count later days', ['@count' => count($links) - 6]), 'links' => $links]];
     }
     $form['which'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('@day. @games', [
       '@day' => LeagueStorage::formatDate($date),
@@ -201,8 +201,9 @@ class ChangeDayForm extends FormBase {
       '#value' => $this->t('Save the change'),
       '#name' => 'go',
       '#button_type' => 'primary',
-      '#attributes' => ['class' => ['pra-go'], 'data-pra-go' => ''],
-      '#suffix' => '<p>' . $this->t('The schedule on the website changes right away. You can undo it on the next screen.') . '</p>',
+      '#attributes' => ['class' => ['pra-go'], 'data-pra-go' => '', 'aria-describedby' => 'pra-now'],
+      // Read before the button is pressed, and with it by a screen reader.
+      '#prefix' => '<p class="pra-now" id="pra-now"><strong>' . $this->t('This changes the website right away.') . '</strong> ' . $this->t('Visitors see it as soon as you press the button. You can undo it on the next screen.') . '</p>',
     ];
     return $form;
   }
