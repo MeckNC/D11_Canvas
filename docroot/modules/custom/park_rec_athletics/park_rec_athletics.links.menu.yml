@@ -13,6 +13,10 @@ park_rec_athletics.athletics:
   route_name: park_rec_athletics.athletics
   parent: system.admin
   weight: -20
+  options:
+    icon:
+      pack_id: park_rec_athletics
+      icon_id: athletics
 park_rec_athletics.schedules_results:
   title: 'Enter scores'
   description: 'Enter scores for league and tournament games, one day at a time.'
