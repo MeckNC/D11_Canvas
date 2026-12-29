@@ -117,6 +117,7 @@ class Runner implements DestructableInterface {
     finally {
       LinkFixer::$quiet = $quiet;
       $this->lock->release("meck_publish_checks:$nid");
+      $this->refreshList();
     }
   }
 
@@ -167,18 +168,21 @@ class Runner implements DestructableInterface {
    *
    * Canvas itself starts from the live version, and would hide a draft that
    * was saved in the edit form. The draft becomes the changes that are open.
+   *
+   * @return bool
+   *   TRUE when a draft was opened.
    */
-  public function openDraft(int $nid): void {
+  public function openDraft(int $nid): bool {
     $storage = $this->entityTypeManager->getStorage('node');
     $live = $this->autoSave && $this->workingCopy($nid) === NULL ? $storage->loadUnchanged($nid) : NULL;
     if (!$live instanceof NodeInterface || !$live->isPublished()) {
-      return;
+      return FALSE;
     }
     $draft = $this->subject($nid, FALSE);
     if (!$draft || $draft->isDefaultRevision() || $draft->isPublished() || $draft->getRevisionId() <= $live->getRevisionId()
       || ($draft->hasField('moderation_state') && $draft->get('moderation_state')->value === 'archived')
       || Fingerprint::of($draft) === Fingerprint::of($live)) {
-      return;
+      return FALSE;
     }
     $draft = clone $draft;
     // "Publish" in Canvas replaces the live version.
@@ -187,6 +191,17 @@ class Runner implements DestructableInterface {
     $this->autoSave->saveEntity($draft);
     if (class_exists(DraftController::class)) {
       \Drupal::classResolver(DraftController::class)->save($live);
+    }
+    return TRUE;
+  }
+
+  /**
+   * Makes Canvas ask again which pages have changes.
+   */
+  public function refreshList(): void {
+    if ($this->autoSave) {
+      \Drupal::service('cache_tags.invalidator')->resetChecksums();
+      \Drupal::service('cache_tags.invalidator')->invalidateTags([AutoSaveManager::CACHE_TAG]);
     }
   }
 

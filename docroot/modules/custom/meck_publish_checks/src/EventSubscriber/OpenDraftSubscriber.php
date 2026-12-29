@@ -16,6 +16,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 final class OpenDraftSubscriber implements EventSubscriberInterface {
 
+  private bool $opened = FALSE;
+
   private const ROUTES = ['canvas.boot.entity', 'canvas.api.layout.get'];
 
   public function __construct(
@@ -27,15 +29,28 @@ final class OpenDraftSubscriber implements EventSubscriberInterface {
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    // After the router, which has also checked access.
-    return [KernelEvents::REQUEST => ['open', 20]];
+    // After the router (32), which has also checked access, and before the
+    // page cache for signed-in users (27), which would answer first.
+    return [KernelEvents::REQUEST => ['open', 28], KernelEvents::TERMINATE => 'refresh'];
   }
 
   public function open(RequestEvent $event): void {
     $attributes = $event->getRequest()->attributes;
     $node = $attributes->get('entity');
     if ($node instanceof NodeInterface && in_array($attributes->get('_route'), self::ROUTES, TRUE) && $this->gate->applies($node)) {
-      $this->runner->openDraft((int) $node->id());
+      $this->opened = $this->runner->openDraft((int) $node->id()) || $this->opened;
+    }
+  }
+
+  /**
+   * Once more when all is sent.
+   *
+   * Canvas asks for its list of changes at the same time, and an answer from
+   * just before must not stay in the cache.
+   */
+  public function refresh(): void {
+    if ($this->opened) {
+      $this->runner->refreshList();
     }
   }
 
