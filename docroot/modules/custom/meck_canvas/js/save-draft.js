@@ -316,8 +316,10 @@
   undo.addEventListener('click', doUndo);
 
   // Leaving with unsaved changes asks first.
+  // Not when the publishing checks open the editor again: nothing is lost then,
+  // and staying would keep the old words on the screen.
   const leave = (event) => {
-    if (unsaved) {
+    if (unsaved && !window.meckReopening) {
       event.preventDefault();
       event.returnValue = '';
     }
