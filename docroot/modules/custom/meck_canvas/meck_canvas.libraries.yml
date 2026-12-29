@@ -36,7 +36,7 @@ languages_admin:
 save_draft:
   # "Save draft" beside Canvas's Review button (0.17.0).
   # 0.40.4: the space bar works on buttons and checkboxes.
-  version: 0.40.4
+  version: 0.40.5
   js:
     js/save-draft.js: {}
     js/keyboard.js: {}
