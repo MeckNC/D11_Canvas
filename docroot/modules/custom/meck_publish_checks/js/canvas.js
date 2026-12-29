@@ -320,6 +320,7 @@
     if (wasBusy && !(state && state.busy)) {
       // The changes are on the server: open the editor again to show them.
       remember(id);
+      window.meckReopening = true;
       window.location.reload();
       return;
     }
