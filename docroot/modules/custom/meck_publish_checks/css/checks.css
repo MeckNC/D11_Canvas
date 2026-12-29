@@ -119,3 +119,15 @@ ul.meck-checks__badges li::marker {
   font-weight: 600;
   text-decoration: none;
 }
+
+.meck-checks__reading {
+  margin-block: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #a9aeb1;
+  border-left: 0.375rem solid #e5a000;
+  border-radius: 0.5rem;
+}
+
+.meck-checks__reading h2 {
+  margin-top: 0;
+}

@@ -24,7 +24,7 @@
     button.textContent = 'Save draft';
     const help = document.createElement('span');
     help.className = 'meck-panel-save__help';
-    help.textContent = 'Saves the whole page as a draft. Visitors still see the published page.';
+    help.textContent = 'Saves the whole page as a draft. Visitors do not see drafts.';
     button.addEventListener('click', async () => {
       const main = top();
       if (!main || main.disabled) {

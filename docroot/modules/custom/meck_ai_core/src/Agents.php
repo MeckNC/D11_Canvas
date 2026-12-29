@@ -170,7 +170,7 @@ final class Agents {
       'label' => 'Publishing checks',
       'priority' => 'P1',
       'owner' => 'Web Services, content editors',
-      'mode' => 'Runs when a page is set to Ready to publish. When this is off, pages can be published without the checks',
+      'mode' => 'Runs when a page is submitted. When this is off, pages can be published without the checks',
       'tools' => ['site.read' => 'A0', 'model.chat' => 'A1', 'content.draft' => 'A2'],
       'tags' => [],
       'built' => TRUE,

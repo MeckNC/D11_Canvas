@@ -14,9 +14,11 @@ use Drupal\Core\Extension\ModuleHandlerInterface;
  * need no Canvas permission to edit. What differs by role:
  * - Content Contributor: edits; cannot publish. Their changes wait in
  *   "Review changes" for someone who can, like "Submit for publishing".
- * - Communication Specialist: also publishes.
+ * - Communication Specialist: publishes on the news and calendar site only
+ *   (meck_publish_checks PioPublishing).
  * - Department Webmaster: also publishes and saves sections as patterns.
- * - Developer: also the developer tools (code components, components,
+ * - Developer: publishes components and templates, not pages; also the
+ *   developer tools (code components, components,
  *   templates, folders, page template, brand kit).
  * Editor roles get none of the developer tools, so Canvas hides them.
  *
@@ -43,7 +45,7 @@ final class Roles {
    */
   public const MAP = [
     'content_contributor' => [],
-    'content_admin' => ['publish auto-saves', 'administer patterns'],
+    'content_admin' => ['administer patterns'],
     'webmaster' => ['publish auto-saves', 'administer patterns'],
     'developer' => ['publish auto-saves', 'administer patterns', ...self::DEVELOPER],
   ];

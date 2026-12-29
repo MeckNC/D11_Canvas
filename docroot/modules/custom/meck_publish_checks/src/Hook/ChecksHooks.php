@@ -50,6 +50,7 @@ final class ChecksHooks {
     if ($this->gate->hold($node)) {
       $node->meckHeldBack = TRUE;
     }
+    $this->gate->settle($node);
   }
 
   #[Hook('node_insert')]
@@ -78,20 +79,20 @@ final class ChecksHooks {
       }
       return;
     }
-    if (!$this->gate->enforce || $this->gate->state($main) !== PublishGate::READY) {
+    if (!$this->gate->enforce || !$this->gate->isWaiting($main)) {
       return;
     }
     $link = Link::fromTextAndUrl($this->t('See the publishing checks'), Url::fromRoute('meck_publish_checks.page', ['node' => $nid]))->toString();
     if (Store::passed($this->store->approval($nid, Fingerprint::of($this->runner->current($nid) ?? $main)))) {
-      $this->messenger->addStatus($this->t('Both publishing checks have passed. @link.', ['@link' => $link]));
+      $this->messenger->addStatus($this->t('Both publishing checks have passed. The page is ready for a webmaster to publish. @link.', ['@link' => $link]));
       return;
     }
     $this->runner->request($nid);
     if (!empty($node->meckHeldBack)) {
-      $this->messenger->addWarning($this->t('"@title" was not published. A page can go live only after its accessibility and editorial checks pass. Your changes are saved, the page is set to Ready to publish, and the checks have started. @link.', ['@title' => $node->label(), '@link' => $link]));
+      $this->messenger->addWarning($this->t('"@title" was not published. A page can go live only after its accessibility and editorial checks pass. Your changes are saved and submitted, and the checks have started. @link.', ['@title' => $node->label(), '@link' => $link]));
     }
     else {
-      $this->messenger->addStatus($this->t('The accessibility and editorial checks have started. @link.', ['@link' => $link]));
+      $this->messenger->addStatus($this->t('The page is submitted. The accessibility and editorial checks have started. @link.', ['@link' => $link]));
     }
   }
 
@@ -125,7 +126,7 @@ final class ChecksHooks {
       '#group' => 'advanced',
       '#weight' => -10,
       '#open' => TRUE,
-      'text' => ['#markup' => '<p>' . $this->t('Set the page to Ready to publish. AI fixes what it can, and the page can be published when both checks pass.') . '</p>'],
+      'text' => ['#markup' => '<p>' . $this->t('Set the page to Submitted when it is done. AI fixes what it can. When both checks pass, the page is ready for a webmaster to publish. If not, it goes back to Draft with a list of what to fix.') . '</p>'],
     ];
     if (!$node->isNew()) {
       $form['meck_publish_checks']['badges'] = ChecksForm::badges($this->store->approval((int) $node->id(), Fingerprint::of($this->runner->current((int) $node->id()) ?? $node)), $this->store->busy((int) $node->id())) + ['#weight' => -1];
@@ -141,6 +142,13 @@ final class ChecksHooks {
         '#weight' => -100,
       ];
     }
+    // The checks set "Ready to publish", nobody else. An edit of such a page is
+    // submitted again.
+    $state = &$form['moderation_state']['widget'][0]['state'];
+    if (isset($state['#options']) && !isset($state['#options'][PublishGate::READY]) && isset($state['#options'][PublishGate::SUBMITTED]) && $this->gate->state($node) === PublishGate::READY) {
+      $state['#default_value'] = PublishGate::SUBMITTED;
+    }
+    unset($state);
     $form['#attached']['library'][] = 'meck_publish_checks/checks';
     foreach (['submit', 'publish'] as $button) {
       if (isset($form['actions'][$button]['#submit'])) {
@@ -162,7 +170,7 @@ final class ChecksHooks {
   }
 
   /**
-   * Opens the checks after a page is set to "Ready to publish".
+   * Opens the checks after a page is submitted.
    */
   public static function toChecks(array &$form, FormStateInterface $form_state): void {
     $object = $form_state->getFormObject();
@@ -172,7 +180,7 @@ final class ChecksHooks {
     }
     $latest = \Drupal::service('meck_publish_checks.runner')->subject((int) $node->id(), FALSE);
     $gate = \Drupal::service('meck_publish_checks.gate');
-    if ($latest && $gate->applies($latest) && $gate->state($latest) === PublishGate::READY) {
+    if ($latest && $gate->applies($latest) && $gate->isWaiting($latest)) {
       \Drupal::request()->query->remove('destination');
       $form_state->setRedirect('meck_publish_checks.page', ['node' => $node->id()]);
     }

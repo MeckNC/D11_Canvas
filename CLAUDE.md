@@ -69,6 +69,12 @@ settings forms), new or changed.
   publishes. New code that publishes pages for a person must go through a normal
   node save, so that the gate sees it, and must not set `meckAiSkipCheck` unless
   it changes nothing but link addresses.
+- The page workflow is Draft, Submitted, Ready to publish, Published (Mike's
+  rule, Dec. 28, 2026). Submitting starts the checks. Only the site sets Ready to
+  publish, when both checks pass; a page that fails goes back to Draft. Only
+  Department Webmasters publish, and PIOs on the news and calendar site
+  (`PioPublishing`). A high reading level only warns; the webmaster approves it,
+  has AI simplify it or edits it. Official text is never simplified.
 - No Acquia CMS starter kit (Mike's rule, Dec. 28, 2026): never add a
   `drupal/acquia_cms_*` package or module back. Acquia DAM, Connector, Purge
   and Optimize are separate and stay.

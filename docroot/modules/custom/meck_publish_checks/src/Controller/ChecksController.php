@@ -17,6 +17,7 @@ use Drupal\meck_publish_checks\Store;
 use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * The list of waiting pages, and the state of a run for the page's script.
@@ -91,6 +92,11 @@ final class ChecksController extends ControllerBase {
       'same' => $same && $copy && !$approval,
       'needs' => $needs,
       'draft' => $copy ? $this->draft($node) : NULL,
+      // Submitted, or passed and waiting for a webmaster.
+      'waiting' => $saved && $this->gate->isWaiting($saved) && Fingerprint::of($saved) === Fingerprint::of($subject) ? $this->gate->state($saved) : '',
+      'submits' => $saved && $this->gate->maySubmit($saved),
+      'grade' => $approval ? max([0, ...array_map(static fn(array $a): int => (int) ($a['grade'] ?? 0), $approval['editorial']['advice'] ?? [])]) : 0,
+      'note' => (string) ($run['note'] ?? ''),
       'publisher' => $saved && $this->gate->mayPublish($saved),
       'online' => $node->getUntranslated()->isPublished(),
       'override' => !empty($approval['override']),
@@ -150,15 +156,57 @@ final class ChecksController extends ControllerBase {
   /**
    * Checks the working copy in Canvas.
    */
-  public function start(NodeInterface $node): JsonResponse {
+  public function start(NodeInterface $node, Request $request): JsonResponse {
     $nid = (int) $node->id();
     if (!$this->gate->applies($node)) {
       return new JsonResponse(['ok' => FALSE], 400);
     }
     if (!$this->store->busy($nid)) {
-      $this->runner->request($nid);
+      $this->runner->request($nid, $request->query->getBoolean('simplify') && $this->gate->mayPublish($this->runner->subject($nid, FALSE) ?? $node));
     }
     return new JsonResponse(['ok' => TRUE, 'url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])->toString()]);
+  }
+
+  /**
+   * Submits what is open in Canvas: it is saved, and the checks start.
+   */
+  public function submit(NodeInterface $node): JsonResponse {
+    $nid = (int) $node->id();
+    $saved = $this->runner->subject($nid, FALSE);
+    if (!$saved || !$this->gate->applies($saved) || !$this->gate->maySubmit($saved) || $this->store->busy($nid)) {
+      return new JsonResponse(['ok' => FALSE, 'needs' => []], 400);
+    }
+    $copy = $this->runner->workingCopy($nid);
+    if ($copy) {
+      $needs = $this->runner->blockers($copy);
+      if ($needs) {
+        return new JsonResponse(['ok' => FALSE, 'needs' => $needs], 422);
+      }
+      $this->gate->saveCopy($copy, $this->gate->submitState($saved), 'Submitted in Canvas.');
+      $this->runner->closeCopy($saved);
+    }
+    else {
+      $this->gate->move($saved, $this->gate->submitState($saved), 'Submitted in Canvas.');
+    }
+    // The messages of a form do not belong on the next page.
+    $this->messenger()->deleteAll();
+    return new JsonResponse(['ok' => TRUE]);
+  }
+
+  /**
+   * Publishes the saved version that passed, when Canvas has nothing open.
+   *
+   * With changes open in Canvas, its own Review list publishes them.
+   */
+  public function publish(NodeInterface $node): JsonResponse {
+    $nid = (int) $node->id();
+    $saved = $this->runner->subject($nid, FALSE);
+    if (!$saved || $this->store->busy($nid) || $this->runner->workingCopy($nid) || $this->gate->goesLive($saved) || !$this->gate->mayPublish($saved) || !$this->gate->allowed($saved)) {
+      return new JsonResponse(['ok' => FALSE, 'message' => 'The page has changed since it was checked, so it was not published.'], 409);
+    }
+    $this->gate->move($saved, 'published', 'Published after both publishing checks passed.');
+    $this->messenger()->deleteAll();
+    return new JsonResponse(['ok' => TRUE]);
   }
 
   public function list(): array {
@@ -170,6 +218,7 @@ final class ChecksController extends ControllerBase {
       $rows[] = [
         ['data' => ['#type' => 'link', '#title' => $node->label(), '#url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])]],
         $node->type->entity?->label() ?? '',
+        $this->gate->stateLabel($node),
         ['data' => ChecksForm::badge($approval, 'accessibility', $busy)],
         ['data' => ChecksForm::badge($approval, 'editorial', $busy)],
         $node->getRevisionUser()?->getDisplayName() ?? '',
@@ -177,10 +226,10 @@ final class ChecksController extends ControllerBase {
       ];
     }
     return [
-      'intro' => ['#markup' => '<p>' . $this->t('These pages are set to Ready to publish. A page can go live when both checks are approved. Open a page to see what was changed and to publish it.') . '</p>'],
+      'intro' => ['#markup' => '<p>' . $this->t('Submitted pages are being checked. A page is ready to publish when both checks are approved. Open it to see what was changed and to publish it.') . '</p>'],
       'table' => [
         '#type' => 'table',
-        '#header' => [$this->t('Page'), $this->t('Type'), $this->t('Accessibility'), $this->t('Editorial'), $this->t('Last saved by'), $this->t('Last saved')],
+        '#header' => [$this->t('Page'), $this->t('Type'), $this->t('Status'), $this->t('Accessibility'), $this->t('Editorial'), $this->t('Last saved by'), $this->t('Last saved')],
         '#rows' => $rows,
         '#empty' => $this->t('No pages are waiting.'),
       ],
@@ -191,7 +240,7 @@ final class ChecksController extends ControllerBase {
   }
 
   /**
-   * Pages whose newest version is "Ready to publish", oldest first.
+   * Pages that are submitted or ready to publish, oldest first.
    *
    * @return \Drupal\node\NodeInterface[]
    */
@@ -200,14 +249,14 @@ final class ChecksController extends ControllerBase {
       ->accessCheck(FALSE)
       ->latestRevision()
       ->condition('content_entity_type_id', 'node')
-      ->condition('moderation_state', PublishGate::READY)
+      ->condition('moderation_state', [PublishGate::READY, PublishGate::SUBMITTED], 'IN')
       ->sort('revision_id')
       ->pager(50)
       ->execute();
     $out = [];
     foreach ($this->entityTypeManager()->getStorage('content_moderation_state')->loadMultipleRevisions(array_keys($ids)) as $state) {
       $node = $this->runner->subject((int) $state->get('content_entity_id')->value, FALSE);
-      if ($node && $node->access('view') && $this->gate->state($node) === PublishGate::READY) {
+      if ($node && $node->access('view') && $this->gate->isWaiting($node)) {
         $out[$node->id()] = $node;
       }
     }

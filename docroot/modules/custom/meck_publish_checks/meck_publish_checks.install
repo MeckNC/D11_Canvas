@@ -26,15 +26,17 @@ function meck_publish_checks_install(bool $is_syncing): void {
   $config->set('budgets', $budgets)->save();
   \Drupal::service('meck_ai_core.gate')->setEnabled(Editor::AGENT, TRUE);
   _meck_publish_checks_workflow();
+  _meck_publish_checks_publishers();
   // Web administrators may do everything already.
   Role::load('webmaster')?->grantPermission('override meck publishing checks')->save();
 }
 
 /**
- * Lets an edit of a live or waiting page go straight to "Ready to publish".
+ * Draft, Submitted, Ready to publish, Published (Mike, Dec. 28, 2026).
  *
- * It was possible from Draft only, so whoever fixed a problem in a waiting
- * page had to send it back to draft first.
+ * A contributor submits a page, also after an edit of a live or waiting one.
+ * The checks make it "Ready to publish", and nobody can set that by hand. The
+ * email to webmasters goes out then, not when the page is submitted.
  */
 function _meck_publish_checks_workflow(): void {
   foreach (Workflow::loadMultipleByType('content_moderation') as $workflow) {
@@ -42,14 +44,66 @@ function _meck_publish_checks_workflow(): void {
     if (!$type->hasTransition('submit_for_publishing')) {
       continue;
     }
-    $transition = $type->getTransition('submit_for_publishing');
-    $from = array_keys($transition->from());
-    $more = array_filter(['published', PublishGate::READY], static fn(string $s): bool => $type->hasState($s) && !in_array($s, $from, TRUE));
-    if ($more) {
-      $type->setTransitionFromStates('submit_for_publishing', [...$from, ...$more]);
+    $configuration = $type->getConfiguration();
+    $before = $configuration;
+    $has = static fn(array $states): array => array_values(array_filter($states, static fn(string $s): bool => isset($configuration['states'][$s]) || $s === PublishGate::SUBMITTED));
+    $configuration['states'][PublishGate::SUBMITTED] ??= ['label' => 'Submitted', 'weight' => -4, 'published' => FALSE, 'default_revision' => FALSE];
+    foreach (['draft' => -5, PublishGate::SUBMITTED => -4, PublishGate::READY => -3] as $state => $weight) {
+      if (isset($configuration['states'][$state])) {
+        $configuration['states'][$state]['weight'] = $weight;
+      }
+    }
+    $transitions = &$configuration['transitions'];
+    $transitions['submit_for_publishing'] = ['label' => 'Submit', 'from' => $has(['draft', 'published', PublishGate::READY, PublishGate::SUBMITTED]), 'to' => PublishGate::SUBMITTED] + $transitions['submit_for_publishing'];
+    $transitions['checks_passed'] = ['label' => 'Both checks passed (set by the site)', 'from' => [PublishGate::SUBMITTED], 'to' => PublishGate::READY, 'weight' => -1];
+    foreach (['send_back', 'publish', 'archive'] as $id) {
+      if (isset($transitions[$id]) && !in_array(PublishGate::SUBMITTED, $transitions[$id]['from'], TRUE)) {
+        $transitions[$id]['from'][] = PublishGate::SUBMITTED;
+      }
+    }
+    unset($transitions);
+    if ($configuration != $before) {
+      $type->setConfiguration($configuration);
       $workflow->save();
     }
   }
+  $email = \Drupal::configFactory()->getEditable('workbench_email.workbench_email_template.submit_for_publishing');
+  if (!$email->isNew() && $email->get('transitions.editorial.submit_for_publishing')) {
+    $email->set('transitions.editorial', ['checks_passed' => 'checks_passed'])->save();
+  }
+}
+
+/**
+ * Only Department Webmasters publish (Mike, Dec. 28, 2026).
+ *
+ * PIOs do too on the news and calendar site: see PioPublishing. Developers keep
+ * the Canvas permission, because components and templates need it. It does not
+ * put a page online without the workflow permission.
+ */
+function _meck_publish_checks_publishers(): void {
+  foreach (['content_admin', 'developer'] as $id) {
+    $role = Role::load($id);
+    if (!$role) {
+      continue;
+    }
+    $before = $role->getPermissions();
+    $role->revokePermission('use editorial transition publish')->revokePermission('use editorial transition archived_published');
+    if ($id === 'content_admin') {
+      $role->revokePermission('publish auto-saves');
+    }
+    if ($role->getPermissions() !== $before) {
+      $role->save();
+    }
+  }
+}
+
+/**
+ * Adds the Submitted step, and lets only webmasters publish.
+ */
+function meck_publish_checks_update_11001(): string {
+  _meck_publish_checks_workflow();
+  _meck_publish_checks_publishers();
+  return 'Workflow: Draft, Submitted, Ready to publish, Published. Webmasters publish.';
 }
 
 /**

@@ -17,6 +17,7 @@ use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\Tests\content_moderation\Traits\ContentModerationTestTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\user\Entity\Role;
 
 /**
  * A page goes live only after both checks pass.
@@ -36,9 +37,11 @@ final class PublishChecksKernelTest extends KernelTestBase {
   public static array $answers = [];
   public static ?\Exception $fails = NULL;
   public static int $asked = 0;
+  public static string $easier = '';
 
   protected function setUp(): void {
     parent::setUp();
+    $this->container->get('module_handler')->loadInclude('meck_publish_checks', 'install');
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installEntitySchema('content_moderation_state');
@@ -78,6 +81,9 @@ final class PublishChecksKernelTest extends KernelTestBase {
       }
       if (str_contains($system, 'You write link text')) {
         return ['links' => [['link' => 1, 'words' => 'Apply for a deck permit']]];
+      }
+      if (str_contains($system, 'plain-language editor')) {
+        return ['passages' => [['passage' => 1, 'text' => self::$easier]]];
       }
       if (str_contains($system, '"passages"')) {
         return ['passages' => [['passage' => 1, 'text' => str_replace('<a-1>', 'use <a-1>', explode('. ', trim($user), 2)[1])]]];
@@ -216,6 +222,104 @@ final class PublishChecksKernelTest extends KernelTestBase {
     // An edit after the approval needs a new one.
     $latest->set('title', 'Another title')->set('moderation_state', 'published')->save();
     $this->assertSame('Deck permits', $this->live($node)->label());
+  }
+
+  /**
+   * Draft, Submitted, Ready to publish, Published.
+   */
+  public function testSubmittedState(): void {
+    foreach (['content_admin', 'developer', 'webmaster', 'content_contributor'] as $id) {
+      $role = Role::create(['id' => $id, 'label' => $id]);
+      $role->grantPermission('use editorial transition submit_for_publishing')->grantPermission('use editorial transition create_new_draft');
+      if ($id !== 'content_contributor') {
+        $role->grantPermission('use editorial transition publish');
+      }
+      $role->save();
+    }
+    $this->assertStringContainsString('Submitted', meck_publish_checks_update_11001());
+    meck_publish_checks_update_11001();
+    $gate = $this->container->get('meck_publish_checks.gate');
+    $runner = $this->container->get('meck_publish_checks.runner');
+    $states = static fn(array $transitions): array => array_values(array_unique(array_map(static fn($t): string => $t->to()->id(), $transitions)));
+
+    // Publish is held back, and a page that passes gets ready by itself.
+    self::$answers = ['recieve' => ['receive', 'spelling']];
+    $node = $this->page('<p>You recieve it.</p>', 'published');
+    $this->assertSame('submitted', $this->latest($node)->moderation_state->value);
+    [$latest, $approval] = $this->process($node);
+    $this->assertTrue(Store::passed($approval));
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+    $this->assertSame('Both publishing checks passed.', $latest->getRevisionLogMessage());
+    $this->assertFalse($this->live($node)->isPublished());
+
+    // Who may do what with it.
+    $may = [];
+    foreach (['content_contributor', 'content_admin', 'developer', 'webmaster'] as $id) {
+      $user = $this->createUser();
+      $user->addRole($id)->save();
+      $may[$id] = in_array('published', $states($this->container->get('content_moderation.state_transition_validation')->getValidTransitions($latest, $user)), TRUE);
+      $this->assertNotContains('ready_to_publish', $states($this->container->get('content_moderation.state_transition_validation')->getValidTransitions($latest, $user)));
+    }
+    $this->assertSame(['content_contributor' => FALSE, 'content_admin' => FALSE, 'developer' => FALSE, 'webmaster' => TRUE], $may);
+
+    // An edit has to be checked again, whatever the form says.
+    $latest->set('body', ['value' => '<p>You recieve it. [Add phone number]</p>', 'format' => 'open'])->save();
+    $this->assertSame('submitted', $this->latest($node)->moderation_state->value);
+    [$latest, $approval] = $this->process($node);
+    $this->assertFalse(Store::passed($approval));
+    $this->assertSame('draft', $latest->moderation_state->value);
+    $this->assertStringContainsString('back to draft, 1 thing to fix', $latest->getRevisionLogMessage());
+
+    // Nobody can say by hand that a page is ready.
+    $latest->set('moderation_state', 'ready_to_publish')->save();
+    $this->assertSame('submitted', $this->latest($node)->moderation_state->value);
+
+    // Without AI it waits: that is not the writer's to fix.
+    self::$fails = new GateDeniedException('the AI account has no credits left');
+    $fixed = $this->latest($node);
+    $fixed->set('body', ['value' => '<p>You get it by mail.</p>', 'format' => 'open'])->save();
+    [$latest] = $this->process($node);
+    $this->assertSame('submitted', $latest->moderation_state->value);
+    self::$fails = NULL;
+    $runner->request((int) $node->id());
+    [$latest] = $this->process($node);
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+
+    // A webmaster publishes, and the next draft that says the same is ready.
+    $gate->move($latest, 'published', 'Go.');
+    $this->assertTrue($this->live($node)->isPublished());
+  }
+
+  /**
+   * A high reading level only warns, and AI makes it easier when asked.
+   */
+  public function testSimplify(): void {
+    meck_publish_checks_update_11001();
+    $hard = 'Residents who are interested in obtaining additional information regarding the utilization of recreational facilities may communicate with the administrative office of the department.';
+    $more = str_repeat('Individuals requiring supplementary documentation regarding participation should familiarize themselves with applicable organizational administrative procedures immediately. ', 7);
+    $node = $this->page("<p>$hard</p><p>$more</p>", 'submitted');
+    [$latest, $approval] = $this->process($node);
+    $this->assertTrue(Store::passed($approval), 'A warning does not stop the page.');
+    $this->assertGreaterThan(8, max(array_column($approval['editorial']['advice'], 'grade')));
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+
+    $nid = (int) $node->id();
+    $runner = $this->container->get('meck_publish_checks.runner');
+    // Words that change what the page says are dropped.
+    self::$easier = 'Residents must pay $5 to use a park.';
+    $runner->request($nid, TRUE);
+    [$latest] = $this->process($node);
+    $this->assertStringContainsString($hard, $latest->body->value);
+    $this->assertStringContainsString('nothing that it could safely', $this->store()->run($nid)['note']);
+
+    self::$easier = 'Residents may ask the department office how to use a park.';
+    $runner->request($nid, TRUE);
+    [$latest] = $this->process($node);
+    $this->assertStringContainsString('<p>' . self::$easier . '</p>', $latest->body->value);
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+    $this->assertStringContainsString('made 1 ', $this->store()->run($nid)['note']);
+    $this->assertSame('', $runner->undo($nid, (string) array_key_first(array_filter($this->store()->fixes($nid), static fn(array $f): bool => $f['rule'] === 'reading'))));
+    $this->assertStringContainsString($hard, $this->latest($node)->body->value);
   }
 
   /**

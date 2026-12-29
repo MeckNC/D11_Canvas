@@ -90,7 +90,7 @@ final class ChecksForm extends FormBase {
     $approval = $this->store->approval($nid, Fingerprint::of($subject));
     $passed = Store::passed($approval);
     $live = $this->gate->goesLive($subject) && !$canvas;
-    $ready = $this->gate->state($subject) === PublishGate::READY;
+    $ready = $this->gate->isWaiting($subject);
     $record = Style::isRecord($subject->bundle());
 
     $form['#attributes']['class'][] = 'meck-checks';
@@ -103,16 +103,17 @@ final class ChecksForm extends FormBase {
     $form['state'] = ['#type' => 'container', '#attributes' => ['class' => ['meck-checks__state'], 'role' => 'status']];
     $form['state']['text'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => match (TRUE) {
       $busy => $this->t('Checking and fixing the page. This usually takes a minute or two. You can leave this page: the checks go on.'),
-      $live && $approval === NULL => $this->t('This version is live. The checks run on the next change, when the page is set to Ready to publish.'),
+      $live && $approval === NULL => $this->t('This version is live. The checks run on the next change, when the page is submitted.'),
       $live => $this->t('This version is live.'),
       $run['status'] === Store::FAILED && $approval === NULL => $this->t('The checks stopped: @why', ['@why' => $run['message']]),
-      $approval === NULL => $ready || $canvas ? $this->t('This version has not been checked yet.') : $this->t('This version is a draft. Set it to Ready to publish to start the checks.'),
+      $approval === NULL => $ready || $canvas ? $this->t('This version has not been checked yet.') : $this->t('This version is a draft. Submit it to start the checks.'),
       !empty($approval['override']) => $this->t('@name let this version through on @date without passing. Reason: @reason', [
         '@name' => User::load($approval['override']['uid'])?->getDisplayName() ?? $this->t('Someone'),
         '@date' => ApDate::dateTime((int) $approval['override']['time']),
         '@reason' => $approval['override']['reason'],
       ]),
-      $passed => $this->t('Both checks have passed. A person can publish the page now.'),
+      $passed => $this->gate->mayPublish($subject) ? $this->t('Both checks have passed. You can publish the page now.') : $this->t('Both checks have passed. A webmaster can publish the page now.'),
+      !$canvas && $this->gate->state($subject) === 'draft' => $this->t('The page went back to Draft. Fix what is listed below, then submit it again.'),
       $canvas => $this->t('The page cannot be published yet. Fix what is listed below in Canvas, then check again.'),
       default => $this->t('The page cannot be published yet. Fix what is listed below. The checks run again when you save.'),
     }];
@@ -137,15 +138,34 @@ final class ChecksForm extends FormBase {
         $form['actions']['check'] = ['#type' => 'submit', '#value' => $approval ? $this->t('Check again') : $this->t('Start the checks'), '#name' => 'check', '#submit' => ['::check']] + ($approval ? [] : ['#button_type' => 'primary']);
       }
       elseif (!$live && $this->gate->maySubmit($subject)) {
-        $form['actions']['submit_page'] = ['#type' => 'submit', '#value' => $this->t('Set to Ready to publish'), '#name' => 'submit_page', '#button_type' => 'primary', '#submit' => ['::submitPage']];
+        $form['actions']['submit_page'] = ['#type' => 'submit', '#value' => $approval ? $this->t('Submit again') : $this->t('Submit'), '#name' => 'submit_page', '#button_type' => 'primary', '#submit' => ['::submitPage']];
       }
     }
     $form['actions']['edit'] = ['#type' => 'link', '#title' => $canvas ? $this->t('Back to Canvas') : $this->t('Edit the page'), '#url' => $edit, '#attributes' => ['class' => ['button']]];
 
+    $note = (string) ($run['note'] ?? '');
+    if ($note !== '' && !$busy) {
+      $form['state']['note'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => htmlspecialchars($note)];
+    }
+    $grade = $approval ? max([0, ...array_map(static fn(array $a): int => (int) ($a['grade'] ?? 0), $approval['editorial']['advice'] ?? [])]) : 0;
+    if ($grade && !$busy && !$live) {
+      $publisher = $this->gate->mayPublish($subject);
+      $form['reading'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['meck-checks__reading']],
+        'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Reading level: grade @n', ['@n' => $grade])],
+        'text' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => $publisher
+          ? $this->t('County pages aim for grade 8 or lower. This is a warning and does not stop the page. Publish it as it is, have AI make it easier to read, or edit it yourself. New words are checked again.')
+          : $this->t('County pages aim for grade 8 or lower. This is a warning and does not stop the page. Shorter sentences help most.')],
+        'simplify' => ['#type' => 'submit', '#value' => $this->t('Simplify with AI'), '#name' => 'simplify', '#submit' => ['::simplify'], '#access' => $publisher && !$record],
+        'edit' => ['#type' => 'link', '#title' => $this->t('Edit it yourself'), '#url' => $edit, '#attributes' => ['class' => ['button']]],
+      ];
+    }
+
     if ($approval && !$busy) {
       foreach (self::names() as $check => $name) {
         $problems = $approval[$check]['problems'] ?? [];
-        $advice = $approval[$check]['advice'] ?? [];
+        $advice = array_filter($approval[$check]['advice'] ?? [], static fn(array $a): bool => empty($a['grade']));
         if (!$problems && !$advice) {
           continue;
         }
@@ -278,12 +298,22 @@ final class ChecksForm extends FormBase {
   }
 
   /**
-   * Draft to "Ready to publish". Saving starts the checks.
+   * Draft to "Submitted". Saving starts the checks.
    */
   public function submitPage(array &$form, FormStateInterface $form_state): void {
     $node = $this->current($form_state);
     if ($node && $this->gate->maySubmit($node)) {
-      $this->gate->move($node, PublishGate::READY, 'Set to Ready to publish.');
+      $this->gate->move($node, $this->gate->submitState($node), 'Submitted.');
+    }
+  }
+
+  /**
+   * Asks AI for easier words. The checks run again after it.
+   */
+  public function simplify(array &$form, FormStateInterface $form_state): void {
+    $nid = (int) $form_state->get('nid');
+    if (!$this->store->busy($nid)) {
+      $this->runner->request($nid, TRUE);
     }
   }
 
