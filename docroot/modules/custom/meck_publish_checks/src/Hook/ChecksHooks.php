@@ -42,7 +42,7 @@ final class ChecksHooks {
   public function presave(NodeInterface $node): void {
     $main = $node->getUntranslated();
     $this->gate->keepApproval($main);
-    if ($this->gate->publishesInCanvas($main) && $this->gate->allowed($main)) {
+    if ($this->gate->publishesInCanvas($main) && ($this->gate->isCleared($main) || $this->gate->allowed($main))) {
       foreach ([$main, $node] as $translation) {
         $translation->set('moderation_state', 'published');
       }
