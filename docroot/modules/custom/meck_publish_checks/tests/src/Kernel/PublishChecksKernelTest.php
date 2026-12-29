@@ -218,6 +218,17 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $this->assertSame('Deck permits', $this->live($node)->label());
   }
 
+  /**
+   * A required field that is empty is named once, in plain words.
+   */
+  public function testBlockersInPlainWords(): void {
+    FieldConfig::loadByName('node', 'page', 'body')->setRequired(TRUE)->save();
+    $node = Node::create(['type' => 'page', 'title' => 'Deck permits', 'moderation_state' => 'draft']);
+    $node->save();
+    $lines = array_column($this->container->get('meck_publish_checks.runner')->blockers($node), 'what');
+    $this->assertSame(['Body is required.'], $lines);
+  }
+
   public function testUndo(): void {
     self::$answers = ['recieve' => ['receive', 'spelling'], 'In order to get' => ['To get', 'plain']];
     $node = $this->page('<p>In order to get help, call. You recieve it.</p>');

@@ -527,7 +527,7 @@
           const note = document.createElement('p');
           note.className = 'meck-check__hint meck-check__note';
           note.setAttribute('role', 'status');
-          note.textContent = Drupal.t('Almost there: click Review changes at the top, then Publish. The check will not ask again.');
+          note.textContent = Drupal.t('Almost there: click Review at the top right, then Publish. The check will not ask again.');
           if (!actions.querySelector('.meck-check__note')) {
             actions.parentNode.insertBefore(note, actions);
           }
@@ -624,7 +624,7 @@
           }
         }
       }
-      Drupal.announce(Drupal.t('Click Review changes, then Publish.'));
+      Drupal.announce(Drupal.t('Click Review, then Publish.'));
       return false;
     };
     let result = null;

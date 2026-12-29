@@ -132,6 +132,20 @@
   let fitted = null;
   let userZoomed = false;
   let lastWidth = 0;
+  // The middle of the page in the middle of the window, so that neither side
+  // is under a panel. Canvas keeps its scroll position when the scale or the
+  // panels change, which moved the page sideways (0.41.0).
+  function center(pane) {
+    const page = [...pane.querySelectorAll('iframe')].map((f) => f.getBoundingClientRect()).find((r) => r.width > 0);
+    const room = pane.getBoundingClientRect();
+    if (!page || page.width > pane.clientWidth) {
+      return;
+    }
+    const off = page.left + page.width / 2 - (room.left + pane.clientWidth / 2);
+    if (Math.abs(off) > 2) {
+      pane.scrollLeft += off;
+    }
+  }
   function fit() {
     const s = state();
     const pane = document.querySelector('[class*="_editorPane_"]');
@@ -143,14 +157,16 @@
     if (fitted !== null && Math.abs((vp.scale || 1) - fitted) > 0.001) {
       userZoomed = true;
     }
-    if (userZoomed) {
-      return;
-    }
     const width = pane.clientWidth;
     if (width < 200 || width === lastWidth) {
       return;
     }
     lastWidth = width;
+    // Canvas changes the page and its scroll position a little later.
+    [60, 350, 900].forEach((ms) => setTimeout(() => center(pane), ms));
+    if (userZoomed) {
+      return;
+    }
     const page = s.ui.viewportWidth || 1920;
     const scale = Math.min(1, Math.max(0.25, (width - 32) / page));
     fitted = Math.round(scale * 1000) / 1000;

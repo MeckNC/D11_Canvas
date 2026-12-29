@@ -30,9 +30,19 @@
     }
     window.meckCanvasAll = on;
   };
+  // The page being edited, also in Preview (0.41.0). While Canvas goes from one
+  // to the other, it is still the last page.
+  let last = null;
   const current = () => {
-    const m = /\/canvas\/editor\/([a-z_]+)\/(\d+)/.exec(window.location.pathname);
-    return m ? { type: m[1], id: m[2] } : null;
+    const path = window.location.pathname;
+    const m = /\/canvas\/(?:editor|preview)\/([a-z_]+)\/(\d+)/.exec(path);
+    if (m) {
+      last = { type: m[1], id: m[2] };
+    }
+    else if (!/\/canvas\/?(?:editor|preview)?\/?$/.test(path)) {
+      last = null;
+    }
+    return last;
   };
   let hidden = 0;
   let lastAll = null;

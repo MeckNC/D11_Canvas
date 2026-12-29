@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\meck_canvas\Form;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\meck_canvas\PageTemplates;
 use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\meck_component_base\FormattedText;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -20,6 +22,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * an unpublished draft with the layout's sections and opens in Canvas.
  */
 final class NewPageForm extends FormBase {
+
+  private const SUMMARY = 'field_summary';
 
   public function __construct(private readonly PageTemplates $templates) {}
 
@@ -55,6 +59,27 @@ final class NewPageForm extends FormBase {
       '#maxlength' => 255,
       '#description' => $this->t('You can change it later. Use plain words a resident would search for.'),
     ];
+    // Required on every County page. Asked here, or the page would be refused
+    // much later, when someone publishes it.
+    $summaries = [];
+    foreach ($available as $id => $definition) {
+      if ($this->summary($definition['bundle'])?->isRequired()) {
+        $summaries[] = $id;
+      }
+    }
+    if ($summaries !== []) {
+      $form['summary'] = [
+        '#type' => 'textarea',
+        '#title' => $this->t('Summary'),
+        '#rows' => 3,
+        '#maxlength' => 300,
+        '#description' => $this->t('One or two sentences on what residents can do or learn on this page. It shows in search results and lists. You can change it later.'),
+        '#required' => count($summaries) === count($available),
+      ];
+      if (count($summaries) !== count($available)) {
+        $form['summary']['#states'] = ['visible' => array_merge(...array_map(static fn(int $i, string $id): array => $i ? ['or', [':input[name="template"]' => ['value' => $id]]] : [[':input[name="template"]' => ['value' => $id]]], array_keys($summaries), $summaries))];
+      }
+    }
     $options = [];
     foreach ($available as $id => $definition) {
       $options[$id] = $definition['label'];
@@ -104,7 +129,19 @@ final class NewPageForm extends FormBase {
     $id = (string) $form_state->getValue('template');
     if (!isset($this->templates->available($this->currentUser())[$id])) {
       $form_state->setErrorByName('template', $this->t('Pick one of the layouts.'));
+      return;
     }
+    $bundle = $this->templates->definitions()[$id]['bundle'];
+    if ($this->summary($bundle)?->isRequired() && trim((string) $form_state->getValue('summary')) === '' && empty($form['summary']['#required'])) {
+      $form_state->setErrorByName('summary', $this->t('Summary is required.'));
+    }
+  }
+
+  /**
+   * The Summary field of a content type, or NULL.
+   */
+  private function summary(string $bundle): ?FieldDefinitionInterface {
+    return \Drupal::service('entity_field.manager')->getFieldDefinitions('node', $bundle)[self::SUMMARY] ?? NULL;
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
@@ -127,6 +164,11 @@ final class NewPageForm extends FormBase {
     ]);
     if ($tree !== [] && $node->hasField(TemplateBuilder::FIELD)) {
       $node->set(TemplateBuilder::FIELD, $tree);
+    }
+    $summary = trim((string) $form_state->getValue('summary'));
+    if ($summary !== '' && $node->hasField(self::SUMMARY)) {
+      $html = str_starts_with($node->getFieldDefinition(self::SUMMARY)->getType(), 'text');
+      $node->set(self::SUMMARY, $html ? ['value' => '<p>' . Html::escape($summary) . '</p>', 'format' => FormattedText::preferredFormat('full_html') ?? FormattedText::firstAllowed()] : $summary);
     }
     if ($node->hasField('moderation_state')) {
       $node->set('moderation_state', 'draft');

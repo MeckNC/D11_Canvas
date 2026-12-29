@@ -213,7 +213,7 @@ final class ChecksForm extends FormBase {
       }
       $form['changes'][$check] = ['#type' => 'details', '#title' => $name . ' (' . count($mine) . ')', '#open' => TRUE];
       foreach ($mine as $id => $f) {
-        [$before, $after] = $this->words($f);
+        [$before, $after] = self::words($f);
         $item = ['#type' => 'container', '#attributes' => ['class' => ['meck-checks__change', ...(empty($f['undone']) ? [] : ['is-undone'])]]];
         $item['why'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => htmlspecialchars((string) $f['reason']), '#attributes' => ['class' => ['meck-checks__why']]];
         if ($before === $after) {
@@ -247,16 +247,16 @@ final class ChecksForm extends FormBase {
   /**
    * What a fix changed, in words.
    */
-  private function words(array $f): array {
+  public static function words(array $f): array {
     if (isset($f['show'])) {
       return $f['show'];
     }
     if ($f['rule'] === 'img-empty') {
-      return [(string) $this->t('A picture with no file'), ''];
+      return [(string) t('A picture with no file'), ''];
     }
     $words = [Rules::plain((string) $f['before']), Rules::plain((string) $f['after'])];
     if ($f['rule'] === 'heading-order' && preg_match('~^<h([1-6])~i', $f['before'], $a) && preg_match('~^<h([1-6])~i', $f['after'], $b)) {
-      return [(string) $this->t('@text (heading level @n)', ['@text' => $words[0], '@n' => $a[1]]), (string) $this->t('@text (heading level @n)', ['@text' => $words[1], '@n' => $b[1]])];
+      return [(string) t('@text (heading level @n)', ['@text' => $words[0], '@n' => $a[1]]), (string) t('@text (heading level @n)', ['@text' => $words[1], '@n' => $b[1]])];
     }
     return $words;
   }

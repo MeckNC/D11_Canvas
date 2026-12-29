@@ -7,6 +7,7 @@ namespace Drupal\meck_publish_checks\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\Url;
+use Drupal\meck_canvas\Controller\DraftController;
 use Drupal\meck_component_base\ApDate;
 use Drupal\meck_publish_checks\Fingerprint;
 use Drupal\meck_publish_checks\Form\ChecksForm;
@@ -68,7 +69,10 @@ final class ChecksController extends ControllerBase {
         $approval['editorial']['pass'] = FALSE;
       }
     }
+    // What Canvas would refuse apart from the checks, such as an empty Summary.
+    $needs = $copy && !$approval ? $this->runner->blockers($copy) : [];
     $saved = $this->runner->subject($nid, FALSE);
+    $same = $this->gate->goesLive($subject) && $this->gate->isLive($subject);
     $checks = [];
     foreach (ChecksForm::names() as $id => $name) {
       $checks[$id] = [
@@ -82,15 +86,65 @@ final class ChecksController extends ControllerBase {
       'busy' => $this->store->busy($nid),
       'failed' => ($run['status'] ?? '') === Store::FAILED ? $run['message'] : '',
       // Nothing was changed since the page went live.
-      'live' => $this->gate->goesLive($subject) && $this->gate->isLive($subject),
+      'live' => $same && !$copy,
+      // A draft is open that reads the same as the live page.
+      'same' => $same && $copy && !$approval,
+      'needs' => $needs,
+      'draft' => $copy ? $this->draft($node) : NULL,
+      'publisher' => $saved && $this->gate->mayPublish($saved),
+      'online' => $node->getUntranslated()->isPublished(),
       'override' => !empty($approval['override']),
       'checks' => $checks,
       'saved' => $saved ? $this->gate->stateLabel($saved) : '',
       // How many the last run made: with any, the editor opens again.
       'made' => (int) ($run['made'] ?? 0),
-      'changes' => count(array_filter($this->store->fixes($nid), static fn(array $f): bool => empty($f['undone']))),
+      'changes' => $this->fixes($nid),
       'url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])->toString(),
     ]);
+  }
+
+  /**
+   * When the changes open in Canvas were last saved as a draft.
+   *
+   * @return array{time: int, unsaved: bool}
+   */
+  private function draft(NodeInterface $node): array {
+    $status = [];
+    if (class_exists(DraftController::class)) {
+      $status = json_decode((string) \Drupal::classResolver(DraftController::class)->status($node)->getContent(), TRUE) ?: [];
+    }
+    return ['time' => (int) ($status['savedTime'] ?? 0), 'unsaved' => !empty($status['unsaved'])];
+  }
+
+  /**
+   * What the checks changed and nobody put back, for the panel in Canvas.
+   */
+  private function fixes(int $nid): array {
+    $out = [];
+    foreach ($this->store->fixes($nid) as $id => $fix) {
+      if (empty($fix['undone'])) {
+        [$before, $after] = ChecksForm::words($fix);
+        $out[] = [
+          'id' => (string) $id,
+          'before' => mb_strimwidth($before, 0, 300, '…'),
+          'after' => mb_strimwidth($after, 0, 300, '…'),
+          'why' => (string) $fix['reason'],
+          'undo' => $fix['after'] !== '',
+        ];
+      }
+    }
+    return $out;
+  }
+
+  /**
+   * Puts one change back, from the panel in Canvas.
+   */
+  public function undo(NodeInterface $node, string $fix): JsonResponse {
+    if (!$this->gate->applies($node)) {
+      return new JsonResponse(['ok' => FALSE, 'message' => ''], 400);
+    }
+    $problem = $this->runner->undo((int) $node->id(), $fix);
+    return new JsonResponse(['ok' => $problem === '', 'message' => $problem]);
   }
 
   /**

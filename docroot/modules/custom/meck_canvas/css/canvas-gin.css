@@ -293,3 +293,23 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Skip links (0.41.0): seen only when the keyboard reaches them. */
+.meck-skip__link {
+  position: fixed;
+  top: -100px;
+  left: 8px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: #001e62;
+  color: #fff;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.meck-skip__link:focus {
+  top: 8px;
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}
