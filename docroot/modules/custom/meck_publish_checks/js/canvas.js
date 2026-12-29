@@ -259,8 +259,13 @@
     const count = [...dialog.querySelectorAll('button')].find((b) => /^\d+ Errors?$/.test((b.textContent || '').trim()));
     const block = count && count.parentElement;
     if (block && !block.hidden && /^1 /.test(count.textContent.trim()) && /has not passed the publishing checks/.test(block.textContent) && block.querySelector(`a[href*="/node/${nid}"]`)) {
+      // With the colored strip around it.
+      let strip = block;
+      while (strip.parentElement !== dialog && strip.parentElement.textContent.trim() === block.textContent.trim()) {
+        strip = strip.parentElement;
+      }
       block.hidden = true;
-      block.style.display = 'none';
+      strip.style.display = 'none';
     }
   }
 
