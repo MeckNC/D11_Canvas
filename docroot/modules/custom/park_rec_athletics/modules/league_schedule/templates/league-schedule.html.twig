@@ -82,7 +82,7 @@
           folds past weeks; without JavaScript every week stays open.
         #}
         <div class="ls-week{% if week.current %} ls-week--current{% endif %}{% if week.past %} ls-week--past{% endif %}" data-ls-week{% if week.past %} data-ls-collapsed{% endif %}>
-          <{{ week_tag }} class="ls-week__title"><span class="ls-week__toggle" data-ls-toggle data-ls-controls="{{ week_id }}"><span class="ls-week__label">{{ week_title }}</span>{% if week.current %} <span class="ls-week__badge">{{ 'This week'|t }}</span>{% endif %}{% if week.past %} <span class="ls-week__count">{{ 'Results, @games'|t({'@games': week.summary}) }}</span>{% endif %}{{ icons.chevron }}</span></{{ week_tag }}>
+          <{{ week_tag }} class="ls-week__title"><span class="ls-week__toggle" data-ls-toggle data-ls-controls="{{ week_id }}"><span class="ls-week__label">{{ week_title }}</span>{% if week.current %} <span class="ls-week__badge">{{ week.now ? 'This week'|t : 'Next games'|t }}</span>{% endif %}{% if week.past %} <span class="ls-week__count">{{ 'Results, @games'|t({'@games': week.summary}) }}</span>{% endif %}{{ icons.chevron }}</span></{{ week_tag }}>
           <div class="ls-week__panel" id="{{ week_id }}" data-ls-panel>
         {% for day in week.days %}
           <div class="ls-day" data-ls-day>
@@ -93,8 +93,8 @@
             {% if day.games %}
               <ul class="ls-games">
                 {% for g in day.games %}
-                  <li class="ls-game{% if g.scored %} is-final{% endif %}" data-ls-teams="{{ g.team_ids }}">
-                    <p class="ls-game__when">{{ icons.clock }} <time datetime="{{ g.datetime }}">{{ g.time }}</time>{% if g.scored %} <span class="ls-game__final">{{ 'Final'|t }}</span>{% endif %}</p>
+                  <li class="ls-game{% if g.scored %} is-final{% endif %}{% if g.canceled %} is-canceled{% endif %}" data-ls-teams="{{ g.team_ids }}">
+                    <p class="ls-game__when">{{ icons.clock }} <time datetime="{{ g.datetime }}">{{ g.time }}</time>{% if g.scored %} <span class="ls-game__final">{{ 'Final'|t }}</span>{% endif %}{% if g.canceled %} <strong class="ls-game__canceled">{{ 'Canceled'|t }}</strong>{% endif %}</p>
                     <p class="ls-game__teams">
                       {% for t in g.teams %}
                         {% if not loop.first %}<span class="ls-game__vs">{{ 'vs'|t }}</span>{% endif %}

@@ -15,6 +15,7 @@ use Drupal\Core\Url;
 use Drupal\league_schedule\EventSubscriber\InstanceIdSubscriber;
 use Drupal\league_schedule\Form\ScoreForm;
 use Drupal\league_schedule\Icons;
+use Drupal\league_schedule\LeagueStorage;
 use Drupal\league_schedule\Plugin\Block\LeagueScheduleBlock;
 use Drupal\taxonomy\TermInterface;
 
@@ -248,6 +249,7 @@ function league_schedule_preprocess_fieldset(array &$variables): void {
  *
  * League games on Athletics > Schedules & results: games on the day in draft
  * or in-progress leagues that are not archived and that the user can score.
+ * With "missing" as the date: every earlier game that has no score.
  */
 function league_schedule_park_rec_athletics_day_games(string $date, AccountInterface $account): array {
   /** @var \Drupal\league_schedule\LeagueStorage $storage */
@@ -262,26 +264,28 @@ function league_schedule_park_rec_athletics_day_games(string $date, AccountInter
     }
     $league = $storage->load($item['id']);
     foreach ($league['games'] as $g) {
-      if ($g['game_date'] !== $date) {
+      if ($date === 'missing' ? !LeagueStorage::isMissing($g, date('Y-m-d')) : $g['game_date'] !== $date) {
         continue;
       }
       // A fresh object per game so each form keeps its own ID.
       $form = ScoreForm::create(\Drupal::getContainer())->setInline((int) $g['id']);
       $items[] = [
-        'sort' => ($g['game_time'] ?: '99:99') . '|' . $league['name'] . '|' . sprintf('%08d', $g['id']),
+        'sort' => ($date === 'missing' ? $g['game_date'] : '') . ($g['game_time'] ?: '99:99') . '|' . $league['name'] . '|' . sprintf('%08d', $g['id']),
         'kind' => 'league',
-        'title' => t('@home vs @away', [
+        'title' => t('@home vs. @away', [
           '@home' => $storage->teamName($league, $g['home_team']),
           '@away' => $storage->teamName($league, $g['away_team']),
         ]),
+        'canceled' => $g['canceled'],
         'meta' => implode(' · ', array_filter([
+          $date === 'missing' ? $storage::formatDate($g['game_date']) : '',
           $g['game_time'] ? $storage::formatTime($g['game_time']) : (string) t('Time not set'),
-          $g['court_tid'] ? $lists->label($g['court_tid']) : '',
+          $g['court_tid'] ? $lists->place($g['court_tid']) : '',
           $league['name'],
         ])),
         'link' => Url::fromRoute('league_schedule.schedule', ['league_schedule_league' => $league['id']]),
         'link_title' => t('League schedule'),
-        'form' => \Drupal::formBuilder()->getForm($form, $league, (int) $g['id']),
+        'form' => $g['canceled'] ? [] : \Drupal::formBuilder()->getForm($form, $league, (int) $g['id']),
       ];
     }
   }

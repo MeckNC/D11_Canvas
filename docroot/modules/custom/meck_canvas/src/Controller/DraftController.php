@@ -97,6 +97,7 @@ final class DraftController implements ContainerInjectionInterface {
     }
     $now = $this->time->getCurrentTime();
     $store->set($this->key($entity), ['entries' => $working, 'time' => $now]);
+    \Drupal::moduleHandler()->invokeAll('meck_canvas_draft_saved', [$entity]);
     return new JsonResponse(['ok' => TRUE, 'draft' => TRUE, 'savedTime' => $now]);
   }
 

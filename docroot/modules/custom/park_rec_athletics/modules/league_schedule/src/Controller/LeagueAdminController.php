@@ -69,6 +69,7 @@ class LeagueAdminController extends ControllerBase {
       'region' => (int) $request->query->get('region', 0),
       'season' => (int) $request->query->get('season', 0),
     ];
+    $status = (string) $request->query->get('status', '');
     $statuses = LeagueStorage::statusLabels();
     $all = $this->storage->listLeagues(['archived' => 'all']);
     $counts = ['active' => 0, 'archived' => 0];
@@ -81,7 +82,8 @@ class LeagueAdminController extends ControllerBase {
         continue;
       }
       $regions = $this->lists->regionsFor($league['courts']);
-      if (($f['sport'] && $league['sport_tid'] !== $f['sport'])
+      if (($status !== '' && $league['status'] !== $status)
+        || ($f['sport'] && $league['sport_tid'] !== $f['sport'])
         || ($f['age_group'] && $league['age_group_tid'] !== $f['age_group'])
         || ($f['season'] && $league['season_tid'] !== $f['season'])
         || ($f['region'] && !isset($regions[$f['region']]))) {
@@ -97,6 +99,7 @@ class LeagueAdminController extends ControllerBase {
         $ops['restore'] = ['title' => $this->t('Restore'), 'url' => Url::fromRoute('league_schedule.restore', $p)];
       }
       else {
+        $ops['next'] = ['title' => $this->t('Copy to next season'), 'url' => Url::fromRoute('league_schedule.start_season', [], ['query' => ['league' => $league['id']]])];
         $ops['archive'] = ['title' => $this->t('Archive'), 'url' => Url::fromRoute('league_schedule.archive', $p)];
       }
       $ops['delete'] = ['title' => $this->t('Delete'), 'url' => Url::fromRoute('league_schedule.delete', $p)];
@@ -211,7 +214,7 @@ class LeagueAdminController extends ControllerBase {
     $build['links'] = [
       '#theme' => 'item_list',
       '#items' => array_filter([
-        ['#type' => 'link', '#title' => $this->t('Schedules & results'), '#url' => Url::fromRoute('park_rec_athletics.schedules_results')],
+        ['#type' => 'link', '#title' => $this->t('Enter scores'), '#url' => Url::fromRoute('park_rec_athletics.schedules_results')],
         ['#type' => 'link', '#title' => $this->t('Scorekeepers (leagues and tournaments)'), '#url' => Url::fromRoute('league_schedule.scorekeepers')],
       ]),
       '#attributes' => ['class' => ['ls-admin-links']],
@@ -274,6 +277,42 @@ class LeagueAdminController extends ControllerBase {
   }
 
   /**
+   * Playoffs: every league that can be turned into a bracket.
+   */
+  public function playoffs(): array {
+    $brackets = [];
+    $rows = [];
+    foreach ($this->storage->listLeagues(['status' => ['published', 'completed']]) as $row) {
+      if ($row['team_count'] < 2 || !$row['game_count']) {
+        continue;
+      }
+      $league = $this->storage->load($row['id']);
+      $open = count(array_filter($league['games'], static fn(array $g): bool => !LeagueStorage::isScored($g) && !$g['canceled']));
+      $links = [];
+      foreach ($this->storage->leagueTournaments($row['id']) as $t) {
+        if (!(int) $t['archived']) {
+          $links[] = ['name' => $t['name'], 'url' => Url::fromRoute('tournament_bracket.games', ['tournament' => $t['id']])];
+        }
+      }
+      $rows[] = [
+        'open' => $open,
+        'name' => $row['name'],
+        'text' => $open ? $this->formatPlural($open, '1 game is left to play.', '@count games are left to play.') : $this->t('All games are played.'),
+        'brackets' => $links,
+        'url' => Url::fromRoute('league_schedule.seed', ['league_schedule_league' => $row['id']]),
+      ];
+    }
+    usort($rows, static fn(array $a, array $b): int => [(bool) $a['brackets'], $a['open'], $a['name']] <=> [(bool) $b['brackets'], $b['open'], $b['name']]);
+    return [
+      '#attached' => ['library' => ['park_rec_athletics/home']],
+      '#cache' => ['max-age' => 0],
+      'intro' => ['#markup' => '<p>' . $this->t('Pick a league. Its standings become the bracket: first place is seed 1. Leagues that are done playing come first.') . '</p>'],
+      'list' => $rows ? ['#type' => 'inline_template', '#template' => '<ul class="pra-todo">{% for r in rows %}<li><span><strong>{{ r.name }}</strong><br>{{ r.text }}{% for b in r.brackets %} {{ has }} <a href="{{ b.url }}">{{ b.name }}</a>.{% endfor %}</span><a class="button{{ r.brackets or r.open ? "" : " button--primary" }}" href="{{ r.url }}" aria-label="{{ make }}: {{ r.name }}">{{ make }}</a></li>{% endfor %}</ul>', '#context' => ['rows' => $rows, 'has' => $this->t('Bracket:'), 'make' => $this->t('Make the bracket')]]
+        : ['#markup' => '<p>' . $this->t('No league has a schedule yet.') . '</p>'],
+    ];
+  }
+
+  /**
    * One league's games with score, edit and conflict status.
    */
   public function schedule(array $league_schedule_league): array {
@@ -313,11 +352,24 @@ class LeagueAdminController extends ControllerBase {
       $build['actions'] = [
         '#type' => 'container',
         '#attributes' => ['class' => ['ls-actions']],
+        'change' => [
+          '#type' => 'link',
+          '#title' => $this->t('Cancel or move a day'),
+          '#url' => Url::fromRoute('league_schedule.change_day', [], ['query' => array_filter(['league' => $league['id'], 'date' => $this->nextDay($league)])]),
+          '#attributes' => ['class' => ['usa-button', 'button']],
+          '#access' => $league['games'] && $league['status'] !== 'completed' && !$league['archived'],
+        ],
+        'next' => [
+          '#type' => 'link',
+          '#title' => $this->t('Copy to next season'),
+          '#url' => Url::fromRoute('league_schedule.start_season', [], ['query' => ['league' => $league['id']]]),
+          '#attributes' => ['class' => ['usa-button', 'usa-button--outline', 'button']],
+        ],
         'build' => [
           '#type' => 'link',
           '#title' => $this->t('Build schedule automatically'),
           '#url' => Url::fromRoute('league_schedule.build', ['league_schedule_league' => $league['id']]),
-          '#attributes' => ['class' => ['usa-button', 'button', 'button--primary']],
+          '#attributes' => ['class' => ['usa-button', 'button', ...($league['games'] ? [] : ['button--primary'])]],
         ],
         'add' => [
           '#type' => 'link',
@@ -360,24 +412,24 @@ class LeagueAdminController extends ControllerBase {
       ];
       if ($canEdit) {
         $ops['edit'] = [
-          'title' => $this->t('Edit date, time or court'),
+          'title' => $this->t('Move game'),
           'url' => Url::fromRoute('league_schedule.game_edit', [
             'league_schedule_league' => $league['id'],
             'game' => $g['id'],
           ]),
         ];
       }
-      $score = LeagueStorage::isScored($g) ? $g['home_score'] . '–' . $g['away_score'] : $this->t('Not scored');
+      $score = LeagueStorage::isScored($g) ? $g['home_score'] . '–' . $g['away_score'] : ($g['canceled'] ? $this->t('Canceled') : $this->t('Not scored'));
       $rows[] = [
         'data' => [
-          LeagueStorage::formatDate($g['game_date']),
-          LeagueStorage::formatTime($g['game_time']),
-          $g['court_tid'] ? $this->lists->label($g['court_tid']) : $this->t('Not set'),
-          $this->storage->teamName($league, $g['home_team']),
-          $this->storage->teamName($league, $g['away_team']),
-          $score,
-          isset($flagged[$g['id']]) ? implode(' ', array_unique($flagged[$g['id']])) : '',
-          ['data' => ['#type' => 'operations', '#links' => $ops]],
+          ['data' => LeagueStorage::formatDate($g['game_date']), 'data-label' => $this->t('Date')],
+          ['data' => LeagueStorage::formatTime($g['game_time']), 'data-label' => $this->t('Time')],
+          ['data' => $g['court_tid'] ? $this->lists->place($g['court_tid']) : $this->t('Not set'), 'data-label' => $this->t('Place')],
+          ['data' => $this->storage->teamName($league, $g['home_team']), 'data-label' => $this->t('Home')],
+          ['data' => $this->storage->teamName($league, $g['away_team']), 'data-label' => $this->t('Away')],
+          ['data' => $score, 'data-label' => $this->t('Score')],
+          ['data' => isset($flagged[$g['id']]) ? implode(' ', array_unique($flagged[$g['id']])) : '', 'data-label' => $this->t('Problems'), 'class' => isset($flagged[$g['id']]) ? [] : ['ls-empty']],
+          ['data' => ['#type' => 'inline_template', '#template' => '<div class="ls-game-links">{% for o in ops %}<a class="button button--small" href="{{ o.url }}" aria-label="{{ o.title }}: {{ game }}">{{ o.title }}</a>{% endfor %}</div>', '#context' => ['ops' => $ops, 'game' => $this->storage->describeGame($league, $g)]]],
         ],
         'class' => isset($flagged[$g['id']]) ? ['ls-row--conflict'] : [],
       ];
@@ -388,7 +440,7 @@ class LeagueAdminController extends ControllerBase {
       '#header' => [
         $this->t('Date'),
         $this->t('Time'),
-        $this->t('Court'),
+        $this->t('Place'),
         $this->t('Home'),
         $this->t('Away'),
         $this->t('Score (home–away)'),
@@ -401,6 +453,14 @@ class LeagueAdminController extends ControllerBase {
     ];
     $build['#cache'] = ['tags' => LeagueStorage::cacheTags($league['id']), 'contexts' => ['user'], 'max-age' => 0];
     return $build;
+  }
+
+  /**
+   * The next day this league plays, today included.
+   */
+  protected function nextDay(array $league): string {
+    $dates = array_filter(array_column($league['games'], 'game_date'), static fn(string $d): bool => $d >= date('Y-m-d'));
+    return $dates ? min($dates) : '';
   }
 
   /**

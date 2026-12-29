@@ -132,6 +132,7 @@ class LeagueStorage {
       'home_score' => $g['home_score'] === NULL ? NULL : (int) $g['home_score'],
       'away_score' => $g['away_score'] === NULL ? NULL : (int) $g['away_score'],
       'note' => (string) $g['note'],
+      'canceled' => !empty($g['canceled']),
       'changed' => (int) $g['changed'],
       'changed_by' => (int) $g['changed_by'],
     ];
@@ -142,6 +143,13 @@ class LeagueStorage {
    */
   public static function isScored(array $g): bool {
     return $g['home_score'] !== NULL && $g['away_score'] !== NULL;
+  }
+
+  /**
+   * Whether a game was played, or should have been, and has no score.
+   */
+  public static function isMissing(array $g, string $today): bool {
+    return $g['game_date'] !== '' && $g['game_date'] < $today && !$g['canceled'] && !self::isScored($g);
   }
 
   /**
@@ -615,6 +623,16 @@ class LeagueStorage {
         ];
       }
     }
+    // A canceled game with a new day is on again.
+    $canceled = array_key_exists('canceled', $values) ? (bool) $values['canceled'] : ($old['canceled'] && !isset($fields['game_date']));
+    if ($canceled !== $old['canceled']) {
+      $fields['canceled'] = (int) $canceled;
+      $changes[] = [
+        'label' => (string) $this->t('Canceled'),
+        'old' => (string) ($old['canceled'] ? $this->t('Yes') : $this->t('No')),
+        'new' => (string) ($canceled ? $this->t('Yes') : $this->t('No')),
+      ];
+    }
     if (!$fields) {
       return [];
     }
@@ -674,6 +692,8 @@ class LeagueStorage {
       ->fields([
         'home_score' => $home,
         'away_score' => $away,
+        // A game with a score was played.
+        'canceled' => $home === NULL ? (int) $old['canceled'] : 0,
         'changed' => $now,
         'changed_by' => (int) $this->currentUser->id(),
       ])
@@ -719,7 +739,7 @@ class LeagueStorage {
    * Plain-text game description: "Hashira vs Greenlight, 7 p.m. Tuesday, Oct. 20, 2026".
    */
   public function describeGame(array $league, array $g): string {
-    return (string) $this->t('@home vs @away, @when', [
+    return (string) $this->t('@home vs. @away, @when', [
       '@home' => $this->teamName($league, $g['home_team']),
       '@away' => $this->teamName($league, $g['away_team']),
       // AP Style puts the time first: "7 p.m. Tuesday, Oct. 20, 2026".

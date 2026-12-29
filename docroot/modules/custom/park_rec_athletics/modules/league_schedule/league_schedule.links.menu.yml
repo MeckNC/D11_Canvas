@@ -2,8 +2,26 @@
 # "League games to score" link is gone; that page now redirects to
 # Athletics > Schedules & results.
 league_schedule.list:
-  title: 'My Leagues'
+  title: 'All leagues'
   description: 'Create, archive and restore leagues. Teams, schedules and standings.'
   route_name: league_schedule.list
   parent: park_rec_athletics.athletics
-  weight: 0
+  weight: 5
+league_schedule.change_day:
+  title: 'Rainout or change'
+  description: 'Cancel, move or bring back a day of games.'
+  route_name: league_schedule.change_day
+  parent: park_rec_athletics.athletics
+  weight: 2
+league_schedule.start_season:
+  title: 'Start a season'
+  description: 'Copy a league with new teams and dates.'
+  route_name: league_schedule.start_season
+  parent: park_rec_athletics.athletics
+  weight: 3
+league_schedule.playoffs:
+  title: 'Playoffs'
+  description: 'Turn the standings of a league into a bracket.'
+  route_name: league_schedule.playoffs
+  parent: park_rec_athletics.athletics
+  weight: 4

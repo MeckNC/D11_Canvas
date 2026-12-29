@@ -164,7 +164,10 @@ class Runner implements DestructableInterface {
       }
       $this->store->setRun($nid, ['status' => Store::RUNNING, 'canvas' => $canvas, 'message' => '', 'tries' => $run['tries'] + 1]);
       $again = $this->work($nid, $canvas, TRUE, (int) $run['uid']);
-      if (!$canvas) {
+      if ($canvas) {
+        $this->markReady($nid, (int) $run['uid']);
+      }
+      else {
         $this->settle($nid, (int) $run['uid']);
       }
       $this->store->setRun($nid, ['status' => Store::DONE, 'message' => '']);
@@ -220,6 +223,64 @@ class Runner implements DestructableInterface {
       'draft' => $count === 1 ? 'Publishing checks: back to draft, 1 thing to fix.' : "Publishing checks: back to draft, $count things to fix.",
       default => 'Publishing checks: waiting for AI.',
     });
+  }
+
+  /**
+   * After checks in Canvas: a version that passed is saved as "Ready to publish".
+   *
+   * Every screen then shows the same state, and any webmaster can publish it.
+   */
+  private function markReady(int $nid, int $uid): void {
+    $gate = $this->publishGate();
+    $copy = $this->workingCopy($nid);
+    $saved = $this->subject($nid, FALSE);
+    if (!$copy || !$saved || !$gate->applies($saved) || $gate->submitState($saved) !== PublishGate::SUBMITTED || $gate->isLive($copy)
+      || !Store::passed($approval = $this->store->approval($nid, Fingerprint::of($copy)))
+      || ($gate->state($saved) === PublishGate::READY && Fingerprint::of($copy) === Fingerprint::of($saved))) {
+      return;
+    }
+    $now = \Drupal::time()->getCurrentTime();
+    $copy->enforceIsNew(FALSE);
+    $copy->setNewRevision(TRUE);
+    $copy->set('moderation_state', PublishGate::READY);
+    $copy->setRevisionLogMessage('Both publishing checks passed in Canvas.');
+    $copy->setRevisionUserId($uid);
+    $copy->setRevisionCreationTime($now);
+    $copy->setChangedTime($now);
+    $copy->meckPublishChecks = TRUE;
+    $copy->save();
+    // Nothing is waiting in Canvas any more: this is the version to publish.
+    $this->closeCopy($copy);
+    // Saving can bring components up to date: the same words, another
+    // fingerprint.
+    $now = $this->subject($nid, FALSE);
+    if ($now && !Store::passed($this->store->approval($nid, Fingerprint::of($now)))) {
+      $this->store->approve($nid, Fingerprint::of($now), $approval);
+    }
+  }
+
+  /**
+   * After "Save draft" in Canvas: the page's state is about the new draft.
+   *
+   * A page that was ready to publish and was changed is a draft again, until
+   * the new version has passed.
+   */
+  public function draftSaved(int $nid): void {
+    $gate = $this->publishGate();
+    $saved = $this->subject($nid, FALSE);
+    if (!$gate->enforce || !$saved || $this->store->busy($nid) || !$gate->applies($saved) || $gate->submitState($saved) !== PublishGate::SUBMITTED) {
+      return;
+    }
+    $copy = $this->workingCopy($nid);
+    if (!$copy) {
+      return;
+    }
+    if (Store::passed($this->store->approval($nid, Fingerprint::of($copy)))) {
+      $this->markReady($nid, (int) $this->currentUser->id());
+    }
+    elseif ($gate->state($saved) === PublishGate::READY && Fingerprint::of($copy) !== Fingerprint::of($saved)) {
+      $gate->move($saved, 'draft', 'Changed in Canvas. The new version has to be checked.');
+    }
   }
 
   /**
@@ -623,7 +684,9 @@ class Runner implements DestructableInterface {
     catch (\Exception $e) {
       $error = $e;
     }
-    $review = $this->editor->review(Texts::of($node), (string) $node->label(), TRUE, $declined, $context);
+    // Only mistakes. Wording that is hard to read is a warning, and a webmaster
+    // decides whether AI makes it easier (Mike, Dec. 28, 2026).
+    $review = $this->editor->review(Texts::of($node), (string) $node->label(), FALSE, $declined, $context);
     $changed = [];
     $error = $review['error'] ?? $error;
     foreach ($review['texts'] as $key => $text) {
@@ -885,7 +948,10 @@ class Runner implements DestructableInterface {
       $fixes[$id]['undone'] = TRUE;
       $this->store->setFixes($nid, $fixes);
       $this->work($nid, $canvas, FALSE, $uid);
-      if (!$canvas) {
+      if ($canvas) {
+        $this->markReady($nid, $uid);
+      }
+      else {
         $this->settle($nid, $uid);
       }
       return '';

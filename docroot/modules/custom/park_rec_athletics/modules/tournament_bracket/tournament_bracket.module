@@ -142,6 +142,9 @@ function tournament_bracket_modules_installed(array $modules, bool $is_syncing):
  * tournaments that are not archived and that the user can score.
  */
 function tournament_bracket_park_rec_athletics_day_games(string $date, AccountInterface $account): array {
+  if ($date === 'missing') {
+    return [];
+  }
   /** @var \Drupal\tournament_bracket\TournamentStorage $storage */
   $storage = \Drupal::service('tournament_bracket.storage');
   /** @var \Drupal\tournament_bracket\TournamentAccess $access */

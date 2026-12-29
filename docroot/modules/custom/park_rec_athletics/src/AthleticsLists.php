@@ -113,6 +113,15 @@ class AthleticsLists {
   }
 
   /**
+   * Where a court is, for people who do not know it: "Northlake, Court 1".
+   */
+  public function place(int $tid): string {
+    $facility = $this->facilityOf($tid);
+    $court = $this->label($tid);
+    return $facility && $facility !== $tid ? $this->label($facility) . ', ' . $court : $court;
+  }
+
+  /**
    * Choices for a select or checkboxes.
    *
    * @param string $vid

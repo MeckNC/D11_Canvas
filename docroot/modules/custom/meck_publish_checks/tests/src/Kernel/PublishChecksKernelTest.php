@@ -148,19 +148,19 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $this->assertTrue($this->store()->busy((int) $node->id()));
 
     [$latest, $approval] = $this->process($node);
-    $this->assertSame('<p>To get a permit, use <a href="https://a.example/x">Apply for a deck permit</a>. You receive it by Oct. 6.</p><ul><li>An ID</li><li>A form</li></ul>', $latest->body->value);
+    $this->assertSame('<p>In order to get a permit, use <a href="https://a.example/x">Apply for a deck permit</a>. You receive it by Oct. 6.</p><ul><li>An ID</li><li>A form</li></ul>', $latest->body->value);
     $this->assertSame([], $approval['editorial']['problems']);
     $this->assertSame([], $approval['accessibility']['problems']);
     $this->assertTrue(Store::passed($approval));
     $this->assertSame('ready_to_publish', $latest->moderation_state->value, 'A person publishes.');
     $this->assertFalse($this->live($node)->isPublished());
-    $this->assertSame(5, $this->store()->run((int) $node->id())['made'], 'The editor opens again to show them.');
+    $this->assertSame(4, $this->store()->run((int) $node->id())['made'], 'The editor opens again to show them.');
     $this->process($latest);
-    $this->assertSame(5, $this->store()->run((int) $node->id())['made']);
+    $this->assertSame(4, $this->store()->run((int) $node->id())['made']);
     $this->container->get('meck_publish_checks.runner')->request((int) $node->id());
     $this->process($latest);
     $this->assertSame(0, $this->store()->run((int) $node->id())['made'], 'Nothing new in a second run.');
-    $this->assertSame(['ap-date', 'link-words', 'list-fake', 'plain', 'spelling'], self::rules($this->store()->fixes((int) $node->id())));
+    $this->assertSame(['ap-date', 'link-words', 'list-fake', 'spelling'], self::rules($this->store()->fixes((int) $node->id())));
 
     $this->container->get('meck_publish_checks.gate')->move($latest, 'published', 'Go.');
     $this->assertTrue($this->live($node)->isPublished());
@@ -345,6 +345,23 @@ final class PublishChecksKernelTest extends KernelTestBase {
   }
 
   /**
+   * Hard wording is not rewritten without being asked; it gets a warning.
+   */
+  public function testHardWordingOnlyWarns(): void {
+    meck_publish_checks_update_11001();
+    self::$answers = ['TEST' => ['Test', 'ap'], 'In order to' => ['To', 'plain']];
+    $body = '<p>In order to facilitate the administrative determination of eligibility, applicants must subsequently provide documentation establishing residential occupancy, verification of household composition, and certification of anticipated annual compensation. Documentation is subsequently evaluated by administrative personnel.</p>';
+    $node = Node::create(['type' => 'page', 'title' => 'TEST permits', 'moderation_state' => 'submitted', 'body' => ['value' => $body, 'format' => 'open']]);
+    $node->save();
+    [$latest, $approval] = $this->process($node);
+    $this->assertSame($body, $latest->body->value);
+    $this->assertSame('TEST permits', $latest->label());
+    $this->assertTrue(Store::passed($approval));
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+    $this->assertGreaterThan(8, max(array_column($approval['editorial']['advice'], 'grade')));
+  }
+
+  /**
    * The site's default meta tags are not a change to the page.
    */
   public function testDefaultMetaTagsAreNoChange(): void {
@@ -444,13 +461,7 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $asked = self::$asked;
     $id = static fn(array $fixes, string $rule): string => (string) array_key_first(array_filter($fixes, static fn(array $f): bool => $f['rule'] === $rule));
 
-    // Wording is a choice: the page still passes.
-    $this->assertSame('', $runner->undo($nid, $id($this->store()->fixes($nid), 'plain')));
-    $latest = $this->latest($node);
-    $this->assertSame('<p>In order to get help, call. You receive it.</p>', $latest->body->value);
-    $this->assertTrue(Store::passed($this->store()->approval($nid, Fingerprint::of($latest))));
-
-    // A mistake is not.
+    // A mistake that is put back stops the page.
     $this->assertSame('', $runner->undo($nid, $id($this->store()->fixes($nid), 'spelling')));
     $latest = $this->latest($node);
     $approval = $this->store()->approval($nid, Fingerprint::of($latest));

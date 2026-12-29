@@ -96,6 +96,10 @@ class Editor {
           continue;
         }
         [$masked, $before, $after] = $made;
+        // Capitals in a title are a name or a short form ("TEST", "ADA").
+        if ($chunk[$i]['role'] === 'title' && mb_strtolower($before) === mb_strtolower($after) && preg_match('/\b\p{Lu}{2,}\b/u', $before)) {
+          continue;
+        }
         $before = self::unmask($before, $chunk[$i]['tags']);
         $after = self::unmask($after, $chunk[$i]['tags']);
         if (in_array(Store::mark($kind, $before), $declined, TRUE)) {

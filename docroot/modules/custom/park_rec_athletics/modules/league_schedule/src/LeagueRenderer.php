@@ -272,7 +272,7 @@ class LeagueRenderer {
         }
         $day['games'][] = $this->gameVars($league, $g);
         $weeks[$index]['games']++;
-        $weeks[$index]['scored'] += (int) LeagueStorage::isScored($g);
+        $weeks[$index]['scored'] += (int) (LeagueStorage::isScored($g) || $g['canceled']);
       }
       $weeks[$index]['days'][] = $day;
     }
@@ -287,6 +287,8 @@ class LeagueRenderer {
     unset($week);
     foreach ($weeks as $i => &$week) {
       $week['current'] = $i === $current;
+      // Before the season, and in a break, the open week is not this week.
+      $week['now'] = $i === $current && $this->monday(min($week['dates']))->format('Y-m-d') <= $today;
       // Earlier weeks fold up once every game in them has a score.
       $week['folded'] = $week['past'] && $week['scored'] === $week['games'];
       $week['summary'] = $week['games']
@@ -339,6 +341,7 @@ class LeagueRenderer {
       'teams' => $teams,
       'team_ids' => $g['home_team'] . ' ' . $g['away_team'],
       'scored' => $scored,
+      'canceled' => $g['canceled'],
       'note' => $g['note'],
     ];
   }

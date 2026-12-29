@@ -36,6 +36,7 @@
     .meck-checks-mark[data-state="busy"] b { background: #283e79; }
     .meck-checks-chip--short .meck-checks-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .meck-checks-panel { position: fixed; z-index: 1001; box-sizing: border-box; width: min(26rem, calc(100vw - 1rem)); max-height: calc(100vh - 5rem); overflow: auto; padding: 1rem 1.1rem; border: 2px solid #283e79; border-radius: 8px; background: #fff; color: #1b1b1b; font: 14px/1.45 system-ui, sans-serif; text-align: left; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+    .meck-checks-panel:focus { outline: 3px solid #2491ff; outline-offset: 2px; }
     .meck-checks-panel h2 { margin: 0 0 .4rem; font-size: 16px; line-height: 1.3; }
     .meck-checks-panel h3 { display: flex; justify-content: space-between; gap: .5rem; margin: .8rem 0 .2rem; font-size: 14px; }
     .meck-checks-panel h3 span[data-state="pass"] { color: #216e1f; }
@@ -514,7 +515,7 @@
     if (state && state.on && !state.busy && (state.live || state.same || passed())) {
       dropErrors();
     }
-    if (wasBusy && state && !state.busy && !state.made && !submitted) {
+    if (wasBusy && state && !state.busy && !state.made && !submitted && !passed()) {
       // Nothing was changed: the page on the screen is the one that was checked.
       drawChip();
       toggle(true);
