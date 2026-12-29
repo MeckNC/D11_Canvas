@@ -58,6 +58,17 @@ final class ChecksController extends ControllerBase {
       $this->runner->resume($nid);
     }
     $approval = $this->store->approval($nid, Fingerprint::of($subject));
+    // Settings can become wrong without a change to the words.
+    if ($copy && $approval && empty($approval['override'])) {
+      $known = array_column($approval['editorial']['problems'], 'what');
+      foreach ($this->runner->blockers($copy) as $line) {
+        if (!in_array($line['what'], $known, TRUE)) {
+          $approval['editorial']['problems'][] = $line;
+        }
+        $approval['editorial']['pass'] = FALSE;
+      }
+    }
+    $saved = $this->runner->subject($nid, FALSE);
     $checks = [];
     foreach (ChecksForm::names() as $id => $name) {
       $checks[$id] = [
@@ -74,6 +85,7 @@ final class ChecksController extends ControllerBase {
       'live' => !$approval && $this->gate->goesLive($subject) && $this->gate->allowed($subject),
       'override' => !empty($approval['override']),
       'checks' => $checks,
+      'saved' => $saved ? $this->gate->stateLabel($saved) : '',
       'changes' => count(array_filter($this->store->fixes($nid), static fn(array $f): bool => empty($f['undone']))),
       'url' => Url::fromRoute('meck_publish_checks.page', ['node' => $nid])->toString(),
     ]);

@@ -58,6 +58,12 @@ class PublishGate {
     return $node->hasField('moderation_state') ? (string) $node->get('moderation_state')->value : '';
   }
 
+  public function stateLabel(NodeInterface $node): string {
+    $type = $this->moderation->getWorkflowForEntity($node)?->getTypePlugin();
+    $state = $this->state($node);
+    return $type && $type->hasState($state) ? (string) $type->getState($state)->label() : '';
+  }
+
   /**
    * Whether saving puts this version in public.
    */
@@ -81,6 +87,39 @@ class PublishGate {
     $saved = $this->entityTypeManager->getStorage('node')->loadUnchanged($node->id());
     return $saved instanceof NodeInterface && in_array($this->state($node), ['draft', self::READY], TRUE)
       && $this->state($node) === $this->state($saved->getUntranslated()) && $this->mayPublish($saved);
+  }
+
+  /**
+   * Gives the version that Canvas saves the approval of what it checked.
+   *
+   * Canvas brings components up to date between its check and the save. The
+   * words are the same, but the fingerprint can be another one.
+   */
+  public function keepApproval(NodeInterface $node): void {
+    $checked = (string) ($node->meckApproved ?? '');
+    $now = $checked === '' ? '' : Fingerprint::of($node);
+    if ($checked === $now) {
+      return;
+    }
+    $approval = $this->store->approval((int) $node->id(), $checked);
+    if (Store::passed($approval) && !Store::passed($this->store->approval((int) $node->id(), $now))) {
+      $this->store->approve((int) $node->id(), $now, $approval);
+    }
+  }
+
+  /**
+   * Publishes the changes that are open in Canvas, as Canvas itself does.
+   */
+  public function publishCopy(NodeInterface $copy): void {
+    $copy = $copy->getUntranslated();
+    $copy->enforceIsNew(FALSE);
+    $copy->setNewRevision(TRUE);
+    $copy->set('moderation_state', 'published');
+    $copy->setRevisionLogMessage('Published after both publishing checks passed.');
+    $copy->setRevisionUserId((int) $this->currentUser->id());
+    $copy->setRevisionCreationTime(\Drupal::time()->getRequestTime());
+    $copy->setChangedTime(\Drupal::time()->getRequestTime());
+    $copy->save();
   }
 
   /**

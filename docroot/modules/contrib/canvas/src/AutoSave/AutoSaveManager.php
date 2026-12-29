@@ -424,6 +424,20 @@ class AutoSaveManager implements EventSubscriberInterface {
       ->loadUnchanged($entity->id());
     \assert($savedEntity instanceof EntityInterface);
 
+    // Meck patch: a save that leaves the content as it was (a workflow step,
+    // or the translation that follows a publish) is no conflict for someone
+    // who has the page open.
+    if ($savedEntity instanceof ContentEntityInterface && $savedEntity->getEntityType() instanceof ContentEntityTypeInterface) {
+      $langcode = $entity->language()->getId();
+      $values = self::normalizeEntity($savedEntity->hasTranslation($langcode) ? $savedEntity->getTranslation($langcode) : $savedEntity);
+      $type = $savedEntity->getEntityType();
+      $skip = [$type->getKey('revision'), $type->getKey('published'), 'moderation_state', 'revision_default', 'revision_translation_affected', ...\array_values($type->getRevisionMetadataKeys())];
+      return [
+        'autoSaveStartingPoint' => self::generateHash(\array_diff_key($values, \array_flip(\array_filter($skip, \is_string(...))))),
+        'hash' => $autoSaveEntity->hash,
+      ];
+    }
+
     // If available we must use the revision ID and the changed time because
     // not all entity types will increment the revision ID on every change.
     $autoSaveStartRevision = $savedEntity instanceof RevisionableInterface

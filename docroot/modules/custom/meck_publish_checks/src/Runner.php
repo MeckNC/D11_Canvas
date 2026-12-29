@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_publish_checks;
 
 use Drupal\canvas\AutoSave\AutoSaveManager;
+use Drupal\canvas\Plugin\Field\FieldType\ComponentTreeItem;
 use Drupal\Core\DestructableInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -15,6 +16,7 @@ use Drupal\meck_ai_core\Style;
 use Drupal\meck_ai_quality\A11yChecker;
 use Drupal\meck_ai_quality\LinkFixer;
 use Drupal\meck_canvas\Controller\DraftController;
+use Drupal\meck_canvas\Plugin\Validation\Constraint\PhotoAltConstraint;
 use Drupal\node\NodeInterface;
 use Psr\Log\LoggerInterface;
 
@@ -161,6 +163,85 @@ class Runner implements DestructableInterface {
   }
 
   /**
+   * Opens the newest saved draft of a live page in Canvas.
+   *
+   * Canvas itself starts from the live version, and would hide a draft that
+   * was saved in the edit form. The draft becomes the changes that are open.
+   */
+  public function openDraft(int $nid): void {
+    $storage = $this->entityTypeManager->getStorage('node');
+    $live = $this->autoSave && $this->workingCopy($nid) === NULL ? $storage->loadUnchanged($nid) : NULL;
+    if (!$live instanceof NodeInterface || !$live->isPublished()) {
+      return;
+    }
+    $draft = $this->subject($nid, FALSE);
+    if (!$draft || $draft->isDefaultRevision() || $draft->isPublished() || $draft->getRevisionId() <= $live->getRevisionId()
+      || ($draft->hasField('moderation_state') && $draft->get('moderation_state')->value === 'archived')
+      || Fingerprint::of($draft) === Fingerprint::of($live)) {
+      return;
+    }
+    $draft = clone $draft;
+    // "Publish" in Canvas replaces the live version.
+    $draft->set('moderation_state', $live->getUntranslated()->get('moderation_state')->value);
+    $draft->setChangedTime(max((int) $draft->getChangedTime(), (int) $live->getUntranslated()->getChangedTime()));
+    $this->autoSave->saveEntity($draft);
+    if (class_exists(DraftController::class)) {
+      \Drupal::classResolver(DraftController::class)->save($live);
+    }
+  }
+
+  /**
+   * What keeps Canvas from publishing, apart from the two checks.
+   *
+   * Such as a required setting that is empty. Canvas only says so after
+   * "Publish", so it is listed with the checks.
+   *
+   * @return array<int, array{what: string, how: string}>
+   */
+  public function blockers(NodeInterface $copy): array {
+    $copy = clone $copy->getUntranslated();
+    $copy->enforceIsNew(FALSE);
+    $violations = $copy->validate();
+    if ($this->autoSave) {
+      $violations->addAll($this->autoSave->getEntityFormViolations($copy));
+    }
+    $out = [];
+    foreach ($violations as $violation) {
+      $path = (string) $violation->getPropertyPath();
+      // The photo's alt text is part of the accessibility check, and the state
+      // is set when the page is published.
+      if (str_starts_with($path, 'moderation_state') || $violation->getConstraint() instanceof PhotoAltConstraint) {
+        continue;
+      }
+      $message = Rules::plain((string) $violation->getMessage());
+      [$name, $where] = explode('.', $path) + ['', ''];
+      $items = $name !== '' && $copy->hasField($name) ? $copy->get($name) : NULL;
+      $item = $items && is_numeric($where) ? $items->get((int) $where) : NULL;
+      if ($item instanceof ComponentTreeItem) {
+        $block = (string) ($item->getComponent()?->label() ?? $item->getComponentId());
+        $out[] = ['what' => "$block: $message", 'how' => 'Open the settings of this block in Canvas and correct it.'];
+      }
+      else {
+        $label = $items ? (string) $items->getFieldDefinition()->getLabel() : '';
+        $out[] = ['what' => $label !== '' && !str_contains($message, $label) ? "$label: $message" : $message, 'how' => $items ? 'Correct it under Page data in Canvas.' : ''];
+      }
+    }
+    return array_values(array_combine(array_column($out, 'what'), $out));
+  }
+
+  /**
+   * Takes the open Canvas changes away, after they were published.
+   */
+  public function closeCopy(NodeInterface $node): void {
+    foreach ($this->autoSave?->getTranslationGroupAutoSaves($node) ?? [] as $copy) {
+      $this->autoSave->delete($copy);
+    }
+    if (class_exists(DraftController::class)) {
+      \Drupal::classResolver(DraftController::class)->status($node);
+    }
+  }
+
+  /**
    * After a save outside Canvas: takes it over in the open Canvas changes.
    *
    * Without this, Canvas would put the old values back when it publishes, and
@@ -197,7 +278,10 @@ class Runner implements DestructableInterface {
     }
     $draft = class_exists(DraftController::class) ? \Drupal::classResolver(DraftController::class) : NULL;
     $kept = $draft && !json_decode((string) $draft->status($saved)->getContent(), TRUE)['unsaved'];
-    $this->autoSave->saveEntity($copy);
+    // The same words: the tab that has the page open may go on.
+    $open = $this->autoSave->getAutoSaveEntity($saved, TRUE);
+    $same = $open->entity instanceof NodeInterface && Fingerprint::of($open->entity) === Fingerprint::of($copy);
+    $this->autoSave->saveEntity($copy, $same ? $open->clientId : NULL);
     if ($kept) {
       $draft->save($saved);
     }
@@ -241,14 +325,18 @@ class Runner implements DestructableInterface {
       $node = $this->subject($nid, $canvas);
       break;
     }
-    $this->approve($node, $error, $notes, $uid);
+    // The version that was checked is the saved draft: nothing to keep or undo.
+    if ($canvas && class_exists(DraftController::class)) {
+      \Drupal::classResolver(DraftController::class)->save($node);
+    }
+    $this->approve($node, $error, $notes, $uid, $canvas);
     return $error !== NULL && !$error instanceof GateDeniedException;
   }
 
   /**
    * Checks a version and keeps the result with its fingerprint.
    */
-  private function approve(NodeInterface $node, ?\Throwable $error, array $notes, int $uid): void {
+  private function approve(NodeInterface $node, ?\Throwable $error, array $notes, int $uid, bool $canvas = FALSE): void {
     $why = '';
     if (!Style::isRecord($node->bundle()) && str_starts_with($node->language()->getId(), 'en')) {
       foreach (Texts::of($node) as $row) {
@@ -259,6 +347,10 @@ class Runner implements DestructableInterface {
       }
     }
     $result = $this->rules->check($node, $why, $notes);
+    foreach ($canvas ? $this->blockers($node) : [] as $line) {
+      $result['editorial']['problems'][] = $line;
+      $result['editorial']['pass'] = FALSE;
+    }
     $this->store->approve((int) $node->id(), Fingerprint::of($node), $result + ['uid' => $uid]);
     $this->gate->record(Editor::AGENT, 'site.read', Store::passed($result) ? 'approved' : 'not approved', [
       'entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId(),

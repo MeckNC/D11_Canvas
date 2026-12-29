@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "126dedf1c71e3f4d2fe1910c887ffb24",
+    "content-hash": "95c71d4cc90c112751c63ff03fa67eb1",
     "packages": [
         {
             "name": "accessible360/accessible-slick",
