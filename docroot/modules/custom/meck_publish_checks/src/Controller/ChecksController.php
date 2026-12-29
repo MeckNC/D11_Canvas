@@ -82,7 +82,7 @@ final class ChecksController extends ControllerBase {
       'busy' => $this->store->busy($nid),
       'failed' => ($run['status'] ?? '') === Store::FAILED ? $run['message'] : '',
       // Nothing was changed since the page went live.
-      'live' => !$approval && $this->gate->goesLive($subject) && $this->gate->allowed($subject),
+      'live' => $this->gate->goesLive($subject) && $this->gate->isLive($subject),
       'override' => !empty($approval['override']),
       'checks' => $checks,
       'saved' => $saved ? $this->gate->stateLabel($saved) : '',

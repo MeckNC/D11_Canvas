@@ -114,9 +114,14 @@
     // Everything else in the bar that the chip must not cover.
     let end = box.left;
     let start = 0;
+    // Not what has scrolled up behind the bar.
+    const seen = (b, r) => {
+      const top = document.elementFromPoint(r.left + r.width / 2, Math.max(1, r.top + r.height / 2));
+      return !!top && (b === top || b.contains(top) || top.contains(b) && top.getBoundingClientRect().height < 60);
+    };
     document.querySelectorAll('button, a, [class*="Badge"], .meck-draft-btn').forEach((b) => {
       const r = b.getBoundingClientRect();
-      if (b === chip || b === review || !r.width || r.top > 48 || r.bottom < 4 || r.right > box.left + 2) {
+      if (b === chip || b === review || !r.width || r.top > 48 || r.bottom < 4 || r.right > box.left + 2 || !seen(b, r)) {
         return;
       }
       if (box.left - r.right < 60 && r.width < 60) {
@@ -125,7 +130,7 @@
     });
     document.querySelectorAll('button, a, [class*="Badge"], .meck-draft-btn').forEach((b) => {
       const r = b.getBoundingClientRect();
-      if (b !== chip && r.width && r.top < 48 && r.bottom > 4 && r.right <= end + 1) {
+      if (b !== chip && r.width && r.top < 48 && r.bottom > 4 && r.right <= end + 1 && seen(b, r)) {
         start = Math.max(start, r.right);
       }
     });
@@ -238,6 +243,26 @@
       chip.focus();
     }
   });
+
+  // Canvas's Review list opens in the same corner, so only one of the two is
+  // open. Its message that the checks have not passed goes when they have.
+  let list = null;
+  function tidyReview() {
+    const dialog = [...document.querySelectorAll('[role="dialog"]')].find((d) => d !== panel && /Unpublished changes/.test(d.textContent || ''));
+    if (dialog && dialog !== list && open) {
+      toggle(false);
+    }
+    list = dialog || null;
+    if (!dialog || !state || state.busy || state.live || !passed()) {
+      return;
+    }
+    const count = [...dialog.querySelectorAll('button')].find((b) => /^\d+ Errors?$/.test((b.textContent || '').trim()));
+    const block = count && count.parentElement;
+    if (block && !block.hidden && /^1 /.test(count.textContent.trim()) && /has not passed the publishing checks/.test(block.textContent) && block.querySelector(`a[href*="/node/${nid}"]`)) {
+      block.hidden = true;
+      block.style.display = 'none';
+    }
+  }
 
   const remember = (value) => {
     try {
@@ -382,7 +407,9 @@
         }
       }
       place();
+      tidyReview();
     }, 800);
+    document.addEventListener('click', () => setTimeout(tidyReview, 60));
     window.addEventListener('resize', place);
   };
   document.body ? boot() : document.addEventListener('DOMContentLoaded', boot);

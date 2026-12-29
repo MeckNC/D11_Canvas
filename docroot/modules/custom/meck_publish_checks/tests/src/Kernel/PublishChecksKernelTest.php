@@ -190,6 +190,8 @@ final class PublishChecksKernelTest extends KernelTestBase {
     [$latest, $approval] = $this->process($node);
     $this->assertTrue(Store::passed($approval));
     $this->assertNull(meck_publish_checks_scheduler_publishing_allowed($latest));
+    $this->assertFalse($gate->isLive($latest), 'Approved is not yet live.');
+    $this->assertTrue($gate->isLive($this->live($node)));
 
     // An edit after the approval needs a new one.
     $latest->set('title', 'Another title')->set('moderation_state', 'published')->save();
