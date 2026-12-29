@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 – Dec. 29, 2026
+
+- Content Contributors run Athletics (Mike, Dec. 29): update 10005 gives the role "Administer
+  leagues" and "Administer tournaments". Deleting a whole league or tournament also needs
+  "Administer Park and Rec athletics", which only developers have.
+
 ## 1.4.0 – Dec. 8, 2026
 
 - Scorekeeping uses the Content Contributor role (Mike, Dec. 8). The Parks & Rec scorekeeper role

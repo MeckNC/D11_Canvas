@@ -49,6 +49,7 @@ dependencies:
     - filter
     - jsonrpc
     - layout_builder
+    - league_schedule
     - media
     - navigation
     - navigation_plus
@@ -57,6 +58,7 @@ dependencies:
     - section_library
     - system
     - taxonomy
+    - tournament_bracket
 id: content_contributor
 label: 'Content Contributor'
 weight: -7
@@ -71,6 +73,8 @@ permissions:
   - 'access navigation'
   - 'access responsive preview'
   - 'access taxonomy overview'
+  - 'administer leagues'
+  - 'administer tournaments'
   - 'authorize with acquia dam'
   - 'clone node entity'
   - 'configure editable meck_event node layout overrides'
@@ -109,6 +113,7 @@ permissions:
   - 'edit any ordinance content'
   - 'edit any page content'
   - 'edit any service content'
+  - 'edit league game schedule'
   - 'edit own acquia_dam_archive_asset media'
   - 'edit own acquia_dam_audio_asset media'
   - 'edit own acquia_dam_document media'
@@ -130,7 +135,10 @@ permissions:
   - 'edit own ordinance content'
   - 'edit own page content'
   - 'edit own service content'
+  - 'edit tournament game schedule'
   - 'import template from section library'
+  - 'manage league scores'
+  - 'manage tournament scores'
   - 'mark as hidden in editoria11y'
   - 'rebuild node access permissions'
   - 'scan acquia optimize'
@@ -150,6 +158,7 @@ permissions:
   - 'view editoria11y checker'
   - 'view facility revisions'
   - 'view latest version'
+  - 'view league change log'
   - 'view meck_event revisions'
   - 'view meck_facility revisions'
   - 'view meck_news revisions'
@@ -161,4 +170,5 @@ permissions:
   - 'view section library templates'
   - 'view service revisions'
   - 'view the administration theme'
+  - 'view tournament change log'
   - 'view vocabulary labels'

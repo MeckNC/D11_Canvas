@@ -50,7 +50,7 @@ tournament_bracket.delete:
     _title: 'Delete tournament'
   requirements:
     tournament: '\d+'
-    _permission: 'administer tournaments'
+    _permission: 'administer tournaments,administer park and rec athletics'
 tournament_bracket.score:
   path: '/admin/content/tournaments/{tournament}/game/{game}'
   defaults:

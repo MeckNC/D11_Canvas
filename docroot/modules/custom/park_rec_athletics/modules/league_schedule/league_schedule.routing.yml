@@ -94,7 +94,7 @@ league_schedule.delete:
     _form: '\Drupal\league_schedule\Form\LeagueDeleteForm'
     _title: 'Delete league'
   requirements:
-    _permission: 'administer leagues'
+    _permission: 'administer leagues,administer park and rec athletics'
     league_schedule_league: '\d+'
   options:
     _admin_route: TRUE

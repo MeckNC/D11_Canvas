@@ -232,11 +232,12 @@ class LeagueForm extends FormBase {
       '#button_type' => 'primary',
       '#attributes' => ['class' => ['usa-button']],
     ];
-    if ($league) {
+    $delete = $league ? Url::fromRoute('league_schedule.delete', ['league_schedule_league' => $league['id']]) : NULL;
+    if ($delete?->access()) {
       $form['actions']['delete'] = [
         '#type' => 'link',
         '#title' => $this->t('Delete league'),
-        '#url' => Url::fromRoute('league_schedule.delete', ['league_schedule_league' => $league['id']]),
+        '#url' => $delete,
         '#attributes' => ['class' => ['button', 'button--danger', 'usa-button', 'usa-button--secondary']],
       ];
     }
