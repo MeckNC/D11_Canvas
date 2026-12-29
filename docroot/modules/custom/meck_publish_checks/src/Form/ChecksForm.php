@@ -63,6 +63,7 @@ final class ChecksForm extends FormBase {
       $approval === NULL => ['none', new TranslatableMarkup('Not checked')],
       !empty($approval[$check]['pass']) => ['pass', new TranslatableMarkup('✓ Approved')],
       !empty($approval['override']) => ['override', new TranslatableMarkup('Let through')],
+      $check === 'editorial' && !empty($approval[$check]['waiting']) && count($approval[$check]['problems']) === 1 => ['wait', new TranslatableMarkup('… Waiting for AI')],
       default => ['fail', new TranslatableMarkup('✕ Not approved')],
     };
     return ['#type' => 'html_tag', '#tag' => 'span', '#value' => $text, '#attributes' => ['class' => ['meck-checks__badge', 'meck-checks__badge--' . $class]]];
@@ -83,8 +84,11 @@ final class ChecksForm extends FormBase {
     $nid = (int) $node->id();
     $form_state->set('nid', $nid);
     $run = $this->store->run($nid) ?? ['status' => '', 'canvas' => FALSE, 'message' => ''];
+    $this->runner->retry($nid);
     $busy = $this->store->busy($nid);
+    $retry = !$busy && $this->runner->retries($nid);
     $canvas = $this->runner->workingCopy($nid) !== NULL;
+    $changed = $canvas && $this->runner->changedInCanvas($nid);
     $subject = $this->runner->subject($nid, $canvas);
     $form_state->set('canvas', $canvas);
     $approval = $this->store->approval($nid, Fingerprint::of($subject));
@@ -96,25 +100,28 @@ final class ChecksForm extends FormBase {
     $form['#attributes']['class'][] = 'meck-checks';
     $form['#attached']['library'][] = 'meck_publish_checks/checks';
     $form['#cache']['max-age'] = 0;
-    if ($busy) {
-      $form['#attached']['drupalSettings']['meckPublishChecks'] = ['status' => Url::fromRoute('meck_publish_checks.status', ['node' => $nid])->toString()];
+    if ($busy || $retry) {
+      $form['#attached']['drupalSettings']['meckPublishChecks'] = ['status' => Url::fromRoute('meck_publish_checks.status', ['node' => $nid])->toString(), 'retry' => $retry];
     }
 
-    $form['state'] = ['#type' => 'container', '#attributes' => ['class' => ['meck-checks__state'], 'role' => 'status']];
+    $form['state'] = ['#type' => 'container', '#attributes' => ['class' => ['meck-checks__state'], 'role' => 'status', 'tabindex' => '-1']];
     $form['state']['text'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => match (TRUE) {
       $busy => $this->t('Checking and fixing the page. This usually takes a minute or two. You can leave this page: the checks go on.'),
       $live && $approval === NULL => $this->t('This version is live. The checks run on the next change, when the page is submitted.'),
       $live => $this->t('This version is live.'),
       $run['status'] === Store::FAILED && $approval === NULL => $this->t('The checks stopped: @why', ['@why' => $run['message']]),
-      $approval === NULL => $ready || $canvas ? $this->t('This version has not been checked yet.') : $this->t('This version is a draft. Submit it to start the checks.'),
+      $approval === NULL => $canvas ? $this->t('This version has not been checked yet. Submit it to start the checks.') : ($ready ? $this->t('This version has not been checked yet.') : $this->t('This version is a draft. Submit it to start the checks.')),
       !empty($approval['override']) => $this->t('@name let this version through on @date without passing. Reason: @reason', [
         '@name' => User::load($approval['override']['uid'])?->getDisplayName() ?? $this->t('Someone'),
         '@date' => ApDate::dateTime((int) $approval['override']['time']),
         '@reason' => $approval['override']['reason'],
       ]),
       $passed => $this->gate->mayPublish($subject) ? $this->t('Both checks have passed. You can publish the page now.') : $this->t('Both checks have passed. A webmaster can publish the page now.'),
-      !$canvas && $this->gate->state($subject) === 'draft' => $this->t('The page went back to Draft. Fix what is listed below, then submit it again.'),
-      $canvas => $this->t('The page cannot be published yet. Fix what is listed below in Canvas, then check again.'),
+      Store::waits($approval) => $retry
+        ? $this->t('The page is fine so far, but AI has not answered yet. The editorial check is tried again by itself, and you can leave this page.')
+        : $this->t('The page is fine so far, but AI did not answer. Press "Check again" to try once more.'),
+      !$changed && $this->gate->state($subject) === 'draft' => $this->t('The page went back to Draft. Fix what is listed below, then submit it again.'),
+      $changed => $this->t('The page cannot be published yet. Fix what is listed below in Canvas, then submit it again.'),
       default => $this->t('The page cannot be published yet. Fix what is listed below. The checks run again when you save.'),
     }];
     if (!$live || $approval) {
@@ -124,7 +131,7 @@ final class ChecksForm extends FormBase {
       $form['state']['time'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Checked @date.', ['@date' => ApDate::dateTime((int) $approval['time'])]), '#attributes' => ['class' => ['meck-checks__small']]];
     }
 
-    if ($canvas) {
+    if ($changed) {
       $form['state']['canvas'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('This is about the version with your changes in Canvas, not the version that was saved before.')];
     }
 
@@ -134,7 +141,11 @@ final class ChecksForm extends FormBase {
       if ($passed && !$live && $this->gate->mayPublish($subject)) {
         $form['actions']['publish'] = ['#type' => 'submit', '#value' => $this->t('Publish'), '#name' => 'publish', '#button_type' => 'primary', '#submit' => ['::publish']];
       }
-      if (!$live && ($ready || $canvas)) {
+      $saved = $canvas ? $this->runner->subject($nid, FALSE) : $subject;
+      if ($canvas && $saved && !Store::waits($approval) && $this->gate->maySubmit($saved) && !($passed && $this->gate->mayPublish($saved))) {
+        $form['actions']['submit_page'] = ['#type' => 'submit', '#value' => $approval && !$passed ? $this->t('Submit again') : $this->t('Submit'), '#name' => 'submit_page', '#button_type' => 'primary', '#submit' => ['::submitPage']];
+      }
+      elseif (!$live && ($ready || $canvas || Store::waits($approval))) {
         $form['actions']['check'] = ['#type' => 'submit', '#value' => $approval ? $this->t('Check again') : $this->t('Start the checks'), '#name' => 'check', '#submit' => ['::check']] + ($approval ? [] : ['#button_type' => 'primary']);
       }
       elseif (!$live && $this->gate->maySubmit($subject)) {
@@ -171,7 +182,7 @@ final class ChecksForm extends FormBase {
         }
         $form[$check] = ['#type' => 'container', 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $name]];
         if ($problems) {
-          $form[$check]['problems'] = ['#theme' => 'item_list', '#title' => $this->t('Fix these before the page can be published'), '#items' => array_map(self::line(...), $problems), '#attributes' => ['class' => ['meck-checks__problems']]];
+          $form[$check]['problems'] = ['#theme' => 'item_list', '#title' => $check === 'editorial' && Store::waits($approval) ? $this->t('Still missing') : $this->t('Fix these before the page can be published'), '#items' => array_map(self::line(...), $problems), '#attributes' => ['class' => ['meck-checks__problems']]];
         }
         if ($advice) {
           $form[$check]['advice'] = [
@@ -301,9 +312,8 @@ final class ChecksForm extends FormBase {
    * Draft to "Submitted". Saving starts the checks.
    */
   public function submitPage(array &$form, FormStateInterface $form_state): void {
-    $node = $this->current($form_state);
-    if ($node && $this->gate->maySubmit($node)) {
-      $this->gate->move($node, $this->gate->submitState($node), 'Submitted.');
+    foreach ($this->runner->submit((int) $form_state->get('nid')) ?? [] as $line) {
+      $this->messenger()->addError(trim($line['what'] . ' ' . $line['how']));
     }
   }
 

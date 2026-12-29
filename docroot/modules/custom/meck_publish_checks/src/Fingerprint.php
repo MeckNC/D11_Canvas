@@ -47,12 +47,27 @@ final class Fingerprint {
         }
       }
       $value = self::clean($items->getValue());
+      // Canvas writes the default tags of the site into the page when it opens
+      // it. They are made of tokens only; what a person wrote stays.
+      if ($value !== NULL && $items->getFieldDefinition()->getType() === 'metatag') {
+        $value = self::written($value);
+      }
       if ($value !== NULL) {
         $values[$name] = $value;
       }
     }
     ksort($values);
     return hash('sha256', serialize($values));
+  }
+
+  /**
+   * Meta tags without the ones that only repeat fields of the page.
+   */
+  private static function written(mixed $value): mixed {
+    if (!is_array($value)) {
+      return trim((string) preg_replace('~\[[^\[\]\s]+:[^\[\]]+\]|[|\s]~', '', (string) $value)) === '' ? NULL : $value;
+    }
+    return array_filter(array_map(self::written(...), $value), static fn(mixed $item): bool => $item !== NULL) ?: NULL;
   }
 
   /**

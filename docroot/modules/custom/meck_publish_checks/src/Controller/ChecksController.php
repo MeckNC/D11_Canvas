@@ -42,7 +42,8 @@ final class ChecksController extends ControllerBase {
     if ($run && $run['status'] === Store::WAITING && \Drupal::time()->getCurrentTime() - $run['time'] > 8) {
       $this->runner->resume($nid);
     }
-    return new JsonResponse(['busy' => $this->store->busy($nid), 'status' => $run['status'] ?? '']);
+    $this->runner->retry($nid);
+    return new JsonResponse(['busy' => $this->store->busy($nid), 'retry' => $this->runner->retries($nid), 'status' => $run['status'] ?? '']);
   }
 
   /**
@@ -59,6 +60,7 @@ final class ChecksController extends ControllerBase {
     if ($run && $run['status'] === Store::WAITING && \Drupal::time()->getCurrentTime() - $run['time'] > 8) {
       $this->runner->resume($nid);
     }
+    $this->runner->retry($nid);
     $approval = $this->store->approval($nid, Fingerprint::of($subject));
     // Settings can become wrong without a change to the words.
     if ($copy && $approval && empty($approval['override'])) {
@@ -80,18 +82,22 @@ final class ChecksController extends ControllerBase {
         'name' => (string) $name,
         'pass' => $approval ? !empty($approval[$id]['pass']) : NULL,
         'problems' => $approval[$id]['problems'] ?? [],
+        // AI has not answered yet: not a fault of the page.
+        'waits' => $id === 'editorial' && !empty($approval[$id]['waiting']) && count($approval[$id]['problems']) === 1,
       ];
     }
     return new JsonResponse([
       'on' => TRUE,
       'busy' => $this->store->busy($nid),
+      'retry' => $this->runner->retries($nid),
+      'waits' => Store::waits($approval),
       'failed' => ($run['status'] ?? '') === Store::FAILED ? $run['message'] : '',
       // Nothing was changed since the page went live.
       'live' => $same && !$copy,
       // A draft is open that reads the same as the live page.
       'same' => $same && $copy && !$approval,
       'needs' => $needs,
-      'draft' => $copy ? $this->draft($node) : NULL,
+      'draft' => $copy && $this->runner->changedInCanvas($nid) ? $this->draft($node) : NULL,
       // Submitted, or passed and waiting for a webmaster.
       'waiting' => $saved && $this->gate->isWaiting($saved) && Fingerprint::of($saved) === Fingerprint::of($subject) ? $this->gate->state($saved) : '',
       'submits' => $saved && $this->gate->maySubmit($saved),
@@ -172,21 +178,9 @@ final class ChecksController extends ControllerBase {
    */
   public function submit(NodeInterface $node): JsonResponse {
     $nid = (int) $node->id();
-    $saved = $this->runner->subject($nid, FALSE);
-    if (!$saved || !$this->gate->applies($saved) || !$this->gate->maySubmit($saved) || $this->store->busy($nid)) {
-      return new JsonResponse(['ok' => FALSE, 'needs' => []], 400);
-    }
-    $copy = $this->runner->workingCopy($nid);
-    if ($copy) {
-      $needs = $this->runner->blockers($copy);
-      if ($needs) {
-        return new JsonResponse(['ok' => FALSE, 'needs' => $needs], 422);
-      }
-      $this->gate->saveCopy($copy, $this->gate->submitState($saved), 'Submitted in Canvas.');
-      $this->runner->closeCopy($saved);
-    }
-    else {
-      $this->gate->move($saved, $this->gate->submitState($saved), 'Submitted in Canvas.');
+    $needs = $this->runner->submit($nid, 'Submitted in Canvas.');
+    if ($needs || $needs === NULL) {
+      return new JsonResponse(['ok' => FALSE, 'needs' => $needs ?? []], $needs ? 422 : 400);
     }
     // The messages of a form do not belong on the next page.
     $this->messenger()->deleteAll();

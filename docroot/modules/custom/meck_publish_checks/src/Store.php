@@ -56,6 +56,14 @@ final class Store {
   }
 
   /**
+   * Whether all that is missing is the answer of the AI service.
+   */
+  public static function waits(?array $approval): bool {
+    return !self::passed($approval) && !empty($approval['editorial']['waiting'])
+      && count($approval['editorial']['problems']) === 1 && !$approval['accessibility']['problems'];
+  }
+
+  /**
    * The page's run.
    *
    * @return array{status: string, canvas: bool, uid: int, time: int, message: string, tries: int, made: int}|null

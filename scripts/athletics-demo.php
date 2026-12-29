@@ -29,7 +29,14 @@ if ($ah !== '' && strtolower($ah) !== 'ide') {
   print "This is $ah. The demo season is for a sandbox only. Nothing was changed.\n";
   return;
 }
-\Drupal::service('account_switcher')->switchTo(User::load(1));
+// Seeding a playoff asks for an administrator. Not every site has a user 1.
+$admins = \Drupal::entityQuery('user')->accessCheck(FALSE)->condition('status', 1)->condition('roles', 'administrator')->sort('uid')->range(0, 1)->execute();
+$admin = User::load(reset($admins) ?: 1);
+if (!$admin) {
+  print "No administrator was found. Nothing was changed.\n";
+  return;
+}
+\Drupal::service('account_switcher')->switchTo($admin);
 $saved = $state->get($key);
 
 if (in_array('remove', $extra ?? [], TRUE)) {

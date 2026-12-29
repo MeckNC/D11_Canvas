@@ -344,6 +344,20 @@ final class CanvasHooks {
   }
 
   /**
+   * Canvas prints the internal address of its own style sheet.
+   *
+   * The browser then asks for "/canvas/editor/assets://…" and gets a 404.
+   */
+  #[Hook('js_settings_alter')]
+  public function dialogCss(array &$settings): void {
+    foreach ($settings['canvas']['dialogCss'] ?? [] as $i => $file) {
+      if (is_string($file) && preg_match('~^[a-z][a-z0-9+.-]*://~i', $file) && !preg_match('~^https?://~i', $file)) {
+        $settings['canvas']['dialogCss'][$i] = \Drupal::service('file_url_generator')->generateString($file);
+      }
+    }
+  }
+
+  /**
    * "Save draft" in Canvas's top bar (0.17.0, Dec. 19, 2026).
    */
   #[Hook('library_info_alter')]

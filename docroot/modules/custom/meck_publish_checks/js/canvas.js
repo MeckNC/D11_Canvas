@@ -27,6 +27,7 @@
     .meck-checks-chip { position: fixed; z-index: 1000; box-sizing: border-box; display: inline-flex; align-items: center; gap: .6rem; height: 32px; padding: 0 .75rem; border: 1px solid #71767a; border-radius: 6px; background: #fff; color: #1b1b1b; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
     .meck-checks-chip:hover { background: #f0f4fa; }
     .meck-checks-chip:focus-visible, .meck-checks-panel button:focus-visible, .meck-checks-panel a:focus-visible { outline: 3px solid #2491ff; outline-offset: 2px; }
+    [data-testid="canvas-publish-review"]:focus-visible, [data-testid="canvas-publish-reviews-content"] button:focus-visible { outline: 3px solid #2491ff !important; outline-offset: 2px !important; }
     .meck-checks-chip[hidden] { display: none; }
     .meck-checks-mark { display: inline-flex; align-items: center; gap: .3rem; }
     .meck-checks-mark b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #565c65; color: #fff; font-size: 12px; line-height: 1; }
@@ -83,6 +84,9 @@
     }
     if (check.pass === null) {
       return ['none', '–', 'not checked'];
+    }
+    if (check.waits) {
+      return ['none', '…', 'waiting for AI'];
     }
     return check.pass ? ['pass', '✓', 'approved'] : ['fail', '✕', 'not approved'];
   };
@@ -333,7 +337,11 @@
     else if (state.checks.accessibility.pass !== null) {
       title = passed() ? 'Both checks passed' : 'Cannot be published yet';
       text = 'Fix what is listed, then run the checks again.';
-      if (passed()) {
+      if (state.waits) {
+        title = 'Waiting for AI';
+        text = state.retry ? 'The page is fine so far, but AI has not answered yet. It is tried again by itself.' : 'The page is fine so far, but AI did not answer. Try again in a few minutes.';
+      }
+      else if (passed()) {
         text = state.publisher ? 'Both checks have passed for this version. To put it online, use Review and then Publish. Any new edit needs a new check.' : 'Both checks have passed for this version. Submit it, and a webmaster can publish it.';
       }
       else if (!state.publisher) {
@@ -522,8 +530,8 @@
     }
     drawChip();
     drawPanel();
-    if (state && state.busy) {
-      timer = setTimeout(refresh, 4000);
+    if (state && (state.busy || state.retry)) {
+      timer = setTimeout(refresh, state.busy ? 4000 : 20000);
     }
   }
 
@@ -536,6 +544,8 @@
   let submitted = false;
   async function submit(button) {
     const name = button.textContent;
+    // A button that is switched off loses the focus.
+    panel.focus();
     button.disabled = true;
     button.textContent = 'Submitting…';
     let result = null;
@@ -567,6 +577,7 @@
   }
 
   async function publishSaved(button) {
+    panel.focus();
     button.disabled = true;
     button.textContent = 'Publishing…';
     let result = null;
@@ -589,6 +600,7 @@
   }
 
   async function start(button, option = '') {
+    panel.focus();
     button.disabled = true;
     button.textContent = 'Starting…';
     try {
@@ -617,7 +629,7 @@
     // What Canvas publishes, read before it is sent.
     const sent = !publish ? '' : (input instanceof Request ? input.clone().text() : Promise.resolve(String(init.body || ''))).catch(() => '');
     const response = await realFetch(input, init);
-    if (method !== 'GET' && (url.includes('/canvas/api/') || url.includes('/meck-canvas/draft/')) && !(state && state.busy)) {
+    if (method !== 'GET' && (url.includes('/canvas/api/')) && !(state && state.busy)) {
       clearTimeout(timer);
       timer = setTimeout(refresh, publish ? 300 : 700);
     }
@@ -652,6 +664,14 @@
     }
     return response;
   };
+
+  // "Save draft" asks the server by itself (save-draft.js).
+  document.addEventListener('meck-draft-saved', () => {
+    if (!(state && state.busy)) {
+      clearTimeout(timer);
+      refresh();
+    }
+  });
 
   const boot = () => {
     document.body.append(chip, live);

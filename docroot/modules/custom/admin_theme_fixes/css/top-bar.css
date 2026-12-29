@@ -1,0 +1,22 @@
+/* The bar at the top stays readable over what scrolls behind it. */
+.top-bar.gin--navigation-top-bar {
+  background: var(--gin-bg-layer, #fff) !important;
+  backdrop-filter: none !important;
+}
+
+/* Its buttons stay on one line, also with a link beside them. */
+@media (min-width: 64rem) {
+  .top-bar.gin--navigation-top-bar .top-bar__actions {
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+  }
+
+  .top-bar.gin--navigation-top-bar .top-bar__content:has(.top-bar__actions .local-actions) {
+    display: flex !important;
+    align-items: center;
+  }
+
+  .top-bar.gin--navigation-top-bar .top-bar__actions:has(.local-actions) {
+    margin-inline-start: auto;
+  }
+}

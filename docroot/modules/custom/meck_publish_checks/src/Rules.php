@@ -134,7 +134,7 @@ class Rules {
       }
     }
     if ($unreviewed !== '') {
-      $problems['editorial'][] = ['what' => 'The spelling, grammar and style review could not be done: ' . $unreviewed, 'how' => 'Try "Check again" in a few minutes.'];
+      $problems['editorial'][] = ['what' => 'The spelling, grammar and style review could not be done: ' . $unreviewed, 'how' => 'There is nothing to correct on the page.'];
     }
     foreach ($this->broken($dom, $node) as $l) {
       $problems['editorial'][] = ['what' => sprintf('Broken link: "%s" (%s)', $l['text'] ?: $l['url'], $l['url']), 'how' => $l['replacement'] !== '' ? 'It moved to ' . $l['replacement'] . '.' : 'Correct the address or take the link out.'];

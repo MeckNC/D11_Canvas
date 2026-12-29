@@ -11,6 +11,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_ai_core\GateDeniedException;
 use Drupal\meck_ai_core\Model;
 use Drupal\meck_publish_checks\Fingerprint;
+use Drupal\meck_publish_checks\Form\ChecksForm;
 use Drupal\meck_publish_checks\Store;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -289,6 +290,68 @@ final class PublishChecksKernelTest extends KernelTestBase {
     // A webmaster publishes, and the next draft that says the same is ready.
     $gate->move($latest, 'published', 'Go.');
     $this->assertTrue($this->live($node)->isPublished());
+  }
+
+  /**
+   * AI that does not answer is nothing for the writer to fix, and is retried.
+   */
+  public function testAiDoesNotAnswer(): void {
+    meck_publish_checks_update_11001();
+    $runner = $this->container->get('meck_publish_checks.runner');
+    self::$fails = new \RuntimeException('Error invoking model response: Missing bearer or basic authentication in header');
+    $node = $this->page('<p>You get it by mail.</p>', 'published');
+    $nid = (int) $node->id();
+    [$latest, $approval] = $this->process($node);
+    $this->assertSame('submitted', $latest->moderation_state->value);
+    $this->assertTrue(Store::waits($approval));
+    $this->assertFalse(Store::passed($approval));
+    $this->assertStringContainsString('check the AI key', $approval['editorial']['problems'][0]['what']);
+    $this->assertStringContainsString('Waiting for AI', (string) ChecksForm::badge($approval, 'editorial', FALSE)['#value']);
+    $this->assertTrue($runner->retries($nid));
+
+    // Too early, then in time. Whoever looks at the page starts it.
+    $runner->retry($nid);
+    $this->assertTrue($runner->retries($nid));
+    self::$fails = NULL;
+    \Drupal::keyValue('meck_publish_checks_run')->set((string) $nid, ['time' => time() - 90] + $this->store()->run($nid));
+    $runner->retry($nid);
+    $this->assertTrue($this->store()->busy($nid));
+    $runner->destruct();
+    $this->assertSame('ready_to_publish', $this->latest($node)->moderation_state->value);
+    $this->assertFalse($runner->retries($nid));
+
+    // A fault of the page sends it back, whether AI answers or not.
+    self::$fails = new \RuntimeException('No answer');
+    $bad = $this->page('<p>Call us. [Add phone number]</p>', 'submitted');
+    [$latest, $approval] = $this->process($bad);
+    $this->assertSame('draft', $latest->moderation_state->value);
+    $this->assertFalse(Store::waits($approval));
+    $this->assertStringContainsString('1 thing to fix', $latest->getRevisionLogMessage());
+  }
+
+  /**
+   * Nobody picks "Ready to publish", also not who may use every step.
+   */
+  public function testReadyIsNotOffered(): void {
+    meck_publish_checks_update_11001();
+    $node = $this->page('<p>You get it by mail.</p>', 'submitted');
+    $state = \Drupal::service('entity_display.repository')->getFormDisplay('node', 'page')->setComponent('moderation_state', ['type' => 'moderation_state_default']);
+    $state->save();
+    $form = \Drupal::service('entity.form_builder')->getForm($node);
+    $options = $form['moderation_state']['widget'][0]['state']['#options'];
+    $this->assertArrayHasKey('submitted', $options);
+    $this->assertArrayHasKey('published', $options);
+    $this->assertArrayNotHasKey('ready_to_publish', $options);
+  }
+
+  /**
+   * The site's default meta tags are not a change to the page.
+   */
+  public function testDefaultMetaTagsAreNoChange(): void {
+    $written = new \ReflectionMethod(Fingerprint::class, 'written');
+    $tags = static fn(string $title): array => Fingerprint::clean([['value' => json_encode(['title' => $title, 'description' => '[node:summary]'])]]);
+    $this->assertNull($written->invoke(NULL, $tags('[node:title] | [site:name]')));
+    $this->assertSame([['value' => ['title' => 'Rent a shelter']]], $written->invoke(NULL, $tags('Rent a shelter')));
   }
 
   /**

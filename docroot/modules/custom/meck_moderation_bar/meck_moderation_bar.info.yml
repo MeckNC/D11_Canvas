@@ -3,7 +3,7 @@ type: module
 description: 'Adds "Draft available" / "View published", the workflow state (opens Moderation Sidebar to change it) and "Unsaved layout changes" to the Navigation top bar on content pages, including Layout Builder.'
 core_version_requirement: ^11.1
 package: 'Mecklenburg Components'
-version: '1.1.2'
+version: '1.1.3'
 dependencies:
   - drupal:navigation
   - drupal:content_moderation

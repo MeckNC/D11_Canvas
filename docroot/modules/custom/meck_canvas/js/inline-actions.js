@@ -154,7 +154,10 @@
     const right = Math.max(0, box.right - (view.right - 6));
     const top = Math.max(0, (view.top + 6) - box.top);
     const wantRight = `${Math.min(right, Math.max(0, box.width - bar.offsetWidth))}px`;
-    const wantTop = `${Math.min(top, Math.max(0, box.height - bar.offsetHeight))}px`;
+    // On an item lower than the bar, the bar grows upward, so that it does not
+    // cover what comes after the item (such as the footer).
+    const over = box.height - bar.offsetHeight;
+    const wantTop = `${over < 0 && box.top + over > view.top + 6 ? over : Math.min(top, Math.max(0, over))}px`;
     if (bar.style.right !== wantRight) {
       bar.style.right = wantRight;
     }

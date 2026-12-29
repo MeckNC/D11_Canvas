@@ -117,6 +117,11 @@ final class ChecksHooks {
   #[Hook('form_node_form_alter')]
   public function nodeForm(array &$form, FormStateInterface $form_state): void {
     $node = $form_state->getFormObject()->getEntity();
+    // Only the checks set "Ready to publish", also for someone who may use
+    // every step of the workflow.
+    if ($node instanceof NodeInterface && $this->gate->applies($node) && isset($form['moderation_state']['widget'][0]['state']['#options'][PublishGate::SUBMITTED])) {
+      unset($form['moderation_state']['widget'][0]['state']['#options'][PublishGate::READY]);
+    }
     if (!$node instanceof NodeInterface || !$this->gate->applies($node) || \Drupal::routeMatch()->getRouteName() === 'canvas.api.form.content_entity') {
       return;
     }
@@ -162,6 +167,8 @@ final class ChecksHooks {
    */
   #[Hook('form_moderation_sidebar_quick_transition_form_alter')]
   public function sidebar(array &$form, FormStateInterface $form_state): void {
+    // Only the checks set "Ready to publish".
+    unset($form['checks_passed']);
     foreach ($form as $key => $element) {
       if (is_array($element) && ($element['#type'] ?? '') === 'submit') {
         $form[$key]['#submit'] = array_merge($element['#submit'] ?? ['::submitForm'], [[self::class, 'toChecks']]);
