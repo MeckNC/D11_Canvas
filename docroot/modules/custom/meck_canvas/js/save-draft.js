@@ -343,7 +343,8 @@
       const text = document.createElement('div');
       text.textContent = `This page has changes that were not saved as a draft${savedTime ? ` (last draft saved ${clock(savedTime)})` : ''}.`;
       say([text, keep, drop], 0);
-      // Working on means keeping them. The note must not cover the settings.
+      // Working on means keeping them ("Undo changes" is still there). The
+      // note must not cover the settings or the Review list.
       const path = window.location.pathname;
       const away = () => {
         if (!note.contains(text)) {
@@ -354,13 +355,22 @@
           stop();
         }
       };
-      const typed = () => { if (note.contains(text)) { note.hidden = true; } stop(); };
+      const typed = (event) => {
+        if (event.isTrusted && !note.contains(event.target)) {
+          if (note.contains(text)) {
+            note.hidden = true;
+          }
+          stop();
+        }
+      };
       const timer = setInterval(away, 500);
       function stop() {
         clearInterval(timer);
         document.removeEventListener('input', typed, true);
+        document.removeEventListener('pointerdown', typed, true);
       }
       document.addEventListener('input', typed, true);
+      document.addEventListener('pointerdown', typed, true);
     }
   };
 
