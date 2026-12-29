@@ -343,6 +343,24 @@
       const text = document.createElement('div');
       text.textContent = `This page has changes that were not saved as a draft${savedTime ? ` (last draft saved ${clock(savedTime)})` : ''}.`;
       say([text, keep, drop], 0);
+      // Working on means keeping them. The note must not cover the settings.
+      const path = window.location.pathname;
+      const away = () => {
+        if (!note.contains(text)) {
+          stop();
+        }
+        else if (window.location.pathname !== path || !unsaved) {
+          note.hidden = true;
+          stop();
+        }
+      };
+      const typed = () => { if (note.contains(text)) { note.hidden = true; } stop(); };
+      const timer = setInterval(away, 500);
+      function stop() {
+        clearInterval(timer);
+        document.removeEventListener('input', typed, true);
+      }
+      document.addEventListener('input', typed, true);
     }
   };
 
