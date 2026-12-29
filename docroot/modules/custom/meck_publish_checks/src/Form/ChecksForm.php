@@ -112,7 +112,6 @@ final class ChecksForm extends FormBase {
         '@date' => ApDate::dateTime((int) $approval['override']['time']),
         '@reason' => $approval['override']['reason'],
       ]),
-      $passed && $canvas => $this->t('Both checks have passed. Go back to Canvas to publish.'),
       $passed => $this->t('Both checks have passed. A person can publish the page now.'),
       $canvas => $this->t('The page cannot be published yet. Fix what is listed below in Canvas, then check again.'),
       default => $this->t('The page cannot be published yet. Fix what is listed below. The checks run again when you save.'),
@@ -131,7 +130,7 @@ final class ChecksForm extends FormBase {
     $edit = $canvas ? Url::fromRoute('canvas.boot.entity', ['entity_type' => 'node', 'entity' => $nid]) : $node->toUrl('edit-form');
     $form['actions'] = ['#type' => 'actions'];
     if (!$busy) {
-      if ($passed && !$live && !$canvas && $this->gate->mayPublish($subject)) {
+      if ($passed && !$live && $this->gate->mayPublish($subject)) {
         $form['actions']['publish'] = ['#type' => 'submit', '#value' => $this->t('Publish'), '#name' => 'publish', '#button_type' => 'primary', '#submit' => ['::publish']];
       }
       if (!$live && ($ready || $canvas)) {
@@ -295,11 +294,25 @@ final class ChecksForm extends FormBase {
 
   public function publish(array &$form, FormStateInterface $form_state): void {
     $node = $this->current($form_state);
-    if (!$node || $this->runner->workingCopy((int) $node->id()) || !$this->gate->mayPublish($node) || !$this->gate->allowed($node)) {
+    $copy = $node ? $this->runner->workingCopy((int) $node->id()) : NULL;
+    if (!$node || ($copy !== NULL) !== (bool) $form_state->get('canvas') || !$this->gate->mayPublish($node) || !$this->gate->allowed($node)) {
       $this->messenger()->addError($this->t('The page has changed since it was checked, so it was not published.'));
       return;
     }
-    $this->gate->move($node, 'published', 'Published after both publishing checks passed.');
+    if ($copy) {
+      $blockers = $this->runner->blockers($copy);
+      foreach ($blockers as $line) {
+        $this->messenger()->addError($line['what'] . ' ' . $line['how']);
+      }
+      if ($blockers) {
+        return;
+      }
+      $this->gate->publishCopy($copy);
+      $this->runner->closeCopy($node);
+    }
+    else {
+      $this->gate->move($node, 'published', 'Published after both publishing checks passed.');
+    }
     $this->messenger()->addStatus($this->t('"@title" is published.', ['@title' => $node->label()]));
     $form_state->setRedirectUrl($node->toUrl());
   }

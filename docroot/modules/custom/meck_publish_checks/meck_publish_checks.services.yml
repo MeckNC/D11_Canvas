@@ -19,6 +19,11 @@ services:
   meck_publish_checks.gate:
     class: Drupal\meck_publish_checks\PublishGate
     arguments: ['@config.factory', '@entity_type.manager', '@content_moderation.moderation_information', '@content_moderation.state_transition_validation', '@meck_publish_checks.store', '@meck_ai_core.gate', '@current_user', '@logger.channel.meck_publish_checks']
+  meck_publish_checks.open_draft:
+    class: Drupal\meck_publish_checks\EventSubscriber\OpenDraftSubscriber
+    arguments: ['@meck_publish_checks.runner', '@meck_publish_checks.gate']
+    tags:
+      - { name: event_subscriber }
   logger.channel.meck_publish_checks:
     parent: logger.channel_base
     arguments: ['meck_publish_checks']

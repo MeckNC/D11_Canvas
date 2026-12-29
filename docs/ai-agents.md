@@ -199,6 +199,15 @@ so. In Canvas, Publish means go live: it is refused until both checks pass, and
 then the page is published, also when it was a draft. For someone who may not
 publish, it saves the page in the state it has.
 
+Canvas opens the newest saved draft of a live page, not the live version
+(`Runner::openDraft()`). What would stop Publish in Canvas, such as a required
+setting that is empty, is listed with the checks (`Runner::blockers()`). When
+Canvas tidies its settings during the save, the page keeps its approval. The
+Publish button on the checks page publishes the changes in Canvas too. Two
+patches belong to this: `canvas-untouched-choices.patch` (a choice that nobody
+touched keeps its value) and `canvas-same-content-no-conflict.patch` (a workflow
+step or a translation does not lock out the tab that has the page open).
+
 A mistake that someone put back stops the page until the sentence is corrected,
 also when other text changes or AI misses it the next time. A picture with no
 file is taken out and listed. New words for a link never ask people to contact,

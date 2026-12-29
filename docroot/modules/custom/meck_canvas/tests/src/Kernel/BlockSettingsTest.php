@@ -17,7 +17,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Meck blocks in Drupal Canvas: offered, and nothing lost when edited.
  *
- * Covers patches/canvas-block-settings.patch and
+ * Covers patches/canvas-block-settings.patch,
+ * patches/canvas-untouched-choices.patch and
  * patches/canvas-empty-block-note.patch.
  */
 #[Group('meck_canvas')]
@@ -127,6 +128,29 @@ class BlockSettingsTest extends CanvasKernelTestBase {
     $back = $source->clientModelToInput($uuid, $component, $model, NULL);
     $this->assertSame('', (string) $source->validateComponentInput($back, $uuid, NULL), $id);
     return [$saved, $back];
+  }
+
+  /**
+   * The editor sends "undefined" for a choice that nobody touched.
+   */
+  public function testUntouchedChoice(): void {
+    \Drupal::service('module_installer')->install(['meck_canvas', 'image_long_description']);
+    $this->generateComponentConfig();
+    $this->setUpCurrentUser([], [], TRUE);
+    $component = Component::load('block.image_long_description');
+    $source = $component->getComponentSource();
+    $settings = array_diff_key($component->get('settings')['default_settings'], ['id' => 1, 'provider' => 1]);
+    $messages = [];
+    foreach (['undefined', 'custom', 'nonsense'] as $choice) {
+      $model = json_decode((string) json_encode($source->inputToClientModel($settings)), TRUE);
+      $model['resolved']['data']['picture']['alt_mode'] = $choice;
+      $model['resolved']['data']['intro']['heading'] = 'Map';
+      $uuid = \Drupal::service('uuid')->generate();
+      $back = $source->clientModelToInput($uuid, $component, $model, NULL);
+      $messages[$choice] = str_contains((string) $source->validateComponentInput($back, $uuid, NULL), 'is not allowed');
+      $this->assertSame('Map', $back['data']['heading']);
+    }
+    $this->assertSame(['undefined' => FALSE, 'custom' => FALSE, 'nonsense' => TRUE], $messages);
   }
 
   /**

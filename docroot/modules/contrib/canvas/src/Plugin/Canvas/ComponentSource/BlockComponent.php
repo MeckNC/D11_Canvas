@@ -478,7 +478,10 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
   }
 
   /**
-   * Gives checkboxes the input values Form API expects.
+   * Gives checkboxes and radios the input values Form API expects.
+   *
+   * The editor sends "undefined" for a choice that nobody has touched yet:
+   * that is the choice the form shows.
    */
   private static function checkboxInput(array $element, array $input): array {
     foreach (Element::children($element) as $child) {
@@ -488,6 +491,10 @@ final class BlockComponent extends ComponentSourceBase implements ContainerFacto
         if ($exists) {
           NestedArray::setValue($input, $item['#parents'], empty($value) || $value === 'false' ? NULL : ($item['#return_value'] ?? 1));
         }
+      }
+      if (($item['#type'] ?? NULL) === 'radios' && isset($item['#parents'])
+        && NestedArray::getValue($input, $item['#parents']) === 'undefined' && !isset($item['#options']['undefined'])) {
+        NestedArray::setValue($input, $item['#parents'], $item['#default_value'] ?? NULL);
       }
       $input = self::checkboxInput($item, $input);
     }

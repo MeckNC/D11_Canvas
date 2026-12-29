@@ -166,7 +166,7 @@
       text = state.failed;
     }
     else if (state.checks.accessibility.pass !== null) {
-      title = passed() ? 'Ready to publish' : 'Cannot be published yet';
+      title = passed() ? 'Both checks passed' : 'Cannot be published yet';
       text = passed() ? 'Both checks have passed for this version. To put it online, use Review and then Publish. Any new edit needs a new check.' : 'Fix what is listed, then run the checks again.';
     }
     else if (held) {
@@ -174,6 +174,9 @@
       text = `${text} Your work is kept.`;
     }
     panel.append(el('h2', title), el('p', text));
+    if (state.saved && !state.live) {
+      panel.append(el('p', `Last saved as: ${state.saved}.`));
+    }
     if (!state.live) {
       Object.values(state.checks).forEach((check) => {
         const [name, sign, word] = mark(check);

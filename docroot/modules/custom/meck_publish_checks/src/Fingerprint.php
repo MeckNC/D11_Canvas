@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_publish_checks;
 
+use Drupal\canvas\Plugin\Field\FieldType\ComponentTreeItem;
 use Drupal\Component\Serialization\Json;
 use Drupal\layout_builder\Section;
 use Drupal\node\NodeInterface;
@@ -30,11 +31,20 @@ final class Fingerprint {
   ];
 
   public static function of(NodeInterface $node): string {
-    $node = $node->getUntranslated();
+    $node = clone $node->getUntranslated();
     $values = [];
     foreach ($node->getFields(FALSE) as $name => $items) {
       if (in_array($name, self::SKIP, TRUE)) {
         continue;
+      }
+      // Canvas tidies the settings of its components when it saves them. That
+      // is not a change, so it is done here first.
+      if ($items->getFieldDefinition()->getType() === 'component_tree') {
+        foreach ($items as $item) {
+          if ($item instanceof ComponentTreeItem) {
+            $item->optimizeInputs();
+          }
+        }
       }
       $value = self::clean($items->getValue());
       if ($value !== NULL) {
