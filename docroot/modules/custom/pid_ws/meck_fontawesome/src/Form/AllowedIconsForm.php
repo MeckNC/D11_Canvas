@@ -117,6 +117,12 @@ final class AllowedIconsForm extends FormBase {
         '#markup' => '<p>' . $this->t('These icons load fast: pages get them from one small font. An icon outside the set still works, but a page that shows it also downloads the full font, about 15 times larger.') . '</p>',
       ],
     ];
+    $social = count($this->catalog->setBrands());
+    if ($social) {
+      $form['set']['social'] = [
+        '#markup' => '<p>' . $this->t('The set also has @n social media icons (Brands), such as Facebook and Instagram. Only Department Webmasters and Developers can pick them, even when Brands is ticked below.', ['@n' => $social]) . '</p>',
+      ];
+    }
     if ($extra) {
       $form['set']['extra'] = [
         '#markup' => '<p>' . $this->formatPlural(count($extra), 'Allowed now but not in the set: 1 icon.', 'Allowed now but not in the set: @count icons.') . '</p>',

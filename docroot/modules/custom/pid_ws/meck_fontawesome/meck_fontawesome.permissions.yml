@@ -1,3 +1,6 @@
+pick meck social media icons:
+  title: 'Pick social media icons'
+  description: 'The icon pickers also offer brand icons such as Facebook and Instagram. For Department Webmasters.'
 administer meck fontawesome:
   title: 'Choose allowed Font Awesome styles and icons'
   description: 'Only takes effect on www (the source site). On every other site the list is read-only.'

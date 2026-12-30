@@ -198,6 +198,7 @@ def main():
         set_font(os.path.join(DROP, "webfonts", STYLES[key][1]), codes, os.path.join(DROP, "webfonts", file))
         set_ranges[key] = ", ".join("U+%X" % c for c in codes)
     head["set"] = sorted(names["solid"])
+    head["set_brands"] = sorted(names["brands"])
     with open(os.path.join(DROP, "index.json"), "w", encoding="utf-8") as handle:
         json.dump(dict(head, styles=styles, county=sorted(custom_rows), icons=index_icons), handle, separators=(",", ":"))
     with open(os.path.join(DROP, "catalog.json"), "w", encoding="utf-8") as handle:
