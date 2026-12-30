@@ -156,11 +156,14 @@ final class PageStyles {
       elseif (preg_match('/^@font-face/i', $head)) {
         // Text shows at once in a stand-in font when its own may come later
         // ("swap"). Loading it first would hold up the page and its photo.
-        if (preg_match('/font-display\s*:\s*(swap|optional|fallback)/i', $body)) {
+        // Icons (private use characters) have no stand-in, so they come now.
+        $ranges = self::ranges($body);
+        $icons = $ranges && $ranges[0][0] >= 0xE000 && $ranges[0][0] <= 0xF8FF;
+        if (!$icons && preg_match('/font-display\s*:\s*(swap|optional|fallback)/i', $body)) {
           $at = $end + 1;
           continue;
         }
-        $parts[] = ['font', $text, self::ranges($body)];
+        $parts[] = ['font', $text, $ranges];
       }
       else {
         $parts[] = ['keep', $text, NULL];

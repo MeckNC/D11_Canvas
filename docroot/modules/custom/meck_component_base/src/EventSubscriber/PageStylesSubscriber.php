@@ -119,7 +119,15 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
       $html = substr_replace($html, ($first ? '<style id="meck-page-styles">' . $styles . '</style>' : '') . $later . '<noscript>' . $tag . '</noscript>', strpos($html, $tag), strlen($tag));
       $first = FALSE;
     }
-    return $html;
+    // A very small script in the head costs a trip to the server before the
+    // page can show. Put it in the page too.
+    $head = (string) strstr($html, '</head>', TRUE);
+    $small = preg_replace_callback('~<script\s+src="([^"]+)"\s*></script>~i', static function (array $m) use ($read, $base): string {
+      $src = html_entity_decode($m[1], ENT_QUOTES);
+      $code = str_starts_with($src, $base . '/') && !str_starts_with($src, '//') ? (string) $read($src) : '';
+      return $code === '' || strlen($code) > 8192 || preg_match('~</script|<!--|currentScript|sourceMappingURL~i', $code) ? $m[0] : '<script>' . $code . '</script>';
+    }, $head);
+    return is_string($small) ? $small . substr($html, strlen($head)) : $html;
   }
 
   /**

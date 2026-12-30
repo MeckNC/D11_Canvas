@@ -40,7 +40,7 @@ class PageStylesTest extends UnitTestCase {
    * Fonts and animations come when used; addresses are from the root.
    */
   public function testFontsAndAddresses(): void {
-    $css = '@font-face{font-family:T;font-display:swap;unicode-range:U+41-5A}@font-face{font-family:A;src:url(../fonts/a.woff2);unicode-range:U+41-5A}@font-face{font-family:B;unicode-range:U+400-4FF}@font-face{font-family:I;unicode-range:U+F105}@keyframes in{0%{a:b}}@keyframes out{0%{a:b}}.c{animation:in 1s;background:url("img/x.png")}.c::before{content:"\f105"}.d{background:url(data:image/png;base64,xx)}';
+    $css = '@font-face{font-family:T;font-display:swap;unicode-range:U+41-5A}@font-face{font-family:A;src:url(../fonts/a.woff2);unicode-range:U+41-5A}@font-face{font-family:B;unicode-range:U+400-4FF}@font-face{font-family:I;font-display:swap;unicode-range:U+F105}@keyframes in{0%{a:b}}@keyframes out{0%{a:b}}.c{animation:in 1s;background:url("img/x.png")}.c::before{content:"\f105"}.d{background:url(data:image/png;base64,xx)}';
     $out = $this->styles($css, '<b class="c d">A</b>');
     $this->assertStringContainsString('src:url(/files/fonts/a.woff2)', $out);
     $this->assertStringContainsString('font-family:I', $out);
@@ -65,8 +65,12 @@ class PageStylesTest extends UnitTestCase {
     $new = PageStylesSubscriber::styled($page, $read);
     $this->assertStringContainsString('<style id="meck-page-styles">.a{a:b}.a{c:d}.z{e:f}</style><link rel="stylesheet" media="print" onload="this.onload=null;this.media=\'all\'" href="/a.css?x=1&amp;y=2" /><noscript>' . $a . '</noscript>' . $other, $new);
     $this->assertStringContainsString('href="/b.css" /><noscript>' . $b . '</noscript></head>', $new);
+    // A small script in the head goes in the page; a deferred one does not.
+    $script = '<script src="/s.js"></script>';
+    $new = PageStylesSubscriber::styled("<html><head>$a$script<script src=\"/s.js\" defer></script></head><body class=\"a\"></body></html>", $read);
+    $this->assertStringContainsString('</noscript><script>x("z")</script><script src="/s.js" defer></script></head>', $new);
     // Once done, or with a style sheet missing, the page stays as it is.
-    $this->assertSame(1, substr_count($new, '<style'));
+    $this->assertSame(1, substr_count($new, '<style id'));
     $bad = str_replace('/b.css', '/missing.css', $page);
     $this->assertSame($bad, PageStylesSubscriber::styled($bad, $read));
   }
