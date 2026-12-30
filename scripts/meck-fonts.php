@@ -9,19 +9,18 @@
  * Writes docroot/modules/custom/meck_typography/fonts/*.woff2 and
  * css/meck-fonts.css: the same files and rules Google sends to a current
  * browser. Run it again to get newer versions, or after a family or weight is
- * added below (and to SelfHosted::FAMILIES). All four families have an open
- * license (SIL Open Font License) that allows this.
+ * added to GoogleFonts::HOSTED. All four families have an open license (SIL Open
+ * Font License) that allows this.
  */
 
 declare(strict_types=1);
 
-$families = [
-  'Roboto:ital,wght@0,400;0,600;0,700;1,400;1,700',
-  'Lato:ital,wght@0,300;0,400;0,700;1,300;1,400',
-  'Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700',
-  'Roboto+Mono:ital,wght@0,300;0,400;0,700;1,400',
-];
 $module = dirname(__DIR__) . '/docroot/modules/custom/meck_typography';
+require_once $module . '/src/GoogleFonts.php';
+$families = [];
+foreach (\Drupal\meck_typography\GoogleFonts::HOSTED as $family => $pairs) {
+  $families[] = str_replace(' ', '+', $family) . ':ital,wght@' . implode(';', $pairs);
+}
 $get = static function (string $url): string {
   // Google sends WOFF2 only to browsers that it knows can read it.
   $agent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';

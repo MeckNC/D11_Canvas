@@ -41,8 +41,8 @@ function meck_typography_library_info_build() {
     $library['css']['base'][$uri] = ['weight' => -50];
   }
   $libraries = ['tokens' => $library];
-  // meck_typography/google_fonts: the one css2 request for the public site
-  // (only defined when there is something to load).
+  // meck_typography/google_fonts: the one css2 request for the public site,
+  // for fonts that the site does not have itself (only defined when needed).
   if ($url = $typography->googleFontsUrl()) {
     $libraries['google_fonts'] = [
       'version' => substr(hash('sha256', $url), 0, 12),
@@ -91,7 +91,7 @@ function meck_typography_page_attachments(array &$attachments) {
 }
 
 /**
- * Adds the Google Fonts request and preconnects on public (non-admin) pages.
+ * Adds the fonts to public pages: the site's own files, then any from Google.
  *
  * Nothing is added when "Load fonts on the public site" is off or no
  * visible style uses a Google font. This only loads the font files; the
@@ -101,6 +101,10 @@ function meck_typography_page_attachments(array &$attachments) {
 function _meck_typography_attach_google_fonts(array &$attachments, Typography $typography): void {
   if (\Drupal::service('router.admin_context')->isAdminRoute()) {
     return;
+  }
+  // 1.2.0: the County fonts come from this site.
+  if ($typography->googleFontsUrl(NULL, [])) {
+    $attachments['#attached']['library'][] = 'meck_typography/fonts';
   }
   if (!$typography->googleFontsUrl()) {
     return;

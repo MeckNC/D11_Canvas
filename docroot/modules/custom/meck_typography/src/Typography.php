@@ -133,9 +133,10 @@ class Typography {
   /**
    * The one Google Fonts css2 URL for the public site, or NULL.
    *
-   * NULL when the setting is off or no visible style uses a Google font.
+   * NULL when the setting is off or no visible style uses a Google font that
+   * this site does not serve itself (GoogleFonts::HOSTED, 1.2.0).
    */
-  public function googleFontsUrl(?array $skip = NULL): ?string {
+  public function googleFontsUrl(?array $skip = NULL, array $hosted = GoogleFonts::HOSTED): ?string {
     if (!$this->loadFonts()) {
       return NULL;
     }
@@ -161,7 +162,7 @@ class Typography {
         'hidden' => $style->isHidden(),
       ];
     }
-    return GoogleFonts::url($fonts, $styles, $skip);
+    return GoogleFonts::url($fonts, $styles, $skip, $hosted);
   }
 
   /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\meck_typography\Functional;
 
+use Drupal\meck_typography\Entity\MeckFont;
+use Drupal\meck_typography\Entity\MeckTypeStyle;
 use Drupal\Tests\BrowserTestBase;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -18,7 +20,7 @@ class MeckTypographyGoogleFontsUiTest extends BrowserTestBase {
   /**
    * The URL the seed config builds.
    */
-  const SEED_URL = 'https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,400&family=Roboto:ital,wght@0,400;0,600;0,700;1,400&family=Roboto+Mono:wght@400&display=swap';
+  const SEED_URL = 'https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=swap';
 
   /**
    * {@inheritdoc}
@@ -50,6 +52,13 @@ class MeckTypographyGoogleFontsUiTest extends BrowserTestBase {
    * Public page has the tags, admin page does not, the toggle removes them.
    */
   public function testPublicAdminAndToggle(): void {
+    // 1.2.0: the County fonts come from the site itself.
+    $this->drupalGet('user/login');
+    $this->assertFontTags(FALSE);
+    $this->assertSession()->responseContains('meck-fonts.css');
+    // Only a weight that the site does not have comes from Google.
+    MeckFont::load('roboto')->set('font_weights', [400, 600, 700, 900])->save();
+    MeckTypeStyle::load('code')->set('font', 'roboto')->set('font_weight', 900)->save();
     $this->drupalGet('user/login');
     $this->assertFontTags(TRUE);
 
@@ -86,12 +95,9 @@ class MeckTypographyGoogleFontsUiTest extends BrowserTestBase {
     $this->drupalLogin($admin);
     $this->drupalGet('admin/config/mecknc/typography/style/code');
     $this->submitForm(['hidden' => TRUE], 'Save');
-    $this->drupalGet('admin/config/mecknc/typography/style/pre');
-    $this->submitForm(['hidden' => TRUE], 'Save');
     $this->drupalLogout();
     $this->drupalGet('user/login');
-    $this->assertSession()->responseContains('family=Roboto:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap');
-    $this->assertSession()->responseNotContains('Roboto+Mono');
+    $this->assertFontTags(FALSE);
   }
 
   /**

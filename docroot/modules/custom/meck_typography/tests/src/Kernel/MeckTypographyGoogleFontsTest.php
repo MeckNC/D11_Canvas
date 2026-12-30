@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_typography\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_typography\Entity\MeckFont;
 use Drupal\meck_typography\Entity\MeckTypeStyle;
+use Drupal\meck_typography\GoogleFonts;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -61,13 +62,50 @@ class MeckTypographyGoogleFontsTest extends KernelTestBase {
   }
 
   /**
-   * Seed install: setting on, the exact URL, the library.
+   * Gives h1 a weight that the site does not serve: Google is asked for it.
+   */
+  protected function useBlack(): void {
+    MeckFont::load('roboto')->set('font_weights', [400, 600, 700, 900])->save();
+    MeckTypeStyle::load('h1')->set('font_weight', 900)->save();
+  }
+
+  /**
+   * The County fonts come from the site; nothing goes to Google (1.2.0).
+   */
+  public function testHosted(): void {
+    $this->assertNull($this->typography()->googleFontsUrl());
+    $this->assertFalse($this->library());
+    $attachments = [];
+    meck_typography_page_attachments($attachments);
+    $this->assertContains('meck_typography/fonts', $attachments['#attached']['library']);
+    $this->assertStringNotContainsString('fonts.g', serialize($attachments));
+    // Every face listed is in the style sheet, and every file is there.
+    $module = \Drupal::root() . '/' . $this->container->get('extension.list.module')->getPath('meck_typography');
+    $css = (string) file_get_contents($module . '/css/meck-fonts.css');
+    foreach (GoogleFonts::HOSTED as $family => $pairs) {
+      foreach ($pairs as $pair) {
+        [$italic, $weight] = explode(',', $pair);
+        $this->assertStringContainsString("font-family: '$family'; font-style: " . ($italic ? 'italic' : 'normal') . "; font-weight: $weight;", $css);
+      }
+    }
+    preg_match_all('~url\(([^)]+)\)~', $css, $m);
+    foreach (array_unique($m[1]) as $file) {
+      $this->assertSame('wOF2', file_get_contents($module . '/css/' . $file, FALSE, NULL, 0, 4), $file);
+    }
+    // A weight that is not here still comes from Google, alone.
+    $this->useBlack();
+    $this->assertSame('https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=swap', $this->typography()->googleFontsUrl());
+  }
+
+  /**
+   * Seed install: setting on, the exact URL.
    */
   public function testSeed(): void {
     $this->assertTrue($this->config('meck_typography.settings')->get('load_fonts'));
-    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl());
+    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl(NULL, []));
+    $this->useBlack();
     $library = $this->library();
-    $this->assertSame(self::SEED_URL, $library['css'][0]['data']);
+    $this->assertSame('https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=swap', $library['css'][0]['data']);
     $this->assertSame('external', $library['css'][0]['type']);
   }
 
@@ -76,18 +114,18 @@ class MeckTypographyGoogleFontsTest extends KernelTestBase {
    */
   public function testToggleAndNoFonts(): void {
     $this->config('meck_typography.settings')->set('load_fonts', FALSE)->save();
-    $this->assertNull($this->typography()->googleFontsUrl());
+    $this->assertNull($this->typography()->googleFontsUrl(NULL, []));
     $this->assertArrayNotHasKey('google_fonts', meck_typography_library_info_build());
     $this->config('meck_typography.settings')->set('load_fonts', TRUE)->save();
-    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl());
+    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl(NULL, []));
     // A missing value (a site on 1.0.2 before updb) counts as on.
     $this->config('meck_typography.settings')->clear('load_fonts')->save();
-    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl());
+    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl(NULL, []));
 
     foreach (MeckFont::loadMultiple() as $font) {
       $font->set('source', 'custom')->save();
     }
-    $this->assertNull($this->typography()->googleFontsUrl());
+    $this->assertNull($this->typography()->googleFontsUrl(NULL, []));
     $this->assertArrayNotHasKey('google_fonts', meck_typography_library_info_build());
     $attachments = [];
     meck_typography_page_attachments($attachments);
@@ -99,7 +137,7 @@ class MeckTypographyGoogleFontsTest extends KernelTestBase {
    * Edits to styles and fonts change the URL and the library (cache tags).
    */
   public function testCacheTagsRefresh(): void {
-    $this->assertSame(self::SEED_URL, $this->library()['css'][0]['data']);
+    $this->assertFalse($this->library());
     $before = $this->checksum('library_info');
     MeckTypeStyle::load('h1')->set('font_weight', 600)->save();
     // Each save invalidates the library definitions (and the page tags).
@@ -112,9 +150,10 @@ class MeckTypographyGoogleFontsTest extends KernelTestBase {
     MeckTypeStyle::load('pre')->set('hidden', TRUE)->save();
     MeckFont::load('lato')->set('font_styles', ['normal'])->save();
     $expected = 'https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,400&family=Roboto:ital,wght@0,400;0,600;0,700;1,400&display=swap';
-    $this->assertSame($expected, $this->typography()->googleFontsUrl());
+    $this->assertSame($expected, $this->typography()->googleFontsUrl(NULL, []));
+    $this->useBlack();
     $build = meck_typography_library_info_build();
-    $this->assertSame([$expected], array_keys($build['google_fonts']['css']['base']));
+    $this->assertSame(['https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=swap'], array_keys($build['google_fonts']['css']['base']));
 
     // Page attachments carry the tags that these edits invalidate.
     $attachments = [];
@@ -158,8 +197,8 @@ class MeckTypographyGoogleFontsTest extends KernelTestBase {
     }
     // A Google family name alone no longer loads a font.
     MeckFont::load('roboto_mono')->set('source', 'theme')->save();
-    $this->assertStringNotContainsString('Roboto+Mono', (string) $this->typography()->googleFontsUrl());
-    $this->assertStringContainsString('family=Roboto:', (string) $this->typography()->googleFontsUrl());
+    $this->assertStringNotContainsString('Roboto+Mono', (string) $this->typography()->googleFontsUrl(NULL, []));
+    $this->assertStringContainsString('family=Roboto:', (string) $this->typography()->googleFontsUrl(NULL, []));
   }
 
   /**
@@ -212,15 +251,13 @@ class MeckTypographyGoogleFontsTest extends KernelTestBase {
     $typography = $this->typography();
     $this->assertSame(['Lato', 'Merriweather Web'], $typography->themeFontFamilies());
     $expected = 'https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,400&family=Roboto:ital,wght@0,400;0,600;0,700;1,400&family=Roboto+Mono:wght@400&display=swap';
-    $this->assertSame($expected, $typography->googleFontsUrl());
-    $build = meck_typography_library_info_build();
-    $this->assertSame([$expected], array_keys($build['google_fonts']['css']['base']));
+    $this->assertSame($expected, $typography->googleFontsUrl(NULL, []));
     $attachments = [];
     meck_typography_page_attachments($attachments);
     $this->assertContains('theme', $attachments['#cache']['contexts']);
     // A theme without its own fonts (stark): Lato is requested.
     $this->container->get('theme.manager')->setActiveTheme($this->container->get('theme.initialization')->initTheme('stark'));
-    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl());
+    $this->assertSame(self::SEED_URL, $this->typography()->googleFontsUrl(NULL, []));
   }
 
 }
