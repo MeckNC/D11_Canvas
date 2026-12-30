@@ -70,6 +70,8 @@ final class StandardsSubscriber implements EventSubscriberInterface {
     }
     $link = '<link rel="preload" as="image" href="' . $get('src') . '"'
       . ($get('srcset') !== '' ? ' imagesrcset="' . $get('srcset') . '" imagesizes="' . ($get('sizes') ?: '100vw') . '"' : '')
+      // Only for the screens that show it (1.9.1).
+      . ($get('data-meck-media') !== '' ? ' media="' . $get('data-meck-media') . '"' : '')
       . ' fetchpriority="high">';
     // After the viewport: above it, a phone takes the page for a desktop's and
     // loads the largest photo as well.

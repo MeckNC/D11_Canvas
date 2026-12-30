@@ -407,6 +407,31 @@
 .meck-hero-search .meck-hero-search__photo--right { object-position: 85% 50%; }
 .meck-hero-search .meck-hero-search__photo--top { object-position: 50% 15%; }
 .meck-hero-search .meck-hero-search__photo--bottom { object-position: 50% 85%; }
+/* 1.16.0 (Mike, Dec. 30, 2026): phones show a drawing of the skyline in the
+   hero's own tint color. It is in the page, so nothing has to load. */
+.meck-hero-search .meck-hero-search__skyline {
+  display: none;
+}
+.meck-hero-search__skyline-city { fill: var(--meck-county-2027-bright-blue, #2058ca); }
+.meck-hero-search__skyline-trees { fill: var(--mhs-tint-a); }
+.meck-hero-search--tinted .meck-hero-search__skyline-city { fill: #ffffff; fill-opacity: 0.35; }
+@media (max-width: 37.49em) {
+  .meck-hero-search--has-photo .meck-hero-search__photo,
+  .meck-hero-search--has-photo .meck-hero-search__tint {
+    display: none;
+  }
+  .meck-hero-search--has-photo .meck-hero-search__skyline {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+  }
+  .meck-hero-search--has-photo.meck-hero-search--wave .meck-hero-search__skyline {
+    bottom: calc(var(--mhs-wave-h) * 0.45);
+  }
+}
 .meck-hero-search__tint {
   position: absolute;
   inset: 0;
