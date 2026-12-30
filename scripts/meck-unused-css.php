@@ -65,7 +65,8 @@ $classes_in = static function (string $selector): array {
 $candidates = [];
 foreach ($rules as [, , $selector]) {
   foreach ($classes_in($selector) as $class) {
-    if (!str_starts_with($class, 'usa-')) {
+    // Component classes, and states that scripts switch on.
+    if (!preg_match('/^(usa|is|has|js)-/', $class)) {
       $candidates[$class] = '';
     }
   }
@@ -103,7 +104,7 @@ $off = static function (string $path) use ($root): bool {
   }
   return TRUE;
 };
-$skip = '~/(node_modules|tests?|\.git|vendor|files|meck_fontawesome/fontawesome|mecknc-search[^/]*)/|uswds(\.min)?\.(css|js)|/uswds/(assets|dist|packages)/|/core/~';
+$skip = '~/(node_modules|tests?|\.git|vendor|files|meck_fontawesome/fontawesome|mecknc-search[^/]*)/|uswds(\.min)?\.css|/uswds/(assets|dist|packages)/|/core/~';
 foreach (["$root/modules", "$root/themes", "$root/libraries", "$root/profiles", dirname($root) . '/config'] as $dir) {
   if (!is_dir($dir)) {
     continue;
@@ -117,7 +118,7 @@ foreach (["$root/modules", "$root/themes", "$root/libraries", "$root/profiles", 
     $text = (string) file_get_contents($path);
     $look($text, 'code: ' . str_replace($root . '/', '', $path));
     // 'margin-top-' and `margin-top-${n}` and margin-top-{{ n }}.
-    if (preg_match('~/(custom|uswds)/~', $path) && preg_match_all('/([a-z][a-z0-9]*(?:[:-][a-z0-9]+)*[:-])(?=[\'"`]\s*[.~+]|\$\{|\{\{|\'\s*~|\{\$)/', $text, $m)) {
+    if (!str_ends_with($path, 'uswds.min.js') && preg_match('~/(custom|uswds)/~', $path) && preg_match_all('/([a-z][a-z0-9]*(?:[:-][a-z0-9]+)*[:-])(?=[\'"`]\s*[.~+]|\$\{|\{\{|\'\s*~|\{\$)/', $text, $m)) {
       foreach ($m[1] as $part) {
         $parts[$part] ??= str_replace($root . '/', '', $path);
       }
