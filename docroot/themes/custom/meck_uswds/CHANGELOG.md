@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.191 – Dec. 30, 2026
+
+- The USWDS stylesheet no longer has the 4,363 helper classes that nothing on the site uses, and it is minified. Browsers download 31 KB of it instead of 76 KB. The full stylesheet is kept in `sass/uswds.full.css`.
+
 ## 1.0.190 – Dec. 30, 2026
 
 - The accessibility icon in the header is Solid; Regular icons are no longer shipped.

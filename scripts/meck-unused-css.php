@@ -13,12 +13,18 @@
  * A class counts as used, and stays, when its name is anywhere in: the code
  * (every County module, and the contributed modules and themes that are on),
  * any text in the database (drafts and old versions too), or the saved pages
- * given with --pages. Another stylesheet that styles a class does not use it. It also stays when
- * code seems to build it from parts ('margin-top-' plus a number). Component
- * classes (usa-...) are never listed.
+ * given with --pages. Another stylesheet that styles a class does not use it. It
+ * also stays when code seems to build it from parts ('margin-top-' plus a
+ * number). Component classes (usa-...) and states (is-..., has-...) are never
+ * listed.
+ *
+ * It also lists any class that was removed (scripts/meck-trim-css.php) but is
+ * used on this site. Run it on every site before the site goes live.
  */
 
 declare(strict_types=1);
+
+require_once __DIR__ . '/inc/meck-css.php';
 
 $opt = [];
 foreach ($extra ?? [] as $arg) {
@@ -28,40 +34,12 @@ foreach ($extra ?? [] as $arg) {
 }
 ini_set('memory_limit', '2G');
 $root = DRUPAL_ROOT;
-$sheet = $root . '/themes/custom/meck_uswds/assets/css/uswds.css';
+// The full stylesheet, before anything was removed from it.
+$sheet = $root . '/themes/custom/meck_uswds/sass/uswds.full.css';
 $css = preg_replace('~/\*.*?\*/~s', '', (string) file_get_contents($sheet));
 
-// Rules: [start, end, selector]. At-rules that hold rules are walked into.
-$rules = [];
-$walk = function (int $from, int $to) use (&$walk, &$rules, $css): void {
-  while ($from < $to) {
-    $open = strpos($css, '{', $from);
-    if ($open === FALSE || $open >= $to) {
-      return;
-    }
-    $head = substr($css, $from, $open - $from);
-    if (($semi = strrpos($head, ';')) !== FALSE) {
-      $from += $semi + 1;
-      $head = substr($head, $semi + 1);
-    }
-    for ($depth = 1, $i = $open + 1; $depth && $i < $to; $i++) {
-      $depth += $css[$i] === '{' ? 1 : ($css[$i] === '}' ? -1 : 0);
-    }
-    if (preg_match('/^\s*@(media|supports|layer|container)/', $head)) {
-      $walk($open + 1, $i - 1);
-    }
-    elseif (!str_starts_with(ltrim($head), '@')) {
-      $rules[] = [$from, $i, trim($head)];
-    }
-    $from = $i;
-  }
-};
-$walk(0, strlen($css));
-
-$classes_in = static function (string $selector): array {
-  preg_match_all('/\.((?:\\\\.|[A-Za-z0-9_-])+)/', $selector, $m);
-  return array_map(static fn(string $c): string => preg_replace('/\\\\(.)/', '$1', $c), $m[1]);
-};
+$rules = meck_css_rules($css);
+$classes_in = 'meck_css_classes';
 $candidates = [];
 foreach ($rules as [, , $selector]) {
   foreach ($classes_in($selector) as $class) {
@@ -166,28 +144,13 @@ foreach ($candidates as $class => $where) {
 }
 
 $unused = array_keys(array_filter($candidates, static fn(string $w): bool => $w === ''));
-$flip = array_flip($unused);
-$drop = [];
-foreach ($rules as [$start, $end, $selector]) {
-  // A rule goes only when each of its selectors needs an unused class.
-  $keep = FALSE;
-  foreach (preg_split('/,(?![^(]*\))/', $selector) as $one) {
-    $keep = $keep || !array_filter($classes_in($one), static fn(string $c): bool => isset($flip[$c]));
-  }
-  if (!$keep) {
-    $drop[] = [$start, $end];
-  }
-}
-$left = $css;
-foreach (array_reverse($drop) as [$start, $end]) {
-  $left = substr_replace($left, '', $start, $end - $start);
-}
+[$left, $drop] = meck_css_trim($css, $unused);
 $size = static fn(string $s): string => round(strlen($s) / 1024) . ' KB (' . round(strlen(gzencode($s, 6)) / 1024, 1) . ' KB sent)';
 $prefixed = static fn(string $c): bool => str_contains($c, ':');
 $tidy = static fn(string $s): string => preg_replace('/\s+/', ' ', $s);
 print "Looked in $files code files, $rows database rows, " . count($pages) . " pages.\n";
 print count($candidates) . ' helper classes: ' . count($unused) . ' unused (' . count(array_filter($unused, $prefixed)) . " for a screen size or hover), " . (count($candidates) - count($unused)) . " stay.\n";
-print 'Rules: ' . count($rules) . ', would go: ' . count($drop) . ".\n";
+print 'Rules: ' . count($rules) . ', would go: ' . $drop . ".\n";
 print 'Stylesheet: ' . $size($tidy($css)) . ' -> ' . $size($tidy($left)) . "\n";
 $why = [];
 foreach ($candidates as $class => $where) {
@@ -197,6 +160,16 @@ foreach ($candidates as $class => $where) {
 }
 foreach ($why as $kind => $list) {
   print str_pad("Stay, $kind:", 28) . count($list) . "\n";
+}
+// Classes already taken out of the site's stylesheet that something here uses.
+$gone = array_filter(explode("\n", (string) @file_get_contents(MECK_CSS_REMOVED)));
+$missed = array_values(array_intersect($gone, array_keys(array_filter($candidates))));
+print 'Already removed: ' . count($gone) . '. Removed but used on this site: ' . count($missed) . ".\n";
+foreach ($missed as $class) {
+  print "  $class\t$candidates[$class]\n";
+}
+if ($missed) {
+  print "Take these out of scripts/data/uswds-removed-classes.txt, then run: php scripts/meck-trim-css.php\n";
 }
 foreach (['list' => $unused, 'used' => array_map(static fn(string $c): string => "$c\t$candidates[$c]", array_keys(array_filter($candidates)))] as $key => $lines) {
   if (!empty($opt[$key])) {
