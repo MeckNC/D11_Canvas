@@ -40,11 +40,12 @@ class PageStylesTest extends UnitTestCase {
    * Fonts and animations come when used; addresses are from the root.
    */
   public function testFontsAndAddresses(): void {
-    $css = '@font-face{font-family:A;src:url(../fonts/a.woff2);unicode-range:U+41-5A}@font-face{font-family:B;unicode-range:U+400-4FF}@font-face{font-family:I;unicode-range:U+F105}@keyframes in{0%{a:b}}@keyframes out{0%{a:b}}.c{animation:in 1s;background:url("img/x.png")}.c::before{content:"\f105"}.d{background:url(data:image/png;base64,xx)}';
+    $css = '@font-face{font-family:T;font-display:swap;unicode-range:U+41-5A}@font-face{font-family:A;src:url(../fonts/a.woff2);unicode-range:U+41-5A}@font-face{font-family:B;unicode-range:U+400-4FF}@font-face{font-family:I;unicode-range:U+F105}@keyframes in{0%{a:b}}@keyframes out{0%{a:b}}.c{animation:in 1s;background:url("img/x.png")}.c::before{content:"\f105"}.d{background:url(data:image/png;base64,xx)}';
     $out = $this->styles($css, '<b class="c d">A</b>');
     $this->assertStringContainsString('src:url(/files/fonts/a.woff2)', $out);
     $this->assertStringContainsString('font-family:I', $out);
     $this->assertStringNotContainsString('font-family:B', $out);
+    $this->assertStringNotContainsString('font-family:T', $out);
     $this->assertStringContainsString('@keyframes in', $out);
     $this->assertStringNotContainsString('@keyframes out', $out);
     $this->assertStringContainsString('url("/files/css/img/x.png")', $out);
