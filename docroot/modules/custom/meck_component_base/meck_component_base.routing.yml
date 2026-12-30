@@ -6,3 +6,11 @@ meck_component_base.robots_txt:
     _controller: '\Drupal\meck_component_base\Controller\RobotsTxtController::content'
   requirements:
     _access: 'TRUE'
+
+# 1.8.0: where to report a security problem.
+meck_component_base.security_txt:
+  path: '/.well-known/security.txt'
+  defaults:
+    _controller: '\Drupal\meck_component_base\Controller\SecurityTxtController::content'
+  requirements:
+    _access: 'TRUE'

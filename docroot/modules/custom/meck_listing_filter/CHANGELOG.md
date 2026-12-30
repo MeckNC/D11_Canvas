@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 – Dec. 30, 2026
+
+- Automatic on the Cloud IDE is the site its name says (it held Public Information, not www).
+
 ## 2.0.1 – Dec. 30, 2026
 
 - Popular pages: category (taxonomy term) pages are left out, and one page visited under addresses that differ only in capital letters is counted once.

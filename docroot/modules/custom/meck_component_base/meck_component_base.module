@@ -11,8 +11,10 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\media\MediaInterface;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\Controller\SecurityTxtController;
 use Drupal\meck_component_base\DamDescriptionField;
 use Drupal\meck_component_base\Gutter;
+use Drupal\meck_component_base\SiteStandards;
 
 /**
  * Local asset files that some sites are missing, and what to use instead.
@@ -121,6 +123,31 @@ function meck_component_base_library_info_alter(array &$libraries, string $exten
  */
 function meck_component_base_page_attachments(array &$attachments): void {
   $attachments['#attached']['library'][] = 'meck_component_base/tokens';
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * 1.8.0: the site name and picture for social cards, and the home page as a
+ * government organization, when the page has none.
+ */
+function meck_component_base_page_attachments_alter(array &$attachments): void {
+  SiteStandards::attach($attachments);
+}
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_component_base_meck_keys_info(): array {
+  return [
+    SecurityTxtController::CONTACT => [
+      'title' => t('Security contact'),
+      'description' => t('An email address or web page where people can report a security problem. It is public, in /.well-known/security.txt. Saved on the County\'s main site, it is used by every site. Leave it empty to have no file.'),
+      'secret' => FALSE,
+      'group' => t('Website security'),
+      'validate' => [SecurityTxtController::class, 'validate'],
+    ],
+  ];
 }
 
 /**

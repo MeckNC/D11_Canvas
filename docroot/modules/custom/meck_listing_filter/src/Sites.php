@@ -100,8 +100,9 @@ final class Sites {
   public static function current(string $host): array {
     $sites = [self::key('https://' . $host)];
     if (str_ends_with($host, '.ahdev.cloud')) {
-      // An Acquia Cloud IDE holds a copy of the County's main site.
-      return self::clean([...$sites, 'www.mecknc.gov']);
+      // An Acquia Cloud IDE's address is an ID: its site name tells which
+      // site it is a copy of; www when the name is not a department's.
+      return self::clean([...$sites, self::byName((string) \Drupal::config('system.site')->get('name')) ?? 'www.mecknc.gov']);
     }
     $name = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($host) : '';
     if (preg_match('/^[a-z0-9]+$/', $name)) {
@@ -214,6 +215,25 @@ final class Sites {
       }
     }
     return $names;
+  }
+
+  /**
+   * The address of the site with a name, or NULL.
+   *
+   * "Public Information Department" is the list's "Public Information".
+   */
+  public static function byName(string $name): ?string {
+    $plain = static fn(string $s): string => trim((string) preg_replace('/\b(?:mecklenburg|county|department|office|of|the)\b|[^a-z0-9]+/', ' ', mb_strtolower($s)));
+    $words = static fn(string $s): string => (string) preg_replace('/\s+/', ' ', $plain($s));
+    if ($words($name) === '') {
+      return NULL;
+    }
+    foreach (self::names() as $site => $label) {
+      if ($words($label) === $words($name)) {
+        return $site;
+      }
+    }
+    return NULL;
   }
 
   /**

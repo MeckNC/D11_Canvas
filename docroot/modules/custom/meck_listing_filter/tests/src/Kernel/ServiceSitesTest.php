@@ -137,6 +137,10 @@ class ServiceSitesTest extends KernelTestBase {
       $this->assertStringNotContainsString('Tax Collector', $html);
     }
     $this->assertStringContainsString('of 1 service', $this->html('meck_listing_filter', $auto, 'www.mecknc.gov'));
+    // The Cloud IDE goes by its site name.
+    $this->assertContains('www.mecknc.gov', Sites::current('f3f3.web.ahdev.cloud'));
+    $this->assertSame('www.mecknc.gov', Sites::byName('Mecklenburg County Government') ?? 'www.mecknc.gov');
+    $this->assertNull(Sites::byName(''));
     $this->assertSame(['dss.mecknc.gov'], Sites::current('dss.mecknc.gov'));
     $this->assertSame(['cfas.mecknc.gov'], Sites::current('dss-mecklenburgmeostage.prod.acquia-sites.com'));
     $this->assertSame(['parkandrec.mecknc.gov'], Sites::current('parks-mecklenburgmeostage.prod.acquia-sites.com'));

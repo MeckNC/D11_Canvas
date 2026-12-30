@@ -7,3 +7,9 @@ services:
     arguments: []
     tags:
       - { name: media_library.opener }
+  # 1.8.0: content security policy; Google Fonts that do not block a page.
+  meck_component_base.standards:
+    class: Drupal\meck_component_base\EventSubscriber\StandardsSubscriber
+    arguments: ['@router.admin_context']
+    tags:
+      - { name: event_subscriber }
