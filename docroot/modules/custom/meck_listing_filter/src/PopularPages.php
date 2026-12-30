@@ -52,9 +52,9 @@ class PopularPages {
   public const ERRORS = 'page not found|access denied|page can.t be found|page cannot be found|^40[34]\b|maintenance';
 
   /**
-   * Paths that are not content: search, sign-in and editing pages, files.
+   * Not content: search, sign-in, category and editing pages, files.
    */
-  public const NOT_CONTENT = '~^/(?:search|user|users|admin|batch|system|sites|media|canvas|layout_builder|filter|entity_reference_autocomplete|core|modules|themes|cdn-cgi)(?:/|$)|^/node/add|^/node/\d+/|^/node$|/(?:edit|layout|delete|revisions|latest)$|\.(?:pdf|docx?|xlsx?|pptx?|jpe?g|png|php)$~i';
+  public const NOT_CONTENT = '~^/(?:taxonomy|search|user|users|admin|batch|system|sites|media|canvas|layout_builder|filter|entity_reference_autocomplete|core|modules|themes|cdn-cgi)(?:/|$)|^/node/add|^/node/\d+/|^/node$|/(?:edit|layout|delete|revisions|latest)$|\.(?:pdf|docx?|xlsx?|pptx?|jpe?g|png|php)$~i';
 
   public function __construct(
     protected KeyValueFactoryInterface $keyValueFactory,
@@ -121,6 +121,9 @@ class PopularPages {
     try {
       $url = $this->pathValidator->getUrlIfValidWithoutAccessCheck($page['path']);
       if (!$url || !$url->isRouted()) {
+        return NULL;
+      }
+      if (str_starts_with($url->getRouteName(), 'entity.taxonomy_term.')) {
         return NULL;
       }
       $visitor = new AnonymousUserSession();
@@ -292,20 +295,21 @@ class PopularPages {
   public static function rank(array $rows, array $gone, array $skip = [], array $prefixes = []): array {
     $removed = [];
     foreach ($gone as $row) {
-      $removed[self::host($row['dimensions'][0] ?? '') . self::path($row['dimensions'][1] ?? '')] = TRUE;
+      $removed[self::host($row['dimensions'][0] ?? '') . mb_strtolower(self::path($row['dimensions'][1] ?? ''))] = TRUE;
     }
     $pages = [];
     foreach ($rows as $row) {
       $host = self::host($row['dimensions'][0] ?? '');
       $path = self::path($row['dimensions'][1] ?? '');
       $title = self::title($row['dimensions'][2] ?? '');
-      if ($host === '' || $path === '/' || in_array(mb_strtolower($path), $skip, TRUE) || isset($removed[$host . $path])
+      if ($host === '' || $path === '/' || in_array(mb_strtolower($path), $skip, TRUE) || isset($removed[$host . mb_strtolower($path)])
         || preg_match(self::NOT_CONTENT, $path)
         || ($prefixes && in_array(strtolower(explode('/', $path)[1] ?? ''), $prefixes, TRUE))
         || $title === '' || preg_match('/' . self::ERRORS . '/iu', $title)) {
         continue;
       }
-      $id = $host . $path;
+      // /About and /about are one page; the address used most is kept.
+      $id = $host . mb_strtolower($path);
       $views = (int) ($row['metrics'][0] ?? 0);
       $pages[$id] ??= ['host' => $host, 'path' => $path, 'titles' => [], 'views' => 0];
       $pages[$id]['views'] += $views;
