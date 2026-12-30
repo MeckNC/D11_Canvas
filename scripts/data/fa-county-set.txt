@@ -92,6 +92,7 @@ gauge
 gavel
 gazebo
 gear
+gif
 gift
 globe
 graduation-cap

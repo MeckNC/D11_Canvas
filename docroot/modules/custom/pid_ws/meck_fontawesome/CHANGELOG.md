@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 30, 2026
+
+- The gif icon is in the County icon set (201 icons).
+
 ## 1.3.0 – Dec. 30, 2026
 
 - **The County icon set.** Pages get 200 icons, and the social media icons, from two small fonts (about 23 KB in all) instead of the full Solid and Brands fonts (388 KB). A page that shows any other icon also loads the full font, so nothing breaks.

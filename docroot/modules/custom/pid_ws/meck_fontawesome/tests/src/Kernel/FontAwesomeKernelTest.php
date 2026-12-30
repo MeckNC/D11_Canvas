@@ -283,7 +283,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     // At least the version that added this (exact pins broke on every bump).
     $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
-    $this->assertSame('1.3.0', $lib['version']);
+    $this->assertSame('1.3.1', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');
     $this->assertStringContainsString('const PAGE_SIZE = 240;', $js);
     $this->assertStringNotContainsString('MAX_SHOWN', $js, 'No hard cap on the icons shown.');
@@ -392,7 +392,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
   public function testCountySet(): void {
     $catalog = \Drupal::service('meck_fontawesome.catalog');
     $set = $catalog->set();
-    $this->assertCount(200, $set);
+    $this->assertCount(201, $set);
     foreach ($set as $name) {
       $this->assertTrue($catalog->has($name, 'solid'), $name);
     }
