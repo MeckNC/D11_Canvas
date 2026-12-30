@@ -69,7 +69,41 @@ final class PageStyles {
         $extra .= $text;
       }
     }
-    return $extra . $out;
+    return $extra . self::dropVariables($out, $tokens);
+  }
+
+  /**
+   * Leaves out CSS variables that nothing on the page uses.
+   */
+  protected static function dropVariables(string $css, array $tokens): string {
+    $pattern = '/(?<=[{;])\s*(--[\w-]+)\s*:((?:[^;{}"\'()]++|"[^"]*"|\'[^\']*\'|(\((?:[^()"\']++|"[^"]*"|\'[^\']*\'|(?3))*\)))*+);?/';
+    $values = [];
+    $rest = preg_replace_callback($pattern, static function (array $m) use (&$values): string {
+      $values[$m[1]] = ($values[$m[1]] ?? '') . $m[2] . ' ';
+      return '';
+    }, $css);
+    if (!is_string($rest)) {
+      return $css;
+    }
+    $used = [];
+    $queue = [$rest];
+    foreach (array_keys($values) as $name) {
+      if (isset($tokens[$name])) {
+        $used[$name] = TRUE;
+        $queue[] = $values[$name];
+      }
+    }
+    while ($queue) {
+      preg_match_all('/var\(\s*(--[\w-]+)/', (string) array_pop($queue), $m);
+      foreach (array_unique($m[1]) as $name) {
+        if (!isset($used[$name])) {
+          $used[$name] = TRUE;
+          $queue[] = $values[$name] ?? '';
+        }
+      }
+    }
+    $new = preg_replace_callback($pattern, static fn(array $m): string => isset($used[$m[1]]) ? $m[0] : '', $css);
+    return is_string($new) ? $new : $css;
   }
 
   /**
@@ -91,6 +125,8 @@ final class PageStyles {
     foreach (array_merge($m[1], $m[2]) as $id) {
       $out['#' . html_entity_decode($id, ENT_QUOTES)] = TRUE;
     }
+    preg_match_all('/--[a-zA-Z][\w-]*/', $html, $m);
+    $out += array_fill_keys($m[0], TRUE);
     return $out;
   }
 
@@ -103,6 +139,8 @@ final class PageStyles {
     foreach (array_unique($m[0]) as $word) {
       $out['.' . $word] = $out['#' . $word] = $out[strtolower($word)] = TRUE;
     }
+    preg_match_all('/--[a-zA-Z][\w-]*/', $js, $m);
+    $out += array_fill_keys($m[0], TRUE);
     return $out;
   }
 

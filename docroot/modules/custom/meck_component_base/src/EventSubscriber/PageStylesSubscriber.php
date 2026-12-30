@@ -25,6 +25,12 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 final class PageStylesSubscriber implements EventSubscriberInterface {
 
+  /**
+   * Turns the full style sheets on together, once all are here and the browser
+   * has a moment. One by one, each would lay out the whole page again.
+   */
+  public const SCRIPT = "(function(d,w){var l=[].slice.call(d.querySelectorAll('link[data-meck-later]')),n=0;function go(){l.forEach(function(e){e.media='all'})}function on(){if(!n++){w.requestIdleCallback?requestIdleCallback(go,{timeout:1000}):setTimeout(go,1)}}function one(){if(l.every(function(e){return e.sheet}))on()}l.forEach(function(e){e.addEventListener('load',one)});w.addEventListener('load',on);one()})(document,window)";
+
   public function __construct(
     protected AdminContext $adminContext,
     protected AccountInterface $currentUser,
@@ -114,11 +120,12 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
     $first = TRUE;
     foreach ($links as $tag => $href) {
       $later = preg_match('/\smedia="[^"]*"/i', $tag)
-        ? preg_replace('/\smedia="[^"]*"/i', ' media="print" onload="this.onload=null;this.media=\'all\'"', $tag, 1)
-        : preg_replace('/^<link/i', '<link media="print" onload="this.onload=null;this.media=\'all\'"', $tag, 1);
+        ? preg_replace('/\smedia="[^"]*"/i', ' media="print" data-meck-later', $tag, 1)
+        : preg_replace('/^<link/i', '<link media="print" data-meck-later', $tag, 1);
       $html = substr_replace($html, ($first ? '<style id="meck-page-styles">' . $styles . '</style>' : '') . $later . '<noscript>' . $tag . '</noscript>', strpos($html, $tag), strlen($tag));
       $first = FALSE;
     }
+    $html = preg_replace('~</head>~', '<script>' . self::SCRIPT . '</script></head>', $html, 1) ?? $html;
     // A very small script in the head costs a trip to the server before the
     // page can show. Put it in the page too.
     $head = (string) strstr($html, '</head>', TRUE);
