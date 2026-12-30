@@ -75,7 +75,7 @@ final class AllowedIconsForm extends FormBase {
     if ($county) {
       $names = array_map(fn(string $n): string => (string) $this->catalog->icon($n)[0], $county);
       $form['about']['county'] = [
-        '#markup' => '<p>' . $this->t("County icons, always allowed on every site: @names. They are built from the county's Font Awesome Kit into the Solid, Regular and Duotone styles (scripts/meck-fa-from-theme.py).", ['@names' => implode(', ', $names)]) . '</p>',
+        '#markup' => '<p>' . $this->t("County icons, always allowed on every site: @names. They are built from the county's Font Awesome Kit into the Solid and Duotone styles (scripts/meck-fa-from-theme.py).", ['@names' => implode(', ', $names)]) . '</p>',
       ];
     }
     if ($source) {
@@ -93,7 +93,7 @@ final class AllowedIconsForm extends FormBase {
       $status = $this->allowed->status();
       $when = $status['checked'] ? $this->dateFormatter->format((int) $status['checked'], 'short') : $this->t('never');
       $state = $status['ok'] === TRUE ? $this->t('read OK (@m)', ['@m' => $status['message']]) : ($status['ok'] === FALSE ? $this->t('could not read it (@m); the last good list is kept', ['@m' => $status['message']]) : $this->t('not read yet'));
-      $origin = $list['origin'] === 'feed' ? $this->t("This is www's list.") : $this->t("www's list has not arrived yet, so the starter list below is used until it does.");
+      $origin = $list['origin'] === 'feed' ? $this->t("This is www's list.") : $this->t("www's list has not arrived yet, so the County icon set below is used until it does.");
       $text = $this->t('Last check of <code>@url</code>: @when, @state. (@why.)', [
         '@url' => $status['url'] ?: $this->allowed->feedUrl(),
         '@when' => $when,
@@ -102,6 +102,33 @@ final class AllowedIconsForm extends FormBase {
       ]);
       $form['about']['role'] = [
         '#markup' => '<p><strong>' . $this->t('This list is managed on www and is read-only here.') . '</strong> ' . $origin . '</p><p>' . $text . '</p>',
+      ];
+    }
+
+    // The County icon set: a small font every page loads.
+    $set = $this->catalog->set();
+    $extra = array_values(array_diff($list['icons'], $set, $county));
+    $on = !array_diff($set, $list['icons']) && !$extra;
+    $form['set'] = [
+      '#type' => 'details',
+      '#title' => $on ? $this->t('County icon set (@n icons): on', ['@n' => count($set)]) : $this->t('County icon set (@n icons): not fully on', ['@n' => count($set)]),
+      '#open' => TRUE,
+      'about' => [
+        '#markup' => '<p>' . $this->t('These icons load fast: pages get them from one small font. An icon outside the set still works, but a page that shows it also downloads the full font, about 15 times larger.') . '</p>',
+      ],
+    ];
+    if ($extra) {
+      $form['set']['extra'] = [
+        '#markup' => '<p>' . $this->formatPlural(count($extra), 'Allowed now but not in the set: 1 icon.', 'Allowed now but not in the set: @count icons.') . '</p>',
+      ];
+    }
+    if ($editable && !$on) {
+      $form['set']['use'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Use the County icon set'),
+        '#name' => 'use_set',
+        '#submit' => ['::useSet'],
+        '#limit_validation_errors' => [],
       ];
     }
 
@@ -288,6 +315,20 @@ final class AllowedIconsForm extends FormBase {
     if ($orphans) {
       $this->messenger()->addWarning($this->t('Saved, but pickers will not offer these icons until one of their styles is ticked under "Styles sites may use": @list.', ['@list' => implode(', ', $orphans)]));
     }
+  }
+
+  /**
+   * Handles "Use the County icon set": the list becomes the set.
+   *
+   * The ticked styles stay, and Solid is on. Icons saved on pages are not
+   * touched, so one that is no longer on the list still shows.
+   */
+  public function useSet(array &$form, FormStateInterface $form_state): void {
+    if (!$this->allowed->isSource() || !$this->currentUser()->hasPermission('administer meck fontawesome')) {
+      return;
+    }
+    $this->allowed->save(array_unique(['solid', ...$this->allowed->current()['styles']]), $this->catalog->set());
+    $this->messenger()->addStatus($this->t('The County icon set is on. Other county sites pick it up within about 10 minutes. Icons already on pages do not change.'));
   }
 
   /**

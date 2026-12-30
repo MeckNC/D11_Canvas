@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – Dec. 30, 2026
+
+- **The County icon set.** Pages get 200 icons, and the social media icons, from two small fonts (about 23 KB in all) instead of the full Solid and Brands fonts (388 KB). A page that shows any other icon also loads the full font, so nothing breaks.
+- The set is what editors pick from until www saves a list of its own. On Appearance > Font Awesome icons, www can turn it on with one button.
+- To change the set, edit `scripts/data/fa-county-set.txt` and run `scripts/meck-fa-from-theme.py`.
+
 ## 1.2.0 – Dec. 30, 2026
 
 - **Regular is gone.** The Regular font (358 KB) is no longer shipped or offered. Every icon saved in Regular is drawn in Solid; nothing has to be saved again. An icon picker that opens on one shows Solid, and an allowed list that still names Regular means Solid.

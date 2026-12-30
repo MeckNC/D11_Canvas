@@ -2,13 +2,13 @@ webfont:
   # Attached only by Icon::build() when a page renders an icon. The CSS holds
   # @font-face rules (font-display: swap); a browser downloads only the woff2
   # of the styles a page actually uses.
-  version: 1.2.0
+  version: 1.3.0
   css:
     component:
       css/meck-fa-fonts.css: {}
       css/meck-fa.css: {}
 picker:
-  version: 1.2.0
+  version: 1.3.0
   css:
     component:
       css/meck-fa-picker.css: {}
@@ -20,7 +20,7 @@ picker:
     - meck_fontawesome/webfont
     - meck_colors/picker_dialog
 admin:
-  version: 1.2.0
+  version: 1.3.0
   css:
     component:
       css/meck-fa-picker.css: {}

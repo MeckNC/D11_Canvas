@@ -283,7 +283,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     // At least the version that added this (exact pins broke on every bump).
     $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
-    $this->assertSame('1.2.0', $lib['version']);
+    $this->assertSame('1.3.0', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');
     $this->assertStringContainsString('const PAGE_SIZE = 240;', $js);
     $this->assertStringNotContainsString('MAX_SHOWN', $js, 'No hard cap on the icons shown.');
@@ -384,6 +384,42 @@ final class FontAwesomeKernelTest extends KernelTestBase {
   protected function sorted(array $a): array {
     sort($a);
     return $a;
+  }
+
+  /**
+   * The County icon set: the starter list, its small fonts, its button.
+   */
+  public function testCountySet(): void {
+    $catalog = \Drupal::service('meck_fontawesome.catalog');
+    $set = $catalog->set();
+    $this->assertCount(200, $set);
+    foreach ($set as $name) {
+      $this->assertTrue($catalog->has($name, 'solid'), $name);
+    }
+    $this->assertEqualsCanonicalizing($this->withCounty($set), $this->allowed()->current()['icons']);
+    // Both small fonts are declared after the full ones, so they are tried
+    // first, and hold what the code itself draws.
+    $css = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/css/meck-fa-fonts.css');
+    $this->assertGreaterThan(strpos($css, 'fa-solid-900.woff2'), strpos($css, 'fa-set-solid.woff2'));
+    $this->assertGreaterThan(strpos($css, 'fa-brands-400.woff2'), strpos($css, 'fa-set-brands.woff2'));
+    $this->assertGreaterThan(strpos($css, 'fa-solid-900.woff2'), strpos($css, 'fa-custom-solid.woff'));
+    foreach (['magnifying-glass', 'universal-access', 'calendar', 'facebook-f', 'x-twitter'] as $name) {
+      $this->assertStringContainsString('U+' . strtoupper($catalog->icon($name)[1]), $css, $name);
+    }
+    // One button turns it on where the list is another one.
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $this->installEntitySchema('user');
+    $this->setUpCurrentUser([], ['administer meck fontawesome']);
+    $this->allowed()->save(['solid', 'brands'], ['phone', 'rocket']);
+    $form = \Drupal::formBuilder()->getForm(AllowedIconsForm::class);
+    $this->assertArrayHasKey('use', $form['set']);
+    $state = new FormState();
+    $built = [];
+    AllowedIconsForm::create($this->container)->useSet($built, $state);
+    $this->assertSame(['solid', 'brands'], $this->allowed()->current()['styles']);
+    $this->assertEqualsCanonicalizing($this->withCounty($set), $this->allowed()->current()['icons']);
+    $form = \Drupal::formBuilder()->getForm(AllowedIconsForm::class);
+    $this->assertArrayNotHasKey('use', $form['set']);
   }
 
 }
