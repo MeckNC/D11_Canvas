@@ -172,9 +172,13 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $pic = $source->card([
       'title' => 'With image',
       'url' => '/n',
-      'image' => ['src' => 'https://example.widen.net/content/x/web/a.png', 'alt' => 'Buses', 'tags' => ['media:9']],
+      'image' => ['src' => 'https://example.widen.net/content/x/web/a.png', 'alt' => 'Buses', 'srcset' => 'https://example.widen.net/content/x/web/a.png?w=480 480w', 'tags' => ['media:9']],
     ]);
     $this->assertSame('Buses', $pic['image']['alt']);
+    $this->assertStringEndsWith('?w=480 480w', $pic['image']['srcset']);
+    $build = ['#type' => 'component', '#component' => 'meck_news_listing:meck_news_listing', '#props' => ['cards' => [$pic], 'columns' => 3, 'card_layout' => 'grid', 'card_level' => 3]];
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('srcset="https://example.widen.net/content/x/web/a.png?w=480 480w" sizes="(min-width: 80em) 28rem, (min-width: 64.01em) 32vw, (min-width: 48.01em) 48vw, 100vw"', $html);
     $this->assertSame(['media:9'], $pic['cache_tags']);
   }
 

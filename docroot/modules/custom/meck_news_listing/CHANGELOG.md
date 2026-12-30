@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.6 – Dec. 30, 2026
+
+- Card photos come in five sizes, and each screen loads the one it needs. A regular desktop screen loads less than half as much. They look the same.
+
 ## 1.7.5 – Dec. 30, 2026
 
 - The calendar icon is Solid; Regular icons are no longer shipped.

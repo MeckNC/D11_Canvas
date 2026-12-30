@@ -38,6 +38,11 @@ class CardImage {
    */
   public const WIDTH = 800;
 
+  /**
+   * The widths a browser may pick from; none is larger than WIDTH (1.7.6).
+   */
+  public const WIDTHS = [320, 480, 640, 720, self::WIDTH];
+
   public function __construct(protected FileUrlGeneratorInterface $fileUrlGenerator) {}
 
   /**
@@ -109,7 +114,7 @@ class CardImage {
     if (!preg_match('#^https://#', $src)) {
       return NULL;
     }
-    return ['src' => $src, 'width' => NULL, 'height' => NULL, 'srcset' => ImageSizes::widen($src)];
+    return ['src' => $src, 'width' => NULL, 'height' => NULL, 'srcset' => ImageSizes::widen($src, self::WIDTHS)];
   }
 
   /**

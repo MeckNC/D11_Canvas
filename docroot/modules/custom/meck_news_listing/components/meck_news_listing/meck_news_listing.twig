@@ -40,13 +40,15 @@
     <p class="meck-listing-count">{% trans %}Displaying {{ first }} - {{ last }} of {{ total }}{% endtrans %}</p>
   {% endif %}
   {% set list = card_layout == 'list' %}
+  {# How wide the card photos are on each screen; see the grid in the CSS. #}
+  {% set image_sizes = list ? '24rem' : '(min-width: 80em) ' ~ ({2: '43rem', 4: '21rem'}[columns] ?? '28rem') ~ ', (min-width: 64.01em) ' ~ ({2: '48vw', 4: '24vw'}[columns] ?? '32vw') ~ ', (min-width: 48.01em) 48vw, 100vw' %}
   {% if cards %}
   <ul class="news-list {{ list ? 'news-list--list' : 'news-list--cols-' ~ columns }}">
     {% for card in cards %}
       <li>
         <article class="news-card{{ dark_cards ? ' news-card--dark' }}{{ card.image ? ' news-card--has-image' }}{{ list ? ' news-card--list' }}">
           {% if card.image %}
-            <div class="news-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
+            <div class="news-card__image"><img src="{{ card.image.src }}"{% if card.image.srcset|default('') %} srcset="{{ card.image.srcset }}" sizes="{{ image_sizes }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
           {% endif %}
           <div class="news-card__body">
             {% if card.date_text %}

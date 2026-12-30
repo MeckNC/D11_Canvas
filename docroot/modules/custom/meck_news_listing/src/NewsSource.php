@@ -395,6 +395,8 @@ class NewsSource {
       'summary' => ListingSearch::summary(isset($raw['summary']) ? (string) $raw['summary'] : NULL),
       'image' => is_array($image) && !empty($image['src']) ? [
         'src' => (string) $image['src'],
+        // 1.7.6: smaller copies, so each screen loads the size it shows.
+        'srcset' => (string) ($image['srcset'] ?? ''),
         'alt' => (string) ($image['alt'] ?? ''),
         'width' => $image['width'] ?? NULL,
         'height' => $image['height'] ?? NULL,
