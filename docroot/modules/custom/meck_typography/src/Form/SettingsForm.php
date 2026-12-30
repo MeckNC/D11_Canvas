@@ -41,7 +41,7 @@ class SettingsForm extends ConfigFormBase {
       '#type' => 'checkbox',
       '#title' => $this->t('Load fonts on the public site'),
       '#default_value' => $config->get('load_fonts') ?? TRUE,
-      '#description' => $this->t('Adds one Google Fonts request on public pages (not admin pages) for the Google fonts that the type styles use, only in the weights and styles they use. Nothing is requested when no style uses a Google font. Loading fonts alone does not change how the site looks until the theme uses the type styles.'),
+      '#description' => $this->t('Loads the fonts that the type styles use on public pages (not admin pages). Roboto, Lato, Merriweather and Roboto Mono come from this site. Google Fonts is asked only for another font or weight. Loading fonts alone does not change how the site looks until the theme uses the type styles.'),
     ];
     $overrides = $config->get('semantic_overrides') ?? [];
     $lines = [];

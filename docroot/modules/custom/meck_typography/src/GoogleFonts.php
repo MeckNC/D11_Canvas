@@ -43,6 +43,19 @@ final class GoogleFonts {
   public const FAMILY_PATTERN = '/^[A-Za-z0-9]+( [A-Za-z0-9]+)*$/D';
 
   /**
+   * The faces this module serves itself: family => "italic,weight" (1.2.0).
+   *
+   * They are in fonts/ and css/meck-fonts.css, made by scripts/meck-fonts.php
+   * from this list. Google is asked only for what is not here.
+   */
+  public const HOSTED = [
+    'Roboto' => ['0,400', '0,600', '0,700', '1,400', '1,700'],
+    'Lato' => ['0,300', '0,400', '0,700', '1,300', '1,400'],
+    'Merriweather' => ['0,300', '0,400', '0,700', '1,300', '1,400', '1,700'],
+    'Roboto Mono' => ['0,300', '0,400', '0,700', '1,400'],
+  ];
+
+  /**
    * Whether a Google Fonts family name is safe and well formed.
    */
   public static function isValidFamily(string $family): bool {
@@ -124,8 +137,10 @@ final class GoogleFonts {
    *   List of [font, font_weight, font_style, hidden].
    * @param string[] $skip
    *   Families the theme already loads (any case); left out.
+   * @param array $hosted
+   *   Faces this site serves itself, as in HOSTED; left out.
    */
-  public static function url(array $fonts, array $styles, array $skip = []): ?string {
+  public static function url(array $fonts, array $styles, array $skip = [], array $hosted = []): ?string {
     $skip = array_map('strtolower', $skip);
     // Google family => "ital,weight" => [ital, weight].
     $families = [];
@@ -151,6 +166,9 @@ final class GoogleFonts {
       }
       $italic = ($style['font_style'] ?? 'normal') === 'italic'
         && in_array('italic', (array) ($font['font_styles'] ?? ['normal', 'italic']), TRUE);
+      if (in_array(($italic ? 1 : 0) . ',' . $weight, $hosted[$name] ?? [], TRUE)) {
+        continue;
+      }
       $families[$name][($italic ? 1 : 0) . ',' . $weight] = [$italic ? 1 : 0, $weight];
     }
     if (!$families) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 – Dec. 30, 2026
+
+- Visitors' pages carry the styles they use, so a page shows without waiting for the style sheets; those load behind it. A page looks the same. Signed-in people get pages as before. To turn it off: `$settings['meck_page_styles'] = FALSE;`.
+
 ## 1.8.1
 
 - Phones no longer load the desktop-size hero photo as well as their own.

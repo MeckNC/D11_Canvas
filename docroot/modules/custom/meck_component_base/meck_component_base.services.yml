@@ -13,3 +13,9 @@ services:
     arguments: ['@router.admin_context']
     tags:
       - { name: event_subscriber }
+  # 1.9.0: a page carries the styles it uses.
+  meck_component_base.page_styles:
+    class: Drupal\meck_component_base\EventSubscriber\PageStylesSubscriber
+    arguments: ['@router.admin_context', '@current_user', '@http_kernel.basic', '@theme.manager', '%app.root%']
+    tags:
+      - { name: event_subscriber }
