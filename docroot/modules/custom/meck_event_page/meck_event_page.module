@@ -71,7 +71,7 @@ function meck_event_page_preprocess(array &$variables, string $hook): void {
     'email' => ['envelope', 'solid'],
     'phone' => ['phone', 'solid'],
     'close' => ['xmark', 'solid'],
-    'copy' => ['copy', 'regular'],
+    'copy' => ['copy', 'solid'],
     'info' => ['circle-info', 'solid'],
     'linkedin' => ['linkedin-in', 'brands'],
     'whatsapp' => ['whatsapp', 'brands'],

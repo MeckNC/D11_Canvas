@@ -101,7 +101,7 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
    * Decorative icons: key => [Font Awesome name, style] (meck_fontawesome).
    */
   public const ICONS = [
-    'calendar' => ['calendar', 'regular'],
+    'calendar' => ['calendar', 'solid'],
     'arrow' => ['arrow-right', 'solid'],
     'search' => ['magnifying-glass', 'solid'],
     'clear' => ['xmark', 'solid'],

@@ -3,7 +3,7 @@ type: module
 description: 'The Meck Event content type upgrade (Figma "Events"): dates with their own time, location and sign-up link; a Series that links separately created events; an optional Join Online link, info message and event contacts; the event''s In person / Online / Hybrid label worked out from its dates.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.4'
+version: '1.2.5'
 dependencies:
   - meck_component_base:meck_component_base (>=1.6.8)
   - drupal:node

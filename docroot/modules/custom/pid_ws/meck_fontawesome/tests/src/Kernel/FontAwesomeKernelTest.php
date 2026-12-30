@@ -247,13 +247,16 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $built = IconPicker::processPicker($element, $state, $form);
     $names = array_keys($built['icon']['#options']);
     $this->assertSame($this->sorted($this->withCounty(['', 'credit-card', 'house', 'phone', 'tree'])), array_map('strval', $names) === $names ? $this->sorted($names) : $this->sorted(array_map('strval', $names)));
-    $this->assertSame(['solid', 'regular'], array_keys($built['style']['#options']));
+    // Regular is no longer shipped: the list still names it, Solid is offered.
+    $this->assertSame(['solid'], array_keys($built['style']['#options']));
+    $this->assertStringContainsString('meck-fa--solid', Icon::markup('house', 'regular'));
+    $old = ['#default_value' => ['icon' => 'house', 'style' => 'regular']] + $element;
+    $this->assertSame(['icon' => 'house', 'style' => 'solid'], IconPicker::valueCallback($old, FALSE, new FormState()));
+    $this->assertSame(['solid'], array_keys(IconPicker::styleOptions($old)));
     $this->assertStringContainsString('(saved)', (string) $built['icon']['#options']['tree']);
-    // House has no Regular glyph in Free: refused; credit-card has one.
-    $pro = isset(\Drupal::service('meck_fontawesome.catalog')->styles()['light']);
     $cases = [
-      ['house', 'regular', !$pro],
-      ['credit-card', 'regular', FALSE],
+      ['house', 'solid', FALSE],
+      ['credit-card', 'regular', TRUE],
       ['phone', 'thin', TRUE],
     ];
     foreach ($cases as [$icon, $style, $error]) {
@@ -280,7 +283,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     // At least the version that added this (exact pins broke on every bump).
     $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
-    $this->assertSame('1.0.4', $lib['version']);
+    $this->assertSame('1.2.0', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');
     $this->assertStringContainsString('const PAGE_SIZE = 240;', $js);
     $this->assertStringNotContainsString('MAX_SHOWN', $js, 'No hard cap on the icons shown.');
@@ -335,7 +338,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
       return $state;
     };
     foreach (['fa-brands fa-android', 'fab fa-android', '<i class="fa-brands fa-android"></i>'] as $pasted) {
-      $state = $submit(['solid', 'regular'], "house\n" . $pasted);
+      $state = $submit(['solid'], "house\n" . $pasted);
       $this->assertSame([], array_map('strval', $state->getErrors()), $pasted);
       $this->assertEqualsCanonicalizing($this->withCounty(['house', 'android']), $this->allowed()->current()['icons'], $pasted);
     }
@@ -355,9 +358,9 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $built = IconPicker::processPicker($element, new FormState(), $form);
     $this->assertArrayNotHasKey('android', $built['icon']['#options']);
     // Brands ticked: no warning, offered in Brands, refused in Solid.
-    $submit(['solid', 'regular', 'brands'], "house\nandroid");
+    $submit(['solid', 'brands'], "house\nandroid");
     $this->assertSame([], \Drupal::messenger()->messagesByType('warning'));
-    $this->assertSame(['solid', 'regular', 'brands'], $this->allowed()->current()['styles']);
+    $this->assertSame(['solid', 'brands'], $this->allowed()->current()['styles']);
     $feed = json_decode((string) FeedController::create($this->container)->feed()->getContent(), TRUE);
     $this->assertContains('android', $feed['icons']);
     $this->assertContains('brands', $feed['styles']);

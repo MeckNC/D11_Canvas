@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.5 – Dec. 30, 2026
+
+- The calendar icon is Solid; Regular icons are no longer shipped.
+
 ## 1.7.4 – Dec. 27, 2026
 
 - With the view title hidden, cards left at the default H4 are H2 now, so headings no longer skip from H1 to H4 (found by Page health on Top Stories). They look the same.

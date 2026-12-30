@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 – Dec. 30, 2026
+
+- **Regular is gone.** The Regular font (358 KB) is no longer shipped or offered. Every icon saved in Regular is drawn in Solid; nothing has to be saved again. An icon picker that opens on one shows Solid, and an allowed list that still names Regular means Solid.
+
 ## 1.1.0
 
 - **County icons.** The county's own icons from its Font Awesome Kit (Gazebo, Indoor Pavilion, Playground, Skatepark, Swings) are now real font characters in the Solid, Regular and Duotone styles, picked like any other icon. They are built by `scripts/meck-fa-from-theme.py` (with `scripts/meck_fa_custom.py`) from the shapes in `scripts/data/fa-custom-icons.txt` into small WOFF fonts, added to each style's font name with `unicode-range` U+E9C0 to U+E9C4. Every site may use them whatever the allowed list says (`Catalog::county()`); the Allowed icons page lists them.

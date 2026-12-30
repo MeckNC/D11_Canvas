@@ -28,7 +28,6 @@ from fontTools.svgLib.path import parse_path
 # Font Awesome style key: (font name, file, shape set, duotone).
 STYLES = {
     "solid": ("Custom Solid", "fa-custom-solid.woff", "solid", False),
-    "regular": ("Custom Regular", "fa-custom-regular.woff", "regular", False),
     "duotone": ("Custom Duotone", "fa-custom-duotone.woff", "duotone", True),
 }
 # Private-use code points not used by Font Awesome, one per icon, by name.

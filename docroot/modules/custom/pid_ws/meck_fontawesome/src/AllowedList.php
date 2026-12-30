@@ -52,7 +52,7 @@ class AllowedList {
    * That is www before its first save, other sites before their first good
    * read of www's feed. Common county icons, every one in the Free solid set.
    */
-  public const STARTER_STYLES = ['solid', 'regular'];
+  public const STARTER_STYLES = ['solid'];
   public const STARTER_ICONS = [
     'address-card', 'baby', 'bell', 'book', 'briefcase', 'bullhorn', 'bus', 'calendar', 'calendar-days',
     'car', 'chart-column', 'child', 'circle-info', 'circle-question', 'city', 'clipboard-list', 'clock',
@@ -192,7 +192,10 @@ class AllowedList {
    */
   public function styles(?array $list = NULL): array {
     $list ??= $this->current(TRUE);
-    return array_values(array_intersect($list['styles'], array_keys($this->catalog->styles())));
+    $shipped = array_keys($this->catalog->styles());
+    // 1.2.0: a list that still names Regular, no longer shipped, means Solid.
+    $styles = array_map(static fn(string $s): string => $s === 'regular' && !in_array($s, $shipped, TRUE) ? 'solid' : $s, $list['styles']);
+    return array_values(array_unique(array_intersect($styles, $shipped)));
   }
 
   /**
