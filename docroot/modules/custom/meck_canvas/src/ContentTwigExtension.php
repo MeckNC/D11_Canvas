@@ -16,6 +16,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\meck_buttons\ButtonStyles;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\GridColumns;
+use Drupal\meck_component_base\ImageSizes;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_cta\CtaData;
 use Drupal\meck_cta\CtaRenderer;
@@ -104,7 +105,7 @@ final class ContentTwigExtension extends AbstractExtension {
     }
     $width = (int) ($image['width'] ?? 0) ?: NULL;
     return [
-      'src' => (string) $image['src'],
+      'src' => ImageSizes::clean((string) $image['src']),
       'srcset' => static::srcset((string) $image['src'], $width),
       'sizes' => '100vw',
       'width' => $width,
@@ -115,9 +116,16 @@ final class ContentTwigExtension extends AbstractExtension {
   }
 
   /**
-   * Smaller sizes of the photo, when Canvas can make them.
+   * Smaller sizes of the photo.
+   *
+   * 0.41.4: a DAM photo comes in the County's sizes and quality. Canvas asks
+   * for full quality JPEG, about five times as large.
    */
   public static function srcset(string $src, ?int $width): string {
+    $dam = ImageSizes::widen($src, [320, 480, 640, 800, 1090, 1408, 1920], (int) $width);
+    if ($dam !== '') {
+      return ImageSizes::heroQuality($dam);
+    }
     $service = 'Drupal\\canvas\\Twig\\CanvasTwigExtension';
     return $width && \Drupal::hasService($service) ? (string) \Drupal::service($service)->toSrcSet($src, $width) : '';
   }

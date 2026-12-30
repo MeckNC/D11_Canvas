@@ -61,4 +61,17 @@ class ImageSizesTest extends UnitTestCase {
     }
   }
 
+  /**
+   * Canvas's own list of sizes stays out of photo addresses (1.8.0).
+   */
+  public function testCanvasAddress(): void {
+    $src = 'https://mecknc.widen.net/content/abc/web/photo.jpg?v=1&alternateWidths=https%3A//mecknc.widen.net/content/abc/jpeg/photo.jpg%3Fq%3D100%26w%3D%7Bwidth%7D';
+    $this->assertSame('https://mecknc.widen.net/content/abc/web/photo.jpg?v=1', ImageSizes::clean($src));
+    $this->assertSame('https://a.example/x.jpg', ImageSizes::clean('https://a.example/x.jpg?alternateWidths=1'));
+    $this->assertSame('/x.jpg?a=1&b=2', ImageSizes::clean('/x.jpg?a=1&alternateWidths=z&b=2'));
+    $srcset = ImageSizes::widen($src, [320, 640]);
+    $this->assertStringNotContainsString('alternateWidths', $srcset);
+    $this->assertStringContainsString('photo.jpg?v=1&w=320 320w', $srcset);
+  }
+
 }

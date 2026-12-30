@@ -54,6 +54,8 @@ final class ImageSizes {
       return '';
     }
     parse_str((string) ($parts['query'] ?? ''), $query);
+    // 1.8.0: Canvas's own list of sizes, repeated inside every address.
+    unset($query['alternateWidths']);
     if (isset($query['h'])) {
       return '';
     }
@@ -69,6 +71,16 @@ final class ImageSizes {
       $out[] = 'https://' . $parts['host'] . $parts['path'] . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . ' ' . $width . 'w';
     }
     return implode(', ', $out);
+  }
+
+  /**
+   * An image address without Canvas's own list of sizes (1.8.0).
+   */
+  public static function clean(string $src): string {
+    if (!str_contains($src, 'alternateWidths=')) {
+      return $src;
+    }
+    return rtrim((string) preg_replace('/([?&])alternateWidths=[^&#]*&?/', '$1', $src), '?&');
   }
 
   /**

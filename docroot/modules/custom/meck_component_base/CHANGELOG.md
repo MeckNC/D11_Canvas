@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0 – Dec. 30, 2026
+
+What ScanGov, an outside grader of government sites, checks:
+
+- Social cards get the site name, a picture (the page's photo, else the County logo) and its description when the page has none.
+- The home page is marked up as a government organization.
+- A short content security policy: only the site itself may show its pages in a frame, plug-in content comes only from the County, HTTPS only. Scripts are not limited. A Security Kit policy is used instead when one is set.
+- /.well-known/security.txt, once a Security contact is saved on Keys and settings (on the County's main site, for every site).
+- The hero photo starts loading at the very top of the page.
+- Google Fonts no longer hold up the first paint.
+- `ImageSizes` leaves Canvas's own list of sizes out of photo addresses.
+
 ## 1.7.3 – Dec. 20, 2026
 
 - ComponentColors::canonical() reads `meck/none` (Canvas's "no color"), "0" and "undefined" as no color.

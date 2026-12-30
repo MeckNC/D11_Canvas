@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.4 – Dec. 30, 2026
+
+- DAM photos in Canvas components load in the County's sizes at normal quality, not as full quality JPEGs (one card photo was 646 KB).
+
 ## 0.40.0 – Dec. 28, 2026
 
 - Takes the Acquia CMS starter kit (Common, Document, Image) off a site with `drush updb`. The Image and Document media types, their fields, image styles, DAM image layouts, emails and password rules stay.
