@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_header_scripts\Form;
 
 use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
@@ -187,6 +188,7 @@ final class ScriptsForm extends FormBase {
     $target = (string) $form_state->get('target');
     try {
       $this->store->save($target, array_values((array) $form_state->getValue('scripts')), (bool) $form_state->getValue('use_global', TRUE), (string) $this->currentUser()->getAccountName());
+      Cache::invalidateTags(['meck_header_scripts']);
       $this->messenger()->addStatus($this->t('Saved. Pages pick up the change within five minutes.'));
       $this->logger('meck_header_scripts')->notice('Header scripts for @target saved by @user.', ['@target' => $target, '@user' => $this->currentUser()->getAccountName()]);
     }

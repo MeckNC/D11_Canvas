@@ -11,15 +11,25 @@ use Drupal\Core\Url;
 
 /**
  * The loader tag for one placement.
+ *
+ * With no script to add, the page does not wait for the loader (async). It is
+ * still there, so that a page a cache kept picks up a script added later, on
+ * this site or by www, within five minutes.
  */
 function _meck_header_scripts_tag(string $placement): array {
   $admin = \Drupal::service('router.admin_context')->isAdminRoute();
   $url = Url::fromRoute($placement === 'body' ? 'meck_header_scripts.loader_body' : 'meck_header_scripts.loader', [], ['query' => $admin ? ['admin' => '1'] : []])->toString();
+  try {
+    $empty = !\Drupal::service('meck_header_scripts.store')->active($placement === 'body' ? 'body' : 'head', $admin);
+  }
+  catch (\Throwable) {
+    $empty = FALSE;
+  }
   return [
     '#type' => 'html_tag',
     '#tag' => 'script',
-    '#attributes' => ['src' => $url],
-    '#cache' => ['contexts' => ['route']],
+    '#attributes' => ['src' => $url] + ($empty ? ['async' => TRUE] : []),
+    '#cache' => ['contexts' => ['route'], 'tags' => ['meck_header_scripts']],
   ];
 }
 
@@ -34,6 +44,7 @@ function meck_header_scripts_page_attachments(array &$attachments): void {
   $tag['#weight'] = -1000;
   $attachments['#attached']['html_head'][] = [$tag, 'meck_header_scripts'];
   $attachments['#cache']['contexts'][] = 'route';
+  $attachments['#cache']['tags'][] = 'meck_header_scripts';
 }
 
 /**

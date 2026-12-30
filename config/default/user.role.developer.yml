@@ -165,7 +165,6 @@ dependencies:
     - tournament_bracket
     - update
     - views_ui
-    - vwo
     - workbench_email
     - workflows
 _core:
@@ -323,7 +322,6 @@ permissions:
   - 'administer user fields'
   - 'administer user form display'
   - 'administer views'
-  - 'administer vwo'
   - 'administer workbench_email templates'
   - 'administer workflows'
   - 'authorize with acquia dam'

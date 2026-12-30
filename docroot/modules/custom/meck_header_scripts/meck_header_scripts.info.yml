@@ -3,4 +3,4 @@ type: module
 description: 'Add JavaScript to the page header (or end of page) of a site, or of every site from www, without Google Tag Manager.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.0.0'
+version: '1.0.1'
