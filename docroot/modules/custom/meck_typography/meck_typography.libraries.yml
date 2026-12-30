@@ -1,13 +1,12 @@
 # The generated token CSS is the dynamic library "meck_typography/tokens",
 # built in meck_typography_library_info_build() from public://meck-typography/.
 fonts:
-  # Loaded on typography admin pages only, so specimens can show Roboto
-  # (Figma) and the theme families when the meck theme is not attached.
-  version: 1.0.0
+  # Roboto, Lato, Merriweather and Roboto Mono, served by this site (1.2.0).
+  # Made by scripts/meck-fonts.php.
+  version: 1.2.0
   css:
-    theme:
-      'https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Roboto+Mono:ital,wght@0,300;0,400;0,700;1,400&display=swap':
-        { type: external, minified: true }
+    base:
+      css/meck-fonts.css: { weight: -60 }
 admin:
   version: 1.0.11
   css:
