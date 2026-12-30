@@ -27,7 +27,7 @@ class PageStylesTest extends UnitTestCase {
    */
   public function testChoose(): void {
     $html = '<div class="card tablet:grid-col-6" id="top"><p>Hi</p></div>';
-    foreach (['.card{a:b}', 'p{a:b}', '#top>p{a:b}', '.tablet\:grid-col-6{a:b}', '.card:not(.gone){a:b}', ':is(.gone,.card) p{a:b}', '.gone,.card{a:b}', '.card[data-x="}"]::before{a:"}"}', ':root{x:1}', '*{a:b}', '.card.is-open{a:b}', '.added p{a:b}'] as $rule) {
+    foreach (['.card{a:b}', 'p{a:b}', '#top>p{a:b}', '.tablet\:grid-col-6{a:b}', '.card:not(.gone){a:b}', ':is(.gone,.card) p{a:b}', '.gone,.card{a:b}', '.card[data-x="}"]::before{a:"}"}', ':root{x:1}', '*{a:b}', '.card.is-open{a:b}', '.added p{a:b}', '.gone{display:none}'] as $rule) {
       $this->assertSame($rule, $this->styles($rule, $html, 'e.classList.add("added")'), $rule);
     }
     foreach (['.gone{a:b}', '.card .gone{a:b}', 'table{a:b}', '#other{a:b}', '@media print{.gone{a:b}}'] as $rule) {

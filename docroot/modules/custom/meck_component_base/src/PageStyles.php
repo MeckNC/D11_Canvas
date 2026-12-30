@@ -183,7 +183,10 @@ final class PageStyles {
       $body = substr($css, $open + 1, $end - $open - 1);
       $text = $head . '{' . trim($body) . '}';
       if ($head[0] !== '@') {
-        $parts[] = ['rule', $text, self::selectorNeeds($head)];
+        // A rule that hides something always stays: Tag Manager may add what
+        // it hides (the old Recite Me button) before the full styles arrive.
+        $hides = preg_match('/(?:display\s*:\s*none|visibility\s*:\s*hidden)/i', $body);
+        $parts[] = ['rule', $text, $hides ? [[]] : self::selectorNeeds($head)];
       }
       elseif (preg_match('/^@(media|supports|layer|container)\b/i', $head)) {
         $parts[] = ['group', $head, NULL, self::parts($body)];
