@@ -20,6 +20,10 @@ function meck_listing_filter_cron(): void {
   \Drupal::service('meck_listing_filter.snapshot')->refreshDue();
   // Popular items: re-ranked from Google Analytics once a day.
   \Drupal::service('meck_listing_filter.popular')->refreshDue();
+  // Popular pages: read once a day, only when a block uses them.
+  if (\Drupal::hasService('meck_listing_filter.popular_pages')) {
+    \Drupal::service('meck_listing_filter.popular_pages')->refreshDue();
+  }
 }
 
 /**
@@ -86,6 +90,9 @@ function meck_listing_filter_local_changed(EntityInterface $entity): void {
  */
 function meck_listing_filter_theme(): array {
   return [
+    'meck_popular_pages' => [
+      'variables' => ['id' => '', 'heading' => '', 'heading_level' => 2, 'heading_class' => '', 'items' => [], 'columns' => 3],
+    ],
     'meck_listing_filter' => [
       'variables' => [
         'id' => '',

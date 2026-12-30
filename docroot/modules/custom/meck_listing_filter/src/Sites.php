@@ -99,6 +99,10 @@ final class Sites {
    */
   public static function current(string $host): array {
     $sites = [self::key('https://' . $host)];
+    if (str_ends_with($host, '.ahdev.cloud')) {
+      // An Acquia Cloud IDE holds a copy of the County's main site.
+      return self::clean([...$sites, 'www.mecknc.gov']);
+    }
     $name = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($host) : '';
     if (preg_match('/^[a-z0-9]+$/', $name)) {
       $live = array_key_exists($name, LiveHosts::EXCEPTIONS) ? LiveHosts::EXCEPTIONS[$name] : $name;
@@ -183,19 +187,44 @@ final class Sites {
         }
       }
     }
-    $names = [];
+    $names = self::names();
+    // No copy yet: the County's department list, by its web addresses.
+    $sites = $counts ? array_keys($counts) : array_filter(array_keys($names), static fn($s) => str_ends_with((string) $s, '.mecknc.gov'));
+    $out = [];
+    foreach (array_unique([...$sites, ...self::clean($saved)]) as $site) {
+      $label = $names[$site] ?? '';
+      $out[$site] = ($label !== '' ? $label . ': ' : '') . $site
+        . ($counts ? ' (' . (isset($counts[$site]) ? $counts[$site] : 'no services now') . ')' : '');
+    }
+    natcasesort($out);
+    return $out;
+  }
+
+  /**
+   * Site names by address, from the County's department list.
+   *
+   * @return array<string, string>
+   *   Address => name.
+   */
+  public static function names(): array {
+    $names = ['www.mecknc.gov' => 'Mecklenburg County'];
     if (method_exists(ServiceSource::class, 'departmentSites')) {
       foreach (ServiceSource::departmentSites() as $host => $name) {
         $names[self::key('https://' . $host)] ??= $name;
       }
     }
-    // No copy yet: the County's department list, by its web addresses.
-    $sites = $counts ? array_keys($counts) : array_filter(array_keys($names), static fn($s) => str_ends_with((string) $s, '.mecknc.gov'));
+    return $names;
+  }
+
+  /**
+   * Sites as choices: address => "Public Health: health.mecknc.gov".
+   */
+  public static function labels(array $sites, array $saved = []): array {
+    $names = self::names();
+    $sites = $sites ?: array_filter(array_keys($names), static fn($s) => str_ends_with((string) $s, '.mecknc.gov'));
     $out = [];
-    foreach (array_unique([...$sites, ...self::clean($saved)]) as $site) {
-      $label = $site === 'www.mecknc.gov' ? 'Mecklenburg County' : ($names[$site] ?? '');
-      $out[$site] = ($label !== '' ? $label . ': ' : '') . $site
-        . ($counts ? ' (' . (isset($counts[$site]) ? $counts[$site] : 'no services now') . ')' : '');
+    foreach (array_unique([...array_values($sites), ...self::clean($saved)]) as $site) {
+      $out[$site] = (isset($names[$site]) ? $names[$site] . ': ' : '') . $site;
     }
     natcasesort($out);
     return $out;

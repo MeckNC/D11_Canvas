@@ -198,3 +198,47 @@ block.settings.meck_listing_explorer:
     tone:
       type: string
       label: 'Button tone'
+
+block.settings.meck_popular_pages:
+  type: block_settings
+  label: 'Meck Popular Pages block'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
+  mapping:
+    heading:
+      type: label
+      label: Heading
+    heading_level:
+      type: string
+      label: 'Heading level (1-6)'
+    heading_display:
+      type: string
+      label: 'Heading style (empty, 1-6 or hidden)'
+    sites_from:
+      type: string
+      label: 'Pages from (auto, all or chosen)'
+    sites:
+      type: sequence
+      label: 'Chosen sites (addresses)'
+      sequence:
+        type: string
+    days:
+      type: integer
+      label: 'Days of visits that count'
+    count:
+      type: integer
+      label: 'How many to show'
+    columns:
+      type: integer
+      label: Columns
+    pins:
+      type: sequence
+      label: 'Always show first (content IDs)'
+      sequence:
+        type: integer
+    hides:
+      type: sequence
+      label: 'Never show (page addresses)'
+      sequence:
+        type: string

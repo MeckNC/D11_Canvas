@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 – Dec. 30, 2026
+
+- New **Meck Popular Pages** block: links to the most visited pages of any kind over the last 7, 30
+  or 90 days or the last year (Google Analytics, read once a day and only for periods in use).
+  Pages from this site (Automatic), all County sites or chosen sites. Pin pages first or hide some.
+  Home, search, translated, editing and error pages, and pages visitors can't open, are left out.
+- Automatic on the Cloud IDE is www.mecknc.gov, the site it is a copy of.
+
 ## 1.9.0 – Dec. 29, 2026
 
 - Services (Listing Explorer and Listing Filter): **Services from** picks Automatic (only the
