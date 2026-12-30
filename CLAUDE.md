@@ -88,6 +88,11 @@ settings forms), new or changed.
 - No Acquia CMS starter kit (Mike's rule, Dec. 28, 2026): never add a
   `drupal/acquia_cms_*` package or module back. Acquia DAM, Connector, Purge
   and Optimize are separate and stay.
+- Unused USWDS helper classes (such as `margin-top-4` or `tablet:padding-2`) are
+  not in the theme's stylesheet (Dec. 30, 2026). Before using one, check
+  `scripts/data/uswds-removed-classes.txt`; to bring one back, delete its line
+  and run `php scripts/meck-trim-css.php`. Run `scripts/meck-unused-css.php` on
+  each site before it goes live.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

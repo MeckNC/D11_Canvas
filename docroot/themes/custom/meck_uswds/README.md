@@ -61,3 +61,11 @@ Also delete the three blocks for the meck theme in `config/fresh-install`: `bloc
 - **Lato.** It is replaced by Roboto. The Lato font entry (`meck_typography.font.lato`) was removed from the site configuration in 1.0.55: no text style used it, since 30 use Roboto, 2 Roboto Mono and 1 Merriweather. Meck Typography still ships Lato as a default font for new installs, and its tests expect it there. The Lato files in the old theme folder go with the folder.
 - **meck_fontawesome's Shield test.** It lists `/themes/custom/meck/images/mecknc_logo_seal.svg` as a county path. Update it if that logo moves.
 - Search the code for `themes/custom/meck/` and `getPath('meck')` once more before deleting.
+
+## Unused USWDS classes
+
+`assets/css/uswds.css` is made from the full stylesheet, `sass/uswds.full.css`, without the helper classes listed in `scripts/data/uswds-removed-classes.txt` (in the repository root). Do not edit it by hand.
+
+- Need a removed class? Delete its line from the list and run `php scripts/meck-trim-css.php`.
+- Before a site goes live, run `drush php:script scripts/meck-unused-css.php` on it. It names any removed class that the site's content uses.
+- After a new USWDS build, save the build as `sass/uswds.full.css` and run the trim script.
