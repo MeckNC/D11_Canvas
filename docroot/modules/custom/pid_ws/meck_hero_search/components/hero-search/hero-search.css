@@ -429,7 +429,14 @@
     height: auto;
   }
   .meck-hero-search--has-photo.meck-hero-search--wave .meck-hero-search__skyline {
-    bottom: calc(var(--mhs-wave-h) * 0.45);
+    bottom: calc(var(--mhs-wave-h) * 0.5);
+  }
+  /* Room for the skyline under the text and buttons. */
+  .meck-hero-search--has-photo.meck-hero-search--photo .meck-hero-search__main {
+    padding-bottom: calc(22vw + 0.75rem);
+  }
+  .meck-hero-search--has-photo.meck-hero-search--photo.meck-hero-search--wave .meck-hero-search__main {
+    padding-bottom: calc(var(--mhs-wave-h) * 0.5 + 22vw + 0.75rem);
   }
 }
 .meck-hero-search__tint {
