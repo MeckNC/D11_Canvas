@@ -875,6 +875,21 @@ a.mlf__pager-link:hover {
   text-decoration: none;
 }
 
+.mlx__site {
+  display: block;
+  color: var(--mlf-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.mlx--pages .mlx__heading {
+  margin-bottom: 0.75rem;
+}
+
+.mlx--pages .mlx__arrow {
+  flex: none;
+}
+
 .mlx__popular-link:hover {
   text-decoration: underline;
 }

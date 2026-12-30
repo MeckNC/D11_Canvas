@@ -28,6 +28,17 @@ services:
   meck_listing_filter.local_nodes:
     class: Drupal\meck_listing_filter\Source\LocalNodes
     arguments: ['@entity_type.manager']
+  # The most visited pages of every kind (Popular pages block, daily).
+  meck_listing_filter.popular_pages:
+    class: Drupal\meck_listing_filter\PopularPages
+    arguments:
+      - '@keyvalue'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@cache_tags.invalidator'
+      - '@logger.factory'
+      - '@path.validator'
+      - '@service_container'
   # Popular items from Google Analytics page views (daily).
   meck_listing_filter.popular:
     class: Drupal\meck_listing_filter\PopularItems

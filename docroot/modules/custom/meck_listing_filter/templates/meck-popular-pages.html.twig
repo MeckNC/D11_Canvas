@@ -1,0 +1,9 @@
+{# The meck_popular_pages theme hook renders the meck_popular_pages SDC (MeckNC Components, 2.0.0). #}
+{{- include('meck_listing_filter:meck_popular_pages', {
+  id: id,
+  heading: heading,
+  heading_level: heading_level,
+  heading_class: heading_class,
+  items: items,
+  columns: columns,
+}, with_context = false) -}}

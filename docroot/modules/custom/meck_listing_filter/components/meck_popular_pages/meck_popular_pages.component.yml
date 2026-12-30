@@ -1,0 +1,45 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Meck popular pages
+status: stable
+group: MeckNC Components
+description: Links to the most visited pages, from Google Analytics.
+libraryOverrides:
+  dependencies:
+  - meck_listing_filter/search
+props:
+  type: object
+  properties:
+    id:
+      type:
+      - string
+      - 'null'
+      title: Element ID
+    heading:
+      type:
+      - string
+      - 'null'
+      title: Heading
+    heading_level:
+      type:
+      - integer
+      - 'null'
+      title: Heading level
+      description: 1 to 6 (default 2).
+    heading_class:
+      type:
+      - string
+      - 'null'
+      title: Heading style class
+      description: "meckco-heading-1 to meckco-heading-6, visually-hidden, or '' for none."
+    items:
+      type:
+      - array
+      - object
+      - 'null'
+      title: Links
+      description: 'Each: title, url and site (empty for this site).'
+    columns:
+      type:
+      - integer
+      - 'null'
+      title: Columns (1-4)

@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Meck Popular Pages: a heading and links to the most visited pages. A page
+ * on another County site has that site's name under its title.
+ */
+#}
+{% set hl = heading_level in [1, 2, 3, 4, 5, 6] ? heading_level : 2 %}
+<div{{ create_attribute({'id': id, 'class': ['mlx', 'mlx--pages', 'mlf']}) }}>
+  <h{{ hl }} class="mlx__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</h{{ hl }}>
+  <ul class="mlx__popular-list" style="--mlx-cols: {{ columns|default(3) }};">
+    {% for item in items %}
+      <li><a class="mlx__popular-link" href="{{ item.url }}"><span>{{ item.title }}{% if item.site %} <span class="mlx__site">{{ item.site }}</span>{% endif %}</span><span class="mlx__arrow" aria-hidden="true"></span></a></li>
+    {% endfor %}
+  </ul>
+</div>
