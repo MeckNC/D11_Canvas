@@ -709,6 +709,7 @@ permissions:
   - 'mark as ok in editoria11y'
   - 'notify of path changes'
   - 'perform field analysis'
+  - 'pick meck social media icons'
   - 'promote layout builder + blocks'
   - 'rebuild node access permissions'
   - 'reschedule smart date recur instances'

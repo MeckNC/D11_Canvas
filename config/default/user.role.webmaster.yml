@@ -82,6 +82,7 @@ dependencies:
     - jsonrpc
     - layout_builder
     - meck_embed_code
+    - meck_fontawesome
     - media
     - moderation_dashboard
     - moderation_sidebar
@@ -418,6 +419,7 @@ permissions:
   - 'make smart dates recur'
   - 'mark as hidden in editoria11y'
   - 'notify of path changes'
+  - 'pick meck social media icons'
   - 'rebuild node access permissions'
   - 'reschedule smart date recur instances'
   - 'revert all revisions'

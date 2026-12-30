@@ -283,7 +283,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     // At least the version that added this (exact pins broke on every bump).
     $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
-    $this->assertSame('1.3.1', $lib['version']);
+    $this->assertSame('1.4.0', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');
     $this->assertStringContainsString('const PAGE_SIZE = 240;', $js);
     $this->assertStringNotContainsString('MAX_SHOWN', $js, 'No hard cap on the icons shown.');
@@ -324,7 +324,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
   public function testBrandsIcon(): void {
     $this->setSetting('meck_fontawesome_role', 'source');
     $this->installEntitySchema('user');
-    $this->setUpCurrentUser([], ['administer meck fontawesome']);
+    $this->setUpCurrentUser([], ['administer meck fontawesome', IconPicker::SOCIAL]);
     $this->assertTrue(\Drupal::service('meck_fontawesome.catalog')->has('android', 'brands'));
     $this->assertFalse(\Drupal::service('meck_fontawesome.catalog')->has('android', 'solid'));
     $submit = function (array $styles, string $icons): FormState {
@@ -420,6 +420,40 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $this->assertEqualsCanonicalizing($this->withCounty($set), $this->allowed()->current()['icons']);
     $form = \Drupal::formBuilder()->getForm(AllowedIconsForm::class);
     $this->assertArrayNotHasKey('use', $form['set']);
+  }
+
+  /**
+   * Brand icons: for Department Webmasters, not for other editors.
+   */
+  public function testSocialIcons(): void {
+    $this->installEntitySchema('user');
+    \Drupal\user\Entity\Role::create(['id' => 'webmaster', 'label' => 'Department Webmaster'])->save();
+    \Drupal::moduleHandler()->loadInclude('meck_fontawesome', 'install');
+    meck_fontawesome_update_10401();
+    $this->assertTrue(\Drupal\user\Entity\Role::load('webmaster')->hasPermission(IconPicker::SOCIAL));
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $element = ['#default_value' => ['icon' => '', 'style' => 'solid']];
+    $saved = ['#default_value' => ['icon' => 'instagram', 'style' => 'brands']];
+
+    // An editor: none, even where www's list allows Brands...
+    $this->setUpCurrentUser([], ['access content']);
+    $this->allowed()->save(['solid', 'brands'], ['phone', 'facebook-f']);
+    $this->assertSame(['solid'], array_keys(IconPicker::styleOptions($element)));
+    $this->assertArrayNotHasKey('facebook-f', IconPicker::iconOptions($element, ['solid', 'brands']));
+    // ...but one that is already on the page stays.
+    $this->assertSame(['solid', 'brands'], array_keys(IconPicker::styleOptions($saved)));
+    $icons = IconPicker::iconOptions($saved, ['solid', 'brands']);
+    $this->assertArrayHasKey('instagram', $icons);
+    $this->assertArrayNotHasKey('facebook-f', $icons);
+
+    // A webmaster: the social media ones, even where Brands is not ticked.
+    $this->setUpCurrentUser([], [IconPicker::SOCIAL]);
+    $this->allowed()->save(['solid'], ['phone']);
+    $this->assertSame(['solid', 'brands'], array_keys(IconPicker::styleOptions($element)));
+    $icons = IconPicker::iconOptions($element, ['solid', 'brands']);
+    $this->assertArrayHasKey('facebook-f', $icons);
+    $this->assertArrayNotHasKey('android', $icons);
+    $this->assertArrayNotHasKey('facebook-f', IconPicker::iconOptions($element, ['solid']));
   }
 
 }

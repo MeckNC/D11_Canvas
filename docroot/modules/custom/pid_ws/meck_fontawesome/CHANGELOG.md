@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 – Dec. 30, 2026
+
+- Only Department Webmasters and Developers can pick brand icons, and the pickers offer them the social media ones. Other editors do not see Brands, even where the allowed list has it. A brand icon already on a page stays when they edit it.
+- New permission "Pick social media icons"; update 10401 gives it to both roles.
+
 ## 1.3.1 – Dec. 30, 2026
 
 - The gif icon is in the County icon set (201 icons).

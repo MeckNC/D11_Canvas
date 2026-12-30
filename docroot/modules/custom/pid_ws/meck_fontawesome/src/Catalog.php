@@ -49,17 +49,19 @@ class Catalog {
     }
     $file = $this->path('index.json');
     $stamp = is_file($file) ? filemtime($file) . ':' . filesize($file) : 'missing';
-    $cid = 'meck_fontawesome:index:2:' . $stamp;
+    $cid = 'meck_fontawesome:index:3:' . $stamp;
     if ($hit = $this->cache->get($cid)) {
       return $this->index = $hit->data;
     }
     $data = is_file($file) ? json_decode((string) file_get_contents($file), TRUE) : NULL;
-    $index = ['edition' => 'none', 'version' => '', 'styles' => [], 'icons' => [], 'county' => [], 'set' => []];
+    $index = ['edition' => 'none', 'version' => '', 'styles' => [], 'icons' => [], 'county' => [], 'set' => [], 'set_brands' => []];
     if (is_array($data)) {
       $index['edition'] = (string) ($data['edition'] ?? 'free');
       $index['version'] = (string) ($data['version'] ?? '');
       $index['county'] = array_values(array_filter((array) ($data['county'] ?? []), 'is_string'));
-      $index['set'] = array_values(array_filter((array) ($data['set'] ?? []), 'is_string'));
+      foreach (['set', 'set_brands'] as $key) {
+        $index[$key] = array_values(array_filter((array) ($data[$key] ?? []), 'is_string'));
+      }
       foreach ((array) ($data['styles'] ?? []) as $key => $style) {
         if (is_array($style) && is_file($this->path('webfonts/' . ($style['file'] ?? '-')))) {
           $index['styles'][(string) $key] = [
@@ -120,6 +122,16 @@ class Catalog {
   public function set(): array {
     $index = $this->index();
     return array_values(array_filter($index['set'], fn(string $name): bool => isset($index['icons'][$name])));
+  }
+
+  /**
+   * The social media icons of the set (Brands), for Department Webmasters.
+   *
+   * @return string[]
+   *   Icon names.
+   */
+  public function setBrands(): array {
+    return array_values(array_filter($this->index()['set_brands'], fn(string $name): bool => $this->has($name, 'brands')));
   }
 
   /**

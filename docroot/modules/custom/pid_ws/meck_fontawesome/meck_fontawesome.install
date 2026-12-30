@@ -7,6 +7,36 @@
 
 declare(strict_types=1);
 
+use Drupal\user\Entity\Role;
+
+/**
+ * Gives Department Webmasters and Developers the social media icons.
+ */
+function _meck_fontawesome_grant_social(): void {
+  foreach (['webmaster', 'developer'] as $id) {
+    $role = Role::load($id);
+    if ($role && !$role->hasPermission('pick meck social media icons')) {
+      $role->grantPermission('pick meck social media icons')->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_fontawesome_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    _meck_fontawesome_grant_social();
+  }
+}
+
+/**
+ * Department Webmasters may pick the social media icons (1.4.0).
+ */
+function meck_fontawesome_update_10401(): void {
+  _meck_fontawesome_grant_social();
+}
+
 /**
  * Implements hook_requirements().
  */
