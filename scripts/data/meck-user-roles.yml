@@ -45,7 +45,6 @@ roles:
       - 'administer section library template entities'
       - 'administer smart date formats'
       - 'administer url aliases'
-      - 'administer vwo'
       - 'administer workbench_email templates'
       - 'administer workflows'
       - 'authorize with acquia dam'

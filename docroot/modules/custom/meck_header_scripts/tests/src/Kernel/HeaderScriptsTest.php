@@ -38,6 +38,11 @@ final class HeaderScriptsTest extends KernelTestBase {
     $this->assertSame('parks', $store->siteKey());
     $this->assertTrue($store->isShared());
 
+    // Nothing to add: the page does not wait for the loader.
+    $this->container->get('router.builder')->rebuild();
+    $this->assertTrue(_meck_header_scripts_tag('head')['#attributes']['async']);
+    $this->assertTrue(_meck_header_scripts_tag('body')['#attributes']['async']);
+
     $store->save('global', [
       ['label' => 'Everywhere', 'code' => "console.log('global');", 'placement' => 'head', 'enabled' => TRUE],
       ['label' => 'Off', 'code' => 'console.log("off");', 'enabled' => FALSE],
@@ -52,6 +57,10 @@ final class HeaderScriptsTest extends KernelTestBase {
     $this->assertSame(["console.log('global');", 'var a = 1;'], $store->active('head', FALSE));
     $this->assertSame(['var a = 1;'], $store->active('head', TRUE));
     $this->assertSame(['<script src="https://chat.example/w.js"></script>'], $store->active('body', FALSE));
+
+    // Scripts to add: the loader runs where it stands, in order.
+    $this->assertArrayNotHasKey('async', _meck_header_scripts_tag('head')['#attributes']);
+    $this->assertArrayNotHasKey('async', _meck_header_scripts_tag('body')['#attributes']);
 
     // A site can leave Global out.
     $store->save('parks', $store->load('parks')['scripts'], FALSE, 'admin');
