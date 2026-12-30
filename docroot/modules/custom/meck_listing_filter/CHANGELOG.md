@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 – Dec. 30, 2026
+
+- Popular pages: category (taxonomy term) pages are left out, and one page visited under addresses that differ only in capital letters is counted once.
+
 ## 2.0.0 – Dec. 30, 2026
 
 - New **Meck Popular Pages** block: links to the most visited pages of any kind over the last 7, 30
