@@ -108,7 +108,7 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
       array_push($parts, ...PageStyles::parse($css, dirname((string) parse_url($href, PHP_URL_PATH))));
     }
     $styles = PageStyles::choose($parts, $tokens, PageStyles::characters($html));
-    if ($styles === '' || stripos($styles, '</') !== FALSE) {
+    if ($styles === '' || stripos($styles, '</style') !== FALSE) {
       return $html;
     }
     $first = TRUE;
