@@ -38,7 +38,7 @@ Requires: Drupal 10.3+ or 11, **meck_component_base 1.4.2+**, **meck_colors 1.0.
   "icons":[...]}`), names only. Every other site reads it **live**: on cron and whenever a
   picker or the admin page is built, when its copy is older than `cache_ttl` (600 s = 10 min).
   If www cannot be read, the last good list is kept (and a status warning shows). Until a site
-  has a list, a 64-icon starter list (Solid + Regular) is used. Other sites answer the feed
+  has a list, the County icon set (200 icons, Solid; `scripts/data/fa-county-set.txt`) is used. Other sites answer the feed
   URL with 404, so nobody passes on a copy.
 - **No key:** the feed is public data (style and icon names). Nothing is created, stored or
   sent: no API key, token, shared secret or cross-site account.

@@ -47,22 +47,12 @@ class AllowedList {
   public const MAX_BYTES = 1048576;
 
   /**
-   * The starter list, used until a site has its first list.
+   * The styles of the starter list, used until a site has its first list.
    *
    * That is www before its first save, other sites before their first good
-   * read of www's feed. Common county icons, every one in the Free solid set.
+   * read of www's feed. Its icons are the County icon set (Catalog::set()).
    */
   public const STARTER_STYLES = ['solid'];
-  public const STARTER_ICONS = [
-    'address-card', 'baby', 'bell', 'book', 'briefcase', 'bullhorn', 'bus', 'calendar', 'calendar-days',
-    'car', 'chart-column', 'child', 'circle-info', 'circle-question', 'city', 'clipboard-list', 'clock',
-    'comments', 'credit-card', 'dog', 'download', 'envelope', 'file-lines', 'file-pen', 'fire-flame-curved',
-    'flag', 'gavel', 'graduation-cap', 'hand-holding-heart', 'handshake', 'heart', 'hospital', 'house',
-    'house-chimney', 'id-card', 'landmark', 'leaf', 'link', 'list', 'location-dot', 'magnifying-glass',
-    'map', 'money-bill', 'newspaper', 'people-group', 'person', 'phone', 'recycle', 'road', 'scale-balanced',
-    'school', 'shield-halved', 'square-parking', 'star', 'syringe', 'tree', 'trash-can',
-    'triangle-exclamation', 'truck', 'user', 'users', 'utensils', 'wheelchair', 'wifi',
-  ];
 
   public function __construct(
     protected ConfigFactoryInterface $configFactory,
@@ -184,7 +174,7 @@ class AllowedList {
    * The starter list.
    */
   public function starter(): array {
-    return ['styles' => self::STARTER_STYLES, 'icons' => self::STARTER_ICONS, 'origin' => 'starter', 'updated' => 0];
+    return ['styles' => self::STARTER_STYLES, 'icons' => $this->catalog->set(), 'origin' => 'starter', 'updated' => 0];
   }
 
   /**

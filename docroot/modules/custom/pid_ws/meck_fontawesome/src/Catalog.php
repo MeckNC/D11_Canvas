@@ -49,16 +49,17 @@ class Catalog {
     }
     $file = $this->path('index.json');
     $stamp = is_file($file) ? filemtime($file) . ':' . filesize($file) : 'missing';
-    $cid = 'meck_fontawesome:index:' . $stamp;
+    $cid = 'meck_fontawesome:index:2:' . $stamp;
     if ($hit = $this->cache->get($cid)) {
       return $this->index = $hit->data;
     }
     $data = is_file($file) ? json_decode((string) file_get_contents($file), TRUE) : NULL;
-    $index = ['edition' => 'none', 'version' => '', 'styles' => [], 'icons' => [], 'county' => []];
+    $index = ['edition' => 'none', 'version' => '', 'styles' => [], 'icons' => [], 'county' => [], 'set' => []];
     if (is_array($data)) {
       $index['edition'] = (string) ($data['edition'] ?? 'free');
       $index['version'] = (string) ($data['version'] ?? '');
       $index['county'] = array_values(array_filter((array) ($data['county'] ?? []), 'is_string'));
+      $index['set'] = array_values(array_filter((array) ($data['set'] ?? []), 'is_string'));
       foreach ((array) ($data['styles'] ?? []) as $key => $style) {
         if (is_array($style) && is_file($this->path('webfonts/' . ($style['file'] ?? '-')))) {
           $index['styles'][(string) $key] = [
@@ -108,6 +109,17 @@ class Catalog {
   public function county(): array {
     $index = $this->index();
     return array_values(array_filter($index['county'], fn(string $name): bool => isset($index['icons'][$name])));
+  }
+
+  /**
+   * The County icon set: the icons in the small font every page loads.
+   *
+   * @return string[]
+   *   Icon names (scripts/data/fa-county-set.txt).
+   */
+  public function set(): array {
+    $index = $this->index();
+    return array_values(array_filter($index['set'], fn(string $name): bool => isset($index['icons'][$name])));
   }
 
   /**
