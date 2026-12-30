@@ -21,6 +21,7 @@ final class LiveHosts {
     'county' => 'www',
     'countynews' => 'news',
     'hlc' => 'hl',
+    'parks' => 'parkandrec',
     'aq' => 'airquality',
     'aud' => 'audit',
     'covid19' => 'covid-19',

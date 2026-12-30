@@ -2,10 +2,12 @@
 
 ## 1.9.0 – Dec. 29, 2026
 
-- Services (Listing Explorer and Listing Filter): **Services from** picks All County sites (as
-  before) or Chosen sites. The filters, counts, keyword suggestions, results and Popular list all
+- Services (Listing Explorer and Listing Filter): **Services from** picks Automatic (only the
+  site the block is on, www included; the default for new blocks), All County sites or Chosen
+  sites. Blocks already on a page keep listing every site until changed. The filters, counts, keyword suggestions, results and Popular list all
   keep to the choice. The sites offered come from the services themselves, so the list keeps
   itself up. Sites are saved by live address, so a choice made on Stage holds on the live site.
+- The Parks site's Stage address counts as parkandrec.mecknc.gov (was parks.mecknc.gov).
 - A service on two sites is still listed once; when only its second site is chosen, it opens there.
 - Popular and Most visited read every site in the listing (was the first 20) and rank every listed
   page (was the top 100), so a small site's own Popular list is not empty.
