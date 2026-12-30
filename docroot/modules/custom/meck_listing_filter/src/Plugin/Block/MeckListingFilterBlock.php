@@ -66,8 +66,9 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
     'heading_display' => '',
     'card_level' => '3',
     'card_display' => '',
-    // 1.9.0: services from all County sites or chosen ones.
-    'sites_from' => Sites::ALL,
+    // 1.9.0: services from this site, all County sites or chosen ones;
+    // '' until saved (Sites::choice()).
+    'sites_from' => '',
     'sites' => [],
   ];
 
@@ -495,7 +496,7 @@ class MeckListingFilterBlock extends BlockBase implements ContainerFactoryPlugin
         ],
       ],
       '#cache' => [
-        'contexts' => ['url.path', 'url.query_args'],
+        'contexts' => ['url.site', 'url.path', 'url.query_args'],
         'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings'],
       ],
     ];

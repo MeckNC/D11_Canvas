@@ -33,6 +33,12 @@ class ServiceSitesTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+    // The site name rule the County's settings load.
+    if (!function_exists('meck_meo_site_key')) {
+      $rule = (string) file_get_contents(dirname(DRUPAL_ROOT) . '/factory-hooks/post-settings-php/meo-splits.php');
+      $this->assertSame(1, preg_match('/  function meck_meo_site_key.*?\n  }\n/s', $rule, $m));
+      eval($m[0]);
+    }
     $this->installConfig(['meck_listing_filter']);
     $items = [
       $this->item('Flu shots', 'https://health.mecknc.gov/services/flu', 'Public Health'),
@@ -74,8 +80,8 @@ class ServiceSitesTest extends KernelTestBase {
   /**
    * A block's HTML.
    */
-  protected function html(string $plugin, array $settings): string {
-    $this->container->get('request_stack')->push(Request::create('/services'));
+  protected function html(string $plugin, array $settings, string $host = 'www.mecknc.gov'): string {
+    $this->container->get('request_stack')->push(Request::create('https://' . $host . '/services'));
     $build = $this->container->get('plugin.manager.block')->createInstance($plugin, $settings + ['source' => 'services', 'target' => '/services'])->build();
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->container->get('request_stack')->pop();
@@ -119,13 +125,36 @@ class ServiceSitesTest extends KernelTestBase {
   }
 
   /**
+   * Automatic is the site the block is on, www included.
+   */
+  public function testAutomatic(): void {
+    $auto = ['sites_from' => 'auto'];
+    foreach (['health.mecknc.gov', 'health-mecklenburgmeostage.prod.acquia-sites.com'] as $host) {
+      $html = $this->html('meck_listing_filter', $auto, $host);
+      $this->assertStringContainsString('of 2 services', $html);
+      $html = $this->html('meck_listing_explorer', $auto, $host);
+      $this->assertStringContainsString('Public Health', $html);
+      $this->assertStringNotContainsString('Tax Collector', $html);
+    }
+    $this->assertStringContainsString('of 1 service', $this->html('meck_listing_filter', $auto, 'www.mecknc.gov'));
+    $this->assertSame(['dss.mecknc.gov'], Sites::current('dss.mecknc.gov'));
+    $this->assertSame(['cfas.mecknc.gov'], Sites::current('dss-mecklenburgmeostage.prod.acquia-sites.com'));
+    $this->assertSame(['parkandrec.mecknc.gov'], Sites::current('parks-mecklenburgmeostage.prod.acquia-sites.com'));
+  }
+
+  /**
    * The offered sites come from the services; "Chosen" needs one.
    */
   public function testForm(): void {
     foreach ([MeckListingExplorerBlock::class => 'meck_listing_explorer', MeckListingFilterBlock::class => 'meck_listing_filter'] as $id) {
       $block = $this->container->get('plugin.manager.block')->createInstance($id, ['source' => 'services', 'sites_from' => 'chosen', 'sites' => ['gone.mecknc.gov']]);
       $form = $block->blockForm([], new FormState());
-      $this->assertSame(['all', 'chosen'], array_keys($form['sites_from']['#options']));
+      $this->assertSame(['auto', 'all', 'chosen'], array_keys($form['sites_from']['#options']));
+      $this->assertSame('chosen', $form['sites_from']['#default_value']);
+      $new = $this->container->get('plugin.manager.block')->createInstance($id)->blockForm([], new FormState());
+      $this->assertSame('auto', $new['sites_from']['#default_value']);
+      $old = $this->container->get('plugin.manager.block')->createInstance($id, ['source' => 'services'])->blockForm([], new FormState());
+      $this->assertSame('all', $old['sites_from']['#default_value']);
       $this->assertCount(34, $form['sites']['#options']);
       $this->assertStringEndsWith('health.mecknc.gov (2)', $form['sites']['#options']['health.mecknc.gov']);
       $this->assertSame('Mecklenburg County: www.mecknc.gov (1)', $form['sites']['#options']['www.mecknc.gov']);

@@ -11,12 +11,15 @@ use Drupal\meck_services_cards\ServiceSource;
 /**
  * Which county sites a services block lists (1.9.0; Mike, Dec. 29, 2026).
  *
- * "All County sites" or "Chosen sites". A site is known by its live address
+ * "Automatic" (the site the block is on, www included), "All County sites" or
+ * "Chosen sites". A site is known by its live address
  * (health.mecknc.gov), so a choice made on a Stage site still holds on the
  * live one. The sites offered are read from the listing's own saved copy:
  * every site that has a service in it, with nothing to keep up by hand.
  */
 final class Sites {
+
+  public const AUTO = 'auto';
 
   public const ALL = 'all';
 
@@ -26,11 +29,6 @@ final class Sites {
    * Listings that can be kept to some sites (the others are one site's own).
    */
   public const SOURCES = ['services'];
-
-  /**
-   * Block settings and their defaults.
-   */
-  public const DEFAULTS = ['sites_from' => self::ALL, 'sites' => []];
 
   /**
    * The site an address is on, as its live address; '' when it has none.
@@ -69,10 +67,47 @@ final class Sites {
    *   Site addresses, or NULL.
    */
   public static function fromConfig(array $config, string $source): ?array {
-    if (!in_array($source, self::SOURCES, TRUE) || ($config['sites_from'] ?? self::ALL) !== self::CHOSEN) {
+    if (!in_array($source, self::SOURCES, TRUE)) {
       return NULL;
     }
-    return self::clean($config['sites'] ?? []);
+    return match (self::choice($config)) {
+      self::AUTO => self::current(\Drupal::request()->getHost()),
+      self::CHOSEN => self::clean($config['sites'] ?? []),
+      default => NULL,
+    };
+  }
+
+  /**
+   * A block's choice.
+   *
+   * A new block starts on Automatic. A block saved before 1.9.0 has no choice
+   * and goes on listing every site until someone changes it.
+   */
+  public static function choice(array $config): string {
+    $choice = (string) ($config['sites_from'] ?? '');
+    if (in_array($choice, [self::AUTO, self::ALL, self::CHOSEN], TRUE)) {
+      return $choice;
+    }
+    return ($config['source'] ?? '') === '' ? self::AUTO : self::ALL;
+  }
+
+  /**
+   * The addresses of the site at a host: its own and its live one.
+   *
+   * @return string[]
+   *   For example ['health.mecknc.gov'].
+   */
+  public static function current(string $host): array {
+    $sites = [self::key('https://' . $host)];
+    $name = function_exists('meck_meo_site_key') ? (string) meck_meo_site_key($host) : '';
+    if (preg_match('/^[a-z0-9]+$/', $name)) {
+      $live = array_key_exists($name, LiveHosts::EXCEPTIONS) ? LiveHosts::EXCEPTIONS[$name] : $name;
+      // A live address is already right (dss.mecknc.gov is not Stage's "dss").
+      if ($live !== NULL && !preg_match('/^' . $name . '\.mecknc\.gov$/', $host)) {
+        $sites[] = $live . '.mecknc.gov';
+      }
+    }
+    return self::clean($sites);
   }
 
   /**
@@ -180,10 +215,11 @@ final class Sites {
         '#type' => 'radios',
         '#title' => new TranslatableMarkup('Services from'),
         '#options' => [
+          self::AUTO => new TranslatableMarkup('Automatic: this site only'),
           self::ALL => new TranslatableMarkup('All County sites'),
           self::CHOSEN => new TranslatableMarkup('Chosen sites'),
         ],
-        '#default_value' => ($config['sites_from'] ?? '') === self::CHOSEN ? self::CHOSEN : self::ALL,
+        '#default_value' => self::choice($config),
         '#description' => $note,
         '#states' => ['visible' => [':input[name="settings[source]"]' => $service]],
       ],
@@ -216,10 +252,10 @@ final class Sites {
    * The submitted settings.
    */
   public static function submitted(array $values): array {
-    $chosen = ($values['sites_from'] ?? '') === self::CHOSEN;
+    $choice = self::choice(array_intersect_key($values, ['sites_from' => 1]));
     return [
-      'sites_from' => $chosen ? self::CHOSEN : self::ALL,
-      'sites' => $chosen ? self::clean(array_filter((array) ($values['sites'] ?? []))) : [],
+      'sites_from' => $choice,
+      'sites' => $choice === self::CHOSEN ? self::clean(array_filter((array) ($values['sites'] ?? []))) : [],
     ];
   }
 

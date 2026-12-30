@@ -72,7 +72,7 @@ block.settings.meck_listing_filter:
       label: 'What to list'
     sites_from:
       type: string
-      label: 'Services from (all or chosen)'
+      label: 'Services from (auto, all or chosen)'
       requiredKey: false
     sites:
       type: sequence
@@ -135,7 +135,7 @@ block.settings.meck_listing_explorer:
       label: 'What to explore'
     sites_from:
       type: string
-      label: 'Services from (all or chosen)'
+      label: 'Services from (auto, all or chosen)'
       requiredKey: false
     sites:
       type: sequence

@@ -58,8 +58,9 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
     'popular_days' => 30,
     'popular_override' => FALSE,
     'popular_items' => [],
-    // 1.9.0: services from all County sites or chosen ones.
-    'sites_from' => Sites::ALL,
+    // 1.9.0: services from this site, all County sites or chosen ones;
+    // '' until saved (Sites::choice()).
+    'sites_from' => '',
     'sites' => [],
     'tone' => 'navy',
   ];
@@ -376,6 +377,8 @@ class MeckListingExplorerBlock extends BlockBase implements ContainerFactoryPlug
         'library' => ['meck_listing_filter/search', 'meck_component_base/heading', ...IconMarkup::libraries()],
       ],
       '#cache' => [
+        // Automatic is the site being visited.
+        'contexts' => ['url.site'],
         'tags' => [Snapshot::cacheTag($source->id()), 'config:meck_listing_filter.settings', ...$tags],
       ],
     ];
