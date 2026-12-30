@@ -39,13 +39,14 @@ DROP = os.path.join(MODULE, "fontawesome")
 # Style => (label, font file, weight). Classic styles hold every classic icon.
 STYLES = {
     "solid": ("Solid", "fa-solid-900.woff2", 900),
-    "regular": ("Regular", "fa-regular-400.woff2", 400),
     "light": ("Light", "fa-light-300.woff2", 300),
     "thin": ("Thin", "fa-thin-100.woff2", 100),
     "duotone": ("Duotone", "fa-duotone-900.woff2", 900),
     "brands": ("Brands", "fa-brands-400.woff2", 400),
 }
-CLASSIC = ["solid", "regular", "light", "thin", "duotone"]
+CLASSIC = ["solid", "light", "thin", "duotone"]
+# Regular is not shipped (Mike, Dec. 30, 2026): those icons are drawn in Solid.
+ALIASES = {"solid": ["regular"]}
 DUOTONE = {"duotone"}
 
 
@@ -193,6 +194,7 @@ def main():
             "  font-display: swap;",
             '  src: url("../fontawesome/webfonts/' + file + '") format("' + fmt + '");',
             "}",
+            *[".meck-fa--" + old + ",\n#drupal-off-canvas-wrapper .meck-fa--" + old + "," for old in ALIASES.get(key, [])],
             ".meck-fa--" + key + ",",
             "#drupal-off-canvas-wrapper .meck-fa--" + key + " {",
             '  font-family: "Meck FA ' + key + '";',

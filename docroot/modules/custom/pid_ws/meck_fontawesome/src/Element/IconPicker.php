@@ -61,10 +61,21 @@ class IconPicker extends FormElementBase {
   public static function valueCallback(&$element, $input, FormStateInterface $form_state) {
     $default = (array) ($element['#default_value'] ?? []);
     $source = is_array($input) ? $input : $default;
-    return [
-      'icon' => Icon::cleanName((string) ($source['icon'] ?? '')),
-      'style' => (string) ($source['style'] ?? ''),
-    ];
+    $icon = Icon::cleanName((string) ($source['icon'] ?? ''));
+    return ['icon' => $icon, 'style' => static::shownStyle($icon, (string) ($source['style'] ?? ''))];
+  }
+
+  /**
+   * The style an icon is shown in: a style that is no longer shipped becomes
+   * the one it is drawn in (Regular: Solid), so the form shows what visitors
+   * see and saves that.
+   */
+  protected static function shownStyle(string $icon, string $style): string {
+    $catalog = \Drupal::service('meck_fontawesome.catalog');
+    if ($style === '' || isset($catalog->styles()[$style])) {
+      return $style;
+    }
+    return $catalog->drawStyle($icon, $style) ?? $style;
   }
 
   /**
@@ -72,7 +83,8 @@ class IconPicker extends FormElementBase {
    */
   protected static function saved(array $element): array {
     $d = (array) ($element['#default_value'] ?? []);
-    return ['icon' => Icon::cleanName((string) ($d['icon'] ?? '')), 'style' => (string) ($d['style'] ?? '')];
+    $icon = Icon::cleanName((string) ($d['icon'] ?? ''));
+    return ['icon' => $icon, 'style' => static::shownStyle($icon, (string) ($d['style'] ?? ''))];
   }
 
   /**

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.190 – Dec. 30, 2026
+
+- The accessibility icon in the header is Solid; Regular icons are no longer shipped.
+
 ## 1.0.189 – Dec. 26, 2026
 
 - For signed-in editors, hero banners and other edge-to-edge bands fit beside the admin sidebar. Their left side was hidden under it. Nothing changes for visitors.

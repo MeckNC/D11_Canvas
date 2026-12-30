@@ -145,7 +145,6 @@ final class StatCardStyles {
    */
   public const ICON_STYLES = [
     'solid' => 'Solid',
-    'regular' => 'Regular',
     'light' => 'Light',
     'thin' => 'Thin',
     'duotone' => 'Duotone',

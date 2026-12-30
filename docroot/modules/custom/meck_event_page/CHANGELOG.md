@@ -1,6 +1,10 @@
 # Changelog
 
 
+## 1.2.5 – Dec. 30, 2026
+
+- The copy icon is Solid; Regular icons are no longer shipped.
+
 ## 1.2.4 – Dec. 12, 2026
 
 - #994: a related-event card whose event has no type (In person, Online or Hybrid) has no type

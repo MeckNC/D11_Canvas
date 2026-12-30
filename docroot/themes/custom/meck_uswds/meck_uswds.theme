@@ -2519,7 +2519,7 @@ function _meck_uswds_preprocess_page_chrome(array &$variables): void {
 
   _meck_uswds_preprocess_header_utility($variables);
   $variables['meck_header_search_icon'] = _meck_uswds_icon('magnifying-glass');
-  $variables['meck_header_access_icon'] = _meck_uswds_icon('universal-access', 'regular');
+  $variables['meck_header_access_icon'] = _meck_uswds_icon('universal-access');
   $variables['meck_header_chevrons'] = [
     'down' => _meck_uswds_icon('chevron-down'),
     'up' => _meck_uswds_icon('chevron-up'),

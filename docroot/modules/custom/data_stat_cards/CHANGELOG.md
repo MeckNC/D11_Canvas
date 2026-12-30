@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2 – Dec. 30, 2026
+
+- Regular is no longer an icon style; cards saved with it show Solid.
+
 ## 1.5.1 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

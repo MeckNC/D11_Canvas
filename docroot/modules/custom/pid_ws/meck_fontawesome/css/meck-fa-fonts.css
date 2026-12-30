@@ -8,15 +8,6 @@
   src: url("../fontawesome/webfonts/fa-custom-solid.woff") format("woff");
   unicode-range: U+E9C0-E9C4;
 }
-/* County custom icons, drawn as part of the regular style. */
-@font-face {
-  font-family: "Meck FA regular";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fontawesome/webfonts/fa-custom-regular.woff") format("woff");
-  unicode-range: U+E9C0-E9C4;
-}
 /* County custom icons, drawn as part of the duotone style. */
 @font-face {
   font-family: "Meck FA duotone";
@@ -33,22 +24,12 @@
   font-display: swap;
   src: url("../fontawesome/webfonts/fa-solid-900.woff2") format("woff2");
 }
+.meck-fa--regular,
+#drupal-off-canvas-wrapper .meck-fa--regular,
 .meck-fa--solid,
 #drupal-off-canvas-wrapper .meck-fa--solid {
   font-family: "Meck FA solid";
   font-weight: 900;
-}
-@font-face {
-  font-family: "Meck FA regular";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fontawesome/webfonts/fa-regular-400.woff2") format("woff2");
-}
-.meck-fa--regular,
-#drupal-off-canvas-wrapper .meck-fa--regular {
-  font-family: "Meck FA regular";
-  font-weight: 400;
 }
 @font-face {
   font-family: "Meck FA light";

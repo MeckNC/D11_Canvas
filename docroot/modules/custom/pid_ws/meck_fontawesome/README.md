@@ -101,7 +101,7 @@ an icon added or changed in the Kit is brought in by hand:
 
 1. Copy each icon's SVG shapes into `scripts/data/fa-custom-icons.txt` (one line per icon and
    style: `name-style#viewBox#paths`; see `scripts/meck_fa_custom.py`).
-2. Run `python3 scripts/meck-fa-from-theme.py`. It builds `fa-custom-{solid,regular,duotone}.woff`
+2. Run `python3 scripts/meck-fa-from-theme.py`. It builds `fa-custom-{solid,duotone}.woff`
    and adds the icons to the catalog (code points from U+E9C0, in name order).
 3. Commit and deploy; clear caches.
 

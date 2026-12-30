@@ -83,7 +83,7 @@ final class FontAwesome {
     // can tell the editor what is wrong.
     $tokens = preg_split('/\s+/', $name) ?: [];
     if (count($tokens) > 1 && str_contains($name, 'fa-')) {
-      $styles = array_merge(array_keys(StatCardStyles::ICON_STYLES), ['fas', 'far', 'fal', 'fat', 'fad', 'fab']);
+      $styles = array_merge(array_keys(StatCardStyles::ICON_STYLES), ['regular', 'fas', 'far', 'fal', 'fat', 'fad', 'fab']);
       $icon = '';
       foreach ($tokens as $token) {
         if (!str_starts_with($token, 'fa-')) {
