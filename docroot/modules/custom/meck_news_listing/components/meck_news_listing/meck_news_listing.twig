@@ -41,7 +41,7 @@
   {% endif %}
   {% set list = card_layout == 'list' %}
   {# How wide the card photos are on each screen; see the grid in the CSS. #}
-  {% set image_sizes = list ? '24rem' : '(min-width: 80em) ' ~ ({2: '43rem', 4: '21rem'}[columns] ?? '28rem') ~ ', (min-width: 64.01em) ' ~ ({2: '48vw', 4: '24vw'}[columns] ?? '32vw') ~ ', (min-width: 48.01em) 48vw, 100vw' %}
+  {% set image_sizes = list ? '24rem' : '(min-width: 80em) ' ~ ({2: '43rem', 4: '21rem'}[columns] ?? '28rem') ~ ', (min-width: 64.01em) ' ~ ({2: '48vw', 4: '24vw'}[columns] ?? '32vw') ~ ', (min-width: 48.01em) 48vw, calc(100vw - 2rem)' %}
   {% if cards %}
   <ul class="news-list {{ list ? 'news-list--list' : 'news-list--cols-' ~ columns }}">
     {% for card in cards %}

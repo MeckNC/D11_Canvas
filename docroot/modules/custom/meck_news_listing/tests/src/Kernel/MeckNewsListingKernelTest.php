@@ -178,7 +178,7 @@ class MeckNewsListingKernelTest extends KernelTestBase {
     $this->assertStringEndsWith('?w=480 480w', $pic['image']['srcset']);
     $build = ['#type' => 'component', '#component' => 'meck_news_listing:meck_news_listing', '#props' => ['cards' => [$pic], 'columns' => 3, 'card_layout' => 'grid', 'card_level' => 3]];
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-    $this->assertStringContainsString('srcset="https://example.widen.net/content/x/web/a.png?w=480 480w" sizes="(min-width: 80em) 28rem, (min-width: 64.01em) 32vw, (min-width: 48.01em) 48vw, 100vw"', $html);
+    $this->assertStringContainsString('srcset="https://example.widen.net/content/x/web/a.png?w=480 480w" sizes="(min-width: 80em) 28rem, (min-width: 64.01em) 32vw, (min-width: 48.01em) 48vw, calc(100vw - 2rem)"', $html);
     $this->assertSame(['media:9'], $pic['cache_tags']);
   }
 
