@@ -141,6 +141,9 @@ class SiteStandardsTest extends KernelTestBase {
     $hero = StandardsSubscriber::hero($page);
     $this->assertStringContainsString('<meta charset="utf-8" />' . "\n" . '<link rel="preload" as="image" href="/h.jpg?a=1&amp;b=2" imagesrcset="/h1.jpg 1w, /h2.jpg 2w" imagesizes="50vw" fetchpriority="high">', $hero);
     $this->assertSame($hero, StandardsSubscriber::hero($hero));
+    // Below the viewport, or a phone loads the desktop's photo as well.
+    $phone = StandardsSubscriber::hero(str_replace('<title>', '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>', $page));
+    $this->assertStringContainsString('initial-scale=1" />' . "\n" . '<link rel="preload" as="image"', $phone);
     $this->assertSame('<img src="/a.jpg">', StandardsSubscriber::hero('<img src="/a.jpg">'));
     $this->assertSame(1, substr_count(StandardsSubscriber::fonts($font . $local), 'media="print"'));
   }

@@ -71,8 +71,10 @@ final class StandardsSubscriber implements EventSubscriberInterface {
     $link = '<link rel="preload" as="image" href="' . $get('src') . '"'
       . ($get('srcset') !== '' ? ' imagesrcset="' . $get('srcset') . '" imagesizes="' . ($get('sizes') ?: '100vw') . '"' : '')
       . ' fetchpriority="high">';
-    // After the character set, which has to come first.
-    return (string) preg_replace_callback('~<meta charset="[^"]*"\s*/?>~i', static fn(array $c): string => $c[0] . "\n" . $link, $html, 1);
+    // After the viewport: above it, a phone takes the page for a desktop's and
+    // loads the largest photo as well.
+    $after = preg_match('~<meta name="viewport"[^>]*>~i', $html) ? '~<meta name="viewport"[^>]*>~i' : '~<meta charset="[^"]*"\s*/?>~i';
+    return (string) preg_replace_callback($after, static fn(array $c): string => $c[0] . "\n" . $link, $html, 1);
   }
 
   /**

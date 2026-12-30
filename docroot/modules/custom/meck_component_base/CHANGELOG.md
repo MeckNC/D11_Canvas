@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- Phones no longer load the desktop-size hero photo as well as their own.
+
 ## 1.8.0 – Dec. 30, 2026
 
 What ScanGov, an outside grader of government sites, checks:
