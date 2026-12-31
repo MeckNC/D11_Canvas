@@ -172,7 +172,7 @@ final class AiCenterForm extends FormBase {
   }
 
   /**
-   * The switch for all sites: a button on the parent, a note on the others.
+   * The switch for all sites: an on/off switch on the parent, a note on the others.
    */
   private function allSites(bool $admin): array {
     $stopped = $this->allSites->stopped();
@@ -186,23 +186,26 @@ final class AiCenterForm extends FormBase {
       '#type' => 'fieldset',
       '#title' => $this->t('AI on all County sites'),
       '#weight' => -8,
-      'status' => [
-        '#markup' => '<p>' . ($stopped
-          ? '<strong>' . $this->t('AI is stopped on all County sites.') . '</strong>'
-          : $this->t('AI is not stopped for all sites. Each site uses its own settings.')) . '</p>',
-      ],
     ];
     if ($admin) {
-      if (\Drupal::moduleHandler()->moduleExists('meck_buttons')) {
-        $build['#attached']['library'][] = 'meck_buttons/buttons';
-      }
-      $build['button'] = [
+      // The name stays the same: screen readers say on or off themselves.
+      $build['switch'] = [
         '#type' => 'link',
-        '#title' => $stopped ? $this->t('Turn AI on for all sites') : $this->t('Stop AI on all sites'),
+        '#title' => [
+          'name' => ['#type' => 'html_tag', '#tag' => 'span', '#value' => $this->t('AI on all County sites'), '#attributes' => ['class' => ['visually-hidden']]],
+          'track' => ['#type' => 'html_tag', '#tag' => 'span', '#attributes' => ['class' => ['meck-ai-switch__track'], 'aria-hidden' => 'true']],
+          'state' => ['#type' => 'html_tag', '#tag' => 'span', '#value' => $stopped ? $this->t('Off') : $this->t('On'), '#attributes' => ['aria-hidden' => 'true']],
+        ],
         '#url' => Url::fromRoute('meck_ai_core.all_sites', ['action' => $stopped ? 'start' : 'stop']),
-        '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--' . ($stopped ? 'blue' : 'red')]],
+        '#attributes' => ['class' => ['meck-ai-switch'], 'role' => 'switch', 'aria-checked' => $stopped ? 'false' : 'true'],
+        '#attached' => ['library' => ['meck_ai_core/switch']],
       ];
     }
+    $build['status'] = [
+      '#markup' => '<p>' . ($stopped
+        ? '<strong>' . $this->t('AI is stopped on all County sites.') . '</strong>'
+        : $this->t('AI is on. Each site also has its own setting.')) . '</p>',
+    ];
     return $build;
   }
 

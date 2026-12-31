@@ -84,7 +84,7 @@ settings forms), new or changed.
   `stop_all`. Checks by fixed rules go on. A submitted page skips the AI review and
   can become Ready to publish; everyone is told that spelling and grammar were not
   checked (`Store::SKIPPED`).
-- One button stops or turns on the AI of every County site, on the parent site
+- One on/off switch stops or turns on the AI of every County site, on the parent site
   (www) only (Mike's rule, Dec. 31, 2026; `AllSites` in `meck_ai_core`). The other
   sites follow within about a minute. Ask `Gate::stopped()` or `Gate::running()`,
   never the `stop_all` setting, which is only the site's own switch.
