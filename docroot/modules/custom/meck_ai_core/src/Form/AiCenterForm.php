@@ -57,8 +57,7 @@ final class AiCenterForm extends FormBase {
       '#description' => $this->t('For this site. Press Save after changing it. When this is off, every AI call is refused, whatever the settings below. AI buttons and links stay, grayed out. Checks by fixed rules (accessibility, broken links, dates and times) go on, and a page can be published without the AI review.'),
       '#default_value' => !$config->get('stop_all'),
       '#disabled' => !$admin,
-      '#attributes' => ['role' => 'switch', 'class' => ['meck-ai-switch-box']],
-      '#attached' => ['library' => ['meck_ai_core/switch']],
+      '#attributes' => ['role' => 'switch'],
     ];
     $form['unassigned'] = [
       '#type' => 'select',
