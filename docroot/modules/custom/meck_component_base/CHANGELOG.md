@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 – Dec. 30, 2026
+
+- On pages with a hero photo, the scripts (Tag Manager too) also wait until it shows: four seconds at most, or until someone taps or types. A slow phone now shows the photo in under 2.5 seconds every time. A visitor who leaves before the photo shows is not counted in Google Analytics.
+
 ## 1.10.1 – Dec. 30, 2026
 
 - Browsers keep to HTTPS for a year (Security Kit's Max-Age), as on the live sites. It was 17 minutes. `drush updb` sets it on each site.
