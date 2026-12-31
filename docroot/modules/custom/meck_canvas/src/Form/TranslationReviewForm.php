@@ -144,7 +144,7 @@ final class TranslationReviewForm extends FormBase {
           '#value' => $this->t('Translate now'),
           '#submit' => ['::translateNow'],
           '#limit_validation_errors' => [],
-          '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--primary']],
+          '#attributes' => ['data-meck-ai' => '', 'class' => ['meck-button', 'meck-button--solid', 'meck-button--primary']],
         ];
       }
       return $form;
@@ -202,6 +202,7 @@ final class TranslationReviewForm extends FormBase {
       '#type' => 'submit',
       '#value' => $this->t('Check with AI'),
       '#submit' => ['::checkWithAi'],
+      '#attributes' => ['data-meck-ai' => ''],
       '#limit_validation_errors' => [],
     ];
 

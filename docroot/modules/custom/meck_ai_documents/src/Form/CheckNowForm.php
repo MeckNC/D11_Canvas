@@ -28,7 +28,7 @@ final class CheckNowForm extends FormBase {
     $form['check'] = [
       '#type' => 'submit',
       '#value' => $this->t('Check now'),
-      '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+      '#attributes' => ['data-meck-ai' => '', 'class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
     ];
     return $form;
   }

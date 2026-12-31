@@ -1,0 +1,12 @@
+# Grays out every AI button and link while all AI is stopped.
+off:
+  version: 0.7.0
+  css:
+    theme:
+      css/off.css: {}
+  js:
+    js/off.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.announce
+    - core/drupalSettings

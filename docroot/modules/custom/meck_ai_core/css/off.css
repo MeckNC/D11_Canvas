@@ -1,0 +1,27 @@
+/* AI buttons and links while "Stop all AI" is on. */
+.meck-ai-off,
+.meck-ai-off:hover,
+.meck-ai-off:active {
+  cursor: not-allowed !important;
+  opacity: 0.55 !important;
+  filter: grayscale(1) !important;
+}
+.meck-ai-off:focus-visible {
+  outline: 3px solid #2491ff !important;
+  outline-offset: 2px !important;
+}
+.meck-ai-off-note {
+  position: fixed;
+  z-index: 100000;
+  bottom: 1.5rem;
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 1rem;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: #1b1b1b;
+  color: #fff;
+  font: 600 1rem/1.4 "Public Sans", system-ui, sans-serif;
+}

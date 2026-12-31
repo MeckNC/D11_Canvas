@@ -36,7 +36,7 @@ final class BriefController extends ControllerBase {
     if ($this->currentUser()->hasPermission('administer meck ai')) {
       $build['actions'] = [
         '#type' => 'container',
-        'make' => ['#type' => 'link', '#title' => $this->t('Make last month’s brief now'), '#url' => Url::fromRoute('meck_ai_analytics.make'), '#attributes' => ['class' => ['button', 'button--small']]],
+        'make' => ['#type' => 'link', '#title' => $this->t('Make last month’s brief now'), '#url' => Url::fromRoute('meck_ai_analytics.make'), '#attributes' => ['data-meck-ai' => '', 'class' => ['button', 'button--small']]],
         'tasks' => ['#type' => 'link', '#title' => $this->t('Tasks to measure'), '#url' => Url::fromRoute('meck_ai_analytics.tasks'), '#attributes' => ['class' => ['button', 'button--small']]],
       ];
     }

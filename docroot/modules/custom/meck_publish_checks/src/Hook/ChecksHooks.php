@@ -142,7 +142,9 @@ final class ChecksHooks {
       '#group' => 'advanced',
       '#weight' => -10,
       '#open' => TRUE,
-      'text' => ['#markup' => '<p>' . $this->t('Set the page to Submitted when it is done. AI fixes what it can. When both checks pass, the page is ready for a webmaster to publish. If not, it goes back to Draft with a list of what to fix.') . '</p>'],
+      'text' => ['#markup' => '<p>' . (\Drupal::service('meck_ai_core.gate')->stopped()
+        ? $this->t('Set the page to Submitted when it is done. AI is off, so spelling and grammar are not checked. When both checks pass, the page is ready for a webmaster to publish. If not, it goes back to Draft with a list of what to fix.')
+        : $this->t('Set the page to Submitted when it is done. AI fixes what it can. When both checks pass, the page is ready for a webmaster to publish. If not, it goes back to Draft with a list of what to fix.')) . '</p>'],
     ];
     if (!$node->isNew()) {
       $form['meck_publish_checks']['badges'] = ChecksForm::badges($this->store->approval((int) $node->id(), Fingerprint::of($this->runner->current((int) $node->id()) ?? $node)), $this->store->busy((int) $node->id())) + ['#weight' => -1];

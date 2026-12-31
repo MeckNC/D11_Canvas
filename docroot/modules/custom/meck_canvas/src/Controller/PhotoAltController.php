@@ -62,11 +62,12 @@ final class PhotoAltController {
 
   /**
    * Whether the current user may use an agent (without writing to its log).
+   *
+   * Also while all AI is stopped: its buttons stay then, grayed out.
    */
   private function on(string $agent): bool {
-    $config = \Drupal::config('meck_ai_core.settings');
     return \Drupal::hasService('meck_ai_editor.assistant') && \Drupal::currentUser()->hasPermission('use meck ai editor')
-      && !$config->get('stop_all') && !empty(($config->get('enabled') ?? [])[$agent]);
+      && \Drupal::service('meck_ai_core.gate')->offered($agent);
   }
 
   /**

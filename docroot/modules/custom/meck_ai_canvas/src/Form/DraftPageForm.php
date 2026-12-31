@@ -399,7 +399,7 @@ final class DraftPageForm extends FormBase {
   }
 
   private function button($label, string $name): array {
-    return ['#type' => 'submit', '#name' => $name, '#value' => $label, '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']]];
+    return ['#type' => 'submit', '#name' => $name, '#value' => $label, '#attributes' => ['data-meck-ai' => '', 'class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']]];
   }
 
   /**

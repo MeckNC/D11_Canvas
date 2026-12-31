@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.5 – Dec. 31, 2026
+
+- While all AI is stopped, the AI buttons stay, grayed out, instead of going away.
+
 ## 0.41.4 – Dec. 30, 2026
 
 - DAM photos in Canvas components load in the County's sizes at normal quality, not as full quality JPEGs (one card photo was 646 KB).
