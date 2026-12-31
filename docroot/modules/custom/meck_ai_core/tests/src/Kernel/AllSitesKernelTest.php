@@ -107,13 +107,13 @@ final class AllSitesKernelTest extends KernelTestBase {
     $this->assertFalse(AllSitesForm::access()->isAllowed());
     $this->assertSame(404, $this->request(AllSites::PATH)->getStatusCode());
     $this->assertSame(403, $this->request('/admin/config/meck-ai/all-sites/stop')->getStatusCode());
-    $this->assertStringNotContainsString('Stop AI on all sites', $this->request('/admin/config/meck-ai')->getContent());
+    $this->assertStringNotContainsString('role="switch"', $this->request('/admin/config/meck-ai')->getContent());
     $this->source->answer = $this->answer(TRUE);
     $this->minuteLater();
     $this->container->get('meck_ai_core.all_sites')->refresh();
     $page = $this->request('/admin/config/meck-ai')->getContent();
     $this->assertStringContainsString('AI is stopped on all County sites, from the parent site (https://www.mecknc.gov).', $page);
-    $this->assertStringNotContainsString('Turn AI on for all sites', $page);
+    $this->assertStringNotContainsString('role="switch"', $page);
     $this->expectException(\LogicException::class);
     $this->container->get('meck_ai_core.gate')->setStopAllSites(FALSE);
   }
@@ -122,14 +122,14 @@ final class AllSitesKernelTest extends KernelTestBase {
     $this->source->role = 'county';
     $gate = $this->container->get('meck_ai_core.gate');
     $this->assertSame($this->answer(FALSE), json_decode($this->request(AllSites::PATH)->getContent(), TRUE));
-    $this->assertStringContainsString('Stop AI on all sites', $this->request('/admin/config/meck-ai')->getContent());
+    $this->assertStringContainsString('role="switch" aria-checked="true"', $this->request('/admin/config/meck-ai')->getContent());
 
     $this->press('stop');
     $this->assertTrue($gate->stopped());
     $feed = $this->request(AllSites::PATH);
     $this->assertSame($this->answer(TRUE), json_decode($feed->getContent(), TRUE));
     $this->assertStringContainsString('no-store', $feed->headers->get('Cache-Control'));
-    $this->assertStringContainsString('Turn AI on for all sites', $this->request('/admin/config/meck-ai')->getContent());
+    $this->assertStringContainsString('role="switch" aria-checked="false"', $this->request('/admin/config/meck-ai')->getContent());
 
     // Turning on also clears the parent's own switch.
     $gate->setStopAll(TRUE);
