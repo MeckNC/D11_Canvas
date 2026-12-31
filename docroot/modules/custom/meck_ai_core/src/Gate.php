@@ -21,6 +21,11 @@ use Drupal\Core\Session\AccountProxyInterface;
  */
 final class Gate {
 
+  /**
+   * Checks by fixed rules: they ask no model, so "Stop all AI" leaves them on.
+   */
+  private const RULES = ['site.read', 'links.check'];
+
   public function __construct(
     private readonly ConfigFactoryInterface $configFactory,
     private readonly Connection $database,
@@ -42,7 +47,7 @@ final class Gate {
     $config = $this->configFactory->get('meck_ai_core.settings');
     $definition = Agents::CATALOG[$agent] ?? NULL;
     $reason = match (TRUE) {
-      (bool) $config->get('stop_all') => 'all AI is stopped',
+      $config->get('stop_all') && !in_array($tool, self::RULES, TRUE) => 'all AI is stopped',
       $definition === NULL => "unknown agent $agent",
       !$definition['built'] => "$agent is not built on this site",
       empty(($config->get('enabled') ?? [])[$agent]) => "$agent is turned off",
@@ -190,6 +195,15 @@ final class Gate {
    */
   public function unassignedPolicy(): string {
     return $this->configFactory->get('meck_ai_core.settings')->get('unassigned') === 'deny' ? 'deny' : 'log';
+  }
+
+  /**
+   * Whether an agent's buttons are shown, also while all AI is stopped.
+   *
+   * They are grayed out then (js/off.js), and the gate refuses the call.
+   */
+  public function offered(string $agent): bool {
+    return !empty(($this->configFactory->get('meck_ai_core.settings')->get('enabled') ?? [])[$agent]);
   }
 
   /**

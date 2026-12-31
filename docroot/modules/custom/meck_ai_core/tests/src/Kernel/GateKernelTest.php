@@ -38,7 +38,13 @@ final class GateKernelTest extends KernelTestBase {
     $this->assertSame('unknown agent A13', $gate->check('A13', 'site.read')[1]);
 
     $gate->setStopAll(TRUE);
-    $this->assertSame('all AI is stopped', $gate->check('A10', 'links.check')[1]);
+    $this->assertSame('all AI is stopped', $gate->check('A10', 'content.draft')[1]);
+    $this->assertSame('all AI is stopped', $gate->check('A01', 'model.chat')[1]);
+    // No model is asked for these.
+    $this->assertTrue($gate->check('A10', 'links.check')[0]);
+    // The button stays, grayed out.
+    $this->assertTrue($gate->offered('A10'));
+    $this->assertFalse($gate->offered('A05'));
     $gate->setStopAll(FALSE);
 
     $this->expectException(GateDeniedException::class);

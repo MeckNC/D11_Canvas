@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 – Dec. 31, 2026
+
+- While all AI is stopped, the AI buttons stay, grayed out, instead of going away.
+
 ## 0.7.1 – Dec. 27, 2026
 
 - The suggestions of the regular form no longer show in Canvas's Page data, where they could not see the page's text. Canvas has "AI suggestions" for the whole page.

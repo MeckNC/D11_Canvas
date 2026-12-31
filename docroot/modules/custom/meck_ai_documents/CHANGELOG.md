@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 – Dec. 31, 2026
+
+- While all AI is stopped, the AI buttons stay, grayed out, instead of going away.
+
 ## 0.8.2 – Dec. 28, 2026
 
 - Pages read from a browser were answered with a redirect by the site's HTTPS rule, and that was taken for a page without links. They are read as secure now, and a redirect is never taken for the page.

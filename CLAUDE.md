@@ -78,6 +78,12 @@ settings forms), new or changed.
 - The automatic checks only correct mistakes (spelling, grammar, AP style). Hard
   wording is a warning on the page, and nothing is reworded until a person
   presses the button for it.
+- "Stop all AI" (County AI Center) keeps every AI button and link in place, grayed
+  out (Mike's rule, Dec. 31, 2026). Give each new AI control the attribute
+  `data-meck-ai`, and decide whether to show it with `Gate::offered()`, never with
+  `stop_all`. Checks by fixed rules go on. A submitted page skips the AI review and
+  can become Ready to publish; everyone is told that spelling and grammar were not
+  checked (`Store::SKIPPED`).
 - Athletics stays simple (Mike's rule, Dec. 29, 2026): it is run by a recreation
   admin with no technical background, who is a Content Contributor. Only
   developers delete a whole league or tournament or change Athletics settings. The main page has four buttons (Enter

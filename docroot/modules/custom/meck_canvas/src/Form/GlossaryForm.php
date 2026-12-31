@@ -166,6 +166,7 @@ final class GlossaryForm extends FormBase {
       $form['actions']['all'] = [
         '#type' => 'submit',
         '#value' => $this->t('Translate all pages again'),
+        '#attributes' => ['data-meck-ai' => ''],
         '#submit' => ['::queueAll'],
         '#limit_validation_errors' => [],
       ];

@@ -89,6 +89,9 @@
     if (check.waits) {
       return ['none', '…', 'waiting for AI'];
     }
+    if (check.pass && state.skipped && check === state.checks.editorial) {
+      return ['pass', '✓', 'approved without AI'];
+    }
     return check.pass ? ['pass', '✓', 'approved'] : ['fail', '✕', 'not approved'];
   };
   const passed = () => state.override || Object.values(state.checks).every((c) => c.pass);
@@ -312,9 +315,10 @@
     const focused = panel.contains(document.activeElement);
     panel.replaceChildren();
     let title = 'Not checked yet';
+    const fixes = state.ai ? 'AI fixes what it can, and you can put back any change.' : 'AI is off, so spelling and grammar are not checked.';
     let text = state.publisher
-      ? 'A page goes live after both checks pass. AI fixes what it can, and you can put back any change.'
-      : 'Submit the page when it is done. AI fixes what it can, and you can put back any change. When both checks pass, a webmaster can publish it.';
+      ? `A page goes live after both checks pass. ${fixes}`
+      : `Submit the page when it is done. ${fixes} When both checks pass, a webmaster can publish it.`;
     if (state.busy) {
       title = 'Checking and fixing the page…';
       text = 'This usually takes a minute or two. Please do not edit until it is done. The editor then opens again with the changes.';
@@ -357,6 +361,9 @@
     if (!state.live && !state.busy) {
       panel.append(el('p', standing()));
     }
+    if (state.skipped && !state.live && !state.busy) {
+      panel.append(el('p', 'Spelling and grammar were not checked, because AI is off. Read the page before you publish it.'));
+    }
     if (state.note && !state.live && !state.busy) {
       panel.append(el('p', state.note));
     }
@@ -378,9 +385,9 @@
       panel.append(changes());
     }
     if (!state.busy && !state.live && state.grade) {
-      panel.append(el('h3', `Reading level: grade ${state.grade}`), el('p', `Aim for grade 8 or lower. This is a warning and does not stop the page. ${state.publisher ? 'Publish it as it is, have AI make it easier to read, or edit the text yourself.' : 'Shorter sentences help most.'}`));
+      panel.append(el('h3', `Reading level: grade ${state.grade}`), el('p', `Aim for grade 8 or lower. This is a warning and does not stop the page. ${state.publisher ? `Publish it as it is${state.ai ? ', have AI make it easier to read,' : ''} or edit the text yourself.` : 'Shorter sentences help most.'}`));
       if (state.publisher) {
-        const easier = el('button', 'Simplify with AI', { type: 'button', class: 'meck-checks-panel__back' });
+        const easier = el('button', 'Simplify with AI', { type: 'button', 'data-meck-ai': '', class: 'meck-checks-panel__back' });
         easier.addEventListener('click', () => start(easier, '?simplify=1'));
         panel.append(easier);
       }

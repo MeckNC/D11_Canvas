@@ -330,6 +330,43 @@ final class PublishChecksKernelTest extends KernelTestBase {
   }
 
   /**
+   * With all AI stopped, code still fixes and checks, and nothing waits.
+   */
+  public function testAllAiStopped(): void {
+    meck_publish_checks_update_11001();
+    $ai = $this->container->get('meck_ai_core.gate');
+    $ai->setStopAll(TRUE);
+    $node = $this->page('<p>Come at 9:00 AM on October 6th.</p>', 'published');
+    [$latest, $approval] = $this->process($node);
+    $this->assertSame(0, self::$asked);
+    $this->assertStringContainsString('9 a.m. on Oct. 6', $latest->body->value);
+    $this->assertTrue(Store::passed($approval));
+    $this->assertTrue(Store::skipped($approval));
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+    $this->assertStringContainsString('AI is off', $latest->getRevisionLogMessage());
+    $this->assertStringContainsString('without AI', (string) ChecksForm::badge($approval, 'editorial', FALSE)['#value']);
+    $this->assertFalse($this->live($node)->isPublished());
+    $gate = $this->container->get('meck_publish_checks.gate');
+    $gate->move($latest, 'published', 'Published.');
+    $this->assertTrue($this->live($node)->isPublished());
+
+    // The rules still hold a page back.
+    [$latest, $approval] = $this->process($this->page('<p>Call us. [Add phone number]</p>', 'submitted'));
+    $this->assertSame('draft', $latest->moderation_state->value);
+    $this->assertFalse(Store::passed($approval));
+    [, $approval] = $this->process($this->page('<p>To apply, <a href="/node/1">click here</a>.</p>', 'submitted'));
+    $this->assertFalse($approval['accessibility']['pass']);
+    $this->assertSame(0, self::$asked);
+
+    // A new version is reviewed again when AI is back.
+    $ai->setStopAll(FALSE);
+    [$latest, $approval] = $this->process($this->page('<p>Other words.</p>', 'submitted'));
+    $this->assertGreaterThan(0, self::$asked);
+    $this->assertFalse(Store::skipped($approval));
+    $this->assertSame('ready_to_publish', $latest->moderation_state->value);
+  }
+
+  /**
    * Nobody picks "Ready to publish", also not who may use every step.
    */
   public function testReadyIsNotOffered(): void {

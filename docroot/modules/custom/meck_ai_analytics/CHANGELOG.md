@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 – Dec. 31, 2026
+
+- While all AI is stopped, the AI buttons stay, grayed out, instead of going away.
+
 ## 0.2.0 – Dec. 27, 2026
 
 - A09: what people search for on the live site, each month, from Google Analytics (Reports > What people search for). Code counts and leaves out rare searches and personal information.

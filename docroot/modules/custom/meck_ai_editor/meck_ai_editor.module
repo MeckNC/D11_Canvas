@@ -28,10 +28,11 @@ function _meck_ai_editor_text_field(array $form): string {
 
 /**
  * Whether an agent is turned on (without writing a refusal to the log).
+ *
+ * Also while all AI is stopped: its buttons stay then, grayed out.
  */
 function _meck_ai_editor_on(string $agent): bool {
-  $config = \Drupal::config('meck_ai_core.settings');
-  return !$config->get('stop_all') && !empty(($config->get('enabled') ?? [])[$agent]);
+  return \Drupal::service('meck_ai_core.gate')->offered($agent);
 }
 
 /**
@@ -73,6 +74,7 @@ function meck_ai_editor_form_node_form_alter(array &$form, FormStateInterface $f
       '#type' => 'button',
       '#value' => t('Suggest title, summary and description'),
       '#name' => 'meck_ai_a07',
+      '#attributes' => ['data-meck-ai' => ''],
       '#limit_validation_errors' => [],
       '#ajax' => ['callback' => '_meck_ai_editor_ajax'] + $ajax,
     ];
@@ -82,6 +84,7 @@ function meck_ai_editor_form_node_form_alter(array &$form, FormStateInterface $f
       '#type' => 'button',
       '#value' => t('Plain-language review'),
       '#name' => 'meck_ai_a01',
+      '#attributes' => ['data-meck-ai' => ''],
       '#limit_validation_errors' => [],
       '#ajax' => ['callback' => '_meck_ai_editor_ajax'] + $ajax,
     ];

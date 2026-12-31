@@ -36,7 +36,7 @@ final class TermsController extends ControllerBase {
     $build = ['#type' => 'container', '#attributes' => ['class' => ['meck-brief']], '#attached' => ['library' => ['meck_ai_analytics/brief']], '#cache' => ['max-age' => 0]];
     $build['intro'] = ['#markup' => '<p>' . $this->t('What people typed in the search box of the live site. Totals only: a search is listed when it was made @n times or more, and never with personal information.', ['@n' => Terms::MIN]) . '</p>'];
     if ($this->currentUser()->hasPermission('administer meck ai')) {
-      $build['make'] = ['#type' => 'link', '#title' => $this->t('Make last month’s list now'), '#url' => Url::fromRoute('meck_ai_analytics.terms_make'), '#attributes' => ['class' => ['button', 'button--small']]];
+      $build['make'] = ['#type' => 'link', '#title' => $this->t('Make last month’s list now'), '#url' => Url::fromRoute('meck_ai_analytics.terms_make'), '#attributes' => ['data-meck-ai' => '', 'class' => ['button', 'button--small']]];
     }
     if (!$months) {
       $build['none'] = ['#markup' => '<p>' . $this->t('There is no list yet. When A09 is on, last month’s list is made on the 3rd of each month.') . '</p>'];

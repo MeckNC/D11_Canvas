@@ -61,6 +61,7 @@ final class ChecksForm extends FormBase {
     [$class, $text] = match (TRUE) {
       $busy => ['busy', new TranslatableMarkup('Checking…')],
       $approval === NULL => ['none', new TranslatableMarkup('Not checked')],
+      $check === 'editorial' && !empty($approval[$check]['pass']) && Store::skipped($approval) => ['pass', new TranslatableMarkup('✓ Approved without AI')],
       !empty($approval[$check]['pass']) => ['pass', new TranslatableMarkup('✓ Approved')],
       !empty($approval['override']) => ['override', new TranslatableMarkup('Let through')],
       $check === 'editorial' && !empty($approval[$check]['waiting']) && count($approval[$check]['problems']) === 1 => ['wait', new TranslatableMarkup('… Waiting for AI')],
@@ -131,6 +132,10 @@ final class ChecksForm extends FormBase {
       $form['state']['time'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Checked @date.', ['@date' => ApDate::dateTime((int) $approval['time'])]), '#attributes' => ['class' => ['meck-checks__small']]];
     }
 
+    if (Store::skipped($approval) && !$busy && !$live) {
+      $form['state']['skipped'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Spelling and grammar were not checked, because AI is off. Read the page before you publish it.'), '#attributes' => ['class' => ['meck-checks__skipped']]];
+    }
+
     if ($changed) {
       $form['state']['canvas'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('This is about the version with your changes in Canvas, not the version that was saved before.')];
     }
@@ -166,9 +171,9 @@ final class ChecksForm extends FormBase {
         '#attributes' => ['class' => ['meck-checks__reading']],
         'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $this->t('Reading level: grade @n', ['@n' => $grade])],
         'text' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => $publisher
-          ? $this->t('County pages aim for grade 8 or lower. This is a warning and does not stop the page. Publish it as it is, have AI make it easier to read, or edit it yourself. New words are checked again.')
+          ? (\Drupal::service('meck_ai_core.gate')->stopped() ? $this->t('County pages aim for grade 8 or lower. This is a warning and does not stop the page. Publish it as it is, or edit it yourself. New words are checked again.') : $this->t('County pages aim for grade 8 or lower. This is a warning and does not stop the page. Publish it as it is, have AI make it easier to read, or edit it yourself. New words are checked again.'))
           : $this->t('County pages aim for grade 8 or lower. This is a warning and does not stop the page. Shorter sentences help most.')],
-        'simplify' => ['#type' => 'submit', '#value' => $this->t('Simplify with AI'), '#name' => 'simplify', '#submit' => ['::simplify'], '#access' => $publisher && !$record],
+        'simplify' => ['#type' => 'submit', '#value' => $this->t('Simplify with AI'), '#name' => 'simplify', '#attributes' => ['data-meck-ai' => ''], '#submit' => ['::simplify'], '#access' => $publisher && !$record],
         'edit' => ['#type' => 'link', '#title' => $this->t('Edit it yourself'), '#url' => $edit, '#attributes' => ['class' => ['button']]],
       ];
     }
@@ -176,7 +181,7 @@ final class ChecksForm extends FormBase {
     if ($approval && !$busy) {
       foreach (self::names() as $check => $name) {
         $problems = $approval[$check]['problems'] ?? [];
-        $advice = array_filter($approval[$check]['advice'] ?? [], static fn(array $a): bool => empty($a['grade']));
+        $advice = array_filter($approval[$check]['advice'] ?? [], static fn(array $a): bool => empty($a['grade']) && $a['what'] !== Store::SKIPPED);
         if (!$problems && !$advice) {
           continue;
         }

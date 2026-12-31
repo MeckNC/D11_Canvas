@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – Dec. 31, 2026
+
+- While all AI is stopped, the AI buttons stay, grayed out, instead of going away.
+
 ## 1.3.0 – Dec. 19, 2026
 
 - "Draft the summary from the full text" button under Summary (Layout Builder and Canvas), when Meck AI Editor 0.2.0 is on and the editor has "use meck ai editor". A01 writes 3 to 6 plain-language bullets from Full text; bullets with a number, date or amount not in the full text are left out; dates, times and amounts are bolded. The draft replaces the Summary field, and "Put back the earlier summary" restores the editor's text. Goes through the AI gate (A01 on, within budget) and the audit log. Nothing is published by it.

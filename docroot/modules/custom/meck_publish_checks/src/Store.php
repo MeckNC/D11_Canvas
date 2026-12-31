@@ -25,6 +25,8 @@ final class Store {
 
   private const KEEP = 180 * 86400;
 
+  public const SKIPPED = 'Spelling and grammar were not checked: AI is off.';
+
   public function __construct(
     private readonly KeyValueFactoryInterface $keyValue,
     private readonly KeyValueExpirableFactoryInterface $expirable,
@@ -53,6 +55,13 @@ final class Store {
    */
   public static function passed(?array $approval): bool {
     return $approval !== NULL && (!empty($approval['override']) || (!empty($approval['accessibility']['pass']) && !empty($approval['editorial']['pass'])));
+  }
+
+  /**
+   * Whether the version was checked without AI, because all AI was stopped.
+   */
+  public static function skipped(?array $approval): bool {
+    return !empty($approval['editorial']['skipped']);
   }
 
   /**

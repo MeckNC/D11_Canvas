@@ -1,6 +1,6 @@
 # Agents that may run (the rest are off). Turn on with drush meck-ai:enable.
 enabled: {  }
-# Stop all AI at once (every model call is refused; deterministic scans too).
+# Stop all AI at once (every model call is refused; checks by fixed rules go on).
 stop_all: false
 # AI calls the gate cannot tie to an agent: 'log' (allowed, logged as
 # unassigned) or 'deny' (v3.1 default for production).

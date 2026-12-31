@@ -91,6 +91,9 @@ final class ChecksController extends ControllerBase {
       'busy' => $this->store->busy($nid),
       'retry' => $this->runner->retries($nid),
       'waits' => Store::waits($approval),
+      // Checked by rules only, because all AI is stopped.
+      'skipped' => Store::skipped($approval),
+      'ai' => !\Drupal::service('meck_ai_core.gate')->stopped(),
       'failed' => ($run['status'] ?? '') === Store::FAILED ? $run['message'] : '',
       // Nothing was changed since the page went live.
       'live' => $same && !$copy,
