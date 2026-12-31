@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 – Dec. 30, 2026
+
+- Browsers keep to HTTPS for a year (Security Kit's Max-Age), as on the live sites. It was 17 minutes. `drush updb` sets it on each site.
+
 ## 1.10.0 – Dec. 30, 2026
 
 The hero photo first, so a slow phone shows a page sooner. For people who are not signed in:
