@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.192 – Dec. 30, 2026
+
+- The white header seal is a file of its own instead of being drawn in every page, so a page is about half the size and a browser gets the seal once. A seal in another color, or a logo that a site uploads, works as before.
+- The seal's drawing is lighter: 72 KB instead of 114 KB, with no difference to see.
+
 ## 1.0.191 – Dec. 30, 2026
 
 - The USWDS stylesheet no longer has the 4,363 helper classes that nothing on the site uses, and it is minified. Browsers download 31 KB of it instead of 76 KB. The full stylesheet is kept in `sass/uswds.full.css`.

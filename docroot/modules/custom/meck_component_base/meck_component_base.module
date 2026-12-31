@@ -126,6 +126,15 @@ function meck_component_base_page_attachments(array &$attachments): void {
 }
 
 /**
+ * Implements hook_cron().
+ *
+ * 1.10.0: old copies of hero photos.
+ */
+function meck_component_base_cron(): void {
+  \Drupal::service('meck_component_base.hero_photo')->clean(\Drupal::time()->getRequestTime());
+}
+
+/**
  * Implements hook_page_attachments_alter().
  *
  * 1.8.0: the site name and picture for social cards, and the home page as a

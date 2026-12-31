@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Drupal\meck_component_base\EventSubscriber;
 
+use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Render\HtmlResponse;
 use Drupal\Core\Routing\AdminContext;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Theme\ThemeManagerInterface;
+use Drupal\meck_component_base\HeroPhoto;
 use Drupal\meck_component_base\PageStyles;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,16 +22,27 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Visitors' pages carry the styles they use (1.9.0; see PageStyles).
  *
  * The full style sheets load behind the page. Only for people who are not
- * signed in, so editors' tools are never affected. To turn it off, put
+ * signed in, so editors' tools are never affected. The hero photo comes first
+ * and from this site (1.10.0; see HeroPhoto). To turn it all off, put
  * $settings['meck_page_styles'] = FALSE; in settings.php.
  */
 final class PageStylesSubscriber implements EventSubscriberInterface {
 
   /**
-   * Turns the full style sheets on together, once all are here and the browser
-   * has a moment. One by one, each would lay out the whole page again.
+   * Lets the hero photo load first, then the rest (1.10.0).
+   *
+   * On a slow phone everything on a page shares one narrow connection. When
+   * the page has a hero photo, the full style sheets and the photos lower on
+   * the page (loading="lazy") start once it shows: at the latest after four
+   * seconds. Without JavaScript nothing is held back.
+   *
+   * The full style sheets are then turned on together, once all are here and
+   * the browser has a moment. One by one, each would lay out the whole page
+   * again.
    */
-  public const SCRIPT = "(function(d,w){var l=[].slice.call(d.querySelectorAll('link[data-meck-later]')),n=0;function go(){l.forEach(function(e){e.media='all'})}function on(){if(!n++){w.requestIdleCallback?requestIdleCallback(go,{timeout:1000}):setTimeout(go,1)}}function one(){if(l.every(function(e){return e.sheet}))on()}l.forEach(function(e){e.addEventListener('load',one)});w.addEventListener('load',on);one()})(document,window)";
+  public const SCRIPT = <<<'JS'
+(function(d,w){var l=[].slice.call(d.querySelectorAll('link[data-meck-later]')),c=0,n=0,s=0,p=[],o;function all(){l.forEach(function(e){e.media='all'})};function on(){if(!n++){w.requestIdleCallback?requestIdleCallback(all,{timeout:1000}):setTimeout(all,1)}};function one(){if(++c>=l.length)on()};function wait(e){if(e.sheet)one();else{e.addEventListener('load',one);e.addEventListener('error',one)}};function hold(i){var u=i.getAttribute('src'),x=i.getAttribute('width'),y=i.getAttribute('height');if(i.getAttribute('loading')!='lazy'||!u||u.slice(0,5)=='data:'||i.hasAttribute('data-src')||i.parentNode.nodeName=='PICTURE')return;i.setAttribute('data-src',u);if(i.hasAttribute('srcset')){i.setAttribute('data-srcset',i.getAttribute('srcset'));i.removeAttribute('srcset')};if(x&&y)i.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='"+parseInt(x,10)+"' height='"+parseInt(y,10)+"'/%3E";else i.removeAttribute('src');p.push(i)};function start(){if(s++)return;if(o)o.disconnect();p.forEach(function(i){if(i.hasAttribute('data-srcset')){i.setAttribute('srcset',i.getAttribute('data-srcset'));i.removeAttribute('data-srcset')};if(i.hasAttribute('data-src')){i.setAttribute('src',i.getAttribute('data-src'));i.removeAttribute('data-src')}});l.forEach(function(e){wait(e);if(e.hasAttribute('data-href')){e.href=e.getAttribute('data-href');e.removeAttribute('data-href')}})};function shown(){w.requestAnimationFrame(function(){setTimeout(start,0)})};w.addEventListener('load',function(){s?on():start()});if(!d.querySelector('link[data-href]'))return start();o=new MutationObserver(function(r){r.forEach(function(m){[].forEach.call(m.addedNodes,function(e){if(e.nodeName=='IMG')hold(e);else if(e.firstElementChild)[].forEach.call(e.querySelectorAll('img'),hold)})})});o.observe(d.documentElement,{childList:true,subtree:true});d.addEventListener('DOMContentLoaded',function(){var h=d.querySelector('img[fetchpriority="high"]');if(!h||h.complete)shown();else{h.addEventListener('load',shown);h.addEventListener('error',start)}});setTimeout(start,4000);})(document,window)
+JS;
 
   public function __construct(
     protected AdminContext $adminContext,
@@ -37,6 +50,8 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
     protected HttpKernelInterface $kernel,
     protected ThemeManagerInterface $themeManager,
     protected string $root,
+    protected HeroPhoto $heroPhoto,
+    protected FileUrlGeneratorInterface $urls,
   ) {}
 
   /**
@@ -61,7 +76,8 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
     $read = function (string $address) use ($request): ?string {
       return $this->read($address, $request);
     };
-    $new = self::styled($html, $read, $request->getBasePath());
+    $new = $this->heroPhoto->local($html, $this->urls->generateString(HeroPhoto::DIRECTORY), $response->getCacheableMetadata()->getCacheTags());
+    $new = self::styled($new, $read, $request->getBasePath());
     if ($new !== $html) {
       $response->setContent($new);
     }
@@ -118,10 +134,15 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
       return $html;
     }
     $first = TRUE;
+    // Only a page with a hero photo holds the rest back (see SCRIPT).
+    $hero = str_contains($head, '<link rel="preload" as="image"');
     foreach ($links as $tag => $href) {
       $later = preg_match('/\smedia="[^"]*"/i', $tag)
         ? preg_replace('/\smedia="[^"]*"/i', ' media="print" data-meck-later', $tag, 1)
         : preg_replace('/^<link/i', '<link media="print" data-meck-later', $tag, 1);
+      if ($hero) {
+        $later = preg_replace('/\shref=/i', ' data-href=', $later, 1);
+      }
       $html = substr_replace($html, ($first ? '<style id="meck-page-styles">' . $styles . '</style>' : '') . $later . '<noscript>' . $tag . '</noscript>', strpos($html, $tag), strlen($tag));
       $first = FALSE;
     }

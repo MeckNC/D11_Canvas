@@ -26,7 +26,7 @@
 {% if brand is not defined or brand is null %}
   {% set brand = {
     seal_svg: seal_svg ?? null,
-    seal_src: seal_src ?: file_url('themes/custom/meck_uswds/images/mecknc-seal.svg'),
+    seal_src: seal_src ?: file_url('themes/custom/meck_uswds/images/mecknc-seal-white.svg'),
     color: color is not empty and color matches '/^#[0-9a-fA-F]{6}$/' ? color : '#ffffff',
   } %}
   {% set href = href ?: path('<front>') %}
@@ -38,7 +38,7 @@
       <span class="visually-hidden">{{ 'Mecklenburg County'|t }}</span>
     {% endif %}
   {% else %}
-    <img class="meck-brand__seal" src="{{ brand.seal_src }}" alt="{{ show_county_title ? '' : 'Mecklenburg County'|t }}">
+    <img class="meck-brand__seal" src="{{ brand.seal_src }}" width="96" height="98" fetchpriority="low" decoding="async" alt="{{ show_county_title ? '' : 'Mecklenburg County'|t }}">
   {% endif %}
   {% if show_county_title %}
     <span class="meck-brand__title meck-header__title">{{ county_title ?: 'Mecklenburg County Government'|t }}</span>

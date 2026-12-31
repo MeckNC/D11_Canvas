@@ -14,3 +14,7 @@ meck_component_base.security_txt:
     _controller: '\Drupal\meck_component_base\Controller\SecurityTxtController::content'
   requirements:
     _access: 'TRUE'
+
+# 1.10.0: the hero photo, the first time a browser asks for it.
+route_callbacks:
+  - '\Drupal\meck_component_base\Routing\HeroPhotoRoutes::routes'
