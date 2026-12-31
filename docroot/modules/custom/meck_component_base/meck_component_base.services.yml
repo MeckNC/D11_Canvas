@@ -16,6 +16,10 @@ services:
   # 1.9.0: a page carries the styles it uses.
   meck_component_base.page_styles:
     class: Drupal\meck_component_base\EventSubscriber\PageStylesSubscriber
-    arguments: ['@router.admin_context', '@current_user', '@http_kernel.basic', '@theme.manager', '%app.root%']
+    arguments: ['@router.admin_context', '@current_user', '@http_kernel.basic', '@theme.manager', '%app.root%', '@meck_component_base.hero_photo', '@file_url_generator']
     tags:
       - { name: event_subscriber }
+  # 1.10.0: the hero photo from this site.
+  meck_component_base.hero_photo:
+    class: Drupal\meck_component_base\HeroPhoto
+    arguments: ['@http_client', '@file_system', '@private_key', '@cache_tags.invalidator.checksum']

@@ -150,6 +150,20 @@ function _meck_uswds_brand(): array {
     }
   }
 
+  $color = _meck_uswds_seal_color($cache);
+  if ($path === $default && $color === MECK_USWDS_SEAL_DEFAULT) {
+    // The shipped seal in white is a file of its own, so a browser gets it
+    // once and not again in every page.
+    return [
+      [
+        'seal_svg' => NULL,
+        'seal_src' => $urls->generateString($theme_path . '/images/mecknc-seal-white.svg'),
+        'color' => $color,
+      ],
+      $cache,
+    ];
+  }
+
   $svg = NULL;
   $local = $path === $default ? NULL : _meck_uswds_seal_local_path($path);
   if (!$local) {
@@ -167,7 +181,7 @@ function _meck_uswds_brand(): array {
   $variables = [
     'seal_svg' => $svg,
     'seal_src' => $svg ? NULL : $urls->generateString($path),
-    'color' => _meck_uswds_seal_color($cache),
+    'color' => $color,
   ];
   return [$variables, $cache];
 }

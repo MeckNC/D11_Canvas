@@ -77,6 +77,9 @@ class PageStylesTest extends UnitTestCase {
     $script = '<script src="/s.js"></script>';
     $new = PageStylesSubscriber::styled("<html><head>$a$script<script src=\"/s.js\" defer></script></head><body class=\"a\"></body></html>", $read);
     $this->assertStringContainsString('</noscript><script>x("z")</script><script src="/s.js" defer></script><script>', $new);
+    // With a hero photo, the full style sheets wait for the script.
+    $new = PageStylesSubscriber::styled('<html><head><link rel="preload" as="image" href="/h.webp">' . $a . '</head><body class="a"></body></html>', $read);
+    $this->assertStringContainsString('<link rel="stylesheet" media="print" data-meck-later data-href="/a.css?x=1&amp;y=2" /><noscript>' . $a . '</noscript>', $new);
     // Once done, or with a style sheet missing, the page stays as it is.
     $this->assertSame(1, substr_count($new, '<style id'));
     $bad = str_replace('/b.css', '/missing.css', $page);

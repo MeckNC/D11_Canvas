@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 – Dec. 30, 2026
+
+The hero photo first, so a slow phone shows a page sooner. For people who are not signed in:
+
+- The full style sheets and the photos lower on the page wait until the hero photo shows, four seconds at most. Without JavaScript nothing waits.
+- The hero photo comes from this site. It stays in Acquia DAM: the site makes a copy when a browser first asks, makes a new one when the photo changes in the DAM and removes old ones after 30 days. If a copy cannot be made, the browser gets the photo from the DAM.
+
 ## 1.9.0 – Dec. 30, 2026
 
 - Visitors' pages carry the styles they use, so a page shows without waiting for the style sheets; those load behind it. A page looks the same. Signed-in people get pages as before. To turn it off: `$settings['meck_page_styles'] = FALSE;`.
