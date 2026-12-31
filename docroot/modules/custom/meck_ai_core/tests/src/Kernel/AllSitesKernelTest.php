@@ -7,6 +7,7 @@ namespace Drupal\Tests\meck_ai_core\Kernel;
 use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\meck_ai_core\AllSites;
+use Drupal\meck_ai_core\Form\AiCenterForm;
 use Drupal\meck_ai_core\Form\AllSitesForm;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Symfony\Component\HttpFoundation\Request;
@@ -107,13 +108,13 @@ final class AllSitesKernelTest extends KernelTestBase {
     $this->assertFalse(AllSitesForm::access()->isAllowed());
     $this->assertSame(404, $this->request(AllSites::PATH)->getStatusCode());
     $this->assertSame(403, $this->request('/admin/config/meck-ai/all-sites/stop')->getStatusCode());
-    $this->assertStringNotContainsString('role="switch"', $this->request('/admin/config/meck-ai')->getContent());
+    $this->assertStringNotContainsString('role="switch" aria-checked', $this->request('/admin/config/meck-ai')->getContent());
     $this->source->answer = $this->answer(TRUE);
     $this->minuteLater();
     $this->container->get('meck_ai_core.all_sites')->refresh();
     $page = $this->request('/admin/config/meck-ai')->getContent();
     $this->assertStringContainsString('AI is stopped on all County sites, from the parent site (https://www.mecknc.gov).', $page);
-    $this->assertStringNotContainsString('role="switch"', $page);
+    $this->assertStringNotContainsString('role="switch" aria-checked', $page);
     $this->expectException(\LogicException::class);
     $this->container->get('meck_ai_core.gate')->setStopAllSites(FALSE);
   }
@@ -139,6 +140,21 @@ final class AllSitesKernelTest extends KernelTestBase {
     $this->assertSame(0, $this->source->reads);
     $log = $this->container->get('database')->query("SELECT outcome FROM {meck_ai_audit} WHERE outcome LIKE '%all sites' ORDER BY id")->fetchCol();
     $this->assertSame(['stopped on all sites', 'turned on for all sites'], $log);
+  }
+
+  /**
+   * "Enable AI Features": off stops this site, on starts it again.
+   */
+  public function testThisSite(): void {
+    $gate = $this->container->get('meck_ai_core.gate');
+    $this->assertMatchesRegularExpression('/<input[^>]*name="ai_on"[^>]*checked/', $this->request('/admin/config/meck-ai')->getContent());
+    foreach ([NULL => TRUE, 1 => FALSE] as $on => $stopped) {
+      $state = (new FormState())->setValues(['ai_on' => $on ?: NULL, 'op' => 'Save']);
+      $this->container->get('form_builder')->submitForm(AiCenterForm::class, $state);
+      $this->assertSame([], $state->getErrors());
+      $this->assertSame($stopped, $gate->stopped());
+      $this->assertSame($stopped, $this->config('meck_ai_core.settings')->get('stop_all'));
+    }
   }
 
   private function press(string $action): void {

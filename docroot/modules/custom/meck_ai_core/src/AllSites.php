@@ -16,7 +16,7 @@ use Drupal\Core\State\StateInterface;
  * regions County site, www). The parent publishes on or off at PATH. Every
  * other site reads it before an AI call, after a page view of someone who is
  * signed in, and on cron, at most once a minute. If the parent cannot be read,
- * the last answer stays in force. A site's own "Stop all AI" is separate:
+ * the last answer stays in force. A site's own "Enable AI Features" is separate:
  * turning AI on for all sites leaves it as it is.
  *
  * Kept in state, not configuration, so that a deployment cannot undo it.

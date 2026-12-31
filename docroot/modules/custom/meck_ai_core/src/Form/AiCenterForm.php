@@ -50,12 +50,15 @@ final class AiCenterForm extends FormBase {
       '#markup' => '<p>' . $this->t('Every AI action on this site passes one gate: the agent must be turned on, the tool must be one of its tools, and model calls must fit its monthly budget. AI drafts and checks; people publish. Agents follow the County Enterprise AI Web Platform requirements (v3.1, chapters 4 and 5).') . '</p>',
     ];
     $form['all_sites'] = $this->allSites($admin);
-    $form['stop_all'] = [
+    // On means AI may work: the setting itself, stop_all, is the opposite.
+    $form['ai_on'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('Stop all AI on this site'),
-      '#description' => $this->t('Refuses every AI call at once, whatever the settings below. AI buttons and links stay, grayed out. Checks by fixed rules (accessibility, broken links, dates and times) go on, and a page can be published without the AI review.'),
-      '#default_value' => (bool) $config->get('stop_all'),
+      '#title' => $this->t('Enable AI Features'),
+      '#description' => $this->t('For this site. Press Save after changing it. When this is off, every AI call is refused, whatever the settings below. AI buttons and links stay, grayed out. Checks by fixed rules (accessibility, broken links, dates and times) go on, and a page can be published without the AI review.'),
+      '#default_value' => !$config->get('stop_all'),
       '#disabled' => !$admin,
+      '#attributes' => ['role' => 'switch', 'class' => ['meck-ai-switch-box']],
+      '#attached' => ['library' => ['meck_ai_core/switch']],
     ];
     $form['unassigned'] = [
       '#type' => 'select',
@@ -156,7 +159,7 @@ final class AiCenterForm extends FormBase {
       }
       $budgets[$id] = max(0, (int) ($row['budget'] ?? 0));
     }
-    $stop = (bool) $form_state->getValue('stop_all');
+    $stop = !$form_state->getValue('ai_on');
     $config
       ->set('enabled', $enabled)
       ->set('budgets', $budgets)

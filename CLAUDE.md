@@ -78,7 +78,7 @@ settings forms), new or changed.
 - The automatic checks only correct mistakes (spelling, grammar, AP style). Hard
   wording is a warning on the page, and nothing is reworded until a person
   presses the button for it.
-- "Stop all AI" (County AI Center) keeps every AI button and link in place, grayed
+- Turning off "Enable AI Features" (County AI Center) keeps every AI button and link in place, grayed
   out (Mike's rule, Dec. 31, 2026). Give each new AI control the attribute
   `data-meck-ai`, and decide whether to show it with `Gate::offered()`, never with
   `stop_all`. Checks by fixed rules go on. A submitted page skips the AI review and
