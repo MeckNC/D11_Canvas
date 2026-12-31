@@ -67,11 +67,7 @@ final class Upkeep {
    * Whether A08 is turned on (without writing to the audit log).
    */
   public static function on(): bool {
-    if (!\Drupal::hasService('meck_ai_core.gate')) {
-      return FALSE;
-    }
-    $config = \Drupal::config('meck_ai_core.settings');
-    return !$config->get('stop_all') && !empty(($config->get('enabled') ?? [])[self::AGENT]);
+    return \Drupal::hasService('meck_ai_core.gate') && \Drupal::service('meck_ai_core.gate')->running(self::AGENT);
   }
 
   /**

@@ -32,6 +32,7 @@ final class Gate {
     private readonly AccountProxyInterface $currentUser,
     private readonly TimeInterface $time,
     private readonly LoggerChannelFactoryInterface $loggerFactory,
+    private readonly AllSites $allSites,
   ) {}
 
   /**
@@ -45,9 +46,12 @@ final class Gate {
    */
   public function check(string $agent, string $tool, array $context = []): array {
     $config = $this->configFactory->get('meck_ai_core.settings');
+    if (str_starts_with($tool, 'model.')) {
+      $this->allSites->refresh();
+    }
     $definition = Agents::CATALOG[$agent] ?? NULL;
     $reason = match (TRUE) {
-      $config->get('stop_all') && !in_array($tool, self::RULES, TRUE) => 'all AI is stopped',
+      $this->stopped() && !in_array($tool, self::RULES, TRUE) => 'all AI is stopped',
       $definition === NULL => "unknown agent $agent",
       !$definition['built'] => "$agent is not built on this site",
       empty(($config->get('enabled') ?? [])[$agent]) => "$agent is turned off",
@@ -207,10 +211,31 @@ final class Gate {
   }
 
   /**
-   * Whether all AI is stopped.
+   * Whether all AI is stopped, by this site's switch or for all sites.
    */
   public function stopped(): bool {
-    return (bool) $this->configFactory->get('meck_ai_core.settings')->get('stop_all');
+    return $this->configFactory->get('meck_ai_core.settings')->get('stop_all') || $this->allSites->stopped();
+  }
+
+  /**
+   * Whether an agent is turned on and AI is not stopped (writes no audit row).
+   */
+  public function running(string $agent): bool {
+    return $this->offered($agent) && !$this->stopped();
+  }
+
+  /**
+   * Stops AI on every County site, or turns it on (parent site only).
+   *
+   * Turning it on also clears this site's own switch. The other sites keep
+   * theirs.
+   */
+  public function setStopAllSites(bool $stop): void {
+    $this->allSites->set($stop);
+    if (!$stop && $this->configFactory->get('meck_ai_core.settings')->get('stop_all')) {
+      $this->configFactory->getEditable('meck_ai_core.settings')->set('stop_all', FALSE)->save();
+    }
+    $this->record('*', 'settings', $stop ? 'stopped on all sites' : 'turned on for all sites');
   }
 
 }

@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\meck_ai_core\Agents;
+use Drupal\meck_ai_core\AllSites;
 use Drupal\meck_ai_core\Gate;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -18,13 +19,14 @@ final class AiCenterForm extends FormBase {
 
   public function __construct(
     private readonly Gate $gate,
+    private readonly AllSites $allSites,
   ) {}
 
   /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
-    return new self($container->get('meck_ai_core.gate'));
+    return new self($container->get('meck_ai_core.gate'), $container->get('meck_ai_core.all_sites'));
   }
 
   /**
@@ -47,6 +49,7 @@ final class AiCenterForm extends FormBase {
     $form['intro'] = [
       '#markup' => '<p>' . $this->t('Every AI action on this site passes one gate: the agent must be turned on, the tool must be one of its tools, and model calls must fit its monthly budget. AI drafts and checks; people publish. Agents follow the County Enterprise AI Web Platform requirements (v3.1, chapters 4 and 5).') . '</p>',
     ];
+    $form['all_sites'] = $this->allSites($admin);
     $form['stop_all'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Stop all AI on this site'),
@@ -165,7 +168,42 @@ final class AiCenterForm extends FormBase {
         $this->gate->record($id, 'settings', empty($enabled[$id]) ? 'turned off' : 'turned on');
       }
     }
-    $this->messenger()->addStatus($stop ? $this->t('Saved. All AI is stopped.') : $this->t('Saved.'));
+    $this->messenger()->addStatus($this->gate->stopped() ? $this->t('Saved. All AI is stopped.') : $this->t('Saved.'));
+  }
+
+  /**
+   * The switch for all sites: a button on the parent, a note on the others.
+   */
+  private function allSites(bool $admin): array {
+    $stopped = $this->allSites->stopped();
+    if (!$this->allSites->isParent()) {
+      return $stopped ? [
+        '#weight' => -8,
+        '#markup' => '<p><strong>' . $this->t('AI is stopped on all County sites, from the parent site (@url).', ['@url' => $this->allSites->parentUrl()]) . '</strong> ' . $this->t('It is turned back on there.') . '</p>',
+      ] : [];
+    }
+    $build = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('AI on all County sites'),
+      '#weight' => -8,
+      'status' => [
+        '#markup' => '<p>' . ($stopped
+          ? '<strong>' . $this->t('AI is stopped on all County sites.') . '</strong>'
+          : $this->t('AI is not stopped for all sites. Each site uses its own settings.')) . '</p>',
+      ],
+    ];
+    if ($admin) {
+      if (\Drupal::moduleHandler()->moduleExists('meck_buttons')) {
+        $build['#attached']['library'][] = 'meck_buttons/buttons';
+      }
+      $build['button'] = [
+        '#type' => 'link',
+        '#title' => $stopped ? $this->t('Turn AI on for all sites') : $this->t('Stop AI on all sites'),
+        '#url' => Url::fromRoute('meck_ai_core.all_sites', ['action' => $stopped ? 'start' : 'stop']),
+        '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--' . ($stopped ? 'blue' : 'red')]],
+      ];
+    }
+    return $build;
   }
 
   /**

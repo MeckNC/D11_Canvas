@@ -5,3 +5,25 @@ meck_ai_core.center:
     _title: 'County AI Center'
   requirements:
     _permission: 'view meck ai center'
+
+# 0.8.0: one switch for the AI of every site, on the parent site only.
+meck_ai_core.all_sites:
+  path: '/admin/config/meck-ai/all-sites/{action}'
+  defaults:
+    _form: '\Drupal\meck_ai_core\Form\AllSitesForm'
+    _title: 'AI on all County sites'
+  requirements:
+    _permission: 'administer meck ai'
+    _custom_access: '\Drupal\meck_ai_core\Form\AllSitesForm::access'
+    action: 'stop|start'
+
+# On or off, for the other sites (no personal data).
+meck_ai_core.all_sites_feed:
+  path: '/meck-ai/all-sites.json'
+  defaults:
+    _controller: '\Drupal\meck_ai_core\Controller\AllSitesController::feed'
+  methods: [GET]
+  requirements:
+    _access: 'TRUE'
+  options:
+    _maintenance_access: TRUE

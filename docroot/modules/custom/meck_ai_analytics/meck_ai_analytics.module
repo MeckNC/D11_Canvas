@@ -20,11 +20,10 @@ use Drupal\meck_ai_analytics\Terms;
  */
 function meck_ai_analytics_cron(): void {
   _meck_ai_analytics_monthly();
-  $config = \Drupal::config('meck_ai_core.settings');
   $brief = \Drupal::service('meck_ai_analytics.brief');
   $state = \Drupal::state();
   $now = \Drupal::time()->getCurrentTime();
-  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Brief::AGENT]) || !$brief->due() || $now - (int) $state->get('meck_ai_analytics.tried', 0) < 6 * 3600) {
+  if (!\Drupal::service('meck_ai_core.gate')->running(Brief::AGENT) || !$brief->due() || $now - (int) $state->get('meck_ai_analytics.tried', 0) < 6 * 3600) {
     return;
   }
   $state->set('meck_ai_analytics.tried', $now);
@@ -47,7 +46,7 @@ function _meck_ai_analytics_monthly(): void {
   $now = \Drupal::time()->getCurrentTime();
   $state = \Drupal::state();
   $month = \Drupal::service('meck_ai_analytics.brief')->lastMonth();
-  if ($config->get('stop_all') || (int) date('j', $now) < 3 || (int) date('G', $now) < 5) {
+  if (\Drupal::service('meck_ai_core.gate')->stopped() || (int) date('j', $now) < 3 || (int) date('G', $now) < 5) {
     return;
   }
   $terms = \Drupal::service('meck_ai_analytics.terms');
