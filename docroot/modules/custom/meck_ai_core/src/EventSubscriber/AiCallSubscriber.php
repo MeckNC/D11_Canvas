@@ -7,6 +7,7 @@ namespace Drupal\meck_ai_core\EventSubscriber;
 use Drupal\ai\Event\PostGenerateResponseEvent;
 use Drupal\ai\Event\PreGenerateResponseEvent;
 use Drupal\meck_ai_core\Agents;
+use Drupal\meck_ai_core\AllSites;
 use Drupal\meck_ai_core\Gate;
 use Drupal\meck_ai_core\GateDeniedException;
 use Drupal\meck_ai_core\Model;
@@ -25,6 +26,7 @@ final class AiCallSubscriber implements EventSubscriberInterface {
 
   public function __construct(
     private readonly Gate $gate,
+    private readonly AllSites $allSites,
   ) {}
 
   /**
@@ -47,6 +49,7 @@ final class AiCallSubscriber implements EventSubscriberInterface {
     $agent = $this->agent($event);
     $tool = $event->getOperationType() === 'translate_text' ? 'model.translate' : 'model.chat';
     if ($agent === NULL) {
+      $this->allSites->refresh();
       if ($this->gate->stopped()) {
         $this->gate->record('none', $tool, 'denied', ['detail' => 'all AI is stopped', 'provider' => $event->getProviderId(), 'model' => $event->getModelId()]);
         throw new GateDeniedException('All AI is stopped on this site (County AI Center).');

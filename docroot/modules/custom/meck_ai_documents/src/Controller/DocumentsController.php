@@ -132,7 +132,7 @@ final class DocumentsController extends ControllerBase {
     $build['dam'] = ['#markup' => '<p>' . $this->t('To add or replace a PDF, use the DAM.') . '</p>'];
 
     $config = $this->config('meck_ai_core.settings');
-    if ($config->get('stop_all') && !empty(($config->get('enabled') ?? [])[Documents::AGENT])) {
+    if (\Drupal::service('meck_ai_core.gate')->stopped() && !empty(($config->get('enabled') ?? [])[Documents::AGENT])) {
       $build['off'] = ['#markup' => '<p><strong>' . $this->t('AI is turned off on this site, so no PDFs are being checked.') . '</strong></p>'];
       $build['check'] = $this->formBuilder()->getForm(CheckNowForm::class);
     }

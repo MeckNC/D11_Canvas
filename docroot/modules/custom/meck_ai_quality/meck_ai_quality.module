@@ -346,10 +346,9 @@ function meck_ai_quality_cron(): void {
  * Queues up to 100 pages a day for the Health column, each once a month.
  */
 function _meck_ai_quality_queue_checks(): void {
-  $config = \Drupal::config('meck_ai_core.settings');
   $now = \Drupal::time()->getRequestTime();
   $state = \Drupal::state();
-  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])['A05']) || $now - (int) $state->get('meck_ai_quality.checks_queued', 0) < 86400) {
+  if (!\Drupal::service('meck_ai_core.gate')->running('A05') || $now - (int) $state->get('meck_ai_quality.checks_queued', 0) < 86400) {
     return;
   }
   $queue = \Drupal::queue(PageHealth::QUEUE);
@@ -366,9 +365,8 @@ function _meck_ai_quality_queue_checks(): void {
  * Queues up to 50 pages a day for the speed check, each about once a month.
  */
 function _meck_ai_quality_queue_speed(): void {
-  $config = \Drupal::config('meck_ai_core.settings');
   $now = \Drupal::time()->getRequestTime();
-  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Speed::AGENT]) || $now - (int) \Drupal::state()->get('meck_ai_quality.speed_queued', 0) < 86400) {
+  if (!\Drupal::service('meck_ai_core.gate')->running(Speed::AGENT) || $now - (int) \Drupal::state()->get('meck_ai_quality.speed_queued', 0) < 86400) {
     return;
   }
   $speed = \Drupal::service('meck_ai_quality.speed');
@@ -464,9 +462,8 @@ function meck_ai_quality_form_meck_canvas_review_alter(array &$form, FormStateIn
  * Runs the A12 health checks once each morning, when A12 is on.
  */
 function _meck_ai_quality_health(): void {
-  $config = \Drupal::config('meck_ai_core.settings');
   $health = \Drupal::service('meck_ai_quality.health');
-  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Health::AGENT]) || !$health->due()) {
+  if (!\Drupal::service('meck_ai_core.gate')->running(Health::AGENT) || !$health->due()) {
     return;
   }
   try {

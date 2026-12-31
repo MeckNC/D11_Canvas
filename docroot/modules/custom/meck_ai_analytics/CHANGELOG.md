@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 – Dec. 31, 2026
+
+- Scheduled AI work also waits while AI is stopped on all County sites from the parent site.
+
 ## 0.2.1 – Dec. 31, 2026
 
 - While all AI is stopped, the AI buttons stay, grayed out, instead of going away.

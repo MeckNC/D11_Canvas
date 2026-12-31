@@ -19,8 +19,7 @@ use Drupal\node\NodeInterface;
  * The files are looked for once a day.
  */
 function meck_ai_documents_cron(): void {
-  $config = \Drupal::config('meck_ai_core.settings');
-  if ($config->get('stop_all') || empty(($config->get('enabled') ?? [])[Documents::AGENT])) {
+  if (!\Drupal::service('meck_ai_core.gate')->running(Documents::AGENT)) {
     return;
   }
   $documents = \Drupal::service('meck_ai_documents.documents');

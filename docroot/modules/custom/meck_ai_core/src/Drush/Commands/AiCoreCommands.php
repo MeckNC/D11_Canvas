@@ -37,8 +37,8 @@ final class AiCoreCommands extends DrushCommands {
     $enabled = $config->get('enabled') ?? [];
     $budgets = $config->get('budgets') ?? [];
     $totals = $this->gate->monthTotals();
-    if ($config->get('stop_all')) {
-      $this->output()->writeln('ALL AI IS STOPPED (drush meck-ai:resume to undo).');
+    if ($this->gate->stopped()) {
+      $this->output()->writeln($config->get('stop_all') ? 'ALL AI IS STOPPED (drush meck-ai:resume to undo).' : 'ALL AI IS STOPPED ON ALL COUNTY SITES (turn it on in the AI Center of the parent site).');
     }
     foreach (Agents::CATALOG as $id => $a) {
       $t = $totals[$id] ?? ['calls' => 0, 'denied' => 0, 'cost' => 0.0];
@@ -87,7 +87,7 @@ final class AiCoreCommands extends DrushCommands {
   #[CLI\Command(name: 'meck-ai:resume')]
   public function resume(): int {
     $this->gate->setStopAll(FALSE);
-    $this->output()->writeln('AI resumed (agents that are turned on may run).');
+    $this->output()->writeln($this->gate->stopped() ? 'This site is on, but AI is still stopped on all County sites (AI Center of the parent site).' : 'AI resumed (agents that are turned on may run).');
     return self::EXIT_SUCCESS;
   }
 

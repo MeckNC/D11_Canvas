@@ -6,6 +6,7 @@ namespace Drupal\meck_ai_core\Hook;
 
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\meck_ai_core\AllSites;
 use Drupal\meck_ai_core\Gate;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -19,6 +20,8 @@ final class OffHooks {
   public function __construct(
     #[Autowire(service: 'meck_ai_core.gate')]
     private readonly Gate $gate,
+    #[Autowire(service: 'meck_ai_core.all_sites')]
+    private readonly AllSites $allSites,
     private readonly AccountProxyInterface $currentUser,
   ) {}
 
@@ -45,6 +48,14 @@ final class OffHooks {
     if ($extension === 'canvas' && isset($libraries['canvas-ui'])) {
       $libraries['canvas-ui']['dependencies'][] = 'meck_ai_core/off';
     }
+  }
+
+  /**
+   * Follows the parent site's switch, also when nobody is signed in.
+   */
+  #[Hook('cron')]
+  public function cron(): void {
+    $this->allSites->refresh();
   }
 
   #[Hook('js_settings_alter')]
