@@ -62,3 +62,48 @@
     forced-color-adjust: none;
   }
 }
+
+/* "Enable AI Features": a check box that looks the same. */
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"] {
+  box-sizing: border-box;
+  width: 60px;
+  min-width: 60px;
+  height: 32px;
+  margin: 0 0.75rem 0 0;
+  appearance: none;
+  vertical-align: middle;
+  border: 2px solid #565c65;
+  border-radius: 16px;
+  background: radial-gradient(circle at 14px 50%, #fff 11.5px, transparent 12px) #565c65;
+  box-shadow: none;
+  cursor: pointer;
+}
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"]:checked {
+  border-color: var(--meck-county-2027-bright-blue, #2058ca);
+  background: radial-gradient(circle at calc(100% - 14px) 50%, #fff 11.5px, transparent 12px) var(--meck-county-2027-bright-blue, #2058ca);
+}
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"]::before,
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"]::after {
+  content: none;
+}
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"]:hover:not(:disabled) {
+  box-shadow: 0 0 0 4px rgb(32 88 202 / 20%);
+}
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"]:focus-visible {
+  outline: 3px solid #2491ff;
+  outline-offset: 2px;
+}
+input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+input.meck-ai-switch-box ~ label,
+label:has(+ input.meck-ai-switch-box) {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+@media (forced-colors: active) {
+  input.meck-ai-switch-box.meck-ai-switch-box[type="checkbox"] {
+    appearance: auto;
+  }
+}

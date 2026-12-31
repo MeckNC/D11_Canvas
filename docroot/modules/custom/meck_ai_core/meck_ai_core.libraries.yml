@@ -11,9 +11,9 @@ off:
     - core/drupal.announce
     - core/drupalSettings
 
-# The on/off switch for all County sites.
+# The on/off switches: all County sites, and this site.
 switch:
-  version: 0.8.1
+  version: 0.8.2
   css:
     theme:
       css/switch.css: {}

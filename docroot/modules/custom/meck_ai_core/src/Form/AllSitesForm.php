@@ -58,7 +58,7 @@ final class AllSitesForm extends ConfirmFormBase {
   public function getDescription(): TranslatableMarkup {
     return $this->stop
       ? $this->t('Every site refuses AI calls within about a minute. AI buttons stay, grayed out. Checks by fixed rules go on, and pages can be published without the AI review. You can turn AI back on here at any time.')
-      : $this->t('AI works again on every site within about a minute. A site that was stopped with its own “Stop all AI on this site” setting stays stopped.');
+      : $this->t('AI works again on every site within about a minute. A site where “Enable AI Features” is off stays off.');
   }
 
   public function getConfirmText(): TranslatableMarkup {
