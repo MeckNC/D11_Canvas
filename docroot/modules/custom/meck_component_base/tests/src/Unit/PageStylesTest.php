@@ -80,6 +80,14 @@ class PageStylesTest extends UnitTestCase {
     // With a hero photo, the full style sheets wait for the script.
     $new = PageStylesSubscriber::styled('<html><head><link rel="preload" as="image" href="/h.webp">' . $a . '</head><body class="a"></body></html>', $read);
     $this->assertStringContainsString('<link rel="stylesheet" media="print" data-meck-later data-href="/a.css?x=1&amp;y=2" /><noscript>' . $a . '</noscript>', $new);
+    // So do the scripts after the last one that is written in the page.
+    $before = '<script src="/s.js"></script><script>x()</script>';
+    $data = '<script type="application/json" data-drupal-selector="drupal-settings-json">{"a":"<b>"}</script>';
+    $new = PageStylesSubscriber::styled('<html><head><link rel="preload" as="image" href="/h.webp">' . $a . '</head><body class="a">' . $before . $data . '<script src="/s.js?a=1&amp;b=2" defer></script><script type="module" src="https://x.test/m.js" async></script></body></html>', $read);
+    $this->assertStringContainsString('<body class="a">' . $before . $data . '<script type="text/plain" data-meck-src="/s.js?a=1&amp;b=2" defer></script><script type="text/plain" data-meck-type="module" data-meck-src="https://x.test/m.js" async></script></body>', $new);
+    // Not without a hero photo.
+    $new = PageStylesSubscriber::styled("<html><head>$a</head><body class=\"a\"><script src=\"/s.js\"></script></body></html>", $read);
+    $this->assertStringContainsString('<script src="/s.js"></script></body>', $new);
     // Once done, or with a style sheet missing, the page stays as it is.
     $this->assertSame(1, substr_count($new, '<style id'));
     $bad = str_replace('/b.css', '/missing.css', $page);

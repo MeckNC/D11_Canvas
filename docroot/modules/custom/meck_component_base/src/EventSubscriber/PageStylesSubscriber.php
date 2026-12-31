@@ -31,17 +31,22 @@ final class PageStylesSubscriber implements EventSubscriberInterface {
   /**
    * Lets the hero photo load first, then the rest (1.10.0).
    *
-   * On a slow phone everything on a page shares one narrow connection. When
-   * the page has a hero photo, the full style sheets and the photos lower on
-   * the page (loading="lazy") start once it shows: at the latest after four
-   * seconds. Without JavaScript nothing is held back.
+   * On a slow phone everything on a page shares one narrow connection and one
+   * slow processor. When the page has a hero photo, the scripts (Tag Manager
+   * too), the full style sheets and the photos lower on the page
+   * (loading="lazy") start once it shows: at the latest after four seconds, or
+   * at once when someone taps or types. Without JavaScript nothing is held
+   * back.
+   *
+   * A script that starts this late can miss DOMContentLoaded or load, so while
+   * they start, a listener for one that is over runs right away.
    *
    * The full style sheets are then turned on together, once all are here and
    * the browser has a moment. One by one, each would lay out the whole page
    * again.
    */
   public const SCRIPT = <<<'JS'
-(function(d,w){var l=[].slice.call(d.querySelectorAll('link[data-meck-later]')),c=0,n=0,s=0,p=[],o;function all(){l.forEach(function(e){e.media='all'})};function on(){if(!n++){w.requestIdleCallback?requestIdleCallback(all,{timeout:1000}):setTimeout(all,1)}};function one(){if(++c>=l.length)on()};function wait(e){if(e.sheet)one();else{e.addEventListener('load',one);e.addEventListener('error',one)}};function hold(i){var u=i.getAttribute('src'),x=i.getAttribute('width'),y=i.getAttribute('height');if(i.getAttribute('loading')!='lazy'||!u||u.slice(0,5)=='data:'||i.hasAttribute('data-src')||i.parentNode.nodeName=='PICTURE')return;i.setAttribute('data-src',u);if(i.hasAttribute('srcset')){i.setAttribute('data-srcset',i.getAttribute('srcset'));i.removeAttribute('srcset')};if(x&&y)i.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='"+parseInt(x,10)+"' height='"+parseInt(y,10)+"'/%3E";else i.removeAttribute('src');p.push(i)};function start(){if(s++)return;if(o)o.disconnect();p.forEach(function(i){if(i.hasAttribute('data-srcset')){i.setAttribute('srcset',i.getAttribute('data-srcset'));i.removeAttribute('data-srcset')};if(i.hasAttribute('data-src')){i.setAttribute('src',i.getAttribute('data-src'));i.removeAttribute('data-src')}});l.forEach(function(e){wait(e);if(e.hasAttribute('data-href')){e.href=e.getAttribute('data-href');e.removeAttribute('data-href')}})};function shown(){w.requestAnimationFrame(function(){setTimeout(start,0)})};w.addEventListener('load',function(){s?on():start()});if(!d.querySelector('link[data-href]'))return start();o=new MutationObserver(function(r){r.forEach(function(m){[].forEach.call(m.addedNodes,function(e){if(e.nodeName=='IMG')hold(e);else if(e.firstElementChild)[].forEach.call(e.querySelectorAll('img'),hold)})})});o.observe(d.documentElement,{childList:true,subtree:true});d.addEventListener('DOMContentLoaded',function(){var h=d.querySelector('img[fetchpriority="high"]');if(!h||h.complete)shown();else{h.addEventListener('load',shown);h.addEventListener('error',start)}});setTimeout(start,4000);})(document,window)
+!function(t,e){var r,n,a=[].slice.call(t.querySelectorAll("link[data-meck-later]")),i=0,c=0,s=0,o=[],u=0,d=0,l=["pointerdown","keydown","touchstart"];function f(){a.forEach(function(t){t.media="all"})}function h(){c++||(e.requestIdleCallback?requestIdleCallback(f,{timeout:1e3}):setTimeout(f,1))}function m(){++i>=a.length&&h()}function v(t){var e=t.getAttribute("src"),r=t.getAttribute("width"),n=t.getAttribute("height");"lazy"==t.getAttribute("loading")&&e&&"data:"!=e.slice(0,5)&&!t.hasAttribute("data-src")&&"PICTURE"!=t.parentNode.nodeName&&(t.setAttribute("data-src",e),t.hasAttribute("srcset")&&(t.setAttribute("data-srcset",t.getAttribute("srcset")),t.removeAttribute("srcset")),r&&n?t.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='"+parseInt(r,10)+"' height='"+parseInt(n,10)+"'/%3E":t.removeAttribute("src"),o.push(t))}function b(t){var r=t.addEventListener;t.addEventListener=function(n,a){a&&("DOMContentLoaded"==n&&u||"load"==n&&d&&t==e)?setTimeout(function(){var e=new Event(n);a.handleEvent?a.handleEvent(e):a.call(t,e)},0):r.apply(t,arguments)}}function E(){if(u){var r=[].slice.call(t.querySelectorAll("script[data-meck-src]")),n=r.length;n&&(b(t),b(e),r.filter(function(t){return!t.hasAttribute("defer")}).concat(r.filter(function(t){return t.hasAttribute("defer")})).forEach(function(e){var r=t.createElement("script");[].forEach.call(e.attributes,function(t){"type"!=t.name&&"data-meck-type"!=t.name&&"data-meck-src"!=t.name&&r.setAttribute(t.name,t.value)}),e.hasAttribute("data-meck-type")&&(r.type=e.getAttribute("data-meck-type")),r.async=e.hasAttribute("async"),r.addEventListener("load",a),r.addEventListener("error",a),r.src=e.getAttribute("data-meck-src"),e.parentNode.replaceChild(r,e)}))}function a(){--n||(delete t.addEventListener,delete e.addEventListener)}}function A(){s++||(r&&r.disconnect(),l.forEach(function(t){e.removeEventListener(t,A,!0)}),E(),o.forEach(function(t){t.hasAttribute("data-srcset")&&(t.setAttribute("srcset",t.getAttribute("data-srcset")),t.removeAttribute("data-srcset")),t.hasAttribute("data-src")&&(t.setAttribute("src",t.getAttribute("data-src")),t.removeAttribute("data-src"))}),a.forEach(function(t){!function(t){t.sheet?m():(t.addEventListener("load",m),t.addEventListener("error",m))}(t),t.hasAttribute("data-href")&&(t.href=t.getAttribute("data-href"),t.removeAttribute("data-href"))}))}function p(){var t=e.PerformanceObserver,r="largest-contentful-paint";if(!t||(t.supportedEntryTypes||[]).indexOf(r)<0)return e.requestAnimationFrame(function(){setTimeout(A,0)});new t(function(t,e){t.getEntries().some(function(t){return t.element==n})&&(e.disconnect(),A())}).observe({type:r,buffered:!0}),setTimeout(A,500)}if(e.addEventListener("load",function(){d=1,s&&h()}),!t.querySelector("link[data-href]"))return A();(r=new MutationObserver(function(t){t.forEach(function(t){[].forEach.call(t.addedNodes,function(t){"IMG"==t.nodeName?v(t):t.firstElementChild&&[].forEach.call(t.querySelectorAll("img"),v)})})})).observe(t.documentElement,{childList:!0,subtree:!0}),l.forEach(function(t){e.addEventListener(t,A,{capture:!0,passive:!0})}),t.addEventListener("DOMContentLoaded",function(){if(u=1,s)return E();(n=t.querySelector('img[fetchpriority="high"]'))?n.complete?p():(n.addEventListener("load",p),n.addEventListener("error",A)):A()}),setTimeout(A,4e3)}(document,window);
 JS;
 
   public function __construct(
@@ -155,7 +160,40 @@ JS;
       $code = str_starts_with($src, $base . '/') && !str_starts_with($src, '//') ? (string) $read($src) : '';
       return $code === '' || strlen($code) > 8192 || preg_match('~</script|<!--|currentScript|sourceMappingURL~i', $code) ? $m[0] : '<script>' . $code . '</script>';
     }, $head);
-    return is_string($small) ? $small . substr($html, strlen($head)) : $html;
+    $html = is_string($small) ? $small . substr($html, strlen($head)) : $html;
+    return $hero ? self::scripts($html) : $html;
+  }
+
+  /**
+   * Makes the scripts at the end of the page wait for the hero (see SCRIPT).
+   *
+   * Only those after the last script that is written in the page itself, as
+   * that one may need the scripts before it.
+   */
+  protected static function scripts(string $html): string {
+    $body = strpos($html, '<body');
+    if ($body === FALSE || !preg_match_all('~<script\b([^>]*)>(.*?)</script>~is', $html, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE, $body)) {
+      return $html;
+    }
+    $wait = [];
+    foreach ($all as $script) {
+      $attributes = $script[1][0];
+      $type = preg_match('/\stype="([^"]*)"/i', $attributes, $m) ? strtolower(trim($m[1])) : '';
+      if (!in_array($type, ['', 'module', 'text/javascript', 'application/javascript'], TRUE)) {
+        continue;
+      }
+      if (preg_match('/\ssrc="[^"]+"/i', $attributes)) {
+        $wait[] = [$script[1][1], $attributes, $type];
+      }
+      elseif (trim($script[2][0]) !== '') {
+        $wait = [];
+      }
+    }
+    foreach (array_reverse($wait) as [$offset, $attributes, $type]) {
+      $new = preg_replace(['/\stype="[^"]*"/i', '/\ssrc=/i'], ['', ' data-meck-src='], $attributes, 1);
+      $html = substr_replace($html, ' type="text/plain"' . ($type !== '' ? ' data-meck-type="' . $type . '"' : '') . $new, $offset, strlen($attributes));
+    }
+    return $html;
   }
 
   /**
