@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.5 – Dec. 31, 2026
+
+- "Convert to HTML" in the PDF Check list is gray while AI is stopped, like the button on the PDF’s own page.
+
 ## 0.8.4 – Dec. 31, 2026
 
 - Scheduled AI work also waits while AI is stopped on all County sites from the parent site.

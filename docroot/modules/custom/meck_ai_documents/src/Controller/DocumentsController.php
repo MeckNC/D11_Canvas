@@ -263,7 +263,7 @@ final class DocumentsController extends ControllerBase {
       '#type' => 'link',
       '#title' => ['text' => ['#plain_text' => $this->t('Convert to HTML')], 'name' => $hidden($row['title'])],
       '#url' => (clone $url)->setOption('fragment', 'convert'),
-      '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+      '#attributes' => ['data-meck-ai' => '', 'class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
     ] : ['#plain_text' => $this->t('None')];
   }
 
