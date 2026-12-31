@@ -219,7 +219,7 @@ class Runner implements DestructableInterface {
     }
     $node->set('moderation_state', $state);
     $this->save($node, FALSE, $uid, 0, match ($state) {
-      PublishGate::READY => 'Both publishing checks passed.',
+      PublishGate::READY => 'Both publishing checks passed.' . (Store::skipped($approval) ? ' ' . Store::SKIPPED : ''),
       'draft' => $count === 1 ? 'Publishing checks: back to draft, 1 thing to fix.' : "Publishing checks: back to draft, $count things to fix.",
       default => 'Publishing checks: waiting for AI.',
     });
@@ -243,7 +243,7 @@ class Runner implements DestructableInterface {
     $copy->enforceIsNew(FALSE);
     $copy->setNewRevision(TRUE);
     $copy->set('moderation_state', PublishGate::READY);
-    $copy->setRevisionLogMessage('Both publishing checks passed in Canvas.');
+    $copy->setRevisionLogMessage('Both publishing checks passed in Canvas.' . (Store::skipped($approval) ? ' ' . Store::SKIPPED : ''));
     $copy->setRevisionUserId($uid);
     $copy->setRevisionCreationTime($now);
     $copy->setChangedTime($now);
@@ -631,8 +631,16 @@ class Runner implements DestructableInterface {
         }
       }
     }
+    // With AI stopped the page does not wait for a review that will not come.
+    // The people who publish it are told that nobody checked the spelling.
+    $skipped = $why !== '' && $this->gate->stopped();
+    if ($skipped) {
+      $why = '';
+      $notes[] = Store::SKIPPED;
+    }
     $result = $this->rules->check($node, $why, $notes);
     $result['editorial']['waiting'] = $why !== '';
+    $result['editorial']['skipped'] = $skipped;
     foreach ($canvas ? $this->blockers($node) : [] as $line) {
       $result['editorial']['problems'][] = $line;
       $result['editorial']['pass'] = FALSE;
@@ -640,7 +648,7 @@ class Runner implements DestructableInterface {
     $this->store->approve((int) $node->id(), Fingerprint::of($node), $result + ['uid' => $uid]);
     $this->gate->record(Editor::AGENT, 'site.read', Store::passed($result) ? 'approved' : 'not approved', [
       'entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId(),
-      'detail' => sprintf('Accessibility: %d problem(s). Editorial: %d problem(s).', count($result['accessibility']['problems']), count($result['editorial']['problems'])),
+      'detail' => sprintf('Accessibility: %d problem(s). Editorial: %d problem(s).', count($result['accessibility']['problems']), count($result['editorial']['problems'])) . ($skipped ? ' ' . Store::SKIPPED : ''),
     ]);
   }
 
@@ -669,13 +677,15 @@ class Runner implements DestructableInterface {
     $context = ['entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId()];
     $fixes = $this->codeFixes($node, $declined, $english);
     $error = NULL;
+    $ai = !$this->gate->stopped();
     try {
-      array_push($fixes, ...$this->photos->fix($node, Photos::find($node, Texts::of($node)), $declined));
+      array_push($fixes, ...$this->photos->fix($node, Photos::find($node, Texts::of($node)), $declined, $ai));
     }
     catch (\Exception $e) {
       $this->logger->warning('Alt text for node @nid was not written: @m', ['@nid' => $nid, '@m' => $e->getMessage()]);
     }
-    if (!$english) {
+    // With AI stopped, only code makes fixes (Mike, Dec. 31, 2026).
+    if (!$english || !$ai) {
       return [$fixes, [], NULL];
     }
     try {

@@ -463,6 +463,7 @@
         d.type = 'button';
         d.className = 'meck-check__show';
         d.textContent = Drupal.t('Draft with AI');
+        d.dataset.meckAi = '';
         const out = document.createElement('div');
         out.className = 'meck-check__draft';
         out.setAttribute('aria-live', 'polite');
@@ -482,6 +483,7 @@
         b.type = 'button';
         b.className = 'meck-check__show';
         b.textContent = Drupal.t('Explain (AI)');
+        b.dataset.meckAi = '';
         const out = document.createElement('div');
         out.className = 'meck-check__draft';
         out.setAttribute('aria-live', 'polite');

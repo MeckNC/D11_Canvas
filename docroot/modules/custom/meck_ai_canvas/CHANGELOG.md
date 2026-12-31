@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 – Dec. 31, 2026
+
+- While all AI is stopped, the AI buttons stay, grayed out, instead of going away.
+
 ## 0.2.1 – Dec. 27, 2026
 
 - The page builder and Canvas AI follow the County rules for official text: quote it exactly, keep its labels, and report a mistake instead of fixing it.

@@ -147,7 +147,7 @@ final class DocumentForm extends FormBase {
         $form['draft']['make'] = [
           '#type' => 'submit',
           '#value' => $this->t('Convert to HTML'),
-          '#attributes' => ['class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
+          '#attributes' => ['data-meck-ai' => '', 'class' => ['meck-button', 'meck-button--solid', 'meck-button--blue']],
         ];
       }
     }

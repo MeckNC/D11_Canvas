@@ -182,7 +182,7 @@ class PlainLanguageBuilder extends FormElementBase {
       $element['plain']['ai'] = [
         '#type' => 'container',
         '#attributes' => ['class' => ['plg-builder__ai']],
-        'draft' => $button('ai', 'summary', 0, new TranslatableMarkup('Draft the summary from the full text'), 'ai-summary'),
+        'draft' => array_merge_recursive($button('ai', 'summary', 0, new TranslatableMarkup('Draft the summary from the full text'), 'ai-summary'), ['#attributes' => ['data-meck-ai' => '']]),
         'help' => [
           '#type' => 'html_tag',
           '#tag' => 'p',

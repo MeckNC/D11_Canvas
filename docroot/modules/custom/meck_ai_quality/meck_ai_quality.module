@@ -173,7 +173,9 @@ function _meck_ai_quality_check_now(array &$form, FormStateInterface $form_state
  * The "Explain these (AI)" button, or [] when AI cannot be asked (A05).
  */
 function _meck_ai_quality_explain_button(string $callback, string $wrapper): array {
-  if (!\Drupal::currentUser()->hasPermission('use meck ai editor') || !\Drupal::service('meck_ai_quality.explainer')->ready()) {
+  $gate = \Drupal::service('meck_ai_core.gate');
+  // While all AI is stopped the button stays, grayed out.
+  if (!\Drupal::currentUser()->hasPermission('use meck ai editor') || !($gate->stopped() ? $gate->offered('A05') : \Drupal::service('meck_ai_quality.explainer')->ready())) {
     return [];
   }
   return [
@@ -186,7 +188,7 @@ function _meck_ai_quality_explain_button(string $callback, string $wrapper): arr
       'wrapper' => $wrapper,
       'progress' => ['type' => 'throbber', 'message' => new TranslatableMarkup('Asking AI…')],
     ],
-    '#attributes' => ['class' => ['button--small']],
+    '#attributes' => ['data-meck-ai' => '', 'class' => ['button--small']],
   ];
 }
 
@@ -524,7 +526,7 @@ function meck_ai_quality_form_meck_ai_center_alter(array &$form, FormStateInterf
       '#type' => 'link',
       '#title' => t('Check now'),
       '#url' => Url::fromRoute('meck_ai_quality.health_now'),
-      '#attributes' => ['class' => ['button', 'button--small']],
+      '#attributes' => ['data-meck-ai' => '', 'class' => ['button', 'button--small']],
       '#access' => $on && \Drupal::currentUser()->hasPermission('administer meck ai'),
     ],
   ];

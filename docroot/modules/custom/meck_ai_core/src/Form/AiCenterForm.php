@@ -50,7 +50,7 @@ final class AiCenterForm extends FormBase {
     $form['stop_all'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Stop all AI on this site'),
-      '#description' => $this->t('Refuses every model call and agent action at once, whatever the settings below.'),
+      '#description' => $this->t('Refuses every AI call at once, whatever the settings below. AI buttons and links stay, grayed out. Checks by fixed rules (accessibility, broken links, dates and times) go on, and a page can be published without the AI review.'),
       '#default_value' => (bool) $config->get('stop_all'),
       '#disabled' => !$admin,
     ];

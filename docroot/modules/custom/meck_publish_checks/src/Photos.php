@@ -100,16 +100,19 @@ class Photos {
   /**
    * Writes alt text for the photos.
    *
+   * @param bool $ai
+   *   FALSE while all AI is stopped: then only code corrects alt text.
+   *
    * @return array<int, array>
    *   Fixes, already made on the page. A photo that AI cannot describe is
    *   left as it is.
    */
-  public function fix(NodeInterface $node, array $photos, array $declined): array {
+  public function fix(NodeInterface $node, array $photos, array $declined, bool $ai = TRUE): array {
     $fixes = [];
     foreach ($photos as $photo) {
       $media = \Drupal::entityTypeManager()->getStorage('media')->load($photo['media']);
       $mark = Store::mark('img-alt', $photo['key'] . $photo['media'] . $photo['tag']);
-      if ((!$this->writer && self::shorter($photo['alt']) === '') || !$media instanceof MediaInterface || in_array($mark, $declined, TRUE)) {
+      if (((!$ai || !$this->writer) && self::shorter($photo['alt']) === '') || !$media instanceof MediaInterface || in_array($mark, $declined, TRUE)) {
         continue;
       }
       $texts = Texts::of($node);
