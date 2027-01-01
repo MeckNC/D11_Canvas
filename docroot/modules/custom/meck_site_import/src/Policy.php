@@ -14,6 +14,16 @@ use Drupal\meck_ai_documents\Sections;
 final class Policy {
 
   /**
+   * The note without "Amendment notes appear under the sections they changed."
+   *
+   * Live pages list the dates of changes at the end (Mike, Jan. 1, 2027).
+   */
+  private const NOTE = [
+    'policy' => 'The policies on this site are the official text adopted by the Mecklenburg County Board of County Commissioners.',
+    'ordinance' => 'The ordinances on this site are the official text adopted by the Mecklenburg County Board of County Commissioners.',
+  ];
+
+  /**
    * @param \Drupal\layout_builder\Section[] $sections
    *   What the page would have been as an ordinary page.
    *
@@ -49,7 +59,7 @@ final class Policy {
       $problems[] = 'the summary is longer than 200 characters';
     }
     return [
-      'fields' => ['field_ord_summary' => mb_substr($summary, 0, 200), 'field_ord_number' => $reference, 'field_ord_sections' => self::numbered($split['items'])],
+      'fields' => ['field_ord_summary' => mb_substr($summary, 0, 200), 'field_ord_number' => $reference, 'field_ord_official_note' => self::NOTE[$type] ?? '', 'field_ord_sections' => self::numbered($split['items'])],
       'problems' => $problems,
     ];
   }

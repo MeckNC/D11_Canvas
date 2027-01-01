@@ -65,7 +65,9 @@ final class Checker {
         continue;
       }
       $done[$key] = TRUE;
-      if (!str_contains($have, $key)) {
+      // The number of a section can stand apart from its words.
+      $bare = self::letters((string) preg_replace('/^\d+\.\s*/', '', $words));
+      if (!str_contains($have, $key) && ($bare === '' || !str_contains($have, $bare))) {
         $inside = FALSE;
         foreach ($done as $k => $_) {
           $inside = $inside || ($k !== $key && str_contains((string) $k, $key));

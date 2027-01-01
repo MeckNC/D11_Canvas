@@ -27,8 +27,9 @@ final class Answers {
    * Live pages that get another content type: site => live number => type.
    */
   private const TYPES = [
-    // Advisory Board Appointment Policy. Mike, Jan. 1, 2027.
-    'bocc' => [216 => 'policy'],
+    // Advisory Board Appointment Policy, Community Meeting Policy and Code of
+    // Ethics. Mike, Jan. 1, 2027.
+    'bocc' => [216 => 'policy', 226 => 'policy', 196 => 'policy'],
   ];
 
   public static function type(string $site, int $nid): ?string {
