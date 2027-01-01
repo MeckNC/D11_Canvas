@@ -1,0 +1,34 @@
+# Notes for the next import
+
+What was learned on each site, so that the next one starts right. Add a line with every fix.
+
+## Before the import
+
+- Turn AI off on the site, or publishing sets off translation of every page (BOCC, Jan. 1, 2027).
+  `drush msip` no longer starts it, but other saves can.
+- Ask about these at once: scripts made for one page, frames from other websites, links to pages that
+  are gone. The answers go in `src/Answers.php`.
+- Ask whether the live site is about to change (BOCC: new committees the week of Jan. 4). Do not
+  approve those pages until it has: an approved page is never changed by the import.
+
+## Done by code for every site
+
+- Headings never skip a level, and keep their look.
+- "View All News" goes to https://news.mecknc.gov.
+- Table title rows become a heading. Quick links with a description become icon cards.
+- A link that was only an icon gets words.
+- Pictures are found in the DAM by address, then by file name.
+- Google My Maps addresses work in the Responsive Google Map.
+- A Granicus frame becomes a Web frame. Other websites must be added to `Answers::FRAMES`, to the
+  `web_frame` component and to `LayoutConverter::embedCode()`.
+
+## Look at on every site
+
+- Alt text: many DAM pictures have none, or only a file name. The publishing check finds both. Write
+  it after looking at the picture, in `Answers::ALT`.
+- People who have left: compare the members on inside pages with the home page.
+- Run `drush msip SITE` without `--let-through`, so that every page goes through the checks.
+
+## Changes from Mike's review
+
+(Added page by page.)

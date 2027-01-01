@@ -43,6 +43,8 @@
   color: #fff;
 }
 .msi-size {
+  display: inline-block;
+  margin-inline-end: 1.5rem !important;
   margin: 1rem 0 0.5rem;
 }
 .msi-size [aria-pressed="true"] {
@@ -90,14 +92,41 @@
   background: #fff5c2;
   color: #1b1b1b;
 }
+/* Side by side on a phone too: the pages get all the room. */
 @media (max-width: 62rem) {
   .msi-frames {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: 0.25rem;
+    box-sizing: border-box;
+  }
+  .msi-side h2 {
+    font-size: 1rem;
   }
   .msi-box {
-    height: 60vh;
+    height: 80vh;
   }
 }
 .msi-view {
   margin-bottom: 1.5rem;
+}
+
+/* Only the two pages, for a picture of them. */
+.msi-picture {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  overflow: hidden;
+  margin: 0;
+  background: #fff;
+}
+.msi-picture .msi-size {
+  display: none;
+}
+.msi-picture .msi-frames {
+  gap: 0.5rem;
+  width: auto;
+  margin: 0;
+  padding: 0;
 }

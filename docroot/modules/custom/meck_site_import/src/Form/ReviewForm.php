@@ -59,8 +59,8 @@ final class ReviewForm extends FormBase {
     $form['view'] = ['#type' => 'container', '#attributes' => ['class' => ['msi-view'], 'data-msi-view' => '']];
     $form['view']['size'] = [
       '#type' => 'inline_template',
-      '#template' => '<div class="msi-size" role="group" aria-label="{{ label }}"><button type="button" class="button button--small" data-msi-size="desktop" aria-pressed="true">{{ computer }}</button> <button type="button" class="button button--small" data-msi-size="phone" aria-pressed="false">{{ phone }}</button></div>',
-      '#context' => ['label' => $this->t('Screen size'), 'computer' => $this->t('Computer'), 'phone' => $this->t('Phone')],
+      '#template' => '<div class="msi-size" role="group" aria-label="{{ label }}"><button type="button" class="button button--small" data-msi-size="desktop" aria-pressed="true">{{ computer }}</button> <button type="button" class="button button--small" data-msi-size="phone" aria-pressed="false">{{ phone }}</button></div><div class="msi-size"><button type="button" class="button button--small" data-msi-whole aria-pressed="false">{{ whole }}</button></div>',
+      '#context' => ['label' => $this->t('Screen size'), 'computer' => $this->t('Computer'), 'phone' => $this->t('Phone'), 'whole' => $this->t('Show whole pages')],
     ];
     $form['view']['frames'] = [
       '#type' => 'inline_template',
