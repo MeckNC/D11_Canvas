@@ -170,7 +170,7 @@ final class A11yChecker {
     $lower = mb_strtolower(trim($alt, " .:"));
     return match (TRUE) {
       in_array($lower, self::GENERIC_ALT, TRUE) => 'is a generic word, not a description',
-      (bool) preg_match('~\.(jpe?g|png|gif|webp|svg|tiff?|bmp|heic)$~i', $alt), (bool) preg_match('~^(img|dsc|dscn|pxl|photo|image|screen ?shot)[\s_-]*\d+~i', $alt), (bool) preg_match('~^[\w-]+$~', $alt) && preg_match('~[_-]~', $alt) && preg_match('~\d~', $alt) => 'looks like a file name',
+      (bool) preg_match('~\.(jpe?g|png|gif|webp|svg|tiff?|bmp|heic)$~i', $alt), (bool) preg_match('~^(img|dsc|dscn|pxl|photo|image|screen ?shot)[\s_-]*\d+~i', $alt), (bool) preg_match('~^[\w-]+$~', $alt) && preg_match('~[_-]~', $alt) && preg_match('~\d|_|-.*-~', $alt) => 'looks like a file name',
       (bool) preg_match('~^(an? )?(image|picture|photo|graphic|photograph) of\b~i', $alt) => 'starts with "image of" (screen readers already say it is an image)',
       mb_strlen($alt) > 150 => 'is too long (' . mb_strlen($alt) . ' characters; aim for under 125, and put long descriptions in the text)',
       default => '',
