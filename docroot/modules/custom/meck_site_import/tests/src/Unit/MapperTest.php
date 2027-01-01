@@ -166,6 +166,14 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>', $html('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>'));
   }
 
+  public function testLabels(): void {
+    $cleaner = new \Drupal\meck_site_import\Cleaner(Source::load('bocc'));
+    $old = '<p>It meets.<br><br><strong>Members</strong>:</p><ul><li>Ann</li></ul><p><b>Committee Staff:</b></p><ul><li>Bo</li></ul><p><b>Note</b> this:</p><ul><li>Cy</li></ul>';
+    self::assertStringNotContainsString('<h2>', $cleaner->parts($old)[0]['html']);
+    $cleaner->labels = TRUE;
+    self::assertSame('<p>It meets.</p><h2>Members</h2><ul><li>Ann</li></ul><h2>Committee Staff</h2><ul><li>Bo</li></ul><p><strong>Note</strong> this:</p><ul><li>Cy</li></ul>', $cleaner->parts($old)[0]['html']);
+  }
+
   public function testAnswers(): void {
     $s = Source::load('bocc');
     self::assertSame(['', ''], $s->link('/Elaine-Powell'));

@@ -40,6 +40,11 @@ final class Cleaner {
    */
   public array $loose = [];
 
+  /**
+   * Whether a bold line right above a list is a heading.
+   */
+  public bool $labels = FALSE;
+
   public function __construct(private readonly Source $source) {}
 
   /**
@@ -90,6 +95,9 @@ final class Cleaner {
     $this->clean($dom, $body);
     $this->paragraphs($dom, $body);
     $this->lists($xp);
+    if ($this->labels) {
+      $this->labels($dom, $xp);
+    }
     $out = [];
     $buffer = '';
     $flush = static function () use (&$out, &$buffer): void {
@@ -161,6 +169,43 @@ final class Cleaner {
         $li->insertBefore($p->firstChild, $p);
       }
       $li->removeChild($p);
+    }
+  }
+
+  /**
+   * Makes "Members:" in bold, right above a list, a heading.
+   */
+  private function labels(\DOMDocument $dom, \DOMXPath $xp): void {
+    foreach (iterator_to_array($xp->query('//body/ul|//body/ol')) as $list) {
+      $p = $xp->query('preceding-sibling::*[1][self::p]', $list)->item(0);
+      if (!$p || $this->following($p) !== $list) {
+        continue;
+      }
+      // The last line of the paragraph.
+      $line = [];
+      for ($n = $p->lastChild; $n && $n->nodeName !== 'br'; $n = $n->previousSibling) {
+        array_unshift($line, $n);
+      }
+      $bold = $other = '';
+      foreach ($line as $n) {
+        $n->nodeName === 'strong' ? $bold .= $n->textContent : $other .= $n->textContent;
+      }
+      $words = self::words(htmlspecialchars(rtrim(self::words(htmlspecialchars($bold)), ': ')));
+      if ($words === '' || mb_strlen($words) > 60 || trim($other, " :\t\r\n\u{00A0}") !== '') {
+        continue;
+      }
+      foreach ($line as $n) {
+        $p->removeChild($n);
+      }
+      while (($n = $p->lastChild) && ($n->nodeName === 'br' || trim($n->textContent, " \t\r\n\u{00A0}") === '')) {
+        $p->removeChild($n);
+      }
+      $h = $dom->createElement('h2');
+      $h->appendChild($dom->createTextNode($words));
+      $list->parentNode->insertBefore($h, $list);
+      if (!$p->hasChildNodes()) {
+        $p->parentNode->removeChild($p);
+      }
     }
   }
 
