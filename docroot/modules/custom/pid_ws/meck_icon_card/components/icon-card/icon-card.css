@@ -341,3 +341,9 @@
     outline-color: Highlight;
   }
 }
+
+/* A card title that is an H2 has the arrow beside it, so no heading bar
+   (Jan. 1, 2027). */
+body main .meck-icon-card h2.mic__title::after {
+  content: none;
+}

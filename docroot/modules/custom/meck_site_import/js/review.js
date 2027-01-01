@@ -5,7 +5,7 @@
  */
 ((Drupal, once) => {
   const WIDTH = { desktop: 1280, phone: 390 };
-  const HIDE = '#toolbar-administration, .gin-secondary-toolbar, .gin--navigation, .admin-toolbar, .top-bar, [data-offset-top], .meck-moderation-bar, .moderation-sidebar-info, #meck-moderation-bar, nav.tabs, .region-highlighted .contextual, form.content-moderation-entity-moderation-form, [id^="admin-toolbar"], .moderation-sidebar-container, dialog { display: none !important; } html, body, .dialog-off-canvas-main-canvas { padding: 0 !important; margin: 0 !important; } :root { --drupal-displace-offset-top: 0px !important; --drupal-displace-offset-left: 0px !important; --admin-toolbar-sidebar-width: 0px !important; }';
+  const HIDE = '.meck-title-hidden-preview, ed11y-element-panel, ed11y-element-result, ed11y-element-tip, ed11y-element-alt, ed11y-element-heading-label, .ed11y-element, #toolbar-administration, .gin-secondary-toolbar, .gin--navigation, .admin-toolbar, .top-bar, [data-offset-top], .meck-moderation-bar, .moderation-sidebar-info, #meck-moderation-bar, nav.tabs, .region-highlighted .contextual, form.content-moderation-entity-moderation-form, [id^="admin-toolbar"], .moderation-sidebar-container, dialog { display: none !important; } html, body, .dialog-off-canvas-main-canvas { padding: 0 !important; margin: 0 !important; } :root { --drupal-displace-offset-top: 0px !important; --drupal-displace-offset-left: 0px !important; --admin-toolbar-sidebar-width: 0px !important; }';
   const plain = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
   function page(frame) {
