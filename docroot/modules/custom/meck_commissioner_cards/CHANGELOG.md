@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.10.0 – Jan. 1, 2027
+## 1.10.1 – Jan. 1, 2027
 
 - The bio page is optional, for a card on the commissioner's own page. The card has no button there.
-- In a side column the photo stays beside the text.
+- In a side column the photo stays beside the text on wide screens. Phones are as before.
+- One line under the name, not two, when the name is an H2.
 
 ## 1.9.0 – Jan. 1, 2027
 

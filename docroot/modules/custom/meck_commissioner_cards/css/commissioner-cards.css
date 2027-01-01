@@ -275,9 +275,24 @@
 }
 
 /* 1.0.4: one column on phones, where each card stacks too: the photo across
-   the top, the text below. 1.10.0: in a side column (26rem and wider) the
-   photo stays beside the text, as on a page of cards. */
-@container (max-width: 25.99rem) {
+   the top, the text below. 1.10.1: on wider screens the photo stays beside the
+   text in a side column, as on a page of cards, unless there is no room. */
+@media (max-width: 39.99rem) {
+  @container (max-width: 33.99rem) {
+    .meck-cc .meck-cc__card--photo,
+    .meck-cc .meck-cc__card--chair.meck-cc__card--photo {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .meck-cc .meck-cc__photo,
+    .meck-cc .meck-cc__card--chair .meck-cc__photo {
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+    }
+  }
+}
+
+@container (max-width: 19.99rem) {
   .meck-cc .meck-cc__card--photo,
   .meck-cc .meck-cc__card--chair.meck-cc__card--photo {
     grid-template-columns: 1fr;
@@ -288,6 +303,11 @@
     min-height: 0;
     aspect-ratio: 4 / 3;
   }
+}
+
+/* 1.10.1: the card has its own line under the name, also when it is an H2. */
+.meck-cc .meck-cc__card .meck-cc__name::after {
+  display: none !important;
 }
 
 /* 1.9.0 (Mike, Jan. 1, 2027): the Chair stands out at the same size, with a

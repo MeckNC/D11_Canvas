@@ -180,6 +180,10 @@ final class Checker {
     if (str_starts_with($href, "$own/")) {
       $href = substr($href, strlen($own));
     }
+    if (str_starts_with($href, 'tel:')) {
+      // 980-314-2000 and +19803142000 are one number.
+      return 'tel:' . preg_replace('/^1(?=\d{10}$)/', '', (string) preg_replace('/\D/', '', $href));
+    }
     return rtrim((string) preg_replace(['/^tel:/', '/\s+/', '~^//www\.youtube\.com/embed/([\w-]+).*~'], ['tel:', '', '//youtube/$1'], $href), '/');
   }
 
