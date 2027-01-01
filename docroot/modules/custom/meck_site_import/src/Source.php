@@ -51,6 +51,11 @@ final class Source {
       $this->mediaByUuid[$m['uuid']] = $mid;
     }
     foreach ($this->nodes as $nid => $n) {
+      $json = (string) json_encode($n);
+      $fixed = Answers::typos($this->key, (int) $nid, $json);
+      if ($fixed !== $json) {
+        $this->nodes[$nid] = json_decode($fixed, TRUE);
+      }
       $this->paths[self::path($n['alias'])] = $nid;
       $this->paths["/node/$nid"] = $nid;
     }

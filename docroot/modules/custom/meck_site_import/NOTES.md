@@ -42,7 +42,11 @@ What was learned on each site, so that the next one starts right. Add a line wit
   the live site, so it is in `Answers::PARTY`. Look it up in election results, never guess, and check it after every
   election.
 - Home: the Chair's card is the same size as the others, with a "Chair" label on the photo and a border.
-- Home: section background colors from the live site are not kept; sections are white.
+- Every BOCC page: section background colors from the live site are not kept; sections are white (`Answers::WHITE`).
+  Ask for each site.
+- Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
+  text. The live page needs the same correction.
+- Community Meeting Policy: it keeps the official version box.
 - BOCC has no site menu: it is a migration test.
 - Appointment Policy: it is a Meck Policy now, not a Meck Page (`Answers::TYPES`). Its book and document number is in
   the number field. Ask about each page named Policy, Code of Ethics or Ordinance: its content type is a choice.

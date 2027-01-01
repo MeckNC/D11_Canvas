@@ -37,6 +37,32 @@ final class Answers {
   }
 
   /**
+   * Sites whose sections are all white, whatever their live color.
+   */
+  private const WHITE = [
+    // Mike, Jan. 1, 2027.
+    'bocc',
+  ];
+
+  public static function white(string $site): bool {
+    return in_array($site, self::WHITE, TRUE);
+  }
+
+  /**
+   * Typos on live pages to correct: site => live number => wrong => right.
+   *
+   * Never in official text.
+   */
+  private const TYPOS = [
+    // Advisory Boards. Mike, Jan. 1, 2027.
+    'bocc' => [76 => ['suporting' => 'supporting']],
+  ];
+
+  public static function typos(string $site, int $nid, string $text): string {
+    return strtr($text, self::TYPOS[$site][$nid] ?? []);
+  }
+
+  /**
    * Scripts made for one page that are not needed: site => words in the script.
    */
   private const NO_SCRIPT = [
