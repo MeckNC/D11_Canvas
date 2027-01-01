@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\meck_ai_core;
 
+use Drupal\Core\Entity\EntityInterface;
+
 /**
  * The County writing style every agent prompt starts from (Dec. 19, 2026).
  *
@@ -70,6 +72,16 @@ TXT;
    */
   public static function isRecord(string $bundle): bool {
     return in_array($bundle, self::RECORD_TYPES, TRUE);
+  }
+
+  /**
+   * Whether a page holds official text: by its content type or its name.
+   *
+   * Some policies are ordinary pages ("Community Meeting Policy", "Code of
+   * Ethics"). They stay letter for letter too (Jan. 1, 2027).
+   */
+  public static function isOfficial(EntityInterface $page): bool {
+    return self::isRecord($page->bundle()) || (bool) preg_match('/\b(policy|policies|ordinance|resolution|by-?laws|charter|code of (?:ethics|conduct))$/i', trim((string) $page->label()));
   }
 
 }

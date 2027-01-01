@@ -38,7 +38,8 @@ final class RewriteController {
       return Style::isRecord(str_replace('-', '_', $m[1]));
     }
     if (preg_match('~/node/(\d+)~', $path, $m)) {
-      return Style::isRecord((string) \Drupal::entityTypeManager()->getStorage('node')->load($m[1])?->bundle());
+      $node = \Drupal::entityTypeManager()->getStorage('node')->load($m[1]);
+      return $node !== NULL && Style::isOfficial($node);
     }
     return FALSE;
   }

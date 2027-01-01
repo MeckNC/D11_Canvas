@@ -75,7 +75,7 @@ class Rules {
    */
   public function check(NodeInterface $node, string $unreviewed = '', array $notes = []): array {
     $texts = Texts::of($node);
-    $record = Style::isRecord($node->bundle());
+    $record = Style::isOfficial($node);
     $english = str_starts_with($node->language()->getId(), 'en');
     $dom = $this->dom($node);
     $problems = ['accessibility' => [], 'editorial' => []];

@@ -69,6 +69,20 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p><a href="/bocc/Jane-Sample" class="meck-button meck-button--solid meck-button--orange">Go</a></p>', $parts[5]['html']);
   }
 
+  public function testListLabels(): void {
+    $parts = (new Cleaner(Source::load('bocc')))->parts('<ol style="list-style-type:upper-alpha;"><li>One</li></ol><ol style="list-style-type:lower-roman;"><li>Two</li></ol><ol><li>Three</li></ol>');
+    $this->assertSame('<ol type="A"><li>One</li></ol><ol type="i"><li>Two</li></ol><ol><li>Three</li></ol>', $parts[0]['html']);
+  }
+
+  public function testOfficial(): void {
+    foreach (['Community Meeting Policy' => TRUE, 'Code of Ethics' => TRUE, 'Policy Team' => FALSE, 'Contact' => FALSE] as $name => $official) {
+      $page = $this->createMock(\Drupal\Core\Entity\EntityInterface::class);
+      $page->method('bundle')->willReturn('meck_page');
+      $page->method('label')->willReturn($name);
+      $this->assertSame($official, \Drupal\meck_ai_core\Style::isOfficial($page), $name);
+    }
+  }
+
   public function testAnswers(): void {
     $s = Source::load('bocc');
     self::assertSame('https://bocc.mecknc.gov/arthur-griffin', $s->link('/node/271')[0]);

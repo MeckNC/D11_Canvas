@@ -44,3 +44,6 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Home: the Chair's card is the same size as the others, with a "Chair" label on the photo and a border.
 - Home: section background colors from the live site are not kept; sections are white.
 - BOCC has no site menu: it is a migration test.
+- Appointment Policy: lists keep their A, B, C and i, ii, iii labels (they were old inline styles).
+- Appointment Policy: a page whose name ends in Policy, Ordinance, Resolution, Bylaws, Charter or Code of Ethics is
+  official text. The publishing checks look at it but never change it (`Style::isOfficial()`). Dates had been changed.
