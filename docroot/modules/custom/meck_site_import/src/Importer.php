@@ -96,7 +96,7 @@ final class Importer {
     $new = !$node;
     $node ??= $storage->create([
       'type' => $row['type'],
-      'uid' => 1,
+      'uid' => \Drupal::currentUser()->id(),
       'created' => $page['created'],
       'path' => ['alias' => $path, 'pathauto' => 0],
     ]);
@@ -114,7 +114,7 @@ final class Importer {
     }
     $node->set('moderation_state', 'draft');
     $node->setNewRevision();
-    $node->setRevisionUserId(1);
+    $node->setRevisionUserId((int) \Drupal::currentUser()->id());
     $node->setRevisionLogMessage("Brought over from $source->host$page[alias].");
     foreach ($node->validate() as $error) {
       $row['notes'][] = 'Before this page can be published: ' . strip_tags((string) $error->getMessage()) . ' (' . $error->getPropertyPath() . ')';
@@ -234,7 +234,7 @@ final class Importer {
           'name' => $old['name'],
           'acquia_dam_asset_id' => ['asset_id' => $asset['asset_id'], 'version_id' => $asset['version_id'] ?? NULL, 'external_id' => $asset['external_id'] ?? NULL],
           'status' => 1,
-          'uid' => 1,
+          'uid' => \Drupal::currentUser()->id(),
         ]);
         $media->save();
       }
