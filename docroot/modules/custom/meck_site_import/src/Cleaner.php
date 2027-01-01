@@ -325,6 +325,11 @@ final class Cleaner {
         $n->parentNode->replaceChild($new, $n);
         $n = $new;
       }
+      if ($tag === 'ol' && preg_match('/list-style(?:-type)?\s*:[^;]*?\b(upper|lower)-(alpha|latin|roman)\b/i', $n->getAttribute('style'), $m)) {
+        // A, B, C and i, ii, iii are part of the text: other lines cite them.
+        $letter = strtolower($m[2]) === 'roman' ? 'i' : 'a';
+        $n->setAttribute('type', strtolower($m[1]) === 'upper' ? strtoupper($letter) : $letter);
+      }
       foreach (iterator_to_array($n->attributes) as $a) {
         if (!in_array($a->name, self::ATTRIBUTES[$tag] ?? [], TRUE)) {
           $n->removeAttribute($a->name);

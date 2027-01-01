@@ -80,7 +80,7 @@ final class PhotoAltController {
     if (!\Drupal::hasService('meck_ai_editor.assistant')) {
       return $this->error('AI suggestions are not set up on this site.', 503);
     }
-    if (Style::isRecord($entity->bundle())) {
+    if (Style::isOfficial($entity)) {
       return $this->error('AI does not reword an ordinance or policy. The text has to stay as it was adopted.', 403);
     }
     $body = json_decode((string) $request->getContent(), TRUE) ?: [];

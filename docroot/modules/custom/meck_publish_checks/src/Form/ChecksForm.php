@@ -96,7 +96,7 @@ final class ChecksForm extends FormBase {
     $passed = Store::passed($approval);
     $live = $this->gate->goesLive($subject) && !$canvas;
     $ready = $this->gate->isWaiting($subject);
-    $record = Style::isRecord($subject->bundle());
+    $record = Style::isOfficial($subject);
 
     $form['#attributes']['class'][] = 'meck-checks';
     $form['#attached']['library'][] = 'meck_publish_checks/checks';

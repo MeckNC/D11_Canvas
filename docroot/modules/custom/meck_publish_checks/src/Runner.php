@@ -289,7 +289,7 @@ class Runner implements DestructableInterface {
   private function simplify(int $nid, bool $canvas, int $uid): void {
     $this->store->setRun($nid, ['simplify' => FALSE]);
     $node = $this->subject($nid, $canvas);
-    if (!$node || Style::isRecord($node->bundle())) {
+    if (!$node || Style::isOfficial($node)) {
       return;
     }
     try {
@@ -587,7 +587,7 @@ class Runner implements DestructableInterface {
       }
       $from = $this->version($node, $canvas);
       $fixes = [];
-      if ($fix && !Style::isRecord($node->bundle())) {
+      if ($fix && !Style::isOfficial($node)) {
         [$fixes, $notes, $error] = $this->fix($node);
       }
       if (!$fixes) {
@@ -623,7 +623,7 @@ class Runner implements DestructableInterface {
    */
   private function approve(NodeInterface $node, ?\Throwable $error, array $notes, int $uid, bool $canvas = FALSE): void {
     $why = '';
-    if (!Style::isRecord($node->bundle()) && str_starts_with($node->language()->getId(), 'en')) {
+    if (!Style::isOfficial($node) && str_starts_with($node->language()->getId(), 'en')) {
       foreach (Texts::of($node) as $row) {
         if ($this->store->reviewed($row['text'], $row['role']) === NULL) {
           $why = self::reason($error);
