@@ -137,6 +137,7 @@ final class Answers {
       321 => ['Priorities for Yvette in her first term on' => 'Priorities for Yvette on'],
       // Past and Present Commissioners.
       316 => [
+        '2010 - 2024' => '2010 - Present',
         'Dec2, 1996' => 'Dec. 2, 1996',
         'Dec.r 5, 1994' => 'Dec. 5, 1994',
         'Dec. 8, 2020 Dec. 5, 2022' => 'Dec. 8, 2020 - Dec. 5, 2022',
@@ -146,6 +147,48 @@ final class Answers {
 
   public static function typos(string $site, int $nid, string $text): string {
     return strtr($text, self::TYPOS[$site][$nid] ?? []);
+  }
+
+  /**
+   * Accordion panels to add: site => live number => the panel they go above =>
+   * title => HTML.
+   */
+  private const PANELS = [
+    // Past and Present Commissioners. Sworn in on Dec. 2, 2024, and Dec. 7,
+    // 2026: pi.mecknc.gov/top-stories/top-stories-dec-4-2024 and the County's
+    // news of Dec. 8, 2026. Mike, Jan. 1, 2027.
+    'bocc' => [
+      316 => [
+        'Dec. 6, 2022 - Dec. 2, 2024' => [
+          'Dec. 7, 2026 - Present' => '<ul>'
+          . '<li><a href="/mark-jerrell">Mark D. Jerrell</a> (D) District 4 – Chair</li>'
+          . '<li><a href="/leigh-altman">Leigh Altman</a> (D) (At-Large) – Vice Chair</li>'
+          . '<li><a href="/arthur-griffin">Arthur Griffin</a> (D) (At-Large)</li>'
+          . '<li><a href="/yvette-townsend-ingram">Yvette Townsend-Ingram</a> (D) (At-Large)</li>'
+          . '<li><a href="/morris-mcadoo">Morris McAdoo</a> (D) District 1</li>'
+          . '<li><a href="/monifa-drayton">Monifa Drayton</a> (D) District 2</li>'
+          . '<li><a href="/george-dunlap">George Dunlap</a> (D) District 3</li>'
+          . '<li><a href="/charles-deloach">Charles DeLoach</a> (D) District 5</li>'
+          . '<li><a href="/susan-rodriguez-mcdowell">Susan Rodriguez-McDowell</a> (D) District 6</li>'
+          . '</ul>',
+          'Dec. 2, 2024 - Dec. 7, 2026' => '<ul>'
+          . '<li><a href="/mark-jerrell">Mark D. Jerrell</a> (D) District 4 – Chair</li>'
+          . '<li><a href="/leigh-altman">Leigh Altman</a> (D) (At-Large) – Vice Chair</li>'
+          . '<li><a href="/arthur-griffin">Arthur Griffin</a> (D) (At-Large)</li>'
+          . '<li><a href="/yvette-townsend-ingram">Yvette Townsend-Ingram</a> (D) (At-Large)</li>'
+          . '<li>Elaine Powell (D) District 1</li>'
+          . '<li>Vilma D. Leake (D) District 2</li>'
+          . '<li><a href="/george-dunlap">George Dunlap</a> (D) District 3</li>'
+          . '<li>Laura J. Meier (D) District 5</li>'
+          . '<li><a href="/susan-rodriguez-mcdowell">Susan Rodriguez-McDowell</a> (D) District 6</li>'
+          . '</ul>',
+        ],
+      ],
+    ],
+  ];
+
+  public static function panels(string $site, int $nid, string $above): array {
+    return self::PANELS[$site][$nid][$above] ?? [];
   }
 
   /**

@@ -258,7 +258,12 @@ $fields = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 
 $formats = array_keys(filter_formats());
 $fmt = static fn(string $want) => in_array('simple', $formats, TRUE) ? 'simple' : (in_array($want, $formats, TRUE) ? $want : 'basic_html');
 // No old classes or styles (Mike's rule, Jan. 1, 2027), and no empty ends.
-$clean = static fn(string $html): string => trim((string) preg_replace(['/\s(?:class|style|id|data-[\w-]+)="[^"]*"/i', '~</?(?:span|font)\b[^>]*>~i', '~(?:<br\s*/?>|&nbsp;|\s)+(?=</p>)~i', '~<p>\s*</p>~i'], '', $html));
+$strip = static fn(string $html): string => trim((string) preg_replace(['/\s(?:class|style|id|data-[\w-]+)="[^"]*"/i', '~</?(?:span|font)\b[^>]*>~i', '~(?:<br\s*/?>|&nbsp;|\s)+(?=</p>)~i', '~<p>\s*</p>~i'], '', $html));
+// A web address as the words of a link fails the accessibility check.
+$words = [
+  'Agendas for meetings can be found at:&nbsp;<br>https://mecklenburg.legistar.com/Calendar.aspx on' => 'Agendas for meetings can be found on the <a href="https://mecklenburg.legistar.com/Calendar.aspx">meeting calendar</a> on',
+];
+$clean = static fn(string $html): string => $strip(strtr($html, $words));
 $gate = \Drupal::hasService('meck_publish_checks.gate') ? \Drupal::service('meck_publish_checks.gate') : NULL;
 if ($apply) {
   // A sandbox may have no user 1: the first administrator who can sign in.
