@@ -189,7 +189,7 @@ final class Source {
     }
     $nid = $this->paths[self::path(rawurldecode($m[2]))] ?? NULL;
     if ($nid !== NULL) {
-      return [$this->newPath($nid) . ($m[3] ?? ''), ''];
+      return [Answers::leave($this->key, (int) $nid) !== NULL ? '' : $this->newPath($nid) . ($m[3] ?? ''), ''];
     }
     $answer = Answers::link($this->key, self::path(rawurldecode($m[2])));
     if ($answer !== NULL) {

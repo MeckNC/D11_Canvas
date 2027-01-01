@@ -36,6 +36,10 @@ final class Importer {
    */
   public static function staysBehind(Source $source, array $page): ?string {
     require_once DRUPAL_ROOT . '/../scripts/lib/MeckImportRules.php';
+    $why = Answers::leave($source->key, (int) $page['nid']);
+    if ($why !== NULL) {
+      return $why;
+    }
     if (!isset(TypeMover::MOVES[$page['type']])) {
       return "no new content type for \"$page[type]\"";
     }

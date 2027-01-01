@@ -789,7 +789,7 @@ final class Mapper {
         $this->notes[] = "The link \"$title\" goes to a page that is not published";
         return ['url' => "https://{$this->source->host}/node/" . (int) $entity['id'], 'title' => $title];
       }
-      return ['url' => $this->source->newPath($nid), 'title' => $title];
+      return ['url' => $this->source->link("/node/$nid")[0], 'title' => $title];
     }
     $href = (string) ($l['url'] ?? $l['uri'] ?? '');
     if (trim($href) === '') {

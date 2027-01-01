@@ -32,6 +32,25 @@ final class Answers {
     'bocc' => [216 => 'policy', 226 => 'policy', 196 => 'policy'],
   ];
 
+  /**
+   * Live pages that stay behind: site => live number => why. Links to them
+   * come off, and their words stay.
+   */
+  private const LEAVE = [
+    // Elaine Powell, Pat Cotham, Vilma D. Leake and Laura Meier. Mike, Jan. 1,
+    // 2027.
+    'bocc' => [
+      256 => 'a former commissioner',
+      266 => 'a former commissioner',
+      276 => 'a former commissioner',
+      286 => 'a former commissioner',
+    ],
+  ];
+
+  public static function leave(string $site, int $nid): ?string {
+    return self::LEAVE[$site][$nid] ?? NULL;
+  }
+
   public static function type(string $site, int $nid): ?string {
     return self::TYPES[$site][$nid] ?? NULL;
   }
