@@ -89,6 +89,16 @@ final class Store {
       ->execute();
   }
 
+  /**
+   * Notes the newest version the tool itself saved.
+   */
+  public function saved(string $site, int $old_nid, int $vid): void {
+    $this->database->update('meck_site_import')
+      ->condition('site', $site)->condition('old_nid', $old_nid)
+      ->fields(['vid' => $vid])
+      ->execute();
+  }
+
   public function forget(string $site, int $old_nid): void {
     $this->database->delete('meck_site_import')->condition('site', $site)->condition('old_nid', $old_nid)->execute();
   }

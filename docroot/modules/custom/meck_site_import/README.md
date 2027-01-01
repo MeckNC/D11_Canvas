@@ -9,6 +9,9 @@ Sandbox tool. Brings one live site at a time over to Canvas, as drafts, with a r
 3. Review: Content > Live pages to approve. The live page is beside the new one, with what each
    old component became, what needs a look, and Approve or Needs work.
 
+4. Publish: `drush msip bocc` sends every page through the publishing checks and publishes those
+   that pass. A page that does not pass stays a draft, with its list.
+
 Running it again updates the pages that it made, but never a page that is approved or was edited by
 hand. Other pages are never changed, and no term is ever added. `drush msic bocc` compares again.
 
