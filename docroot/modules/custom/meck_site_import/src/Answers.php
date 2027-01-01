@@ -80,6 +80,23 @@ final class Answers {
     return self::PARTY[$name] ?? 'none';
   }
 
+  /**
+   * Phone and email for a Commissioner card when the person's page has none.
+   *
+   * New commissioners keep the phone of the person they replaced, which is also
+   * what the live Contact page shows (Jan. 1, 2027). Email is
+   * first.last@mecknc.gov.
+   */
+  private const CONTACT = [
+    'Morris McAdoo' => ['phone' => '980-314-2876', 'email' => 'morris.mcadoo@mecknc.gov'],
+    'Monifa Drayton' => ['phone' => '980-314-2875', 'email' => 'monifa.drayton@mecknc.gov'],
+    'Charles DeLoach' => ['phone' => '980-314-2877', 'email' => 'charles.deloach@mecknc.gov'],
+  ];
+
+  public static function contact(string $name): array {
+    return self::CONTACT[$name] ?? [];
+  }
+
   public static function alt(string $external): string {
     return self::ALT[strtolower($external)] ?? '';
   }

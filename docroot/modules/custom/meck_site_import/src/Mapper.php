@@ -659,7 +659,7 @@ final class Mapper {
         'photo' => $this->photo($v['image'][0] ?? []),
         'link' => $link,
         'chair' => (bool) preg_match('/^chair/i', $rest[1] ?? ''),
-      ] + $this->source->contact($link);
+      ] + $this->source->contact($link) + Answers::contact($rest[0] ?? $name);
     }
     if ($people) {
       foreach ($people as $p) {
