@@ -60,7 +60,11 @@ final class Answers {
    */
   private const TITLES = [
     // The title in the live banner. Mike, Jan. 1, 2027.
-    'bocc' => [201 => 'County Ordinances'],
+    'bocc' => [
+      201 => 'County Ordinances',
+      // Mike, Jan. 1, 2027.
+      231 => 'Subscribe to Mecklenburg County',
+    ],
   ];
 
   public static function title(string $site, int $nid, string $title): string {
@@ -76,11 +80,24 @@ final class Answers {
       201 => 'Research and review Mecklenburg County ordinances.',
       // It was the same as the first paragraph.
       211 => 'Standards and a template for presentations to the Board.',
+      326 => 'Recommendations to improve the health and well-being of Mecklenburg County seniors.',
     ],
   ];
 
   public static function summary(string $site, int $nid): ?string {
     return self::SUMMARIES[$site][$nid] ?? NULL;
+  }
+
+  /**
+   * Pages where a bold line above a list is a heading: site => title pattern.
+   */
+  private const LABELS = [
+    // "Members" and "Committee Staff." Mike, Jan. 1, 2027.
+    'bocc' => '/\bCommittee\b/',
+  ];
+
+  public static function labels(string $site, string $title): bool {
+    return isset(self::LABELS[$site]) && preg_match(self::LABELS[$site], $title) === 1;
   }
 
   /**

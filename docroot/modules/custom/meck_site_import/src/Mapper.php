@@ -109,6 +109,7 @@ final class Mapper {
    */
   public function map(array $page): array {
     $this->page = $page;
+    $this->cleaner->labels = Answers::labels($this->source->key, (string) ($page['title'] ?? ''));
     $this->map = $this->notes = $this->loose = [];
     $this->level = 1;
     $this->outline = [];
