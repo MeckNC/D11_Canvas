@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1 – Jan. 1, 2027
+
+- An all-day event says "All day," not "midnight-11:59 p.m."
+
 ## 1.9.0 – Jan. 1, 2027
 
 - With no events, the listing says "No Events Currently Scheduled," or the message set for it, instead of showing nothing.

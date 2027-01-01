@@ -89,6 +89,7 @@ final class Cleaner {
     $body = $dom->getElementsByTagName('body')->item(0);
     $this->clean($dom, $body);
     $this->paragraphs($dom, $body);
+    $this->lists($xp);
     $out = [];
     $buffer = '';
     $flush = static function () use (&$out, &$buffer): void {
@@ -122,6 +123,56 @@ final class Cleaner {
     }
     $flush();
     return $out;
+  }
+
+  /**
+   * One list instead of several in a row, and bullets with no extra space.
+   *
+   * Mike, Jan. 1, 2027.
+   */
+  private function lists(\DOMXPath $xp): void {
+    foreach (iterator_to_array($xp->query('//ul|//ol')) as $list) {
+      while ($list->parentNode && ($next = $this->following($list)) && $next->nodeName === $list->nodeName && $next->getAttribute('type') === $list->getAttribute('type')) {
+        // A numbered list goes on only when its numbers do.
+        $items = $xp->query('./li', $list)->length;
+        if ($list->nodeName === 'ol' && (int) $next->getAttribute('start') !== (int) ($list->getAttribute('start') ?: 1) + $items) {
+          break;
+        }
+        while ($next->firstChild) {
+          $list->appendChild($next->firstChild);
+        }
+        $next->parentNode->removeChild($next);
+      }
+    }
+    // A paragraph alone in a bullet adds space around it.
+    foreach (iterator_to_array($xp->query('//li[count(p) = 1]')) as $li) {
+      $p = $xp->query('./p', $li)->item(0);
+      $alone = TRUE;
+      foreach ($li->childNodes as $c) {
+        $alone = $alone && ($c === $p || in_array($c->nodeName, ['ul', 'ol'], TRUE) || trim($c->textContent) === '' && $c->nodeName === '#text');
+      }
+      if (!$alone || ($p->hasAttribute('id') && $li->hasAttribute('id'))) {
+        continue;
+      }
+      if ($p->hasAttribute('id')) {
+        $li->setAttribute('id', $p->getAttribute('id'));
+      }
+      while ($p->firstChild) {
+        $li->insertBefore($p->firstChild, $p);
+      }
+      $li->removeChild($p);
+    }
+  }
+
+  /**
+   * The element right after this one, when only spaces are between them.
+   */
+  private function following(\DOMElement $n): ?\DOMElement {
+    $next = $n->nextSibling;
+    while ($next instanceof \DOMText && trim($next->textContent, " \t\r\n\u{00A0}") === '') {
+      $next = $next->nextSibling;
+    }
+    return $next instanceof \DOMElement ? $next : NULL;
   }
 
   /**

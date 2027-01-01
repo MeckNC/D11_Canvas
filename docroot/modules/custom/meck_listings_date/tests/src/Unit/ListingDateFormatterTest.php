@@ -82,6 +82,11 @@ final class ListingDateFormatterTest extends UnitTestCase {
         $end ? new \DateTimeImmutable('2026-11-21 ' . $end) : NULL,
       ));
     }
+    $at = static fn(string $t): \DateTimeImmutable => new \DateTimeImmutable($t);
+    $this->assertTrue($formatter->isAllDay($at('2026-11-21 00:00'), $at('2026-11-21 23:59')));
+    $this->assertTrue($formatter->isAllDay($at('2026-11-21 00:00'), $at('2026-11-22 00:00')));
+    $this->assertFalse($formatter->isAllDay($at('2026-11-21 00:00'), $at('2026-11-21 00:00')));
+    $this->assertFalse($formatter->isAllDay($at('2026-11-21 09:00'), $at('2026-11-21 23:59')));
     $this->assertSame('11 p.m.-midnight', $formatter->time(new \DateTimeImmutable('2026-11-21 23:00'), new \DateTimeImmutable('2026-11-22 00:00')));
   }
 

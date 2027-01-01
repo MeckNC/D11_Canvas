@@ -259,6 +259,9 @@ $formats = array_keys(filter_formats());
 $fmt = static fn(string $want) => in_array('simple', $formats, TRUE) ? 'simple' : (in_array($want, $formats, TRUE) ? $want : 'basic_html');
 // No old classes or styles (Mike's rule, Jan. 1, 2027), and no empty ends.
 $strip = static fn(string $html): string => trim((string) preg_replace(['/\s(?:class|style|id|data-[\w-]+)="[^"]*"/i', '~</?(?:span|font)\b[^>]*>~i', '~(?:<br\s*/?>|&nbsp;|\s)+(?=</p>)~i', '~<p>\s*</p>~i'], '', $html));
+// Typos in place names (Mike, Jan. 1, 2027). The live calendar needs the same.
+$places = ['Govenment' => 'Government', 'CMCG' => 'CMGC'];
+$seen = [];
 // A web address as the words of a link fails the accessibility check.
 $words = [
   'Agendas for meetings can be found at:&nbsp;<br>https://mecklenburg.legistar.com/Calendar.aspx on' => 'Agendas for meetings can be found on the <a href="https://mecklenburg.legistar.com/Calendar.aspx">meeting calendar</a> on',
@@ -299,6 +302,13 @@ foreach ($events as $e) {
     }
   }
   $cat = $r['field_event_category']['data']['id'] ?? NULL;
+  // The same event twice on the live calendar comes over once.
+  $same_event = mb_strtolower(trim((string) $a['title'])) . json_encode(array_map(static fn(array $w): array => [$w['value'], $w['end_value']], $when)) . json_encode($a['field_event_address'] ?? NULL);
+  if ($when && isset($seen[$same_event])) {
+    $report[] = "  - listed twice: " . trim((string) $a['title']) . ' ' . date('Y-m-d', $when[0]['value']) . ($node ? ' (delete /node/' . $node->id() . ')' : '');
+    continue;
+  }
+  $seen[$same_event] = TRUE;
   $values = [
     'title' => trim((string) $a['title']),
     'status' => 1,
@@ -306,7 +316,7 @@ foreach ($events as $e) {
     'field_date_time' => array_map(static fn($d) => ['value' => substr((string) $d['value'], 0, 19), 'end_value' => substr((string) ($d['end_value'] ?? $d['value']), 0, 19)], (array) ($a['field_date_time'] ?? [])),
     'field_date_time_description' => $a['field_date_time_description'] ?? NULL,
     'field_dates' => array_map(static fn($d) => ['value' => $d], (array) ($a['field_dates'] ?? [])),
-    'field_event_address' => $a['field_event_address'] ?? NULL,
+    'field_event_address' => is_array($a['field_event_address'] ?? NULL) ? array_map(static fn($v) => is_string($v) ? strtr($v, $places) : $v, $a['field_event_address']) : NULL,
     'field_details' => isset($a['field_details']['value']) ? ['value' => $clean((string) $a['field_details']['value']), 'summary' => $a['field_details']['summary'] ?? '', 'format' => $fmt((string) ($a['field_details']['format'] ?? 'full_html'))] : NULL,
     'field_summary' => isset($a['field_summary']) ? ['value' => $clean((string) (is_array($a['field_summary']) ? ($a['field_summary']['value'] ?? '') : $a['field_summary'])), 'format' => $fmt('filtered_html')] : NULL,
     'field_public_notice' => (int) !empty($a['field_public_notice']),
