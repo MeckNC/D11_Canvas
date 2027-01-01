@@ -72,3 +72,6 @@ block.settings.meck_events_listing:
     show_count:
       type: boolean
       label: 'Show "Displaying 1 - 6 of 54" (1.7.0)'
+    empty_text:
+      type: label
+      label: 'Message when there are no events (1.9.0)'

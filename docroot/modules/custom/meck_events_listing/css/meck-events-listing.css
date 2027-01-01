@@ -612,6 +612,14 @@
   display: none;
 }
 
+/* No events (1.9.0). */
+.meck-events-listing__empty {
+  margin: 0;
+  font-family: var(--meck-type-body-family, Roboto, sans-serif);
+  font-size: var(--meck-type-body-size, 1.125rem);
+  line-height: var(--meck-type-body-line-height, 1.5);
+}
+
 /* "Displaying 1 - 6 of 54" without the search bar (1.5.0 / 1.7.0). */
 .meck-listing-count {
   margin: 0 0 1rem;

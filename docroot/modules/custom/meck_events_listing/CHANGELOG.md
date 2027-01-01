@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 – Jan. 1, 2027
+
+- With no events, the listing says "No Events Currently Scheduled," or the message set for it, instead of showing nothing.
+
 ## 1.8.2 – Dec. 26, 2026
 
 - The grid view also keeps the search error off the page when the search server cannot be reached.

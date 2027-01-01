@@ -16,6 +16,11 @@
  *   --all       Every event, whatever its date.
  *   --limit=N   Only the N events that start soonest (Dec. 19, 2026: a few
  *               sample events for a test site).
+ *   --again     Also events that are published here already.
+ *   --categories=A|B  Only events in these live categories. Adds no category.
+ *
+ * An event is published only when it passes the publishing checks (Mike's rule,
+ * Dec. 28, 2026). One that does not stays a draft, with its list.
  *
  * Reads the live site's JSON:API (node--event, taxonomy_term--events_category,
  * media--acquia_dam_image). Installs the Events category vocabulary when it is
@@ -56,6 +61,9 @@ $today = (new \DateTimeImmutable('today', new \DateTimeZone('America/New_York'))
 // Events that end at this moment or later come over.
 $from = $upcoming ? $today : MeckImportRules::since();
 $report = [];
+$only = array_filter(array_map('trim', explode('|', mb_strtolower((string) $opt('categories', '')))));
+// Live categories whose name is another one here.
+$same = ['bocc commissioner meeting' => 'Board of County Commissioners'];
 
 echo ($apply ? 'APPLY' : 'DRY RUN') . ": events from $source" . ($all ? ' (all)' : ($upcoming ? ' (ending today or later)' : ' (from ' . MeckImportRules::SINCE . ' on)')) . "\n";
 
@@ -106,15 +114,24 @@ if (!$vocab) {
 }
 $terms = $list('/jsonapi/taxonomy_term/events_category?page[limit]=50&sort=weight,name');
 $term_ids = [];
+$wanted = [];
 $made = 0;
 foreach ($terms as $t) {
+  $name = mb_strtolower(trim($t['attributes']['name']));
+  if ($only && !in_array($name, $only, TRUE)) {
+    continue;
+  }
+  $wanted[$t['id']] = TRUE;
   $found = $etm->getStorage('taxonomy_term')->loadByProperties(['uuid' => $t['id']]);
   $term = $found ? reset($found) : NULL;
   if (!$term) {
-    $byname = $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'events_category', 'name' => trim($t['attributes']['name'])]);
+    $byname = $etm->getStorage('taxonomy_term')->loadByProperties(['vid' => 'events_category', 'name' => $same[$name] ?? trim($t['attributes']['name'])]);
     $term = $byname ? reset($byname) : NULL;
   }
-  if (!$term && $apply) {
+  if (!$term && $only) {
+    $report[] = '  ! no category "' . trim($t['attributes']['name']) . '" here';
+  }
+  elseif (!$term && $apply) {
     $term = Term::create([
       'vid' => 'events_category',
       'uuid' => $t['id'],
@@ -153,6 +170,9 @@ $events = array_values(array_filter($events, static function (array $e) use ($al
   }
   return FALSE;
 }));
+if ($only) {
+  $events = array_values(array_filter($events, static fn(array $e): bool => isset($wanted[$e['relationships']['field_event_category']['data']['id'] ?? ''])));
+}
 if ($limit) {
   $first = static function (array $e) use ($today): int {
     $starts = [];
@@ -236,7 +256,27 @@ $by_name = static function (?array $rel, string $entity_type) use ($get, $source
 };
 $fields = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 'meck_event');
 $formats = array_keys(filter_formats());
-$fmt = static fn(string $want) => in_array($want, $formats, TRUE) ? $want : (in_array('full_html', $formats, TRUE) ? 'full_html' : 'basic_html');
+$fmt = static fn(string $want) => in_array('simple', $formats, TRUE) ? 'simple' : (in_array($want, $formats, TRUE) ? $want : 'basic_html');
+// No old classes or styles (Mike's rule, Jan. 1, 2027), and no empty ends.
+$clean = static fn(string $html): string => trim((string) preg_replace(['/\s(?:class|style|id|data-[\w-]+)="[^"]*"/i', '~</?(?:span|font)\b[^>]*>~i', '~(?:<br\s*/?>|&nbsp;|\s)+(?=</p>)~i', '~<p>\s*</p>~i'], '', $html));
+$gate = \Drupal::hasService('meck_publish_checks.gate') ? \Drupal::service('meck_publish_checks.gate') : NULL;
+if ($apply) {
+  // A sandbox may have no user 1: the first administrator who can sign in.
+  $roles = \Drupal::entityQuery('user_role')->condition('is_admin', TRUE)->execute();
+  $ids = $roles ? \Drupal::entityQuery('user')->accessCheck(FALSE)->condition('status', 1)->condition('roles', $roles, 'IN')->sort('uid')->range(0, 1)->execute() : [];
+  $admin = \Drupal\user\Entity\User::load(1) ?? ($ids ? \Drupal\user\Entity\User::load(reset($ids)) : NULL);
+  if ($admin) {
+    \Drupal::service('account_switcher')->switchTo($admin);
+  }
+  if ($gate) {
+    // The command line skips the gate by itself. Here it must decide.
+    $gate->enforce = TRUE;
+  }
+  if (\Drupal::hasService('meck_canvas.auto_translate')) {
+    // No AI translation until someone asks for it.
+    \Drupal::service('meck_canvas.auto_translate')->only([]);
+  }
+}
 
 $created = $updated = 0;
 foreach ($events as $e) {
@@ -262,8 +302,8 @@ foreach ($events as $e) {
     'field_date_time_description' => $a['field_date_time_description'] ?? NULL,
     'field_dates' => array_map(static fn($d) => ['value' => $d], (array) ($a['field_dates'] ?? [])),
     'field_event_address' => $a['field_event_address'] ?? NULL,
-    'field_details' => isset($a['field_details']['value']) ? ['value' => $a['field_details']['value'], 'summary' => $a['field_details']['summary'] ?? '', 'format' => $fmt((string) ($a['field_details']['format'] ?? 'full_html'))] : NULL,
-    'field_summary' => isset($a['field_summary']) ? ['value' => is_array($a['field_summary']) ? ($a['field_summary']['value'] ?? '') : $a['field_summary'], 'format' => $fmt('filtered_html')] : NULL,
+    'field_details' => isset($a['field_details']['value']) ? ['value' => $clean((string) $a['field_details']['value']), 'summary' => $a['field_details']['summary'] ?? '', 'format' => $fmt((string) ($a['field_details']['format'] ?? 'full_html'))] : NULL,
+    'field_summary' => isset($a['field_summary']) ? ['value' => $clean((string) (is_array($a['field_summary']) ? ($a['field_summary']['value'] ?? '') : $a['field_summary'])), 'format' => $fmt('filtered_html')] : NULL,
     'field_public_notice' => (int) !empty($a['field_public_notice']),
     'field_exclude_from_search' => (int) !empty($a['field_exclude_from_search']),
     'field_event_category' => $cat && !empty($term_ids[$cat]) ? ['target_id' => $term_ids[$cat]] : NULL,
@@ -282,7 +322,7 @@ foreach ($events as $e) {
     continue;
   }
   if ($is_new) {
-    $node = Node::create(['type' => 'meck_event', 'uuid' => $e['id'], 'uid' => 1, 'langcode' => 'en']);
+    $node = Node::create(['type' => 'meck_event', 'uuid' => $e['id'], 'uid' => \Drupal::currentUser()->id(), 'langcode' => 'en']);
   }
   foreach ($values as $f => $v) {
     if (isset($fields[$f]) || in_array($f, ['title', 'status'], TRUE)) {
@@ -292,14 +332,39 @@ foreach ($events as $e) {
   if (!empty($a['path']['alias'])) {
     $node->set('path', ['alias' => $a['path']['alias'], 'pathauto' => 0]);
   }
+  $checked = $gate && $gate->applies($node);
+  if ($checked && !$is_new && $gate->state($node) === 'published' && !$opt('again', FALSE)) {
+    // On the site already. --again brings it over once more.
+    continue;
+  }
   if ($node->hasField('moderation_state')) {
-    $node->set('moderation_state', 'published');
+    $node->set('moderation_state', $checked ? 'draft' : 'published');
   }
   $node->setNewRevision(TRUE);
   $node->setRevisionLogMessage("Imported from $source");
   try {
+    if ($checked) {
+      $node->setUnpublished();
+    }
     $node->save();
     $is_new ? $created++ : $updated++;
+    if ($checked) {
+      $nid = (int) $node->id();
+      $latest = static function () use ($etm, $nid) {
+        $s = $etm->getStorage('node');
+        $s->resetCache([$nid]);
+        return $s->loadRevision($s->getLatestRevisionId($nid));
+      };
+      $runner = \Drupal::service('meck_publish_checks.runner');
+      $needs = $runner->submit($nid);
+      $runner->process($nid);
+      if ($gate->allowed($latest())) {
+        $gate->move($latest(), 'published', 'Published after the publishing checks passed.');
+      }
+      if ($gate->state($latest()) !== 'published') {
+        $report[] = "  ! not published: {$values['title']} (/node/$nid) " . json_encode($needs ?: (\Drupal::service('meck_publish_checks.store')->run($nid)['message'] ?? ''));
+      }
+    }
   }
   catch (\Throwable $ex) {
     $report[] = "  ! {$a['title']}: " . $ex->getMessage();
