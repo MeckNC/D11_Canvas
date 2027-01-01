@@ -18,7 +18,7 @@ final class Answers {
   private const LINKS = [
     // Mike, Jan. 1, 2027.
     'bocc' => [
-      '/node/271' => '',
+      '/node/271' => '/arthur-griffin',
       '/town-hall-policy' => '/Community-Meeting-Policy',
     ],
   ];

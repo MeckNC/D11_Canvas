@@ -67,7 +67,7 @@ final class MapperTest extends UnitTestCase {
 
   public function testAnswers(): void {
     $s = Source::load('bocc');
-    self::assertSame(['', ''], $s->link('/node/271'));
+    self::assertSame('https://bocc.mecknc.gov/arthur-griffin', $s->link('/node/271')[0]);
     self::assertSame('https://bocc.mecknc.gov/Community-Meeting-Policy', $s->link('/Town-Hall-Policy')[0]);
     $block = static fn(string $kind, array $v): array => ['region' => 'column_one', 'weight' => 0, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
     $mapper = new Mapper($s, static fn(): ?string => NULL, static fn(): ?string => NULL);
@@ -81,7 +81,7 @@ final class MapperTest extends UnitTestCase {
     ]]]);
     $made = array_values(array_map(static fn($c) => $c->get('configuration'), $out['sections'][0]->getComponents()));
     self::assertSame(['meck_text', 'meck_embed_code'], array_column($made, 'id'));
-    self::assertStringContainsString('<p>Ann leads</p>', json_encode($made[0], JSON_UNESCAPED_SLASHES));
+    self::assertStringContainsString('/arthur-griffin">Ann</a> leads</p>', stripslashes(json_encode($made[0], JSON_UNESCAPED_SLASHES)));
     self::assertSame('<iframe class="border-0" src="https://mecklenburg.granicus.com/boards" title="Boards" width="100%" height="900" loading="lazy"></iframe>', $made[1]['code']);
     // Headings never skip a level, and keep their look.
     $out3 = $mapper->map(['title' => 'Home', 'fields' => [], 'layout' => [[
@@ -95,8 +95,8 @@ final class MapperTest extends UnitTestCase {
     $c = array_values(array_map(static fn($c) => $c->get('configuration'), $out3['sections'][0]->getComponents()));
     self::assertSame(['2', '3'], [$c[0]['heading_level'], $c[0]['heading_display']]);
     self::assertStringContainsString('<h3>Deep</h3><p>x</p><h2>Side</h2>', json_encode($c[1], JSON_UNESCAPED_SLASHES));
-    // Only the frame nobody has decided on is left for a person.
-    self::assertCount(1, $out['notes']);
+    // The frame nobody has decided on, and the page this sample site lacks.
+    self::assertCount(2, $out['notes']);
   }
 
   public function testTitleRow(): void {
