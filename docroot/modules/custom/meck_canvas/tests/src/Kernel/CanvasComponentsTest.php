@@ -9,6 +9,9 @@ use Drupal\Core\Serialization\Yaml;
 use Drupal\Tests\canvas\Kernel\CanvasKernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * The Drupal Canvas components show the Layout Builder blocks' templates.
@@ -64,7 +67,7 @@ class CanvasComponentsTest extends CanvasKernelTestBase {
    */
   public function testSettingsFollowCanvasRules(): void {
     $files = glob(dirname(__DIR__, 3) . '/components/*/*.component.yml');
-    $this->assertCount(24, $files);
+    $this->assertCount(26, $files);
     foreach ($files as $file) {
       $props = Yaml::decode((string) file_get_contents($file))['props'];
       foreach (($props["properties"] ?? []) as $name => $prop) {
@@ -103,6 +106,70 @@ class CanvasComponentsTest extends CanvasKernelTestBase {
     $this->assertStringNotContainsString('No link', $html);
     $this->assertStringNotContainsString('alert(1)', $html);
     $this->assertStringNotContainsString('<time', $this->component('news_header', ['title' => 'Evergreen']));
+  }
+
+  /**
+   * Renders Tabs with tabs inside, as Canvas nests them.
+   */
+  private function tabs(array $tabs, array $props = [], string $query = ''): string {
+    $request = Request::create('/page' . $query);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    \Drupal::requestStack()->push($request);
+    $markup = '';
+    foreach ($tabs as $tab) {
+      $markup .= $this->twig('{{ meck_canvas_tab(p) }}', ['p' => ['content_slot' => Markup::create($tab['content'] ?? '')] + $tab + ['preview' => $props['preview'] ?? FALSE]]);
+    }
+    return $this->twig('{{ meck_canvas_tabs(p) }}', ['p' => ['tabs_slot' => Markup::create($markup)] + $props]);
+  }
+
+  /**
+   * Tabs build their row from the tabs inside.
+   */
+  public function testTabs(): void {
+    $three = [
+      ['label' => 'Get "help" & more', 'content' => '<p>One</p>', 'link_text' => 'All help', 'link_url' => 'https://example.org/help'],
+      ['label' => 'Pay', 'content' => '<p>Two</p>', 'open' => TRUE, 'link_url' => 'javascript:alert(1)'],
+      ['label' => 'Pay', 'content' => ''],
+    ];
+    $html = $this->tabs($three, ['heading' => 'How <b>can</b> we help?']);
+    $page = new \DOMXPath(\Drupal\Component\Utility\Html::load($html));
+    $this->assertSame('How can we help?', $page->evaluate('string(//h2)'));
+    $this->assertSame(3, $page->query('//*[@role="tablist"]/a[@role="tab"]')->length);
+    $this->assertSame(3, $page->query('//*[@role="tabpanel"]')->length);
+    $this->assertSame('Get "help" & more', $page->evaluate('string(//a[@role="tab"][1])'));
+    foreach ($page->query('//a[@role="tab"]') as $tab) {
+      $panel = $page->query('//*[@id="' . $tab->getAttribute('aria-controls') . '"]')->item(0);
+      $this->assertSame($tab->getAttribute('id'), $panel->getAttribute('aria-labelledby'));
+      $this->assertSame($tab->getAttribute('aria-selected') !== 'true', $panel->hasAttribute('hidden'));
+    }
+    // The tab set to open is open; tabs of the same name have their own links.
+    $this->assertSame(['get-help-and-more', 'pay', 'pay-2'], array_map(static fn(\DOMElement $a): string => $a->getAttribute('data-slug'), iterator_to_array($page->query('//a[@role="tab"]'))));
+    $this->assertSame('pay', $page->evaluate('string(//a[@aria-selected="true"]/@data-slug)'));
+    $this->assertSame('https://example.org/help', $page->evaluate('string(//a[contains(@class, "meck-tabs__more")]/@href)'));
+    $this->assertStringNotContainsString('alert(1)', $html);
+    $this->assertStringNotContainsString('data-meck-tab=', $html);
+    $this->assertStringContainsString('Nothing to show here right now.', $html);
+    // A link can open any tab.
+    $this->assertMatchesRegularExpression('/aria-selected="true"[^>]*data-slug="pay-2"/', $this->tabs($three, [], '?tab=pay-2'));
+    // One tab is plain content.
+    $html = $this->tabs([['label' => 'County', 'content' => '<p>List</p>']], ['heading' => 'Subscribe']);
+    $this->assertStringNotContainsString('role="tab', $html);
+    $this->assertStringNotContainsString('hidden', $html);
+    $this->assertStringContainsString('<p>List</p>', $html);
+    // In the editor every tab is open, with its name, and nothing switches.
+    $html = $this->tabs($three, ['preview' => TRUE]);
+    $this->assertStringNotContainsString(' hidden>', $html);
+    $this->assertStringNotContainsString('data-meck-tabs', $html);
+    $this->assertSame(3, substr_count($html, 'meck-canvas-tabs__name'));
+    // Tabs inside a tab keep their own tabs.
+    $html = $this->tabs([['label' => 'Outer', 'content' => $this->tabs($three)], ['label' => 'Other', 'content' => 'x']]);
+    $page = new \DOMXPath(\Drupal\Component\Utility\Html::load($html));
+    $this->assertSame(5, $page->query('//*[@role="tab"]')->length);
+    $this->assertSame(5, $page->query('//*[@role="tabpanel"]')->length);
+    // "None" in the color picker keeps the usual colors.
+    $this->assertStringNotContainsString('style="', $this->tabs([['label' => 'A', 'color' => 'meck/none'], ['label' => 'B']], ['heading' => 'X', 'heading_color' => 'meck/none', 'accent_color' => 'meck/none']));
+    // Without tabs yet, only the heading shows.
+    $this->assertStringNotContainsString('tablist', $this->tabs([], ['heading' => 'Soon']));
   }
 
   /**

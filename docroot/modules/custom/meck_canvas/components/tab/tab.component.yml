@@ -1,0 +1,54 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Tab
+status: experimental
+group: MeckNC Components
+description: 'One tab inside Tabs. Drag text, cards, listings or any other content into it.'
+props:
+  type: object
+  required:
+    - label
+  properties:
+    label:
+      type: string
+      title: Tab name
+      description: One to three words.
+      examples:
+        - Get help
+    intro:
+      type: string
+      title: Intro line
+      description: Optional. One sentence at the top of this tab.
+    icon:
+      type: string
+      pattern: '^[a-z0-9-]*$'
+      title: Icon
+      description: Optional. Shown before the tab name. Pick an icon below or search by name.
+    open:
+      type: boolean
+      title: Open when the page loads
+      description: Without this, the first tab is open.
+      default: false
+      examples:
+        - false
+    link_text:
+      type: string
+      title: Link text
+      description: 'Optional. A link beside the tabs while this tab is open, such as View all news.'
+    link_url:
+      type: string
+      format: uri-reference
+      title: Link
+    color:
+      type: string
+      pattern: ^([a-z0-9_]+/[a-z0-9_]+(:(dark|light)-[1-6])?)?$
+      title: Tab color
+      description: Optional. Used in place of the accent color while this tab is open.
+      default: ''
+    link_name:
+      type: string
+      title: Link name
+      description: 'Optional. Lets a link open this tab, for example ?tab=get-help.'
+slots:
+  content:
+    title: Content
+    description: Anything that belongs in this tab.

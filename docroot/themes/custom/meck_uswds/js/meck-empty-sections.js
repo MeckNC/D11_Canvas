@@ -21,6 +21,11 @@
       if (child.nodeType !== Node.ELEMENT_NODE) {
         return false;
       }
+      // An empty place in the Canvas editor: the section has to show, so that
+      // content can be dropped there. Visitors never get this element.
+      if (child.matches('.canvas--slot-empty-placeholder')) {
+        return true;
+      }
       if (child.matches(titleBlock)) {
         return hasContent(child);
       }

@@ -1,0 +1,31 @@
+/**
+ * @file
+ * Canvas Tabs: content dropped into a tab, and every tab open in the editor.
+ */
+.meck-canvas-tabs .meck-tabs__item > * + * {
+  margin-top: 1.5rem;
+}
+
+/* Every tab is open in the editor, one below the other, each with its name. */
+.meck-canvas-tabs--editing .meck-tabs__panels {
+  display: block;
+}
+.meck-canvas-tabs--editing .meck-tabs__panel {
+  display: block;
+  padding: 1rem 0 1.5rem;
+}
+.meck-canvas-tabs--editing .meck-tabs__panel + .meck-tabs__panel,
+.meck-canvas-tabs--editing .meck-tabs__panels > * + .meck-tabs__panel {
+  border-top: 1px dashed var(--mt-rule);
+}
+.meck-canvas-tabs__name {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 4px;
+  background: var(--mt-navy);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}

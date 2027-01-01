@@ -159,6 +159,25 @@
   function insert(to, layoutModel, uuid) {
     store().dispatch({ type: 'layoutModel/insertNodes', payload: { to, layoutModel, useUUID: uuid } });
     setTimeout(() => select(uuid), 50);
+    // 0.42.0: an item inside another can be selected only once the preview has
+    // it; until then Canvas falls back to the item around it. Select the new
+    // one then, unless the editor has picked something else.
+    const path = findPath(layout(), uuid);
+    const around = path && path.length > 2 ? idOf(nodeAt(path.slice(0, -2))) : null;
+    let tries = 0;
+    const again = setInterval(() => {
+      const now = selected();
+      tries += 1;
+      if (tries > 40 || (now && now !== uuid && now !== around)) {
+        clearInterval(again);
+      }
+      else if (overlayFor(uuid)) {
+        clearInterval(again);
+        if (now !== uuid) {
+          select(uuid);
+        }
+      }
+    }, 150);
   }
 
   async function addComponent(id, to) {
@@ -287,6 +306,12 @@
       list.appendChild(g);
     };
     const allowed = (item) => !(inColumn && sections.has(item.id));
+    // 0.42.0: inside Tabs, a Tab comes first; inside an Accordion, a panel.
+    const host = inColumn && target.to.length > 2 ? nodeAt(target.to.slice(0, -2)) : null;
+    const fits = host && byId[(data.inside || {})[typeId(host)]];
+    if (fits) {
+      group(t('Goes here'), [fits]);
+    }
     group(t('Most used'), (data.mostUsed || []).map((id) => byId[id]).filter((i) => i && allowed(i)));
     const ordered = data.folders.slice();
     if (!inColumn) {

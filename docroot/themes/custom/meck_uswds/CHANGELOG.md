@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.193 – Dec. 31, 2026
+
+- An empty section shows in the Canvas editor, so content can be dropped into it. It was hidden there, as it is for visitors.
+
 ## 1.0.192 – Dec. 30, 2026
 
 - The white header seal is a file of its own instead of being drawn in every page, so a page is about half the size and a browser gets the seal once. A seal in another color, or a logo that a site uploads, works as before.

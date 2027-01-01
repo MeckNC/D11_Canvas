@@ -1,0 +1,13 @@
+{%- set content_markup -%}{% block content %}{% endblock %}{%- endset -%}
+{{- meck_canvas_tab({
+  label: label|default(''),
+  intro: intro|default(''),
+  icon: icon|default(''),
+  open: open|default(false),
+  link_text: link_text|default(''),
+  link_url: link_url|default(''),
+  color: color|default(''),
+  link_name: link_name|default(''),
+  content_slot: content_markup,
+  preview: canvas_is_preview ?? false,
+}) -}}

@@ -156,6 +156,38 @@ final class CanvasHooks {
   }
 
   /**
+   * Puts new components in their library folder after a cache rebuild.
+   *
+   * Only on a site whose library was sorted before (0.42.0).
+   */
+  #[Hook('rebuild', order: Order::Last)]
+  public function sortNewComponents(): void {
+    $library = \Drupal::service('meck_canvas.library');
+    $sorted = $this->entityTypeManager->getStorage('folder')->loadByProperties(['name' => 'Text and content']) !== [];
+    if ($sorted && $library->unsorted()) {
+      $library->sort(TRUE);
+    }
+  }
+
+  /**
+   * Tells Canvas's settings panel which radio button is chosen (0.42.0).
+   *
+   * Canvas's form reads a group's value from its "value" attribute, which a
+   * radio group doesn't have. The first edit of an item then sent "undefined"
+   * for each choice nobody had touched, such as a color, and the page could
+   * not be published.
+   *
+   * @see getCurrentValueFromProps() in Canvas's react-hook-form/utils
+   */
+  #[Hook('preprocess_radios')]
+  public function radiosValue(array &$variables): void {
+    if (\Drupal::theme()->getActiveTheme()->getName() === 'canvas_stark') {
+      $value = $variables['element']['#default_value'] ?? '';
+      $variables['attributes']['value'] = is_scalar($value) ? (string) $value : '';
+    }
+  }
+
+  /**
    * Implements hook_entity_presave().
    *
    * Names each Canvas item after its own text for the Layers panel.

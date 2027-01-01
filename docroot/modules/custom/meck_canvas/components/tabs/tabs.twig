@@ -1,0 +1,12 @@
+{%- set tabs_markup -%}{% block tabs %}{% endblock %}{%- endset -%}
+{{- meck_canvas_tabs({
+  heading: heading|default(''),
+  heading_level: heading_level|default('2'),
+  heading_display: heading_display|default('default'),
+  intro: intro|default(''),
+  phone_mode: phone_mode|default('swipe'),
+  heading_color: heading_color|default(''),
+  accent_color: accent_color|default(''),
+  tabs_slot: tabs_markup,
+  preview: canvas_is_preview ?? false,
+}) -}}

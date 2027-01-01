@@ -40,6 +40,19 @@ final class Picker {
   ];
 
   /**
+   * What goes inside a component: offered first there (0.42.0).
+   */
+  public const INSIDE = [
+    'sdc.meck_canvas.tabs' => 'sdc.meck_canvas.tab',
+    'sdc.meck_canvas.accordion' => 'sdc.meck_canvas.accordion_panel',
+    'sdc.meck_canvas.quick_links' => 'sdc.meck_canvas.quick_link',
+    'sdc.meck_canvas.cta_cards' => 'sdc.meck_canvas.cta_card',
+    'sdc.meck_canvas.icon_cards' => 'sdc.meck_canvas.icon_card',
+    'sdc.meck_canvas.image_cards' => 'sdc.meck_canvas.image_card',
+    'sdc.meck_canvas.image_text' => 'sdc.meck_canvas.image_text_item',
+  ];
+
+  /**
    * "Use this when…", by component ID.
    */
   public const USE_WHEN = [
@@ -69,7 +82,9 @@ final class Picker {
     'sdc.meck_canvas.gradient_hero' => 'A top-of-page title on a County color, without a photo.',
     'sdc.meck_canvas.county_form' => 'A County form, such as a request or sign-up.',
     'block.meck_shared_block' => 'Office hours, a contact card or a notice you edit once for every page that shows it.',
-    'block.meck_tabs' => 'Content split into tabs, such as for different audiences.',
+    'sdc.meck_canvas.tabs' => 'Content split into tabs, such as for different audiences.',
+    'sdc.meck_canvas.tab' => 'One tab inside Tabs. Any content can go in it.',
+    'block.meck_tabs' => 'Tabs that show shared components picked from a list (the older tabs; prefer Tabs for new pages).',
     'block.faq_list' => 'Frequently asked questions.',
     'block.step_by_step_guide' => 'Numbered steps people follow in order, such as how to apply.',
     'block.responsive_table_builder' => 'A data table that works on phones.',
@@ -119,6 +134,8 @@ final class Picker {
     'block.meck_accordion' => 'accordion',
     'block.faq_list' => 'accordion',
     'block.meck_shared_block' => 'shared',
+    'sdc.meck_canvas.tabs' => 'tabs',
+    'sdc.meck_canvas.tab' => 'tabs',
     'block.meck_tabs' => 'tabs',
     'block.step_by_step_guide' => 'steps',
     'block.preparedness_checklist' => 'steps',
@@ -272,6 +289,7 @@ final class Picker {
       'icons' => $icons,
       'simple' => !\Drupal::currentUser()->hasPermission('administer components'),
       'mostUsed' => array_values(array_filter(self::MOST_USED, static fn($id) => isset($on[$id]))),
+      'inside' => self::INSIDE,
       'sections' => self::SECTIONS,
       'folders' => $folders,
     ];

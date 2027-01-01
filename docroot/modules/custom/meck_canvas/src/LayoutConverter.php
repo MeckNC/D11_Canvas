@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\meck_canvas;
 
+use Drupal\block\BlockInterface;
 use Drupal\canvas\Entity\ComponentInterface;
 use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Core\Block\BlockManagerInterface;
@@ -29,7 +30,9 @@ use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\meck_layouts\BlockStyle;
 use Drupal\meck_layouts\SectionSettings;
 use Drupal\meck_quick_links\QuickLinksData;
+use Drupal\meck_tabs\TabsColors;
 use Drupal\meck_tabs\TabsData;
+use Drupal\meck_tabs\TabsListing;
 use Drupal\meck_text\TextData;
 use Drupal\node\NodeInterface;
 
@@ -255,6 +258,7 @@ final class LayoutConverter {
       'meck_image_text' => $this->imageText($c, $parent, $slot),
       'meck_image_text_card' => $this->imageCards($c, $parent, $slot),
       'meck_accordion' => $this->accordion($c, $parent, $slot),
+      'meck_tabs' => $this->tabs($c, $parent, $slot),
       default => $this->block($id, $c, $parent, $slot),
     };
   }
@@ -516,6 +520,87 @@ final class LayoutConverter {
       static::words($inputs, 'anchor', $panel['anchor']);
       $this->add('sdc.meck_canvas.accordion_panel', $inputs, $uuid, 'panels');
     }
+  }
+
+  /**
+   * Tabs (0.42.0): each tab is a component with its content inside.
+   *
+   * Tabs with content Canvas can't place by itself, such as a Views listing,
+   * stay the older Tabs block, whole.
+   */
+  private function tabs(array $c, string $parent, string $slot): void {
+    $d = TabsData::normalize((array) ($c['data'] ?? []));
+    if ($d['tabs'] === []) {
+      $this->notes[] = 'empty tabs were left out';
+      return;
+    }
+    $before = [$this->tree, $this->problems, $this->notes];
+    $this->problems = [];
+    $inputs = [];
+    static::words($inputs, 'heading', $d['heading']);
+    static::words($inputs, 'intro', $d['intro']);
+    $this->choice($inputs, 'tabs', 'heading_level', $d['heading_level']);
+    $this->choice($inputs, 'tabs', 'heading_display', $d['heading_display'] ?: 'default');
+    $this->choice($inputs, 'tabs', 'phone_mode', $d['phone_mode']);
+    foreach (['selected_color' => 'heading_color', 'accent_color' => 'accent_color'] as $key => $prop) {
+      if ($d[$key] !== TabsColors::DEFAULTS[$key]) {
+        $inputs[$prop] = $d[$key];
+      }
+    }
+    $uuid = $this->add('sdc.meck_canvas.tabs', $inputs, $parent, $slot);
+    foreach ($d['tabs'] as $i => $tab) {
+      $inputs = ['open' => $i > 0 && $tab['slug'] === $d['default_tab']];
+      static::words($inputs, 'label', $tab['label']);
+      static::words($inputs, 'intro', $tab['intro']);
+      $this->icon($inputs, $tab);
+      $this->link($inputs, 'link_url', $tab['view_all_link']);
+      if (isset($inputs['link_url'])) {
+        static::words($inputs, 'link_text', $tab['view_all_text']);
+      }
+      static::words($inputs, 'color', $tab['color']);
+      // Links to ?tab=<name> keep working.
+      if ($tab['slug'] !== TabsData::slugify($tab['label'])) {
+        $inputs['link_name'] = $tab['slug'];
+      }
+      $inside = $this->add('sdc.meck_canvas.tab', $inputs, $uuid, 'tabs');
+      if ($listing = TabsListing::configuration($tab['listing'])) {
+        $this->tabContent($listing[0], $listing[1], $inside);
+      }
+      foreach ($tab['items'] as $ref) {
+        [$type, $id] = explode(':', $ref, 2);
+        if ($type === 'block_content') {
+          $this->tabContent('meck_shared_block', ['item' => $id], $inside);
+          continue;
+        }
+        $block = $type === 'block' ? $this->entityTypeManager->getStorage('block')->load($id) : NULL;
+        if (!$block instanceof BlockInterface) {
+          $this->problems[] = "a tab shows $ref";
+          continue;
+        }
+        $this->tabContent($block->getPluginId(), (array) $block->get('settings'), $inside);
+        $this->notes[] = "a tab has its own copy of the block $id";
+      }
+    }
+    if ($this->problems === []) {
+      $this->problems = $before[1];
+      return;
+    }
+    $why = implode('; ', array_unique($this->problems));
+    [$this->tree, $this->problems, $this->notes] = $before;
+    $this->notes[] = "tabs stay the older Tabs: $why";
+    $this->block('meck_tabs', $c, $parent, $slot);
+  }
+
+  /**
+   * One component of a tab, without its title, as the older Tabs show it.
+   */
+  private function tabContent(string $id, array $settings, string $tab): void {
+    if (!$this->blockManager->hasDefinition($id)) {
+      $this->problems[] = "block $id is not on this site";
+      return;
+    }
+    $settings = ['id' => $id, 'label_display' => '0'] + $settings;
+    $this->component(new SectionComponent($this->uuid->generate(), 'content', $settings), $tab);
   }
 
   /**
