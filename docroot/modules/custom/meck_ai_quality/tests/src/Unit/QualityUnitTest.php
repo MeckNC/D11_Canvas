@@ -100,6 +100,8 @@ final class QualityUnitTest extends UnitTestCase {
     $this->assertStringContainsString('generic', A11yChecker::poorAlt('Photo'));
     $this->assertStringContainsString('file name', A11yChecker::poorAlt('DSC_0042'));
     $this->assertStringContainsString('file name', A11yChecker::poorAlt('park-shelter-2024'));
+    $this->assertStringContainsString('file name', A11yChecker::poorAlt('bocc-powell-elaine'));
+    $this->assertSame('', A11yChecker::poorAlt('Townsend-Ingram'));
     $this->assertStringContainsString('too long', A11yChecker::poorAlt(str_repeat('word ', 40)));
   }
 

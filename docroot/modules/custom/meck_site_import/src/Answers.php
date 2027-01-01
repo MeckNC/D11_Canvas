@@ -40,10 +40,23 @@ final class Answers {
   ];
 
   /**
-   * Alt text for pictures that have none in the DAM: DAM number => words.
+   * Alt text for pictures with none, or only a file name, in the DAM: DAM
+   * number => words.
    */
   private const ALT = [
     'gncmkkvsze' => 'The nine members of the Mecklenburg Board of County Commissioners stand in a row outside the Meeting Chamber',
+    'a3oqhvvnra' => 'Portrait of Commissioner Arthur Griffin',
+    '6qtui32vub' => 'Portrait of Commissioner George Dunlap',
+    'rnpobvyuhj' => 'Portrait of Commissioner Leigh Altman',
+    'cdk2ih5xxq' => 'Portrait of Commissioner Mark Jerrell',
+    'mlva7fhs5i' => 'Portrait of Commissioner Susan Rodriguez-McDowell',
+    'qxzlhkl14x' => 'Portrait of Commissioner Yvette Townsend-Ingram',
+    '8sps7mwgic' => 'Portrait of Elaine Powell',
+    'ze330m4fmi' => 'Portrait of Vilma D. Leake',
+    'exsew2trqa' => 'Portrait of Laura Meier',
+    'unncwadyat' => 'Portrait of Commissioner Morris McAdoo',
+    'wyulpowcip' => 'Portrait of Commissioner Charles DeLoach',
+    'zqgoujxuoi' => 'Portrait of Commissioner Monifa Drayton',
   ];
 
   public static function alt(string $external): string {
