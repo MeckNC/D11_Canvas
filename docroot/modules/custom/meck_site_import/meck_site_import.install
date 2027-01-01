@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * @file
+ * Meck Site Import: one row for each page brought over.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_schema().
+ */
+function meck_site_import_schema(): array {
+  $text = ['type' => 'text', 'size' => 'big', 'not null' => FALSE];
+  $int = ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0];
+  return [
+    'meck_site_import' => [
+      'description' => 'Pages brought over from the live sites, and their review.',
+      'fields' => [
+        'site' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE],
+        'old_nid' => $int,
+        'nid' => $int,
+        'vid' => ['description' => 'The revision the import saved.'] + $int,
+        'title' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'type' => ['type' => 'varchar_ascii', 'length' => 32, 'not null' => TRUE, 'default' => ''],
+        'path' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'map' => ['description' => 'What each old component became.'] + $text,
+        'notes' => ['description' => 'What a person should look at.'] + $text,
+        'missing' => ['description' => 'Words, links and pictures the new page lacks.'] + $text,
+        'status' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => 'new'],
+        'comment' => $text,
+        'uid' => $int,
+        'reviewed' => $int,
+        'imported' => $int,
+      ],
+      'primary key' => ['site', 'old_nid'],
+      'indexes' => ['nid' => ['nid']],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_site_import_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    Role::load('developer')?->grantPermission('review imported pages')->save();
+  }
+}

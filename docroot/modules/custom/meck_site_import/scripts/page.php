@@ -17,7 +17,8 @@ foreach (file($file) as $line) {
   }
   echo "#### $d[nid] $d[type] $d[alias] | $d[title]\n";
   foreach ($d['layout'] as $s) {
-    $v = json_decode($s['layoutSettings']['values'] ?? '[]', TRUE) ?: [];
+    $v = $s['layoutSettings']['values'] ?? [];
+    $v = is_array($v) ? $v : (json_decode($v, TRUE) ?: []);
     echo '## ' . str_replace('datum_section:', '', $s['layoutId']) . ' ' . ($v['layout'] ?? '') . ' bg=' . ($v['bgColor'] ?? '') . ' ' . ($s['layoutSettings']['label'] ?? '') . "\n";
     $cs = array_values($s['components']);
     usort($cs, static fn($a, $b) => [$a['region'], $a['weight']] <=> [$b['region'], $b['weight']]);

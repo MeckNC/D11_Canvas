@@ -96,7 +96,8 @@ final class MapInput {
    *
    * @return array
    *   Either ['error' => TranslatableMarkup] or a parsed map with the keys:
-   *   - kind: 'pb' (Google embed code) or 'query' (place, address or
+   *   - kind: 'pb' (Google embed code), 'mymap' (a map made in Google My
+   *     Maps, with its number in 'mid') or 'query' (place, address or
    *     coordinates).
    *   - canonical: the normalized value to store (re-parsed when rendering).
    *   - pb: the validated pb string (kind 'pb').
@@ -258,6 +259,14 @@ final class MapInput {
       return self::result('pb', 'https://www.google.com/maps/embed?pb=' . $pb, $extra);
     }
 
+    // A map made in Google My Maps: /maps/d/embed?mid=... (or viewer, edit).
+    if (preg_match('#^/maps/d/(?:u/\d+/)?(?:embed|viewer|edit|view)/?$#', $path)) {
+      if (!preg_match('/^[A-Za-z0-9_.-]{10,100}$/', $param('mid'))) {
+        return self::error('This Google My Maps link has no map number (mid). In My Maps, use Share or "Embed on my site" and copy it again.');
+      }
+      return self::result('mymap', 'https://www.google.com/maps/d/embed?mid=' . $param('mid'), ['mid' => $param('mid'), 'from' => 'url']);
+    }
+
     // Maps Embed API URLs (someone else's key is never kept).
     if (preg_match('#^/maps/embed/v1/(place|search|view|directions|streetview)/?$#', $path, $m)) {
       $query = match ($m[1]) {
@@ -398,6 +407,7 @@ final class MapInput {
       'kind' => $kind,
       'canonical' => $canonical,
       'pb' => '',
+      'mid' => '',
       'query' => '',
       'name' => '',
       'lat' => '',

@@ -1,0 +1,10 @@
+review:
+  version: VERSION
+  css:
+    component:
+      css/review.css: {}
+  js:
+    js/review.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

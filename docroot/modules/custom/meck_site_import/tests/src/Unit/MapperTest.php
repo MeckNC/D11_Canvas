@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_site_import\Unit;
+
+use Drupal\Core\Site\Settings;
+use Drupal\meck_site_import\Checker;
+use Drupal\meck_site_import\Cleaner;
+use Drupal\meck_site_import\LivePage;
+use Drupal\meck_site_import\Mapper;
+use Drupal\meck_site_import\Source;
+use Drupal\Tests\UnitTestCase;
+
+/**
+ * Old pages become Meck components, with no old styles.
+ *
+ * @group meck_site_import
+ */
+final class MapperTest extends UnitTestCase {
+
+  private string $folder;
+
+  protected function setUp(): void {
+    parent::setUp();
+    $this->folder = sys_get_temp_dir() . '/msi' . uniqid();
+    mkdir("$this->folder/bocc", 0700, TRUE);
+    $lines = [
+      ['kind' => 'site', 'front' => '/node/1'],
+      ['kind' => 'node', 'nid' => 1, 'type' => 'page', 'title' => 'Jane', 'alias' => '/Jane-Sample', 'layout' => [], 'fields' => [], 'x' => '/who#spot'],
+      ['kind' => 'end'],
+    ];
+    file_put_contents("$this->folder/bocc/export.txt", implode("\n", array_map(static fn(array $l): string => 'EX ' . base64_encode(gzdeflate(json_encode($l))), $lines)) . "\n");
+    file_put_contents("$this->folder/bocc/host.txt", "bocc.mecknc.gov\n");
+    new Settings(['meck_site_import_folder' => $this->folder]);
+  }
+
+  protected function tearDown(): void {
+    array_map('unlink', glob("$this->folder/bocc/*"));
+    rmdir("$this->folder/bocc");
+    rmdir($this->folder);
+    parent::tearDown();
+  }
+
+  public function testLinks(): void {
+    $s = Source::load('bocc');
+    self::assertSame('/bocc/Jane-Sample#a', $s->link('https://bocc.mecknc.gov/jane-sample/#a')[0]);
+    self::assertSame('/bocc/Jane-Sample', $s->link('internal:/node/1')[0]);
+    self::assertSame('https://tax.mecknc.gov/x', $s->link('http://tax.mecknc.gov/x')[0]);
+    self::assertSame('mailto:a@b.org', $s->link('a@b.org')[0]);
+    [$url, $note] = $s->link('/gone');
+    self::assertSame('https://bocc.mecknc.gov/gone', $url);
+    self::assertNotSame('', $note);
+  }
+
+  public function testCleaner(): void {
+    $c = new Cleaner(Source::load('bocc'));
+    $parts = $c->parts('<style>.a{}</style><div class="box" style="color:red"><p class="x">One <b>two</b> <span style="font-size:9px">three</span></p></div>'
+      . '<p style="color:#fff" id="spot">.</p><p>After<br></p><p>&nbsp;</p><div>Before <iframe src="https://www.youtube.com/embed/abc"></iframe> behind</div>'
+      . '<table class="covid"><tr><th>A</th></tr><tr><td>1</td></tr></table><script src="//go.mecknc.gov/form/generate.js?id=3"></script><a class="usa-button" href="/jane-sample">Go</a>');
+    self::assertSame(['html', 'video', 'html', 'table', 'form', 'html'], array_column($parts, 'type'));
+    self::assertSame('<p>One <strong>two</strong> three</p><p id="spot">After</p><p>Before </p>', $parts[0]['html']);
+    self::assertStringContainsString('behind', $parts[2]['html']);
+    self::assertSame(3, $parts[4]['id']);
+    self::assertSame('<p><a href="/bocc/Jane-Sample" class="meck-button meck-button--solid meck-button--orange">Go</a></p>', $parts[5]['html']);
+  }
+
+  public function testMapper(): void {
+    $block = static fn(string $kind, array $v, string $region = 'column_one'): array => ['region' => $region, 'weight' => 0, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
+    $section = static fn(array $components, string $bg = ''): array => ['layoutId' => 'datum_section:one_column', 'layoutSettings' => ['values' => ['bgColor' => $bg]], 'components' => $components];
+    $mapper = new Mapper(Source::load('bocc'), static fn(): ?string => NULL, static fn(): ?string => NULL);
+    $out = $mapper->map(['title' => 'Jane', 'fields' => [], 'layout' => [
+      $section([$block('page-title', ['title' => 'County Commissioners'])]),
+      $section([$block('subheading', ['heading' => '2', 'displayHeading' => '5', 'text' => 'Board'])]),
+      $section([
+        $block('card-image-text', ['cardName' => 'Ann, Chair and District 4', 'link' => ['link' => ['url' => '/jane-sample']]]),
+        $block('card-image-text', ['cardName' => 'Bo', 'details' => ['value' => '<p>At Large</p>']]),
+      ]),
+      $section([$block('js-widget', ['js_code' => 'x()'])]),
+      $section([$block('something-new', [])]),
+    ]]);
+    self::assertCount(1, $out['sections']);
+    $made = array_values(array_map(static fn($c) => $c->get('configuration'), $out['sections'][0]->getComponents()));
+    self::assertSame(['meck_heading', 'meck_commissioner_cards'], array_column($made, 'id'));
+    self::assertSame('5', $made[0]['heading_display']);
+    $cards = $made[1]['data']['cards'];
+    self::assertSame(['Ann', 'Chair', 'District 4', TRUE, '/bocc/Jane-Sample'], [$cards[0]['name'], $cards[0]['role'], $cards[0]['district'], $cards[0]['chair'], $cards[0]['link']]);
+    self::assertSame('At Large', $cards[1]['district']);
+    // Every old component has a line, those left out too.
+    self::assertCount(6, $out['map']);
+    self::assertSame('', $out['map'][5]['new']);
+    self::assertCount(2, $out['notes']);
+  }
+
+  public function testLivePageAndChecker(): void {
+    $live = '<html><head><link rel="stylesheet" href="/a.css"></head><body onload="x()"><script>x()</script><main><p>Kept words</p><p>Lost words</p><a href="https://a.org/x">Kept</a><a href="https://b.org">words</a></main></body></html>';
+    $html = LivePage::html($live, 'bocc.mecknc.gov', static fn(string $p): string => "/css$p");
+    self::assertStringNotContainsString('x()', $html);
+    self::assertStringContainsString('href="/css/a.css"', $html);
+    self::assertSame('a{b:url("https://h/t/fonts/x.woff")}', LivePage::css('a{b:url(../fonts/x.woff)}', '/t/css/a.css', 'h'));
+    $container = new \Drupal\Core\DependencyInjection\ContainerBuilder();
+    $stack = new \Symfony\Component\HttpFoundation\RequestStack();
+    $stack->push(\Symfony\Component\HttpFoundation\Request::create('https://new.test/'));
+    $container->set('request_stack', $stack);
+    \Drupal::setContainer($container);
+    self::assertSame(['Words: "Lost words"', 'Link: https://b.org'], Checker::compare(Source::load('bocc'), $live, '<p>Kept words</p><a href="https://a.org/x">Kept</a>', 'T'));
+  }
+
+}

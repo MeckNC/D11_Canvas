@@ -1,0 +1,5 @@
+meck_site_import.sites:
+  title: 'Live pages to approve'
+  description: 'Compare each page from a live site with its new Canvas page, and approve it.'
+  route_name: meck_site_import.sites
+  parent: system.admin_content

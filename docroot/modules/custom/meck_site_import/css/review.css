@@ -1,0 +1,103 @@
+/* The review screen: live page beside new page. */
+.msi-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: center;
+}
+.msi-top p,
+.msi-links {
+  margin: 0;
+}
+.msi-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+/* As wide as the window: two pages side by side need the room. */
+.page-wrapper:has(.msi) .layout-container,
+.page-wrapper:has(.msi) .gin-layer-wrapper {
+  max-width: none;
+}
+.msi-links li {
+  margin: 0;
+  list-style: none;
+}
+.msi-state {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: #dfe1e2;
+  color: #1b1b1b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.msi-state--approved {
+  background: #00692b;
+  color: #fff;
+}
+.msi-state--work {
+  background: #8b0a03;
+  color: #fff;
+}
+.msi-size {
+  margin: 1rem 0 0.5rem;
+}
+.msi-size [aria-pressed="true"] {
+  outline: 3px solid #005ea2;
+  outline-offset: -3px;
+}
+.msi-frames {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.msi-side h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+.msi-box {
+  overflow: hidden;
+  height: 72vh;
+  border: 1px solid #71767a;
+  background: #fff;
+}
+/* review.js sets the size, so that each page shows at its full width. */
+.msi-box iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  transform-origin: 0 0;
+}
+.msi-find {
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 1px solid #005ea2;
+  border-radius: 1rem;
+  background: #fff;
+  color: #005ea2;
+  font-weight: 700;
+  cursor: pointer;
+}
+.msi-find[aria-current] {
+  background: #005ea2;
+  color: #fff;
+}
+.msi-out td {
+  background: #fff5c2;
+  color: #1b1b1b;
+}
+@media (max-width: 62rem) {
+  .msi-frames {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .msi-box {
+    height: 60vh;
+  }
+}
+.msi-view {
+  margin-bottom: 1.5rem;
+}
