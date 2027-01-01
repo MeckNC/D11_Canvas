@@ -202,7 +202,11 @@ final class Importer {
     if ($id === '') {
       return NULL;
     }
-    $old = $source->media($id);
+    [, $external, $file] = str_starts_with($id, 'dam:') ? explode(':', $id, 3) + [1 => '', 2 => ''] : ['', '', ''];
+    $old = $external !== '' ? $source->damMedia($external) : $source->media($id);
+    if (!$old && $external !== '') {
+      return $this->media[$id] ??= $this->findInDam($external, $file, $dry);
+    }
     if (!$old) {
       // It is this site's already, or unknown.
       return NULL;
@@ -246,15 +250,63 @@ final class Importer {
   }
 
   /**
-   * This site's term with the same name. None is ever added.
+   * A picture known only by its public DAM address: on this site already, or
+   * found in the DAM by its file name and that number.
+   */
+  private function findInDam(string $external, string $file, bool $dry): ?string {
+    $storage = $this->entityTypeManager->getStorage('media');
+    try {
+      $found = $storage->loadByProperties(['bundle' => 'acquia_dam_image', 'acquia_dam_asset_id.external_id' => $external]);
+      if ($found || $dry || !\Drupal::hasService('acquia_dam.client.factory')) {
+        return $found ? reset($found)->uuid() : NULL;
+      }
+      $items = \Drupal::service('acquia_dam.client.factory')->getSiteClient()->search("fn:$file*", '-created_date', 20)['items'] ?? [];
+      foreach ($items as $item) {
+        if (strtolower((string) ($item['external_id'] ?? '')) === $external) {
+          $media = $storage->create([
+            'bundle' => 'acquia_dam_image',
+            'name' => $item['filename'] ?? $external,
+            'acquia_dam_asset_id' => ['asset_id' => $item['id'], 'version_id' => $item['version_id'] ?? NULL, 'external_id' => $item['external_id']],
+            'status' => 1,
+            'uid' => \Drupal::currentUser()->id(),
+          ]);
+          $media->save();
+          return $media->uuid();
+        }
+      }
+    }
+    catch (\Throwable) {
+      // Listed for the reviewer below.
+    }
+    return NULL;
+  }
+
+  /**
+   * Live categories whose name is another one here.
+   */
+  private const SAME_TERMS = [
+    'events_category|bocc commissioner meeting' => 'Board of County Commissioners',
+    'news_category|bocc news' => 'Board of County Commissioners',
+  ];
+
+  /**
+   * This site's term with the same name, whatever its punctuation.
+   *
+   * None is ever added.
    */
   private function term(string $vid, string $name): ?string {
     $key = "$vid|" . mb_strtolower($name);
     if (!array_key_exists($key, $this->terms)) {
-      $storage = $this->entityTypeManager->getStorage('taxonomy_term');
-      $found = $storage->loadByProperties(['vid' => $vid, 'name' => $name])
-        ?: $storage->loadByProperties(['vid' => $vid, 'name' => trim((string) preg_replace('/\s*\([^)]*\)$/', '', $name))]);
-      $this->terms[$key] = $found ? reset($found)->uuid() : NULL;
+      $letters = static fn(string $s): string => (string) preg_replace('/[^a-z0-9]+/', '', strtolower($s));
+      $want = [$letters($name), $letters((string) preg_replace('/\s*\([^)]*\)$/', '', $name)), $letters(self::SAME_TERMS[$key] ?? '')];
+      $found = [];
+      foreach ($this->entityTypeManager->getStorage('taxonomy_term')->loadByProperties(['vid' => $vid]) as $term) {
+        $found[$letters((string) $term->label())] ??= $term->uuid();
+      }
+      $this->terms[$key] = NULL;
+      foreach (array_filter($want) as $w) {
+        $this->terms[$key] ??= $found[$w] ?? NULL;
+      }
     }
     return $this->terms[$key];
   }

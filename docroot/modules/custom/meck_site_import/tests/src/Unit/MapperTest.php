@@ -65,6 +65,15 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p><a href="/bocc/Jane-Sample" class="meck-button meck-button--solid meck-button--orange">Go</a></p>', $parts[5]['html']);
   }
 
+  public function testTitleRow(): void {
+    $c = new Cleaner(Source::load('bocc'));
+    $parts = $c->parts('<table><thead><tr><th colspan="2">Board Support</th></tr><tr><th>Name</th><th>Phone</th></tr></thead><tbody><tr><td>A</td><td>1</td></tr></tbody></table>');
+    self::assertSame('Board Support', $parts[0]['title']);
+    self::assertCount(2, $parts[0]['data']['rows']);
+    self::assertTrue($parts[0]['data']['header_row']);
+    self::assertSame([], $c->notes);
+  }
+
   public function testMapper(): void {
     $block = static fn(string $kind, array $v, string $region = 'column_one'): array => ['region' => $region, 'weight' => 0, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
     $section = static fn(array $components, string $bg = ''): array => ['layoutId' => 'datum_section:one_column', 'layoutSettings' => ['values' => ['bgColor' => $bg]], 'components' => $components];
