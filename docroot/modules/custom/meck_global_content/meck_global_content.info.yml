@@ -1,6 +1,6 @@
 name: 'Meck Global Content'
 type: module
-description: 'Content shared by every county site, set on www: reusable custom blocks (for example the County Subscriptions tab on /subscribe) copied to every site by UUID, and redirects (for example /privacy to www). Synced when code is deployed and with "Global content sync" (Run cron menu); never on a schedule.'
+description: 'Content shared by every county site, set on www: reusable custom blocks (for example the County Subscriptions tab on /subscribe) copied to every site by UUID, and redirects (an old address to a page on www). Synced when code is deployed and with "Global content sync" (Run cron menu); never on a schedule.'
 core_version_requirement: ^10.3 || ^11
 package: 'Mecklenburg Components'
 version: '1.0.0'

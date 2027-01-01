@@ -18,11 +18,19 @@
  * menu links (text, link and Layout Builder fields, block settings inside
  * layouts included) and placed blocks' settings. Only the whole address is
  * replaced (with or without a closing slash), never part of a longer one.
+ * It also updates links to pages that stay behind (1.2, Dec. 31, 2026;
+ * lib/MeckImportRules.php): the policy pages go to www, and news and events
+ * from before July 1, 2026 (scripts/data/meck-retired-pages.json, made by
+ * meck-retired-pages.php) to the news or calendar site.
+ *
  * No new revision is made. Safe to run again: a second run finds nothing.
  */
 
 use Drupal\Core\Serialization\Yaml;
 use Drupal\layout_builder\Section;
+
+require_once __DIR__ . '/lib/MeckImportRules.php';
+$rules = MeckImportRules::load();
 
 $args = (array) ($extra ?? []);
 $dry = in_array('--dry-run', $args, TRUE);
@@ -38,10 +46,13 @@ foreach (glob(__DIR__ . '/data/meck-link-fixes*.yml') ?: [] as $file) {
   $data = Yaml::decode(file_get_contents($file));
   $list = array_merge($list, (array) ($data['sites'][$site] ?? []));
 }
-if (!$list) {
-  echo "Nothing to do: no link fixes listed for \"$site\".\n";
-  return;
+// This site's live address, for links written as a path.
+$live = ['county' => 'www.mecknc.gov', 'parks' => 'parkandrec.mecknc.gov', 'hlc' => 'hl.mecknc.gov', 'afm' => 'afm.mecknc.gov'];
+foreach (json_decode((string) file_get_contents(__DIR__ . '/data/meo-sites.json'), TRUE)['sites'] as $s) {
+  $live[$s['key']] = MeckImportRules::host($s['source']);
 }
+$host = $live[$site] ?? "$site.mecknc.gov";
+$moved = 0;
 $patterns = [];
 foreach ($list as $from => $to) {
   $from = rtrim((string) $from, '/');
@@ -63,7 +74,12 @@ foreach ($list as $from => $to) {
     unset($patterns[rtrim($from, '/')]);
   }
 }
-$fix = static function (string $value, bool $link_field) use ($patterns, $unlinks, &$counts): string {
+$fix = static function (string $value, bool $link_field) use ($patterns, $unlinks, &$counts, $rules, $host, &$moved): string {
+  $new = $rules->text($value, $host);
+  if ($new !== $value) {
+    $moved++;
+    $value = $new;
+  }
   foreach ($unlinks as $from => $pattern) {
     if (!$link_field && str_contains($value, '<a')) {
       $value = preg_replace_callback($pattern, static function (array $m) use ($from, &$counts): string {
@@ -167,4 +183,5 @@ foreach ($changed as $line) {
 foreach ($counts as $from => $n) {
   echo "  $n x $from" . ($n ? '' : ' (not found: already fixed, or only in an unpublished draft)') . "\n";
 }
+echo "  $moved text(s) or link(s) with links to pages that stay behind\n";
 echo ($dry ? 'Dry run: ' : 'Done: ') . count($changed) . ' item(s)' . ($dry ? ' would be fixed.' : ' fixed.') . "\n";

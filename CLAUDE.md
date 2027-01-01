@@ -88,6 +88,10 @@ settings forms), new or changed.
   (www) only (Mike's rule, Dec. 31, 2026; `AllSites` in `meck_ai_core`). The other
   sites follow within about a minute. Ask `Gate::stopped()` or `Gate::running()`,
   never the `stop_all` setting, which is only the site's own switch.
+- What comes over from the live sites (Mike's rules, Dec. 31, 2026;
+  `scripts/lib/MeckImportRules.php`): news and events from July 1, 2026, on;
+  Subscribe on every site; the two policy pages on www only; no live 404, test or
+  template pages. Links to what stays behind are updated, never redirected.
 - Athletics stays simple (Mike's rule, Dec. 29, 2026): it is run by a recreation
   admin with no technical background, who is a Content Contributor. Only
   developers delete a whole league or tournament or change Athletics settings. The main page has four buttons (Enter

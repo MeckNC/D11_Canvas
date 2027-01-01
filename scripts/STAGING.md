@@ -533,8 +533,8 @@ this order. Nothing here changes search config.
 
 1. Every site: `drush en meck_global_content -y` (needs Redirect, already on).
 2. www: Appearance > Meck Global Content: tick the shared blocks (for
-   example County Subscriptions) and add redirects such as
-   `/privacy => https://www.mecknc.gov/privacy`.
+   example County Subscriptions). The policy pages need no redirects: links
+   to them are updated (see "What comes over from the live sites").
 3. Other sites copy them on every deploy (`drush meck-global:sync` in the
    workflow) or with admin toolbar > Run cron > Global content sync. There
    is no scheduled run.
@@ -597,6 +597,30 @@ ones found Dec. 8, 2026 (69 on 19 sites) are in
    addresses (`/crc`, `/ebs`, `/vcw`, `/facility/...`, `/facilities` on dcr,
    css and health). Those buildings get one page each on www (Meck Facility
    pages, above), which has not been run on Stage yet.
+
+## What comes over from the live sites
+
+Mike's rules, Dec. 31, 2026 (`scripts/lib/MeckImportRules.php`):
+
+- News and events from July 1, 2026, on. An event counts when it ends that day
+  or later.
+- Subscribe on every site, because each can have its own mailing lists. The Web
+  Accessibility Statement and Privacy & Legal Notices on www only. No live 404,
+  test or template pages.
+- Links to what stays behind are updated, with no redirects: the policy pages
+  to www, older news to news.mecknc.gov, older events to calendar.mecknc.gov.
+
+For the final import:
+
+1. Once: `drush php:script scripts/meck-retired-pages.php`, then commit
+   `scripts/data/meck-retired-pages.json`.
+2. Each site: `scripts/meck-www-sync.php`, and `scripts/meck-event-import.php`
+   where the site has events (add `--apply` to save).
+3. Each site: `drush php:script scripts/meck-link-fixes.php -- --dry-run`, then
+   without `--dry-run`, then `drush cr`.
+
+The imports delete nothing. Older news and events that are already on a site
+have to be taken out separately.
 
 ## Links broken only on Stage
 

@@ -96,6 +96,11 @@
  * Cards (placed by hand or by scripts/meck-facility-listing.php) are kept as
  * they are. The homepage (unless --with-home), test pages and the 404 page
  * are skipped.
+ *
+ * What comes over (Mike's rules, Dec. 31, 2026; lib/MeckImportRules.php):
+ * news from July 1, 2026, on; of the global pages, Subscribe on every site
+ * and the two policy pages on www only. Links to what stays behind are
+ * updated, not redirected. --only does not change these rules.
  */
 
 use Drupal\Component\Uuid\Php as Uuid;
@@ -105,6 +110,9 @@ use Drupal\media\Entity\Media;
 use Drupal\meck_quick_links\QuickLinksData;
 use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
+
+require_once __DIR__ . '/lib/MeckImportRules.php';
+$rules = MeckImportRules::load();
 
 $args = (array) ($extra ?? []);
 $dry = in_array('--dry-run', $args, TRUE);
@@ -348,8 +356,9 @@ $jsonapi = static function (string $path) use ($get, $page_url, &$report): array
   }
   return $out;
 };
-$abs = static function (string $href, array $local) use ($map_path) : string {
-  $href = trim($href);
+$abs = static function (string $href, array $local) use ($map_path, $rules) : string {
+  // Links to pages that stay behind go to their new address.
+  $href = $rules->href(trim($href), MeckImportRules::host(WWW));
   if ($href === '' || preg_match('~^(https?:|mailto:|tel:|#)~i', $href)) {
     return $href;
   }
@@ -1557,7 +1566,7 @@ $parse = static function (string $html, array $local, string $page_title = '') u
 $GLOBALS['__meck_www_parse'] = $parse;
 
 // ------------------------------------------------------- JSON:API read.
-$items = [];
+$items = $left_out = [];
 foreach ($types as $live => $bundle) {
   // Sorted by node ID: without a sort the live order can shift between
   // pages and items fall through (2 of 868 news items, Dec. 2026).
@@ -1576,6 +1585,15 @@ foreach ($types as $live => $bundle) {
     if ($only && !in_array(strtolower($path), array_map('strtolower', $only), TRUE)) {
       continue;
     }
+    if ($live === 'news' && !MeckImportRules::keepNews($a)) {
+      $rules->retire(MeckImportRules::host(WWW), $path, 'news');
+      $left_out['news before ' . MeckImportRules::SINCE] = ($left_out['news before ' . MeckImportRules::SINCE] ?? 0) + 1;
+      continue;
+    }
+    if ($live === 'global' && !MeckImportRules::keepGlobal($path, WWW)) {
+      $report[] = "- $path: left out (global page not needed on this site)";
+      continue;
+    }
     $img = $d['relationships']['field_image']['data'] ?? NULL;
     $img = isset($img['id']) ? ($included[$img['id']] ?? NULL) : NULL;
     $items[] = [
@@ -1590,6 +1608,9 @@ foreach ($types as $live => $bundle) {
       'relationships' => $d['relationships'],
     ];
   }
+}
+foreach ($left_out as $what => $n) {
+  $report[] = "- $n left out: $what";
 }
 // Every live page's title by address, before any is left out: a Meck
 // Historic Property's Area is the title of the hub page above it.
