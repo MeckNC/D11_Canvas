@@ -15,7 +15,8 @@
 #    in a separate working folder, so the IDE's own checkout and any
 #    uncommitted work are left alone.
 # 3. Adds a list of the modules turned on and the languages.
-# 4. Checks for secrets and stops without pushing if it finds one. Keys come
+# 4. Leaves out the value of settings that hold a key, checks for secrets and
+#    stops without pushing if it finds one. Keys come
 #    from the secrets file as overrides, which config:export never writes.
 # 5. Commits and pushes the branch ide/config-snapshot-<date>.
 #
@@ -71,6 +72,14 @@ to carry over to MEO. Nothing reads or imports this folder.
 EOF
 
 echo "4/5 Checking for secrets..."
+# A setting that holds a key is blanked in the copy (Jan. 1, 2027), so the rest
+# can be saved. The check below still stops anything that is left.
+secret='^([[:space:]]*(key_value|api_key|apikey|password|client_secret|secret|access_token|token):)[[:space:]]*.*[A-Za-z0-9_\-]{12,}.*$'
+blanked="$(grep -rlE "$secret" "$work/config/ide-snapshot/config" || true)"
+if [ -n "$blanked" ]; then
+  echo "$blanked" | xargs sed -i -E "s/$secret/\\1 '(left out of this copy)'/"
+  echo "Keys left out of: $(echo "$blanked" | xargs -n1 basename | tr '\n' ' ')"
+fi
 # An OpenAI-style key anywhere (not inside a word such as "task--"), or a
 # secret-looking setting with a long value.
 if grep -rInE "(^|[^A-Za-z0-9_-])sk-(proj-)?[A-Za-z0-9_]{20,}|^[[:space:]]*(key_value|api_key|apikey|password|client_secret|secret|access_token|token):[[:space:]]*['\"]?[A-Za-z0-9_\-]{12,}" "$work/config/ide-snapshot" > "$export_dir/hits.txt"; then
