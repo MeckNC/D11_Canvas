@@ -85,6 +85,15 @@
           if (m) {
             whole = true;
             size = 'desktop';
+            // Nothing else on the screen, for any tool that reads it too.
+            document.body.append(view);
+            view.setAttribute('aria-hidden', 'true');
+            [...document.body.children].forEach((el) => {
+              if (el !== view) {
+                el.hidden = true;
+                el.style.display = 'none';
+              }
+            });
             fit();
             view.querySelector('.msi-frames').style.transform = `translateY(${(1 - m[1]) * window.innerHeight}px)`;
             view.dataset.msiScreens = Math.ceil(view.querySelector('.msi-frames').offsetHeight / window.innerHeight);
