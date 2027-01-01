@@ -118,6 +118,18 @@ final class Source {
     return $this->media[is_int($id) || ctype_digit($id) ? (int) $id : ($this->mediaByUuid[$id] ?? 0)] ?? NULL;
   }
 
+  /**
+   * A media item by its public number in the DAM.
+   */
+  public function damMedia(string $external_id): ?array {
+    foreach ($this->media as $m) {
+      if (strtolower((string) ($m['fields']['acquia_dam_asset_id'][0]['external_id'] ?? '')) === $external_id) {
+        return $m;
+      }
+    }
+    return NULL;
+  }
+
   public function term(int $tid): ?array {
     return $this->terms[$tid] ?? NULL;
   }

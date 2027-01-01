@@ -76,6 +76,7 @@ final class Mapper {
   private array $notes = [];
   private array $page = [];
   private int $level = 1;
+  private ?int $tables = NULL;
   private string $heading = '';
   private array $loose = [];
   private Cleaner $cleaner;
@@ -109,6 +110,7 @@ final class Mapper {
     $this->page = $page;
     $this->map = $this->notes = $this->loose = [];
     $this->level = 1;
+    $this->tables = NULL;
     $this->heading = '';
     $made = [];
     foreach ($page['layout'] as $old) {
@@ -415,6 +417,15 @@ final class Mapper {
           break;
 
         case 'table':
+          if ($part['title'] !== '') {
+            // Tables in a row have titles of one level.
+            $this->tables ??= min(6, $this->level + 1);
+            $level = $this->tables;
+            $out[] = $this->headingItem($part['title'], (string) $level, '');
+            $this->tables = $level;
+            $part['data']['caption'] = $part['data']['caption'] ?: $part['title'];
+            $new['Meck Heading'] = TRUE;
+          }
           $out[] = ['responsive_table_builder', ['table' => $part['data'], 'width' => 'full', 'heading_none' => TRUE]];
           $new['Responsive table'] = TRUE;
           break;
@@ -446,6 +457,9 @@ final class Mapper {
   private function pictures(string $html): string {
     return (string) preg_replace_callback('~<drupal-media\b[^>]*data-entity-uuid="([^"]+)"[^>]*>(?:\s*</drupal-media>)?~', function (array $m): string {
       $uuid = ($this->media)($m[1]);
+      if (!$uuid) {
+        $this->notes[] = 'A picture in the text could not be linked: ' . $m[1];
+      }
       return $uuid ? '<drupal-media data-entity-type="media" data-entity-uuid="' . $uuid . '"></drupal-media>' : '';
     }, $html);
   }
@@ -541,10 +555,17 @@ final class Mapper {
     $level = (string) min(6, max(2, $this->level + 1));
     $columns = (string) max(2, min(4, $per_row));
     if ($family === 'quick') {
+      // Quick links have no room for a description. Icon cards do.
+      if (array_filter($cards, static fn(array $c): bool => $words($c[1]['text'] ?? '') !== '')) {
+        $family = 'icon';
+        $columns = (string) max(2, min(4, count($cards)));
+      }
+    }
+    if ($family === 'quick') {
       $tiles = [];
       foreach ($cards as [$kind, $v]) {
         $link = $this->link($v['link'] ?? []);
-        $label = $words($v['text'] ?? '') ?: $link['title'];
+        $label = $link['title'];
         $tiles[] = ['label' => $label, 'link' => $link['url'], 'icon' => $this->icon($v['icon'] ?? []), 'icon_style' => 'solid'];
         $this->row($kind, 'Quick links', '', $label);
       }
@@ -651,6 +672,7 @@ final class Mapper {
   }
 
   private function headingItem(string $text, string $level, string $display): array {
+    $this->tables = NULL;
     $level = preg_match('/^[2-6]$/', $level) ? $level : '2';
     $this->level = (int) $level;
     $this->heading = $text;

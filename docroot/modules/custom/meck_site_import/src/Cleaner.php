@@ -104,9 +104,15 @@ final class Cleaner {
         $flush();
         $out[] = $apart[(int) $n->getAttribute('n')];
       }
-      elseif ($n->nodeName === 'table' && $tables_apart && ($data = $this->table($xp, $n))) {
+      elseif ($n->nodeName === 'table' && $tables_apart) {
+        $title = $this->titleRow($xp, $n);
+        $data = $this->table($xp, $n);
+        if (!$data) {
+          $buffer .= ($title !== '' ? "<h3>$title</h3>" : '') . $dom->saveHTML($n);
+          continue;
+        }
         $flush();
-        $out[] = ['type' => 'table', 'data' => $data];
+        $out[] = ['type' => 'table', 'data' => $data, 'title' => $title];
       }
       else {
         $buffer .= $dom->saveHTML($n);
@@ -220,7 +226,12 @@ final class Cleaner {
    */
   private function picture(\DOMDocument $dom, \DOMElement $n): void {
     $uuid = $n->getAttribute('data-entity-uuid');
-    if ($uuid !== '' && $this->source->media($uuid)) {
+    if (preg_match('~\.widen\.net/content/([a-z0-9]+)/[^/]+/([^?\#]+)~i', $n->getAttribute('src'), $m)) {
+      // A picture from the DAM by its address.
+      $uuid = 'dam:' . strtolower($m[1]) . ':' . pathinfo(rawurldecode($m[2]), PATHINFO_FILENAME);
+      $n->setAttribute('data-entity-uuid', $uuid);
+    }
+    if ($uuid !== '' && (str_starts_with($uuid, 'dam:') || $this->source->media($uuid))) {
       $this->liftOut($dom, $n, 'drupal-media');
       return;
     }
@@ -365,6 +376,22 @@ final class Cleaner {
     foreach (iterator_to_array($xp->query('//p[not(node())]')) as $el) {
       $el->parentNode->removeChild($el);
     }
+  }
+
+  /**
+   * Takes off a first row that is one cell across the table: its title.
+   */
+  private function titleRow(\DOMXPath $xp, \DOMElement $table): string {
+    $rows = $xp->query('./tr|./thead/tr|./tbody/tr', $table);
+    $cells = $rows->length > 1 ? $xp->query('./th|./td', $rows->item(0)) : NULL;
+    if (!$cells || $cells->length !== 1 || (int) $cells->item(0)->getAttribute('colspan') < 2) {
+      return '';
+    }
+    $title = self::words($cells->item(0)->textContent);
+    if ($title !== '') {
+      $rows->item(0)->parentNode->removeChild($rows->item(0));
+    }
+    return $title;
   }
 
   /**
