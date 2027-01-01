@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.3 – Jan. 1, 2027
+## 1.3.4 – Jan. 1, 2027
 
 - Lists lettered A, B, C or i, ii, iii show those labels, not numbers.
 

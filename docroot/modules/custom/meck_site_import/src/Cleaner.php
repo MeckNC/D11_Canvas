@@ -94,6 +94,8 @@ final class Cleaner {
     $flush = static function () use (&$out, &$buffer): void {
       $buffer = trim((string) preg_replace('/[ \t\r\n]+/', ' ', $buffer));
       $buffer = (string) preg_replace('~> <(/?(?:p|h[2-6]|ul|ol|li|blockquote|hr|dl|dt|dd|table|thead|tbody|tr|td|th)\b)~', '><$1', $buffer);
+      // Bold that stops and starts again is one run of bold.
+      $buffer = (string) preg_replace('~</strong>((?:\s|&nbsp;|\x{00A0})*)<strong>~u', '$1', $buffer);
       if ($buffer !== '') {
         $out[] = ['type' => 'html', 'html' => $buffer];
       }

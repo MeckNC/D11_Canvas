@@ -74,6 +74,11 @@ final class MapperTest extends UnitTestCase {
     $this->assertSame('<ol type="A"><li>One</li></ol><ol type="i"><li>Two</li></ol><ol><li>Three</li></ol>', $parts[0]['html']);
   }
 
+  public function testBold(): void {
+    $parts = (new Cleaner(Source::load('bocc')))->parts('<p><strong>11.</strong> &nbsp;<strong>Procedures</strong></p>');
+    $this->assertSame("<p><strong>11. \u{00A0}Procedures</strong></p>", html_entity_decode($parts[0]['html']));
+  }
+
   public function testOfficial(): void {
     foreach (['Community Meeting Policy' => TRUE, 'Code of Ethics' => TRUE, 'Policy Team' => FALSE, 'Contact' => FALSE] as $name => $official) {
       $page = $this->createMock(\Drupal\Core\Entity\EntityInterface::class);

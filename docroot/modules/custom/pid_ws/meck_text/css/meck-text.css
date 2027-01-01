@@ -160,17 +160,12 @@
 }
 .meck-text ol { color: var(--meck-text-use-ol, var(--meck-text-c-text)); font-size: var(--meck-type-ol-size, inherit); line-height: var(--meck-type-ol-line-height, inherit); }
 .meck-text ul { list-style-type: disc; }
-.meck-text ol { list-style-type: decimal; }
+/* 1.3.4: a list with a type (A, a, I, i) keeps its own labels. */
+.meck-text ol:not([type]) { list-style-type: decimal; }
 .meck-text ul ul { list-style-type: circle; }
 .meck-text ul ul ul { list-style-type: square; }
-.meck-text ol ol { list-style-type: lower-alpha; }
-.meck-text ol ol ol { list-style-type: lower-roman; }
-/* 1.3.3: a list that says how it is lettered keeps its own labels. */
-.meck-text ol[type="A" s] { list-style-type: upper-alpha; }
-.meck-text ol[type="a" s] { list-style-type: lower-alpha; }
-.meck-text ol[type="I" s] { list-style-type: upper-roman; }
-.meck-text ol[type="i" s] { list-style-type: lower-roman; }
-.meck-text ol[type="1"] { list-style-type: decimal; }
+.meck-text ol ol:not([type]) { list-style-type: lower-alpha; }
+.meck-text ol ol ol:not([type]) { list-style-type: lower-roman; }
 .meck-text li { margin-block: 0 0.375em; }
 .meck-text li > :is(ul, ol) { margin-block: 0.375em 0; }
 .meck-text li::marker { color: currentColor; }
