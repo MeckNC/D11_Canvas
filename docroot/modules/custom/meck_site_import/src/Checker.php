@@ -57,6 +57,10 @@ final class Checker {
       // The title band: the new page has its own title.
       $words = trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', self::text($a, $el)));
       $key = self::letters($words);
+      // The site's menu and office details are the site's, not the page's.
+      if (in_array($key, ['sitemenu', 'businessoffice', 'businesshours', 'officeaddress'], TRUE)) {
+        continue;
+      }
       if ($key === '' || isset($done[$key]) || $el->nodeName === 'h1') {
         continue;
       }
@@ -66,6 +70,9 @@ final class Checker {
         foreach ($done as $k => $_) {
           $inside = $inside || ($k !== $key && str_contains((string) $k, $key));
         }
+        // A name and a role in one line may be in two places now.
+        $pieces = array_filter(array_map(self::letters(...), preg_split('/,|\band\b/u', $words) ?: []));
+        $inside = $inside || (count($pieces) > 1 && array_filter($pieces, static fn(string $p): bool => !str_contains($have, $p)) === []);
         if (!$inside) {
           $out[] = 'Words: "' . mb_substr($words, 0, 160) . '"';
         }
@@ -105,12 +112,12 @@ final class Checker {
       $out[] = 'Pictures: ' . count($was) . ' on the live page, ' . count($is) . ' here. Look for: ' . implode('; ', array_slice(array_map(static fn($k, $v): string => $v !== '' ? $v : (string) $k, array_keys($lost), $lost), 0, 6));
     }
     foreach ($b->query('//*[@style and not(ancestor-or-self::*[starts-with(name(), "svg")])]|//style') as $el) {
-      if ($el->nodeName === 'style' || !str_contains($el->getAttribute('style'), '--')) {
+      if ($el->nodeName === 'style' || !preg_match('/--|^\s*(object-position|white-space)\s*:/', $el->getAttribute('style'))) {
         $out[] = 'Old style left in the page: ' . mb_substr($el->nodeName === 'style' ? $el->textContent : $el->getAttribute('style'), 0, 80);
       }
     }
-    if ($b->query('//*[contains(@class, "meckco-")]')->length) {
-      $out[] = 'An old class is left in the page';
+    foreach ($b->query('//*[contains(@class, "meckco-")]') as $el) {
+      $out[] = 'An old class is left in the page: ' . $el->getAttribute('class');
     }
     return array_values(array_unique($out));
   }
@@ -130,7 +137,7 @@ final class Checker {
     $clean->appendChild($clean->importNode($main, TRUE));
     $xp = new \DOMXPath($clean);
     $has = static fn(string $c): string => "contains(concat(' ', normalize-space(@class), ' '), ' $c ')";
-    foreach (iterator_to_array($xp->query('//script|//style|//noscript|//nav|//*[' . $has('views-element-container') . ' or ' . $has('usa-breadcrumb') . ' or ' . $has('visually-hidden') . ' or ' . $has('usa-sr-only') . ']')) as $n) {
+    foreach (iterator_to_array($xp->query('//script|//style|//noscript|//nav|//*[' . $has('views-element-container') . ' or ' . $has('usa-breadcrumb') . ' or ' . $has('usa-sidenav') . ' or ' . $has('meckco-office-location-content') . ' or ' . $has('meckco-office-location-address') . ' or ' . $has('visually-hidden') . ' or ' . $has('usa-sr-only') . ']')) as $n) {
       $n->parentNode?->removeChild($n);
     }
     foreach (iterator_to_array($xp->query('//*[@style]')) as $n) {

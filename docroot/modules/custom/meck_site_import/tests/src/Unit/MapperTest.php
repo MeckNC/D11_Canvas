@@ -72,6 +72,8 @@ final class MapperTest extends UnitTestCase {
     self::assertCount(2, $parts[0]['data']['rows']);
     self::assertTrue($parts[0]['data']['header_row']);
     self::assertSame([], $c->notes);
+    $parts = $c->parts('<p><a href="https://www.facebook.com/x"><svg></svg></a><a href="https://x.com/y"><i class="fa"></i></a></p>');
+    self::assertSame('<p><a href="https://www.facebook.com/x">Facebook</a> <a href="https://x.com/y">X</a></p>', $parts[0]['html']);
   }
 
   public function testMapper(): void {

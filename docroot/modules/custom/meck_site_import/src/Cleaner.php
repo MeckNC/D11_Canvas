@@ -255,6 +255,17 @@ final class Cleaner {
       $id = trim($n->getAttribute('id') ?: ($n->nodeName === 'a' ? $n->getAttribute('name') : ''));
       $this->clean($dom, $n);
       $tag = self::RENAME[$n->nodeName] ?? $n->nodeName;
+      if ($tag === 'a' && trim(str_replace("\u{00A0}", ' ', $n->textContent)) === '' && !$n->getElementsByTagName('drupal-media')->length && preg_match('~^(https?:)?//~i', $n->getAttribute('href'))) {
+        // A link that was only an icon gets words, so that everyone can use it.
+        while ($n->firstChild) {
+          $n->removeChild($n->firstChild);
+        }
+        $n->appendChild($dom->createTextNode($this->linkName($n)));
+        $n->removeAttribute('aria-label');
+        if ($n->nextSibling) {
+          $n->parentNode->insertBefore($dom->createTextNode(' '), $n->nextSibling);
+        }
+      }
       $empty = trim(str_replace("\u{00A0}", ' ', $n->textContent)) === '' && !$n->getElementsByTagName('drupal-media')->length && !$n->getElementsByTagName('x-part')->length;
       if ($empty && !in_array($tag, ['br', 'hr', 'td', 'th', 'drupal-media'], TRUE)) {
         // A space between words stays.
@@ -342,6 +353,17 @@ final class Cleaner {
         }
       }
     }
+  }
+
+  /**
+   * Words for a link that had only an icon.
+   */
+  private function linkName(\DOMElement $a): string {
+    $host = (string) preg_replace('/^(www|m)\./', '', strtolower((string) parse_url($a->getAttribute('href'), PHP_URL_HOST)));
+    $sites = ['facebook.com' => 'Facebook', 'twitter.com' => 'X', 'x.com' => 'X', 'linkedin.com' => 'LinkedIn', 'instagram.com' => 'Instagram', 'youtube.com' => 'YouTube', 'threads.net' => 'Threads', 'threads.com' => 'Threads', 'nextdoor.com' => 'Nextdoor', 'tiktok.com' => 'TikTok'];
+    $name = $sites[$host] ?? (trim($a->getAttribute('aria-label')) ?: trim($a->getAttribute('title')) ?: $host);
+    $this->notes[] = "A link that was only an icon now says \"$name\"";
+    return $name;
   }
 
   /**
