@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * A page of an approved County service, in a frame.
+ *
+ * Only the services named in the component's "url" pattern can be shown. The
+ * address is checked here again, because a saved page is not.
+ */
+#}
+{% set address = url|default('') %}
+{% if address matches '{^https://([a-z0-9-]+\\.)*granicus\\.com/}' and title|default('')|trim %}
+<div class="meck-embed-code"><iframe class="border-0" src="{{ address }}" title="{{ title|trim }}" width="100%" height="{{ height|default(1000) }}" loading="lazy"></iframe></div>
+{% endif %}

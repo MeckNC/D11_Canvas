@@ -1,0 +1,34 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Web frame
+status: experimental
+group: MeckNC Components
+description: Shows a page of an approved County service inside this page, such as the Granicus boards directory. Put a link to the full page above it.
+props:
+  type: object
+  required:
+    - url
+    - title
+  properties:
+    url:
+      type: string
+      format: uri
+      title: Web address
+      description: The page to show. Only granicus.com addresses work.
+      pattern: '^https://([a-z0-9-]+\.)*granicus\.com/'
+      examples:
+        - 'https://mecklenburg.granicus.com/boards/'
+    title:
+      type: string
+      title: Title
+      description: What the frame shows, for people who use a screen reader.
+      examples:
+        - Boards and commissions directory
+    height:
+      type: integer
+      title: Height
+      description: In pixels, from 200 to 2000.
+      minimum: 200
+      maximum: 2000
+      default: 1000
+      examples:
+        - 1000
