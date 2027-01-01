@@ -98,6 +98,8 @@ final class SiteImportCommands extends DrushCommands {
     }
     // The command line skips the gate by itself. Here it must decide.
     $gate->enforce = TRUE;
+    // These pages are not translated with AI until someone asks for it.
+    \Drupal::service('meck_canvas.auto_translate')->only([]);
     $store = \Drupal::service('meck_site_import.store');
     $storage = \Drupal::entityTypeManager()->getStorage('node');
     $only = array_filter(array_map('intval', explode(',', (string) $options['pages'])));
