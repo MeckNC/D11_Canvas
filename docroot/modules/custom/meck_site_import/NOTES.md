@@ -48,7 +48,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
   in the Vertical layout (photo on top). The home page stays Horizontal.
   The title band says "Commissioner At Large" or "Commissioner, District 2", the second name is gone, and the old
   sentences are the description for search results (`Commissioner`). New commissioners get the phone and email too.
-  Pages of former commissioners have no card on the home page, so they stay as they were.
+- Former commissioners (Powell, Cotham, Leake, Meier) have no page here (`Answers::LEAVE`). Links to them come off
+  and the names stay. To bring one over again, delete its line. After an election, compare with the home page.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of

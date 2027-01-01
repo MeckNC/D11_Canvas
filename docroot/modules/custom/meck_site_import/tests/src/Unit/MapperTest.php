@@ -28,6 +28,7 @@ final class MapperTest extends UnitTestCase {
     $lines = [
       ['kind' => 'site', 'front' => '/node/1'],
       ['kind' => 'node', 'nid' => 1, 'type' => 'page', 'title' => 'Jane', 'alias' => '/Jane-Sample', 'layout' => [], 'fields' => [], 'x' => '/who#spot'],
+      ['kind' => 'node', 'nid' => 256, 'type' => 'page', 'title' => 'Elaine Powell', 'alias' => '/Elaine-Powell', 'layout' => [], 'fields' => []],
       ['kind' => 'end'],
     ];
     file_put_contents("$this->folder/bocc/export.txt", implode("\n", array_map(static fn(array $l): string => 'EX ' . base64_encode(gzdeflate(json_encode($l))), $lines)) . "\n");
@@ -158,6 +159,8 @@ final class MapperTest extends UnitTestCase {
 
   public function testAnswers(): void {
     $s = Source::load('bocc');
+    self::assertSame(['', ''], $s->link('/Elaine-Powell'));
+    self::assertSame('a former commissioner', \Drupal\meck_site_import\Answers::leave('bocc', 256));
     self::assertSame('https://bocc.mecknc.gov/arthur-griffin', $s->link('/node/271')[0]);
     self::assertSame('https://bocc.mecknc.gov/Community-Meeting-Policy', $s->link('/Town-Hall-Policy')[0]);
     $block = static fn(string $kind, array $v): array => ['region' => 'column_one', 'weight' => 0, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
