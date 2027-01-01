@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.0 – Jan. 1, 2027
+
+- New component: Web frame. It shows a page of an approved County service inside a page, such as the
+  Granicus boards directory on Advisory Boards. Only granicus.com addresses work. Embed code blocks
+  that hold such a frame become this component.
+
 ## 0.42.2 – Dec. 31, 2026
 
 - In the editor, each tab's link shows at the top of its own tab, not beside the other links.

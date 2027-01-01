@@ -605,13 +605,23 @@ final class LayoutConverter {
   }
 
   /**
-   * Embed code: only a go.mecknc.gov form has a match.
+   * Embed code: a go.mecknc.gov form, or a frame of an approved service.
    */
   private function embedCode(array $c, string $parent, string $slot): void {
     $code = trim((string) ($c['code'] ?? ''));
     if ($code === '') {
       $this->notes[] = 'an empty embed code block was left out';
       return;
+    }
+    // The Granicus boards directory, such as on Advisory Boards.
+    if (preg_match('~^<iframe\b([^<>]*)>\s*</iframe>$~i', $code, $match)) {
+      $get = static fn(string $name): string => preg_match('~\s' . $name . '="([^"]*)"~i', $match[1], $m) ? trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5)) : '';
+      if (preg_match('~^https://([a-z0-9-]+\.)*granicus\.com/\S*$~', $get('src')) && $get('title') !== '') {
+        $inputs = ['title' => $get('title'), 'height' => max(200, min(2000, (int) $get('height') ?: 1000))];
+        $this->link($inputs, 'url', $get('src'));
+        $this->add('sdc.meck_canvas.web_frame', $inputs, $parent, $slot);
+        return;
+      }
     }
     $form = '~^(?:<div class="meck-embed">\s*)?<script(?: type="text/javascript")? src="(?:https:)?//go\.mecknc\.gov/form/generate\.js\?id=(\d+)"(?: type="text/javascript")?>\s*</script>(?:\s*</div>)?$~';
     if (!preg_match($form, $code, $match)) {

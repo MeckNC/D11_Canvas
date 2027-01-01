@@ -128,6 +128,7 @@ final class Library {
     ],
     'Forms' => [
       'sdc.meck_canvas.county_form',
+      'sdc.meck_canvas.web_frame',
       'block.contact_router',
     ],
     // Template parts: placed by the content type's template, not by hand.
