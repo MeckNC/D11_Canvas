@@ -59,6 +59,27 @@ final class Answers {
     'zqgoujxuoi' => 'Portrait of Commissioner Monifa Drayton',
   ];
 
+  /**
+   * The party shown on a Commissioner card: name => party.
+   *
+   * The live site does not say. All nine won as Democrats on Nov. 3, 2026.
+   */
+  private const PARTY = [
+    'Mark Jerrell' => 'democrat',
+    'Leigh Altman' => 'democrat',
+    'Arthur Griffin' => 'democrat',
+    'Yvette Townsend-Ingram' => 'democrat',
+    'Morris McAdoo' => 'democrat',
+    'Monifa Drayton' => 'democrat',
+    'George Dunlap' => 'democrat',
+    'Charles DeLoach' => 'democrat',
+    'Susan Rodriguez-McDowell' => 'democrat',
+  ];
+
+  public static function party(string $name): string {
+    return self::PARTY[$name] ?? 'none';
+  }
+
   public static function alt(string $external): string {
     return self::ALT[strtolower($external)] ?? '';
   }

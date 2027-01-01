@@ -655,7 +655,7 @@ final class Mapper {
         'name' => $rest[0] ?? $name,
         'role' => $this->role(array_slice($rest, 1)),
         'district' => $m[1],
-        'party' => 'none',
+        'party' => Answers::party($rest[0] ?? $name),
         'photo' => $this->photo($v['image'][0] ?? []),
         'link' => $link,
         'chair' => (bool) preg_match('/^chair/i', $rest[1] ?? ''),
