@@ -44,12 +44,15 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Home: the Chair's card is the same size as the others, with a "Chair" label on the photo and a border.
 - Every BOCC page: section background colors from the live site are not kept; sections are white (`Answers::WHITE`).
   Ask for each site.
-- Commissioner pages: the photo and contact details are the same Commissioner card as on the home page, with no button.
+- Commissioner pages: the photo and contact details are the same Commissioner card as on the home page, with no button,
+  in the Vertical layout (photo on top). The home page stays Horizontal.
   The title band says "Commissioner At Large" or "Commissioner, District 2", the second name is gone, and the old
   sentences are the description for search results (`Commissioner`). New commissioners get the phone and email too.
   Pages of former commissioners have no card on the home page, so they stay as they were.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
+- Contact: Yvette Townsend-Ingram's email is Yvette.TownsendIngram@mecknc.gov, with no hyphen (`Answers::TYPOS`).
+  The live Contact page needs the same correction.
 - Community Meeting Policy: it keeps the official version box.
 - BOCC has no site menu: it is a migration test.
 - Appointment Policy: it is a Meck Policy now, not a Meck Page (`Answers::TYPES`). Its book and document number is in

@@ -305,6 +305,26 @@
   }
 }
 
+/* 1.11.0 (Mike, Jan. 1, 2027): Card layout "Vertical": the photo on top at
+   its own 4:5 shape, the text below. The Chair's own row stays as it is. */
+.meck-cc.meck-cc--vertical .meck-cc__item .meck-cc__card--photo {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 1.125rem;
+  padding: 1.375rem 0.75rem 1.25rem;
+}
+.meck-cc.meck-cc--vertical .meck-cc__item .meck-cc__photo {
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+}
+.meck-cc.meck-cc--vertical .meck-cc__item .meck-cc__main {
+  padding-inline: 0.5rem;
+}
+.meck-cc.meck-cc--vertical .meck-cc__item .meck-cc__name:not([class*="meckco-heading-"]) {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
 /* 1.10.1: the card has its own line under the name, also when it is an H2. */
 .meck-cc .meck-cc__card .meck-cc__name::after {
   display: none !important;

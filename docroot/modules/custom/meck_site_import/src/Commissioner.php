@@ -82,7 +82,7 @@ final class Commissioner {
       'label' => 'meck_commissioner_cards',
       'label_display' => '0',
       'provider' => 'meck_commissioner_cards',
-      'data' => ['cards' => [$card], 'columns' => '2', 'heading_level' => '2'],
+      'data' => ['cards' => [$card], 'columns' => '2', 'layout' => 'vertical', 'heading_level' => '2'],
     ]));
     return $sections;
   }

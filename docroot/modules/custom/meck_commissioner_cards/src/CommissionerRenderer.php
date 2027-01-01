@@ -31,7 +31,7 @@ final class CommissionerRenderer {
     $chair = $split['chair'] ? static::card($split['chair'], $cacheability, self::CHAIR_STYLE) : NULL;
     $cards = [];
     foreach ($split['cards'] as $card) {
-      $cards[] = static::card($card, $cacheability, self::STYLE);
+      $cards[] = static::card($card, $cacheability, ($data['layout'] ?? '') === 'vertical' ? self::CHAIR_STYLE : self::STYLE);
     }
     $build = [];
     if ($chair !== NULL || $cards !== []) {
@@ -40,6 +40,7 @@ final class CommissionerRenderer {
         '#id' => Html::getId('meck-cc-' . substr(hash('sha256', $seed), 0, 8)),
         '#columns' => (int) $data['columns'],
         '#style' => $data['style'] ?? 'full',
+        '#layout' => $data['layout'] ?? 'horizontal',
         '#heading_tag' => 'h' . $data['heading_level'],
         // 1.8.0: the names' style class ('' keeps the card's own size).
         '#heading_class' => ($data['heading_display'] ?? '') !== '' ? 'meckco-heading-' . $data['heading_display'] : '',

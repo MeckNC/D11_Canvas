@@ -55,7 +55,11 @@ final class Answers {
    */
   private const TYPOS = [
     // Advisory Boards. Mike, Jan. 1, 2027.
-    'bocc' => [76 => ['suporting' => 'supporting']],
+    'bocc' => [
+      76 => ['suporting' => 'supporting'],
+      // Contact: her address as on her own page.
+      331 => ['Yvette.Townsend-Ingram@' => 'Yvette.TownsendIngram@'],
+    ],
   ];
 
   public static function typos(string $site, int $nid, string $text): string {

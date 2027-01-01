@@ -280,6 +280,17 @@ class CommissionerCardsKernelTest extends KernelTestBase {
 
 
   /**
+   * 1.11.0: the Vertical layout is a choice; Horizontal is the default.
+   */
+  public function testVerticalLayout(): void {
+    $class = fn(array $d): string => $this->renderCards($d + $this->sample())->query('//div[contains(@class,"meck-cc ")]')->item(0)->getAttribute('class');
+    $this->assertStringNotContainsString('meck-cc--vertical', $class([]));
+    $this->assertStringContainsString('meck-cc--vertical', $class(['layout' => 'vertical']));
+    $this->assertStringNotContainsString('meck-cc--vertical', $class(['layout' => 'vertical', 'style' => 'compact']));
+    $this->assertSame('horizontal', CommissionerData::normalize(['layout' => 'bogus'])['layout']);
+  }
+
+  /**
    * 1.2.0: the Compact style: name is the link, no party, district or button.
    */
   public function testCompactStyle(): void {
