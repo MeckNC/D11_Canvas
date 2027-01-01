@@ -10,6 +10,7 @@ use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_component_base\Heading;
+use Drupal\meck_fontawesome\Icon;
 
 /**
  * Type an item and see how to recycle or dispose of it.
@@ -70,15 +71,61 @@ final class WasteSearchBlock extends BlockBase {
   }
 
   /**
-   * The item list (name, options as HTML, notes) and the excluded words.
+   * The full-service drop-off centers, the same page from every County site.
    */
-  public static function data(): array {
-    static $data;
-    if ($data === NULL) {
+  public const CENTERS = 'https://wipeoutwaste.mecknc.gov/where-can-i-recycle';
+
+  /**
+   * Searches offered under the field: what people look for most.
+   */
+  public const POPULAR = ['Batteries', 'Paint', 'Electronics', 'Mattresses', 'Tires', 'Light bulbs', 'Cardboard', 'Yard waste'];
+
+  /**
+   * The items: name, ways, and if any a note, a link and other words.
+   *
+   * @return array<int, array{name: string, ways: string[], note?: string, link?: array{text: string, url: string}, words?: string}>
+   *   The items, A to Z.
+   */
+  public static function items(): array {
+    static $items;
+    if ($items === NULL) {
       $raw = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/data/items.json'), TRUE);
-      $data = is_array($raw) ? $raw : ['items' => [], 'excluded_words' => []];
+      $items = is_array($raw) ? ($raw['items'] ?? []) : [];
     }
-    return $data;
+    return $items;
+  }
+
+  /**
+   * What each way means: a short label, an icon and what to do.
+   */
+  public function ways(): array {
+    return [
+      'recycle' => [
+        'label' => $this->t('Recycle'),
+        'icon' => Icon::build('recycle', 'solid'),
+        'text' => $this->t('Put it in your curbside recycling.'),
+      ],
+      'donate' => [
+        'label' => $this->t('Donate'),
+        'icon' => Icon::build('hand-holding-heart', 'solid'),
+        'text' => $this->t('Consider donating it to <a href="https://www.goodwill.org/locator/?cat=1">Goodwill</a>, <a href="https://satruck.org/">Salvation Army</a> or <a href="https://www.cltregionrestore.org/donate/">Habitat for Humanity ReStore</a>. Check first, because what they accept may differ.'),
+      ],
+      'dropoff' => [
+        'label' => $this->t('Drop off'),
+        'icon' => Icon::build('location-dot', 'solid'),
+        'text' => $this->t('Take it to a <a href=":url">full-service drop-off center</a>.', [':url' => self::CENTERS]),
+      ],
+      'bulky' => [
+        'label' => $this->t('Bulky pickup'),
+        'icon' => Icon::build('truck', 'solid'),
+        'text' => $this->t('Call your collector for bulky item pickup.'),
+      ],
+      'trash' => [
+        'label' => $this->t('Trash'),
+        'icon' => Icon::build('trash-can', 'solid'),
+        'text' => $this->t('Put it in your regular trash.'),
+      ],
+    ];
   }
 
   /**
@@ -103,7 +150,6 @@ final class WasteSearchBlock extends BlockBase {
   public function build(): array {
     $c = $this->configuration;
     $id = Html::getUniqueId('meck-waste-search');
-    $data = static::data();
     return [
       '#theme' => 'meck_waste_search',
       '#id' => $id,
@@ -111,15 +157,11 @@ final class WasteSearchBlock extends BlockBase {
       '#heading_level' => in_array((string) ($c['heading_level'] ?? '2'), ['2', '3', '4'], TRUE) ? (string) $c['heading_level'] : '2',
       '#heading_class' => static::displayClass(static::display($c['heading_display'] ?? '')),
       '#intro' => (string) ($c['intro'] ?? ''),
-      '#attached' => [
-        'library' => ['meck_waste_search/search', 'meck_component_base/heading'],
-        'drupalSettings' => [
-          'meckWasteSearch' => [
-            'items' => $data['items'] ?? [],
-            'excluded' => $data['excluded_words'] ?? [],
-          ],
-        ],
-      ],
+      '#ways' => $this->ways(),
+      '#items' => static::items(),
+      '#clear_icon' => Icon::build('xmark', 'solid'),
+      '#popular' => self::POPULAR,
+      '#attached' => ['library' => ['meck_waste_search/search']],
     ];
   }
 
