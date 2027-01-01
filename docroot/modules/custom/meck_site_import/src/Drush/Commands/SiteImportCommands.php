@@ -84,7 +84,8 @@ final class SiteImportCommands extends DrushCommands {
   #[CLI\Command(name: 'meck:site-import-publish', aliases: ['msip'])]
   #[CLI\Argument(name: 'site', description: 'The site key, such as bocc.')]
   #[CLI\Option(name: 'pages', description: 'Only these pages: their numbers on the live site, with commas.')]
-  public function publish(string $site, array $options = ['pages' => '']): int {
+  #[CLI\Option(name: 'let-through', description: 'Publishes without waiting for the checks. Give the reason; it is kept on record for each page.')]
+  public function publish(string $site, array $options = ['pages' => '', 'let-through' => '']): int {
     if (!$this->ready()) {
       return self::EXIT_FAILURE;
     }
@@ -118,6 +119,10 @@ final class SiteImportCommands extends DrushCommands {
         $result = 'already published';
       }
       else {
+        $reason = trim((string) $options['let-through']);
+        if ($reason !== '' && !$gate->allowed($node)) {
+          $gate->override($node, $reason);
+        }
         if (!$gate->allowed($node)) {
           $needs = $runner->submit($nid);
           $runner->process($nid);
@@ -128,7 +133,7 @@ final class SiteImportCommands extends DrushCommands {
           $node = $latest();
         }
         if ($gate->allowed($node)) {
-          $gate->move($node, 'published', 'Published after both publishing checks passed.');
+          $gate->move($node, 'published', $reason !== '' ? "Published without the checks: $reason" : 'Published after both publishing checks passed.');
           $storage->resetCache([$nid]);
           $node = $latest();
         }
