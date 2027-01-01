@@ -587,7 +587,7 @@ class Runner implements DestructableInterface {
       }
       $from = $this->version($node, $canvas);
       $fixes = [];
-      if ($fix && !Style::isOfficial($node)) {
+      if ($fix && !Style::isRecord($node->bundle())) {
         [$fixes, $notes, $error] = $this->fix($node);
       }
       if (!$fixes) {
@@ -675,6 +675,11 @@ class Runner implements DestructableInterface {
     $declined = $this->store->declined($nid);
     $english = str_starts_with($node->language()->getId(), 'en');
     $context = ['entity_type' => 'node', 'entity_id' => $node->id(), 'revision_id' => $node->getRevisionId()];
+    // Official text on an ordinary page: real headings and the like, and never
+    // a word (Jan. 1, 2027).
+    if (Style::isOfficial($node)) {
+      return [$this->codeFixes($node, $declined, FALSE, self::NO_WORDS), [], NULL];
+    }
     $fixes = $this->codeFixes($node, $declined, $english);
     $error = NULL;
     $ai = !$this->gate->stopped();
@@ -728,9 +733,14 @@ class Runner implements DestructableInterface {
     return [$fixes, $review['notes'], $error];
   }
 
-  private function codeFixes(NodeInterface $node, array $declined, bool $english): array {
+  /**
+   * Fixes that change no word and no label.
+   */
+  private const NO_WORDS = ['img-empty', 'heading-empty', 'list-empty-item', 'empty-paragraphs', 'text-centered', 'heading-fake', 'heading-order', 'table-headers'];
+
+  private function codeFixes(NodeInterface $node, array $declined, bool $english, ?array $only = NULL): array {
     $fixes = [];
-    $allowed = static fn(string $rule, string $before): bool => !in_array(Store::mark($rule, $before), $declined, TRUE);
+    $allowed = static fn(string $rule, string $before): bool => ($only === NULL || in_array($rule, $only, TRUE)) && !in_array(Store::mark($rule, $before), $declined, TRUE);
     $levels = CodeFixes::levels($this->rules->dom($node));
     foreach (Texts::of($node) as $key => $row) {
       $text = $row['text'];

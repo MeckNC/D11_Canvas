@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 – Jan. 1, 2027
+
+- Lists lettered A, B, C or i, ii, iii show those labels, not numbers.
+
 ## 1.3.2 – Dec. 19, 2026
 
 - H2s in Meck Text blocks have the accent bar again: every H2 has one.
