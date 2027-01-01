@@ -579,6 +579,16 @@ final class PublishChecksKernelTest extends KernelTestBase {
     $this->assertTrue($approval['accessibility']['pass']);
   }
 
+  public function testPolicyPageKeepsItsWords(): void {
+    self::$answers = ['shall' => ['must', 'plain']];
+    $node = Node::create(['type' => 'page', 'title' => 'Appointment Policy', 'moderation_state' => 'draft', 'body' => ['value' => '<p><strong>1. Attendance</strong></p><p>(a) The report shall be sent by January 31st.</p>', 'format' => 'open']]);
+    $node->save();
+    $node->set('moderation_state', 'ready_to_publish')->save();
+    [$latest] = $this->process($node);
+    $this->assertSame('<h2>1. Attendance</h2><p>(a) The report shall be sent by January 31st.</p>', $latest->body->value);
+    $this->assertSame(0, self::$asked);
+  }
+
   /**
    * Off in the AI Center, on the command line, and fixes of links only.
    */

@@ -1,5 +1,5 @@
 text:
-  version: 1.3.0
+  version: 1.3.3
   css:
     component:
       css/meck-text.css: {}

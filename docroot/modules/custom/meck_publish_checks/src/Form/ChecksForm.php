@@ -213,7 +213,7 @@ final class ChecksForm extends FormBase {
       ];
     }
     $form['about'] = ['#type' => 'html_tag', '#tag' => 'p', '#attributes' => ['class' => ['meck-checks__small']], '#value' => $record
-      ? $this->t('This is official text. It is only checked, and never changed. Color contrast, keyboard use and screen reader use need a person to test.')
+      ? $this->t('This is official text. Its words are only checked, and never changed. Color contrast, keyboard use and screen reader use need a person to test.')
       : $this->t('The accessibility check covers what a program can tell for certain. Color contrast, keyboard use and screen reader use need a person to test.')];
     return $form;
   }
