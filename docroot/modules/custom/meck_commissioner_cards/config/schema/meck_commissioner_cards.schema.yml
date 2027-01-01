@@ -25,6 +25,10 @@ block.settings.meck_commissioner_cards:
         style:
           type: string
           label: 'Card style (full or compact)'
+        layout:
+          type: string
+          label: 'Card layout (horizontal or vertical)'
+          requiredKey: false
         heading_level:
           type: string
           label: 'Name heading level'

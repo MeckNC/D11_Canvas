@@ -23,6 +23,12 @@ props:
       - 'null'
       title: Card style
       description: 'full (default) or compact.'
+    layout:
+      type:
+      - string
+      - 'null'
+      title: Card layout
+      description: 'horizontal (default: photo beside the text) or vertical (photo on top).'
     heading_tag:
       type:
       - string

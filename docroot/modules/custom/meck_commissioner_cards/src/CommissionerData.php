@@ -75,6 +75,11 @@ final class CommissionerData {
   public const STYLES = ['full', 'compact'];
 
   /**
+   * 1.11.0 (Mike, Jan. 1, 2027): photo beside the text, or above it.
+   */
+  public const LAYOUTS = ['horizontal', 'vertical'];
+
+  /**
    * Block defaults.
    */
   public static function defaults(): array {
@@ -83,6 +88,7 @@ final class CommissionerData {
       // 1.2.0: 'full' (the commissioner card) or 'compact' (a small photo,
       // name and two lines of text, like the event page's Members).
       'style' => 'full',
+      'layout' => 'horizontal',
       'heading_level' => '3',
       // 1.8.0: the names' style ('' as before, '1' to '6').
       'heading_display' => '',
@@ -142,9 +148,11 @@ final class CommissionerData {
     }
     $button = trim((string) preg_replace('/\s+/u', ' ', (string) ($data['button_text'] ?? '')));
     $style = (string) ($data['style'] ?? $d['style']);
+    $layout = (string) ($data['layout'] ?? $d['layout']);
     return [
       'columns' => in_array($columns, self::COLUMNS, TRUE) ? $columns : $d['columns'],
       'style' => in_array($style, self::STYLES, TRUE) ? $style : $d['style'],
+      'layout' => in_array($layout, self::LAYOUTS, TRUE) ? $layout : $d['layout'],
       'heading_level' => preg_match('/^[2-6]$/', $level) ? $level : $d['heading_level'],
       'heading_display' => preg_match('/^[1-6]$/', $display) ? $display : $d['heading_display'],
       'button_text' => $button !== '' ? mb_substr($button, 0, self::MAX_LENGTH['button_text']) : $d['button_text'],

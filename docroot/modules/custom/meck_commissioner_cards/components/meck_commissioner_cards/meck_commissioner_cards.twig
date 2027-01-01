@@ -9,6 +9,8 @@
  * - style: full (default) or compact (1.2.0): a small photo, the name and
  *   two lines of text; no party, district or button; the whole card is
  *   the link to the bio.
+ * - layout: horizontal (default) or vertical (1.11.0): photo on top, text
+ *   below. For the full style; the Chair's own row stays horizontal.
  * - heading_tag: the tag of every name (h2 to h6).
  * - heading_class: 1.8.0: '' (the card's own name size) or
  *   meckco-heading-N (every name looks like that level).
@@ -73,12 +75,12 @@
     </div>
   </article>
 {% endmacro %}
-{% macro card(card, heading_tag, button_text, icons, chair, heading_class) %}
+{% macro card(card, heading_tag, button_text, icons, chair, heading_class, vertical) %}
   {% import _self as self %}
   <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.is_chair|default(false) and not chair ? ' meck-cc__card--is-chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
-        <img src="{{ card.photo.src }}"{% if card.photo.position|default('') %} style="object-position: {{ card.photo.position }}"{% endif %}{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt="{{ card.photo.alt }}"{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
+        <img src="{{ card.photo.src }}"{% if card.photo.position|default('') %} style="object-position: {{ card.photo.position }}"{% endif %}{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : vertical ? '(min-width: 48rem) 26rem, 100vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt="{{ card.photo.alt }}"{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
         {% if card.is_chair|default(false) %}<span class="meck-cc__chair-label"{% if 'chair' in card.role|lower or 'chair' in card.seat|lower %} aria-hidden="true"{% endif %}>{{ 'Chair'|t }}</span>{% endif %}
       </div>
     {% endif %}
@@ -118,7 +120,7 @@
   </article>
 {% endmacro %}
 {% import _self as cc %}
-<div id="{{ id }}" class="meck-cc meck-cc--cols-{{ columns }}{{ style == 'compact' ? ' meck-cc--compact' }}">
+<div id="{{ id }}" class="meck-cc meck-cc--cols-{{ columns }}{{ style == 'compact' ? ' meck-cc--compact' : (layout|default('horizontal') == 'vertical' ? ' meck-cc--vertical') }}">
   {% if chair %}
     <div class="meck-cc__chair">
       {{ style == 'compact' ? cc.compact(chair, heading_tag, heading_class) : cc.card(chair, heading_tag, button_text, icons, true, heading_class) }}
@@ -127,7 +129,7 @@
   {% if cards %}
     <ul class="meck-cc__grid" role="list">
       {% for card in cards %}
-        <li class="meck-cc__item">{{ style == 'compact' ? cc.compact(card, heading_tag, heading_class) : cc.card(card, heading_tag, button_text, icons, false, heading_class) }}</li>
+        <li class="meck-cc__item">{{ style == 'compact' ? cc.compact(card, heading_tag, heading_class) : cc.card(card, heading_tag, button_text, icons, false, heading_class, layout|default('horizontal') == 'vertical') }}</li>
       {% endfor %}
     </ul>
   {% endif %}

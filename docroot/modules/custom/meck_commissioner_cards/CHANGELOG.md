@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 – Jan. 1, 2027
+
+- "Card layout": Horizontal (photo beside the text, as before) or Vertical (photo on top, text below), for
+  example in the side column of a commissioner's own page.
+
 ## 1.10.1 – Jan. 1, 2027
 
 - The bio page is optional, for a card on the commissioner's own page. The card has no button there.

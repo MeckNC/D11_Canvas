@@ -102,6 +102,17 @@ final class CommissionerCardsBlock extends BlockBase {
       '#default_value' => $d['style'] ?? 'full',
       '#description' => $this->t('Compact suits a list of members on an event or committee page. It does not show the party, district or button.'),
     ];
+    // 1.11.0 (Mike, Jan. 1, 2027).
+    $form['layout']['layout'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Card layout'),
+      '#options' => [
+        'horizontal' => $this->t('Horizontal: photo beside the text'),
+        'vertical' => $this->t('Vertical: photo on top, text below'),
+      ],
+      '#default_value' => $d['layout'],
+      '#description' => $this->t("Vertical suits one card in a side column, as on a commissioner's own page. It applies to the Full style."),
+    ];
     $form['layout']['columns'] = [
       '#type' => 'radios',
       '#title' => $this->t('Cards per row'),
@@ -402,6 +413,7 @@ final class CommissionerCardsBlock extends BlockBase {
     $this->configuration['data'] = CommissionerData::normalize([
       'columns' => $form_state->getValue(['layout', 'columns']),
       'style' => $form_state->getValue(['layout', 'style']),
+      'layout' => $form_state->getValue(['layout', 'layout']),
       'heading_level' => $form_state->getValue(['layout', 'heading_level']),
       'heading_display' => $form_state->getValue(['layout', 'heading_display']),
       'button_text' => $form_state->getValue(['layout', 'button_text']),
