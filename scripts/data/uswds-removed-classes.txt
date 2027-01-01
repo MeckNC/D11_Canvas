@@ -77,7 +77,6 @@ bg-warning-light
 bg-warning-lighter
 bg-white
 bg-yellow
-border-0
 border-05
 border-1
 border-105

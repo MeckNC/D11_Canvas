@@ -368,6 +368,10 @@ final class Mapper {
         return $this->listing($kind, $v);
 
       case 'js-widget':
+        if (Answers::dropScript($this->source->key, (string) json_encode($v))) {
+          $this->row($kind, '', 'Left out: it is no longer needed', mb_substr(trim((string) ($v['js_code'] ?? '')), 0, 80));
+          return [];
+        }
         $this->row($kind, '', 'Left out: this page has a script made just for it. It needs a person', mb_substr(trim((string) ($v['js_code'] ?? '')), 0, 80));
         $this->notes[] = 'A script made just for this page was left out';
         return [];
@@ -436,6 +440,12 @@ final class Mapper {
           break;
 
         case 'frame':
+          if (Answers::frame($part['src'])) {
+            $title = $part['title'] ?: ($this->heading ?: $this->page['title']);
+            $out[] = ['meck_embed_code', ['code' => '<iframe class="border-0" src="' . htmlspecialchars($part['src']) . '" title="' . htmlspecialchars($title) . '" width="100%" height="' . $part['height'] . '" loading="lazy"></iframe>', 'note' => '']];
+            $new['Embed code'] = TRUE;
+            break;
+          }
           $this->notes[] = "An embedded frame was left out and needs a person: $part[src]";
           break;
 
@@ -712,6 +722,10 @@ final class Mapper {
       }
       $nid = $this->source->linkedNode($entity);
       if ($nid === NULL) {
+        [$url, $note] = $this->source->link('/node/' . (int) $entity['id']);
+        if ($note === '') {
+          return ['url' => $url, 'title' => $title];
+        }
         $this->notes[] = "The link \"$title\" goes to a page that is not published";
         return ['url' => "https://{$this->source->host}/node/" . (int) $entity['id'], 'title' => $title];
       }

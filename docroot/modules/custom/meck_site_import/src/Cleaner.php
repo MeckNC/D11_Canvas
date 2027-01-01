@@ -206,7 +206,8 @@ final class Cleaner {
     if (preg_match('~(^|\.)google\.com$~', $host) && str_contains($src, '/maps')) {
       return ['type' => 'map', 'src' => $src, 'title' => $title];
     }
-    return ['type' => 'frame', 'src' => $src, 'title' => $title];
+    $height = (int) $n->getAttribute('height') ?: (preg_match('/height\s*:\s*(\d+)px/i', $n->getAttribute('style'), $m) ? (int) $m[1] : 600);
+    return ['type' => 'frame', 'src' => $src, 'title' => $title, 'height' => max(200, min(2000, $height))];
   }
 
   /**
@@ -333,14 +334,14 @@ final class Cleaner {
         $n->setAttribute('id', $id);
       }
       if ($tag === 'a') {
-        if (!$n->hasAttribute('href')) {
+        [$href, $note] = $this->source->link($n->getAttribute('href'));
+        if (!$n->hasAttribute('href') || $href === '') {
           while ($n->firstChild) {
             $n->parentNode->insertBefore($n->firstChild, $n);
           }
           $n->parentNode->removeChild($n);
           continue;
         }
-        [$href, $note] = $this->source->link($n->getAttribute('href'));
         $n->setAttribute('href', $href);
         if ($note !== '') {
           $this->notes[] = "$note: $href";

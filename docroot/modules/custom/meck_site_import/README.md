@@ -16,3 +16,5 @@ Running it again updates the pages that it made, but never a page that is approv
 hand. Other pages are never changed, and no term is ever added. `drush msic bocc` compares again.
 
 No old classes, styles or scripts come over. What has no match is left out and listed on the page.
+What was decided for one site (where a dead link goes, a script that is not needed, a website that may be shown
+in a page) is in `src/Answers.php`.
