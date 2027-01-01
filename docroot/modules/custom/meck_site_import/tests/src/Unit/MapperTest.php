@@ -97,6 +97,12 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p>By January 31st.</p>', $items[3]['body']);
   }
 
+  public function testPolicyOpening(): void {
+    $section = new \Drupal\layout_builder\Section('x', [], [new \Drupal\layout_builder\SectionComponent('a', 'column_one', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<p>WHEREAS, one.</p><h2>Rules</h2><p>Two.</p>']]])]);
+    $page = ['title' => 'Code of Ethics', 'fields' => [], 'layout' => [['components' => [['configuration' => ['id' => 'datum_block:page-title', 'values' => '{"title":"Resolution Adopting a Code"}']]]]]];
+    self::assertSame(['Resolution Adopting a Code', 'Rules'], array_column(\Drupal\meck_site_import\Policy::fields([$section], $page, 'policy')['fields']['field_ord_sections'], 'heading'));
+  }
+
   public function testPolicyPanels(): void {
     $c = static fn(string $id, int $w, array $v) => (new \Drupal\layout_builder\SectionComponent($id, 'column_one', $v))->setWeight($w);
     $h = static fn(string $id, int $w, string $t) => $c($id, $w, ['id' => 'meck_heading', 'heading' => $t, 'heading_level' => '2']);

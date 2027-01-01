@@ -53,6 +53,11 @@ final class Policy {
     if (!$split['same']) {
       $problems[] = 'words moved when the text was split into sections';
     }
+    // The opening has no title of its own: it gets the live page's title band.
+    $band = self::band($page);
+    if ($band !== '' && ($split['items'][0]['heading'] ?? '') === 'Introduction' && $split['items'][0]['number'] === '') {
+      $split['items'][0]['heading'] = mb_substr($band, 0, 255);
+    }
     $summary = Cleaner::words((string) ($page['fields']['field_summary'][0]['value'] ?? ''));
     $reference = Sections::reference($summary, $type) ?: Sections::reference($summary, 'ordinance');
     if ($reference !== '') {
@@ -90,6 +95,21 @@ final class Policy {
       }
     }
     return $items;
+  }
+
+  /**
+   * The words in the live page's title band, or ''.
+   */
+  private static function band(array $page): string {
+    foreach ($page['layout'] ?? [] as $section) {
+      foreach ($section['components'] ?? [] as $component) {
+        if (($component['configuration']['id'] ?? '') === 'datum_block:page-title') {
+          $values = json_decode((string) ($component['configuration']['values'] ?? ''), TRUE);
+          return Cleaner::words((string) ($values['title'] ?? ''));
+        }
+      }
+    }
+    return '';
   }
 
   private static function heading(int $level, string $text): string {
