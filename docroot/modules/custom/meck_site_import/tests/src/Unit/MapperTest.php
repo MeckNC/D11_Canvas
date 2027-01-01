@@ -157,6 +157,15 @@ final class MapperTest extends UnitTestCase {
     }
   }
 
+  public function testLists(): void {
+    $cleaner = new \Drupal\meck_site_import\Cleaner(Source::load('bocc'));
+    $html = static fn(string $h): string => $cleaner->parts($h)[0]['html'];
+    self::assertSame('<ul><li>One</li><li>Two<ul><li>In</li></ul></li><li>Three</li></ul>', $html('<ul><li><p>One</p></li></ul> <p>&nbsp;</p><ul><li><p>Two</p><ul><li>In</li></ul></li></ul><ul><li>Three</li></ul>'));
+    self::assertSame('<ol><li>One</li><li>Two</li></ol><ol><li>Again</li></ol>', $html('<ol><li>One</li></ol><ol start="2"><li>Two</li></ol><ol><li>Again</li></ol>'));
+    self::assertSame('<ul><li><p>One</p><p>More</p></li></ul>', $html('<ul><li><p>One</p><p>More</p></li></ul>'));
+    self::assertSame('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>', $html('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>'));
+  }
+
   public function testAnswers(): void {
     $s = Source::load('bocc');
     self::assertSame(['', ''], $s->link('/Elaine-Powell'));

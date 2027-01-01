@@ -72,7 +72,11 @@ final class Answers {
    */
   private const SUMMARIES = [
     // The live one is "ewd". Mike, Jan. 1, 2027.
-    'bocc' => [201 => 'Research and review Mecklenburg County ordinances.'],
+    'bocc' => [
+      201 => 'Research and review Mecklenburg County ordinances.',
+      // It was the same as the first paragraph.
+      211 => 'Standards and a template for presentations to the Board.',
+    ],
   ];
 
   public static function summary(string $site, int $nid): ?string {

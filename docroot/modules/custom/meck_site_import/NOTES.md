@@ -59,6 +59,11 @@ What was learned on each site, so that the next one starts right. Add a line wit
   Scheduled." The events themselves come from calendar.mecknc.gov with `scripts/meck-event-import.php --categories=`.
 - Ordinances: the title is the live banner's, "County Ordinances" (`Answers::TITLES`), and the live summary "ewd" is replaced
   (`Answers::SUMMARIES`). The live page needs the same summary. Look for such stray summaries on every site.
+- Bullets: lists in a row become one list, and a bullet holds no paragraph, which spread them apart (`Cleaner::lists()`).
+- Presentation Guidelines: the intro under the title was the same as the first paragraph, so it is shorter here
+  (`Answers::SUMMARIES`). Look for this on every site.
+- Meetings: two typos in place names are corrected and an event listed twice comes over once
+  (`scripts/meck-event-import.php`). The live calendar needs both. All-day events say "All day."
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of

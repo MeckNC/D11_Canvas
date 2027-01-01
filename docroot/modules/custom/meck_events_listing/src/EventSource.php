@@ -540,7 +540,7 @@ class EventSource {
       'date' => $startsAt?->format('Y-m-d') ?? '',
       'iso' => $startsAt?->format('c') ?? '',
       'date_text' => $startsAt ? $this->dateFormatter->date($startsAt) : '',
-      'time_text' => $startsAt ? $this->dateFormatter->time($startsAt, $endsAt) : '',
+      'time_text' => !$startsAt ? '' : ($this->dateFormatter->isAllDay($startsAt, $endsAt) ? (string) t('All day') : $this->dateFormatter->time($startsAt, $endsAt)),
       'facilities' => $facilities,
       'address' => $address,
       'map_url' => static::mapUrl($place),

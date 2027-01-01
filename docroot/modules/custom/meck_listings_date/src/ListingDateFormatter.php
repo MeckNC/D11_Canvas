@@ -121,6 +121,14 @@ final class ListingDateFormatter {
   }
 
   /**
+   * Whether an event lasts all day: midnight to 11:59 p.m. or to midnight.
+   */
+  public function isAllDay(\DateTimeInterface $start, ?\DateTimeInterface $end = NULL): bool {
+    return $end !== NULL && $start->format('H:i') === '00:00' && in_array($end->format('H:i'), ['23:59', '00:00'], TRUE)
+      && $end->getTimestamp() - $start->getTimestamp() >= 82740;
+  }
+
+  /**
    * Formats a time or range, sharing the meridiem when possible.
    */
   public function time(\DateTimeInterface $start, ?\DateTimeInterface $end = NULL): string {
