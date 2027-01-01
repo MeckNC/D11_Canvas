@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.194 – Jan. 1, 2027
+
+- On computers, the breadcrumb is at the top of a photo hero instead of partway down. The title, text and buttons stay centered under it.
+
 ## 1.0.193 – Dec. 31, 2026
 
 - An empty section shows in the Canvas editor, so content can be dropped into it. It was hidden there, as it is for visitors.

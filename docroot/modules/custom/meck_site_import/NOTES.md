@@ -35,3 +35,4 @@ What was learned on each site, so that the next one starts right. Add a line wit
 
 - Home: listings with no title of their own are called "Events" and "Latest News", as on the live site.
 - Home: a commissioner's role and election year are one line, "Chair, first elected in 2018".
+- Home: the breadcrumb is at the top of a photo hero, not partway down (theme, every site).
