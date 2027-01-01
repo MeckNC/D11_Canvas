@@ -3,107 +3,74 @@
   "items": [
     {
       "name": "Acids",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Aerosol cans (empty)",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
-      "words": "spray can hairspray"
+      "ways": ["recycle", "dropoff"],
+      "words": ["spray can", "hairspray"]
     },
     {
       "name": "Aerosol cans (not empty)",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes hair spray, deodorant, sunscreen and mosquito repellent.",
-      "words": "spray can hairspray"
+      "words": ["spray can", "hairspray"]
     },
     {
       "name": "Air freshener",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Aluminum cans",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
-      "words": "soda can beer can pop can"
+      "ways": ["recycle", "dropoff"],
+      "words": ["soda can", "beer can", "pop can"]
     },
     {
       "name": "Aluminum foil",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
-      "words": "tin foil tinfoil"
+      "ways": ["recycle", "dropoff"],
+      "words": ["tin foil", "tinfoil"]
     },
     {
       "name": "Ammonia",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Antifreeze (car or truck)",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "coolant"
+      "ways": ["dropoff"],
+      "words": ["coolant"]
     },
     {
       "name": "Appliances",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes ranges, stoves, ovens, air conditioners, refrigerators, freezers, washing machines, dryers, water heaters and furnaces.",
-      "words": "fridge oven stove dishwasher dryer washer AC heater freezer"
+      "words": ["fridge", "oven", "stove", "dishwasher", "dryer", "washer", "AC", "heater", "freezer"]
     },
     {
       "name": "Armor All",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Arsenic",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Batteries (lithium and lithium-ion)",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "phone battery laptop battery power bank tool battery"
+      "ways": ["dropoff"],
+      "words": ["phone battery", "laptop battery", "power bank", "tool battery"]
     },
     {
       "name": "Batteries (non-rechargeable)",
-      "ways": [
-        "trash"
-      ],
-      "words": "AA AAA alkaline 9-volt"
+      "ways": ["trash"],
+      "words": ["AA", "AAA", "alkaline", "9-volt"]
     },
     {
       "name": "Batteries (rechargeable)",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "nickel cadmium NiCd nickel metal hydride NiMH tool battery"
+      "ways": ["dropoff"],
+      "words": ["nickel cadmium", "NiCd", "nickel metal hydride", "NiMH", "tool battery"]
     },
     {
       "name": "Books (hardback, paperback, textbook)",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Charlotte Mecklenburg Library also accepts donations of books in good shape."
     },
     {
@@ -113,852 +80,583 @@
     },
     {
       "name": "Brake fluid",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Brass and copper cleaner",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Broken ceramic pots and planters",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Broken dishes and ceramics",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Wrap securely to prevent injury.",
-      "words": "plates mugs bowls"
+      "words": ["plates", "mugs", "bowls"]
     },
     {
       "name": "Broken hangers (plastic, metal or wood)",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Broken toys (non-electronic)",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Brush killer",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Butane refills and lighters",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "lighter fluid"
+      "ways": ["dropoff"],
+      "words": ["lighter fluid"]
     },
     {
       "name": "Car wax",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "automotive wax"
+      "ways": ["dropoff"],
+      "words": ["automotive wax"]
     },
     {
       "name": "Cardboard (corrugated and non-corrugated)",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
+      "ways": ["recycle", "dropoff"],
       "note": "Includes cereal boxes, snack boxes, shoeboxes and clean pizza boxes. Put greasy or wet food boxes in the trash.",
-      "words": "pizza box moving boxes shipping box carton"
+      "words": ["pizza box", "moving boxes", "shipping box", "carton"]
     },
     {
       "name": "Carpet and rugs",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "carpeting"
+      "ways": ["dropoff", "bulky"],
+      "words": ["carpeting"]
     },
     {
       "name": "CDs and DVDs",
-      "ways": [
-        "donate",
-        "trash"
-      ],
-      "words": "disc"
+      "ways": ["donate", "trash"],
+      "words": ["disc"]
     },
     {
       "name": "Cell phones",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "cellphone mobile smartphone iPhone"
+      "ways": ["dropoff"],
+      "words": ["cellphone", "mobile", "smartphone", "iPhone"]
     },
     {
       "name": "Charcoal with lighter fluid",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Chipped and broken glassware",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Wrap securely to prevent injury."
     },
     {
       "name": "Christmas trees (real or artificial)",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "xmas"
+      "ways": ["dropoff", "bulky"],
+      "words": ["xmas"]
     },
     {
       "name": "Cigarette butts",
-      "ways": [
-        "trash"
-      ],
-      "words": "cigarettes"
+      "ways": ["trash"],
+      "words": ["cigarettes"]
     },
     {
       "name": "Clothing, shoes and textiles",
-      "ways": [
-        "donate",
-        "dropoff",
-        "trash"
-      ],
+      "ways": ["donate", "dropoff", "trash"],
       "note": "Includes sheets, towels, shirts, pants, hats, scarves, socks, fabric bags, shoes (tied together) and other accessories.",
-      "words": "clothes blanket linens purse jacket jeans boots"
+      "words": ["clothes", "blanket", "linens", "purse", "jacket", "jeans", "boots"]
     },
     {
       "name": "Coffee pods",
-      "ways": [
-        "trash"
-      ],
-      "words": "K-cup Keurig"
+      "ways": ["trash"],
+      "words": ["K-cup", "Keurig"]
     },
     {
       "name": "Computer equipment",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "laptop monitor printer keyboard tablet PC"
+      "ways": ["dropoff", "bulky"],
+      "words": ["laptop", "monitor", "printer", "keyboard", "tablet", "PC"]
     },
     {
       "name": "Construction and demolition debris",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "drywall lumber bricks concrete tile flooring"
+      "ways": ["dropoff", "bulky"],
+      "words": ["drywall", "lumber", "bricks", "concrete", "tile", "flooring"]
     },
     {
       "name": "Cooking oil and grease",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Limit 20 pounds.",
-      "words": "fryer vegetable oil bacon fat"
+      "words": ["fryer", "vegetable oil", "bacon fat"]
     },
     {
       "name": "Cooking pans and pots",
-      "ways": [
-        "donate",
-        "trash"
-      ],
-      "words": "skillet cookware"
+      "ways": ["donate", "trash"],
+      "words": ["skillet", "cookware"]
     },
     {
       "name": "Cosmetics containers (empty)",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Dental floss",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Disinfectants",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Disposable diapers",
-      "ways": [
-        "trash"
-      ],
-      "words": "nappies"
+      "ways": ["trash"],
+      "words": ["nappies"]
     },
     {
       "name": "Disposable razors",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Drain cleaner",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "Drano"
+      "ways": ["dropoff"],
+      "words": ["Drano"]
     },
     {
       "name": "Driveway sealant",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Drywall mud containing asbestos",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Dyes",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes hair dye and clothing dye."
     },
     {
       "name": "Electronics",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "TV television stereo radio speaker game console camera"
+      "ways": ["dropoff"],
+      "words": ["TV", "television", "stereo", "radio", "speaker", "game console", "camera"]
     },
     {
       "name": "Empty prescription bottles",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Remove labels and personal information before disposal.",
-      "words": "pill bottle"
+      "words": ["pill bottle"]
     },
     {
       "name": "Fertilizer",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Fluorescent light ballasts",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Foam (non-rigid)",
-      "ways": [
-        "trash"
-      ],
-      "words": "cushion foam foam rubber"
+      "ways": ["trash"],
+      "words": ["cushion foam", "foam rubber"]
     },
     {
       "name": "Foam (white rigid)",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "Styrofoam packing foam block cooler polystyrene"
+      "ways": ["dropoff"],
+      "words": ["Styrofoam", "packing foam", "foam block", "cooler", "polystyrene"]
     },
     {
       "name": "Food waste",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Consider composting if possible.",
-      "words": "scraps leftovers compost"
+      "words": ["scraps", "leftovers", "compost"]
     },
     {
       "name": "Fungicides",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Furniture",
-      "ways": [
-        "donate",
-        "dropoff",
-        "bulky"
-      ],
+      "ways": ["donate", "dropoff", "bulky"],
       "note": "Includes bed frames, shelves, chairs, dressers, filing cabinets, couches, futons, love seats, sofas, tables and TV stands.",
-      "words": "couch desk bookcase bed recliner"
+      "words": ["couch", "desk", "bookcase", "bed", "recliner"]
     },
     {
       "name": "Gasoline",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes unleaded, premium, diesel, gas-oil mixes, unwanted fuels and flammable liquids.",
-      "words": "gas petrol fuel diesel"
+      "words": ["gas", "petrol", "fuel", "diesel"]
     },
     {
       "name": "General cleaning agents",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes bleach, glass cleaner, toilet bowl cleaner, shower and tile cleaner, carpet cleaner, rust remover and more."
     },
     {
       "name": "Glass cleaner",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Glass (jars or bottles, any color)",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
-      "words": "wine bottle beer bottle jar"
+      "ways": ["recycle", "dropoff"],
+      "words": ["wine bottle", "beer bottle", "jar"]
     },
     {
       "name": "Glue and adhesives",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "adhesive epoxy"
+      "ways": ["dropoff"],
+      "words": ["adhesive", "epoxy"]
     },
     {
       "name": "Grills (gas or charcoal)",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "barbecue BBQ"
+      "ways": ["dropoff", "bulky"],
+      "words": ["barbecue", "BBQ"]
     },
     {
       "name": "Hairbrushes and combs",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Helium tanks",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Household hazardous waste",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "For residents only, not businesses."
     },
     {
       "name": "Hydrogen peroxide",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Insect repellent",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "bug spray"
+      "ways": ["dropoff"],
+      "words": ["bug spray"]
     },
     {
       "name": "Insecticides",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "bug killer roach ant wasp spray"
+      "ways": ["dropoff"],
+      "words": ["bug killer", "roach spray", "ant spray", "wasp spray"]
     },
     {
       "name": "Isopropyl alcohol",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "rubbing alcohol"
+      "ways": ["dropoff"],
+      "words": ["rubbing alcohol"]
     },
     {
       "name": "Kerosene",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Lawn chemicals",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Lawn mowers",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
+      "ways": ["dropoff", "bulky"],
       "note": "Remove all oil and gasoline first.",
-      "words": "lawnmower mower"
+      "words": ["lawnmower", "mower"]
     },
     {
       "name": "Light bulbs and tubes (fluorescent, CFL)",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "lightbulb lamp bulb"
+      "ways": ["dropoff"],
+      "words": ["lightbulb", "lamp bulb"]
     },
     {
       "name": "Light bulbs (incandescent, halogen, LED)",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Wrap glass securely to prevent injury.",
-      "words": "lightbulb lamp bulb"
+      "words": ["lightbulb", "lamp bulb"]
     },
     {
       "name": "Lighting",
-      "ways": [
-        "donate",
-        "dropoff",
-        "bulky"
-      ],
+      "ways": ["donate", "dropoff", "bulky"],
       "note": "Includes chandeliers, table and floor lamps, hard-wired fixtures and ceiling fans."
     },
     {
       "name": "Mattresses and box springs",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
+      "ways": ["dropoff", "bulky"],
       "note": "Limit one of each.",
-      "words": "bed boxspring"
+      "words": ["bed", "boxspring"]
     },
     {
       "name": "Mercury",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes thermometers and thermostats.",
-      "words": "thermometer thermostat"
+      "words": ["thermometer", "thermostat"]
     },
     {
       "name": "Mildew remover",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Mirrors",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Wrap securely to prevent injury."
     },
     {
       "name": "Motor oil and oil filters",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "car oil used oil"
+      "ways": ["dropoff"],
+      "words": ["car oil", "used oil"]
     },
     {
       "name": "Nail polish and remover",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Oven cleaner",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Paint (latex)",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "For residential customers. Businesses must pay per gallon or attend a Small Business Hazardous Waste event, if available.",
-      "words": "paint can"
+      "words": ["paint can"]
     },
     {
       "name": "Paint (oil-based)",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "For residential customers. Businesses may attend a Small Business Hazardous Waste event, if available.",
-      "words": "paint can"
+      "words": ["paint can"]
     },
     {
       "name": "Paint (spray paint)",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "For residential customers. Businesses may attend a Small Business Hazardous Waste event, if available."
     },
     {
       "name": "Paint thinner",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes paint thinner and paint solvent.",
-      "words": "mineral spirits turpentine"
+      "words": ["mineral spirits", "turpentine"]
     },
     {
       "name": "Paper cartons (juice box, milk cartons, soup cartons)",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
-      "words": "milk carton"
+      "ways": ["recycle", "dropoff"],
+      "words": ["milk carton"]
     },
     {
       "name": "Paper plates and cups",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Paper towels and tissues",
-      "ways": [
-        "trash"
-      ],
-      "words": "Kleenex napkin"
+      "ways": ["trash"],
+      "words": ["Kleenex", "napkin"]
     },
     {
       "name": "Pens and markers",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Pepper spray",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Personal care products (empty containers)",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Pesticides",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Pet waste",
-      "ways": [
-        "trash"
-      ],
-      "words": "dog poop cat litter kitty litter"
+      "ways": ["trash"],
+      "words": ["dog poop", "cat litter", "kitty litter"]
     },
     {
       "name": "Photographic chemicals",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Pillows",
-      "ways": [
-        "donate",
-        "trash"
-      ]
+      "ways": ["donate", "trash"]
     },
     {
       "name": "Plastic bags",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Consider recycling at local grocery stores with designated bins.",
-      "words": "grocery bag shopping bag"
+      "words": ["grocery bag", "shopping bag"]
     },
     {
       "name": "Plastic bottles",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
+      "ways": ["recycle", "dropoff"],
       "note": "Includes disposable water bottles and soda bottles. Keep the caps on the bottles.",
-      "words": "water bottle jug milk jug detergent bottle shampoo bottle"
+      "words": ["water bottle", "jug", "milk jug", "detergent bottle", "shampoo bottle"]
     },
     {
       "name": "Plastic straws",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Plastic utensils",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Plastic wrap and cling film",
-      "ways": [
-        "trash"
-      ],
-      "words": "Saran wrap"
+      "ways": ["trash"],
+      "words": ["Saran wrap"]
     },
     {
       "name": "Pool chemicals",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "swimming pool chlorine"
+      "ways": ["dropoff"],
+      "words": ["swimming pool", "chlorine"]
     },
     {
       "name": "Propane tanks",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "gas tank grill tank cylinder"
+      "ways": ["dropoff"],
+      "words": ["gas tank", "grill tank", "cylinder"]
     },
     {
       "name": "Rigid plastics",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Includes 5-gallon buckets, milk or soda crates, lawn furniture, garbage cans and carts.",
-      "words": "bucket bin storage tub plastic chair"
+      "words": ["bucket", "bin", "storage tub", "plastic chair"]
     },
     {
       "name": "Road flares",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Rocks and pea gravel",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Satellite dishes",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "dish network"
+      "ways": ["dropoff", "bulky"],
+      "words": ["Dish Network"]
     },
     {
       "name": "Scrap metal",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
+      "ways": ["dropoff", "bulky"],
       "note": "Includes bicycle frames and metal pipes."
     },
     {
       "name": "Sharps and needles",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "There are specific rules for sharps and needles. Read them before you throw any away.",
       "link": {
         "text": "Sharps and needle disposal",
         "url": "https://wipeoutwaste.mecknc.gov/services/sharps-and-needle-disposal"
       },
-      "words": "syringe insulin lancet EpiPen"
+      "words": ["syringe", "insulin", "lancet", "EpiPen"]
     },
     {
       "name": "Shingles",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Shredded paper",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "shredding"
+      "ways": ["dropoff"],
+      "words": ["shredding"]
     },
     {
       "name": "Silly String",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Silver polish",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Sinks, toilets and tubs",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "bathtub commode"
+      "ways": ["dropoff", "bulky"],
+      "words": ["bathtub", "commode"]
     },
     {
       "name": "Small appliances (non-working)",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Includes toasters, microwaves, blenders, coffee makers and similar items.",
-      "words": "toaster oven air fryer kettle"
+      "words": ["toaster oven", "air fryer", "kettle"]
     },
     {
       "name": "Small electronics (non-working)",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Includes broken headphones, chargers and similar items."
     },
     {
       "name": "Solvents",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Spot remover",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Steel and tin cans",
-      "ways": [
-        "recycle",
-        "dropoff"
-      ],
-      "words": "soup can food can metal can"
+      "ways": ["recycle", "dropoff"],
+      "words": ["soup can", "food can", "metal can"]
     },
     {
       "name": "Styrofoam plates and cups",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Takeout containers",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Rinse and remove food residue before disposing.",
-      "words": "to-go box clamshell"
+      "words": ["to-go box", "clamshell"]
     },
     {
       "name": "Tar",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Tires",
-      "ways": [
-        "dropoff"
-      ],
+      "ways": ["dropoff"],
       "note": "Limit five tires per visit.",
-      "words": "car tire tyre"
+      "words": ["car tire", "tyre"]
     },
     {
       "name": "Toothbrushes",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Transmission fluid",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Uninterruptible power supplies (UPS)",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Used cleaning supplies (sponges, wipes)",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Vacuum bags and filters",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Vacuum cleaner",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "hoover"
+      "ways": ["dropoff", "bulky"],
+      "words": ["Hoover"]
     },
     {
       "name": "Varnish remover",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "VHS and cassette tapes",
-      "ways": [
-        "trash"
-      ]
+      "ways": ["trash"]
     },
     {
       "name": "Weed killer (herbicides)",
-      "ways": [
-        "dropoff"
-      ],
-      "words": "Roundup weedkiller"
+      "ways": ["dropoff"],
+      "words": ["Roundup", "weedkiller"]
     },
     {
       "name": "Window glass",
-      "ways": [
-        "trash"
-      ],
+      "ways": ["trash"],
       "note": "Wrap securely to prevent injury."
     },
     {
       "name": "Wood",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "lumber pallet plywood deck fence"
+      "ways": ["dropoff", "bulky"],
+      "words": ["lumber", "pallet", "plywood", "deck", "fence"]
     },
     {
       "name": "Wood stain",
-      "ways": [
-        "dropoff"
-      ]
+      "ways": ["dropoff"]
     },
     {
       "name": "Yard waste",
-      "ways": [
-        "dropoff",
-        "bulky"
-      ],
-      "words": "leaves grass clippings branches limbs brush sticks"
+      "ways": ["dropoff", "bulky"],
+      "words": ["leaves", "grass clippings", "branches", "limbs", "brush", "sticks"]
     }
   ]
 }

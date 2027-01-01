@@ -1,0 +1,30 @@
+meck_waste_search.items:
+  path: '/admin/content/waste-search'
+  defaults:
+    _form: '\Drupal\meck_waste_search\Form\ItemsForm'
+    _title: 'Waste search items'
+  requirements:
+    _meck_waste_search_edit: 'TRUE'
+meck_waste_search.add:
+  path: '/admin/content/waste-search/add'
+  defaults:
+    _form: '\Drupal\meck_waste_search\Form\ItemForm'
+    _title: 'Add an item'
+  requirements:
+    _meck_waste_search_edit: 'TRUE'
+meck_waste_search.edit:
+  path: '/admin/content/waste-search/{item}'
+  defaults:
+    _form: '\Drupal\meck_waste_search\Form\ItemForm'
+    _title: 'Change an item'
+  requirements:
+    _meck_waste_search_edit: 'TRUE'
+    item: 'i-[a-z0-9-]+'
+meck_waste_search.delete:
+  path: '/admin/content/waste-search/{item}/delete'
+  defaults:
+    _form: '\Drupal\meck_waste_search\Form\DeleteForm'
+    _title: 'Delete an item'
+  requirements:
+    _meck_waste_search_edit: 'TRUE'
+    item: 'i-[a-z0-9-]+'

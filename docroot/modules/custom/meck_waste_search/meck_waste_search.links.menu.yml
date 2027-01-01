@@ -1,0 +1,6 @@
+meck_waste_search.items:
+  title: 'Waste search items'
+  description: 'What to do with each item in the CheckMeck Waste Search, and the other words people type.'
+  route_name: meck_waste_search.items
+  parent: system.admin_content
+  weight: 16

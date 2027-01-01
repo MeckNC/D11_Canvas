@@ -38,7 +38,7 @@
     <summary>{{ 'See all @count items, A to Z'|t({'@count': items|length}) }}</summary>
     <ul class="meck-waste-search__list">
       {% for item in items %}
-        <li class="meck-waste-search__item"{% if item.words %} data-words="{{ item.words }}"{% endif %}>
+        <li class="meck-waste-search__item"{% if item.words %} data-words="{{ item.words|join(', ') }}"{% endif %}>
           <p class="meck-waste-search__name">{{ item.name }}</p>
           {% if item.ways %}
             <ul class="meck-waste-search__ways">

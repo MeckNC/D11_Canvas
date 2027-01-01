@@ -1,0 +1,4 @@
+meck_waste_search.add:
+  title: 'Add an item'
+  route_name: meck_waste_search.add
+  appears_on: [meck_waste_search.items]

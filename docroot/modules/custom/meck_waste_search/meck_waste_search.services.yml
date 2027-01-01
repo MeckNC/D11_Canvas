@@ -1,0 +1,9 @@
+services:
+  meck_waste_search.list:
+    class: Drupal\meck_waste_search\WasteList
+    arguments: ['@keyvalue', '@cache_tags.invalidator', '@current_user', '@datetime.time', '@request_stack']
+  meck_waste_search.access:
+    class: Drupal\meck_waste_search\EditAccess
+    arguments: ['@meck_waste_search.list']
+    tags:
+      - { name: access_check, applies_to: _meck_waste_search_edit }

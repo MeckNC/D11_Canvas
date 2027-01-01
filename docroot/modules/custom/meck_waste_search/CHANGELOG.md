@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 – Jan. 1, 2027
+
+- Webmasters of the Solid Waste site change the items themselves: Content, then Waste search items.
+  They can add, change or delete an item, what to do with it, its note and the other words people
+  type. Changes show right away, and the last 20 can be undone.
+- The list is kept on the site once it is changed, so a deploy never undoes an editor's change.
+
 ## 2.0.0 – Jan. 1, 2027
 
 - The answer shows as you type. Before, you picked an item from a list and then saw what to do.
