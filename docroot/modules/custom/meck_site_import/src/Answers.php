@@ -68,7 +68,7 @@ final class Answers {
   }
 
   /**
-   * Typos on live pages to correct: site => live number => wrong => right.
+   * Typos and dated wording on live pages to correct: site => live number => wrong => right.
    *
    * Never in official text.
    */
@@ -90,6 +90,20 @@ final class Answers {
         'Andrea.Stradford@mecklenburgcountync.gov' => 'Andrea.Stradford@MeckNC.gov',
         'barbara.felder@mecklenburgcountync.gov' => 'Barb.Felder@MeckNC.gov',
         'podium' => 'microphone',
+      ],
+      // Wording that does not go out of date. Mike, Jan. 1, 2027.
+      281 => ['is serving his fifth term representing District 4' => 'represents District 4'],
+      251 => [
+        'is currently the president of' => 'has served as president of',
+        'currently sits on various boards' => 'has served on various boards',
+      ],
+      261 => ['Altman currently serves on' => 'Altman has served on'],
+      321 => ['Priorities for Yvette in her first term on' => 'Priorities for Yvette on'],
+      // Past and Present Commissioners.
+      316 => [
+        'Dec2, 1996' => 'Dec. 2, 1996',
+        'Dec.r 5, 1994' => 'Dec. 5, 1994',
+        'Dec. 8, 2020 Dec. 5, 2022' => 'Dec. 8, 2020 - Dec. 5, 2022',
       ],
     ],
   ];
