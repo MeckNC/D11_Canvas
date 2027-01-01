@@ -422,7 +422,9 @@ final class Mapper {
           break;
 
         case 'map':
-          $title = $part['title'] ?: ($this->heading !== '' ? "Map: $this->heading" : "Map: {$this->page['title']}");
+          // A map copied from a video's code keeps the video's title.
+          $title = preg_match('/video player$/i', $part['title']) ? '' : $part['title'];
+          $title = $title ?: ($this->heading !== '' ? "Map: $this->heading" : "Map: {$this->page['title']}");
           $out[] = ['responsive_google_map', ['map' => ['source' => $part['src'], 'title' => $title], 'width' => 'full', 'heading_none' => TRUE]];
           $new['Responsive Google Map'] = TRUE;
           break;

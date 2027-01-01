@@ -75,6 +75,17 @@ final class Commissioner {
       }
       break;
     }
+    if (preg_match('/^District \d+$/', $card['district'])) {
+      foreach ($sections as $section) {
+        foreach ($section->getComponents() as $component) {
+          $c = $component->get('configuration');
+          if ($c['id'] === 'responsive_google_map' && str_starts_with((string) ($c['map']['title'] ?? ''), 'Map: ')) {
+            $c['map']['title'] = 'Map of ' . $card['district'];
+            $component->setConfiguration($c);
+          }
+        }
+      }
+    }
     // The page itself is the biography.
     $card = ['link' => ''] + $card;
     $first->appendComponent(new SectionComponent(\Drupal::service('uuid')->generate(), 'column_two', [

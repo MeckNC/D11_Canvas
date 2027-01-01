@@ -51,6 +51,9 @@ What was learned on each site, so that the next one starts right. Add a line wit
   Pages of former commissioners have no card on the home page, so they stay as they were.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
+- Morris McAdoo: the live page calls his district map "YouTube video player" for screen readers. A map on a
+  commissioner's page is named "Map of District 1"; elsewhere it is named after its heading or page.
+- Hidden zero-width characters in live page titles (Mark Jerrell, Leigh Altman) are removed.
 - Contact: Yvette Townsend-Ingram's email is Yvette.TownsendIngram@mecknc.gov, with no hyphen (`Answers::TYPOS`).
   The live Contact page needs the same correction.
 - Community Meeting Policy: it keeps the official version box.

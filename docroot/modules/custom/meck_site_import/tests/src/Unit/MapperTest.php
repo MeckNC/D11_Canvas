@@ -116,6 +116,11 @@ final class MapperTest extends UnitTestCase {
     ])], $card);
     self::assertSame(['t', 'new'], array_keys($page[0]->getComponents()));
     self::assertSame('', $page[0]->getComponent('new')->get('configuration')['data']['cards'][0]['link']);
+    $page = \Drupal\meck_site_import\Commissioner::page([new \Drupal\layout_builder\Section('meck_two_column', [], [
+      $c('m', 0, 'column_one', ['id' => 'responsive_google_map', 'map' => ['title' => 'Map: Bo']]),
+      $c('p', 0, 'column_two', ['id' => 'meck_text']),
+    ])], ['district' => 'District 1'] + $card);
+    self::assertSame('Map of District 1', $page[0]->getComponent('m')->get('configuration')['map']['title']);
   }
 
   public function testPolicyOpening(): void {

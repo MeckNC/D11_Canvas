@@ -56,6 +56,8 @@ final class Source {
       if ($fixed !== $json) {
         $this->nodes[$nid] = json_decode($fixed, TRUE);
       }
+      // Some live titles start with a hidden zero-width character.
+      $this->nodes[$nid]['title'] = trim((string) preg_replace('/[\x{200B}-\x{200D}\x{2060}\x{FEFF}]+/u', '', (string) ($this->nodes[$nid]['title'] ?? '')));
       $this->paths[self::path($n['alias'])] = $nid;
       $this->paths["/node/$nid"] = $nid;
     }
