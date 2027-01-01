@@ -191,6 +191,7 @@ final class Mapper {
     $values = $this->json($old['layoutSettings']['values'] ?? []);
     $kind = (string) preg_replace('/^datum_section:/', '', (string) $old['layoutId']);
     $bg = self::BACKGROUNDS[(string) preg_replace('/^(?:(?:primary|secondary)-)?color-/', '', (string) ($values['bgColor'] ?? ''))] ?? '';
+    $bg = Answers::white($this->source->key) ? '' : $bg;
     $regions = [];
     $components = array_values($old['components'] ?? []);
     usort($components, static fn(array $a, array $b): int => (int) $a['weight'] <=> (int) $b['weight']);

@@ -33,6 +33,7 @@ final class Checker {
     if ($old === NULL) {
       return ['The live page was not copied, so it could not be compared'];
     }
+    $old = Answers::typos($source->key, $old_nid, $old);
     $build = $this->entityTypeManager->getViewBuilder('node')->view($node, 'full');
     $new = '<h1>' . Html::escape((string) $node->label()) . '</h1>' . $this->renderer->renderInIsolation($build);
     return self::compare($source, $old, $new, (string) $node->label());
