@@ -54,8 +54,8 @@
   overflow-wrap: anywhere;
   border: 2px solid;
   border-radius: var(--meck-button-radius);
-  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 1.25rem;
+  font-family: var(--meck-type-button-family, Roboto, "Helvetica Neue", Arial, sans-serif);
+  font-size: var(--meck-type-button-size, 1.25rem);
   font-weight: 600;
   line-height: 1;
   appearance: none;
@@ -224,5 +224,5 @@
   padding: 6px 12px;
   border-radius: 8px;
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.2;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }

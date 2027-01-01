@@ -135,9 +135,9 @@
 /* 1.8.0: a Name style (meckco-heading-N) sets the size instead. */
 .meck-cc__name:not([class*="meckco-heading-"]) {
   font-family: var(--mcc-serif);
-  font-size: 1.625rem;
+  font-size: var(--meck-type-card-title-size, 1.25rem);
   font-weight: 900;
-  line-height: 1.15;
+  line-height: var(--meck-type-card-title-line-height, 1.25);
 }
 
 .meck-cc__role,
@@ -152,13 +152,13 @@
   color: var(--mcc-navy);
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 .meck-cc__seat {
   margin: 0.125rem 0 0;
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.3;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 .meck-cc__rule {
@@ -321,8 +321,8 @@
   padding-inline: 0.5rem;
 }
 .meck-cc.meck-cc--vertical .meck-cc__item .meck-cc__name:not([class*="meckco-heading-"]) {
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: var(--meck-type-h3-size, 1.5rem);
+  line-height: var(--meck-type-h3-line-height, 1.228);
 }
 
 /* 1.10.1: the card has its own line under the name, also when it is an H2. */
@@ -346,7 +346,7 @@
   color: #fff;
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: var(--meck-type-body-line-height, 1.5);
   text-align: center;
 }
 
@@ -370,11 +370,11 @@
 }
 
 .meck-cc__card--chair .meck-cc__name:not([class*="meckco-heading-"]) {
-  font-size: 2.25rem;
+  font-size: var(--meck-type-h2-size, 2rem);
 }
 
 .meck-cc__card--chair .meck-cc__role {
-  font-size: 1.375rem;
+  font-size: var(--meck-type-card-title-size, 1.25rem);
 }
 
 .meck-cc .meck-cc__card--chair .meck-cc__button {
@@ -449,9 +449,9 @@
 }
 .meck-cc--compact .meck-cc__card--compact .meck-cc__name:not([class*="meckco-heading-"]) {
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-cc--compact .meck-cc__link {
   color: var(--meck-button-navy-bg, #213f7d);
@@ -482,8 +482,8 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  font-size: 0.9375rem;
-  line-height: 1.4;
+  font-size: var(--meck-type-small-size, 0.875rem);
+  line-height: var(--meck-type-small-line-height, 1.5);
 }
 @media (forced-colors: active) {
   .meck-cc--compact .meck-cc__card--compact {

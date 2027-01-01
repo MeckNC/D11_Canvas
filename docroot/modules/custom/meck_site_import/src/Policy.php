@@ -58,6 +58,10 @@ final class Policy {
     if ($band !== '' && ($split['items'][0]['heading'] ?? '') === 'Introduction' && $split['items'][0]['number'] === '') {
       $split['items'][0]['heading'] = mb_substr($band, 0, 255);
     }
+    elseif ($band !== '' && mb_strtolower($band) !== mb_strtolower($page['title']) && $split['items']) {
+      // The policy's formal name, above its first section.
+      array_unshift($split['items'], ['heading' => mb_substr($band, 0, 255), 'level' => 'article', 'number' => '', 'body' => ''] + $split['items'][0]);
+    }
     $summary = Cleaner::words((string) ($page['fields']['field_summary'][0]['value'] ?? ''));
     $reference = Sections::reference($summary, $type) ?: Sections::reference($summary, 'ordinance');
     if ($reference !== '') {

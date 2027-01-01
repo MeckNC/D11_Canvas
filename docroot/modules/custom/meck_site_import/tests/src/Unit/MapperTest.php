@@ -127,6 +127,9 @@ final class MapperTest extends UnitTestCase {
     $section = new \Drupal\layout_builder\Section('x', [], [new \Drupal\layout_builder\SectionComponent('a', 'column_one', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<p>WHEREAS, one.</p><h2>Rules</h2><p>Two.</p>']]])]);
     $page = ['title' => 'Code of Ethics', 'fields' => [], 'layout' => [['components' => [['configuration' => ['id' => 'datum_block:page-title', 'values' => '{"title":"Resolution Adopting a Code"}']]]]]];
     self::assertSame(['Resolution Adopting a Code', 'Rules'], array_column(\Drupal\meck_site_import\Policy::fields([$section], $page, 'policy')['fields']['field_ord_sections'], 'heading'));
+    // A formal name with no opening text stands above the first section.
+    $section = new \Drupal\layout_builder\Section('x', [], [new \Drupal\layout_builder\SectionComponent('a', 'column_one', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<h2>Purpose</h2><p>One.</p>']]])]);
+    self::assertSame(['Resolution Adopting a Code', 'Purpose'], array_column(\Drupal\meck_site_import\Policy::fields([$section], $page, 'policy')['fields']['field_ord_sections'], 'heading'));
   }
 
   public function testPolicyPanels(): void {

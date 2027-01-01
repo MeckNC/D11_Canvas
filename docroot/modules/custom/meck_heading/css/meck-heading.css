@@ -11,7 +11,7 @@
      old values as fallbacks. */
   color: var(--meck-heading-color, var(--meck-type-h2-color, var(--meck-county-2020-teal, #00768a)));
   font-weight: var(--meck-type-h2-weight, 700);
-  line-height: 1.25;
+  line-height: var(--meck-type-h2-line-height, 1.25);
   overflow-wrap: anywhere;
 }
 .meck-heading--h1 { font-family: var(--meck-type-h1-family, inherit); font-size: var(--meck-type-h1-size, 3rem); line-height: var(--meck-type-h1-line-height, 1.2); }
@@ -28,7 +28,7 @@
 .meck-heading :is(h1, h2, h3, h4, h5, h6) {
   margin: 0;
   font-family: inherit;
-  font-size: inherit;
+  font-size: var(--meck-type-h2-size, 2rem);
   font-weight: inherit;
   line-height: inherit;
   color: inherit;
