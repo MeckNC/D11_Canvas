@@ -56,8 +56,9 @@ final class MapRenderer {
         'title' => $title,
         'src' => self::embedUrl($map, $parsed, (!empty($data['use_key']) && empty($data['keyless'])) ? self::apiKey() : '', $langcode),
         'location' => $location,
-        'open_url' => self::searchUrl($link_query),
-        'directions_url' => $map['directions'] && $link_query !== '' ? self::directionsUrl($link_query) : '',
+        'open_url' => $parsed['kind'] === 'mymap' ? 'https://www.google.com/maps/d/viewer?mid=' . $parsed['mid'] : self::searchUrl($link_query),
+        // A My Maps map has many places, so there is no one destination.
+        'directions_url' => $map['directions'] && $parsed['kind'] !== 'mymap' && $link_query !== '' ? self::directionsUrl($link_query) : '',
         'aspect' => $map['aspect'],
         'height' => $map['height'],
         'click_to_load' => $map['click_to_load'],
@@ -106,6 +107,9 @@ final class MapRenderer {
   public static function embedUrl(array $map, array $parsed, string $key, string $langcode = 'en'): string {
     if ($parsed['kind'] === 'pb') {
       return 'https://www.google.com/maps/embed?pb=' . $parsed['pb'];
+    }
+    if ($parsed['kind'] === 'mymap') {
+      return 'https://www.google.com/maps/d/embed?mid=' . $parsed['mid'];
     }
     $zoom = $map['zoom'] ?: (int) $parsed['zoom'];
     $language = preg_match('/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/', $langcode) ? $langcode : 'en';

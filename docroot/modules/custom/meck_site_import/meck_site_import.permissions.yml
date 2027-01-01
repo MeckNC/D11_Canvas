@@ -1,0 +1,4 @@
+review imported pages:
+  title: 'Review pages brought over from the live sites'
+  description: 'See the live page beside the new page, and approve it or send it back.'
+  restrict access: true

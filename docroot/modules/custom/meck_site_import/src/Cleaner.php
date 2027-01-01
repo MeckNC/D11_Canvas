@@ -1,0 +1,414 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_site_import;
+
+use Drupal\Component\Utility\Html;
+
+/**
+ * Turns the HTML of an old text block into plain, clean parts.
+ *
+ * No old classes, styles or scripts (Mike's rule, Jan. 1, 2027). Videos, maps,
+ * tables, forms and pictures become parts of their own.
+ */
+final class Cleaner {
+
+  private const KEEP = ['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'strong', 'em', 'br', 'blockquote', 'sup', 'sub', 'hr', 'dl', 'dt', 'dd', 'abbr', 'cite', 'code', 'pre', 'drupal-media', 'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'];
+  private const RENAME = ['b' => 'strong', 'i' => 'em', 'h1' => 'h2'];
+  private const BLOCKS = ['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'hr', 'dl', 'pre', 'table', 'drupal-media'];
+  private const ATTRIBUTES = [
+    'a' => ['href', 'target', 'aria-label'],
+    'ol' => ['start', 'type'],
+    'th' => ['colspan', 'rowspan', 'scope'],
+    'td' => ['colspan', 'rowspan'],
+    'abbr' => ['title'],
+    'drupal-media' => ['data-entity-type', 'data-entity-uuid', 'alt'],
+  ];
+
+  /**
+   * What a person should know about.
+   *
+   * @var string[]
+   */
+  public array $notes = [];
+
+  /**
+   * Places that links go to, found in empty spots.
+   *
+   * @var string[]
+   */
+  public array $loose = [];
+
+  public function __construct(private readonly Source $source) {}
+
+  /**
+   * The parts of a text block, in order.
+   *
+   * @return array<int, array{type: string}>
+   *   "html" (html), "video" (url, title), "map" (src, title), "form" (id),
+   *   "table" (data), "frame" (src), "script" (code).
+   */
+  public function parts(string $html, bool $tables_apart = TRUE): array {
+    $this->loose = [];
+    $dom = Html::load($html);
+    $xp = new \DOMXPath($dom);
+    foreach (iterator_to_array($xp->query('//comment()|//style|//noscript|//svg|//link|//meta')) as $n) {
+      $n->parentNode?->removeChild($n);
+    }
+    $apart = [];
+    foreach (iterator_to_array($xp->query('//iframe|//script')) as $n) {
+      $part = $n->nodeName === 'iframe' ? $this->frame($n) : $this->script($n);
+      if ($part === NULL) {
+        $n->parentNode->removeChild($n);
+        continue;
+      }
+      $apart[] = $part;
+      $this->liftOut($dom, $n, 'x-part', (string) array_key_last($apart));
+    }
+    // White words on a white page only hold a place for a link to land on.
+    foreach (iterator_to_array($xp->query('//*[@style]')) as $n) {
+      if (preg_match('/(?:^|;)\s*color\s*:\s*(#fff(?:fff)?\b|white\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)|hsl\(\s*0\s*,\s*0%\s*,\s*100%\s*\))/i', $n->getAttribute('style')) && !preg_match('/background/i', $n->getAttribute('style'))) {
+        $words = trim((string) preg_replace('/\s+/u', ' ', $n->textContent));
+        if (preg_match('/[\p{L}\p{N}]/u', $words)) {
+          $this->notes[] = "White words that visitors could not see were left out: \"$words\"";
+        }
+        while ($n->firstChild) {
+          $n->removeChild($n->firstChild);
+        }
+      }
+    }
+    foreach (iterator_to_array($xp->query('//img')) as $n) {
+      $this->picture($dom, $n);
+    }
+    foreach (iterator_to_array($xp->query('//drupal-media|//drupal-entity')) as $n) {
+      if ($this->source->media($n->getAttribute('data-entity-uuid'))) {
+        $this->liftOut($dom, $n, 'drupal-media');
+      }
+    }
+    $body = $dom->getElementsByTagName('body')->item(0);
+    $this->clean($dom, $body);
+    $this->paragraphs($dom, $body);
+    $out = [];
+    $buffer = '';
+    $flush = static function () use (&$out, &$buffer): void {
+      $buffer = trim((string) preg_replace('/[ \t\r\n]+/', ' ', $buffer));
+      $buffer = (string) preg_replace('~> <(/?(?:p|h[2-6]|ul|ol|li|blockquote|hr|dl|dt|dd|table|thead|tbody|tr|td|th)\b)~', '><$1', $buffer);
+      if ($buffer !== '') {
+        $out[] = ['type' => 'html', 'html' => $buffer];
+      }
+      $buffer = '';
+    };
+    foreach (iterator_to_array($body->childNodes) as $n) {
+      if ($n->nodeName === 'x-part') {
+        $flush();
+        $out[] = $apart[(int) $n->getAttribute('n')];
+      }
+      elseif ($n->nodeName === 'table' && $tables_apart && ($data = $this->table($xp, $n))) {
+        $flush();
+        $out[] = ['type' => 'table', 'data' => $data];
+      }
+      else {
+        $buffer .= $dom->saveHTML($n);
+      }
+    }
+    $flush();
+    return $out;
+  }
+
+  /**
+   * One line of plain words.
+   */
+  public static function words(string $html): string {
+    $html = (string) preg_replace('~<(style|script)\b.*?</\1>|<!--.*?-->~is', '', $html);
+    $html = (string) preg_replace('~<(br|/p|/li|/h\d|/div)\b[^>]*>~i', ' ', $html);
+    return trim((string) preg_replace('/[\s\x{00A0}\x{200B}]+/u', ' ', Html::decodeEntities(strip_tags($html))));
+  }
+
+  /**
+   * Moves a node out to the top level, so that it stands by itself.
+   */
+  private function liftOut(\DOMDocument $dom, \DOMElement $n, string $tag, ?string $number = NULL): void {
+    $new = $dom->createElement($tag);
+    if ($number !== NULL) {
+      $new->setAttribute('n', $number);
+    }
+    else {
+      foreach (['data-entity-type', 'data-entity-uuid', 'alt'] as $a) {
+        if ($n->hasAttribute($a)) {
+          $new->setAttribute($a, $n->getAttribute($a));
+        }
+      }
+      $new->setAttribute('data-entity-type', 'media');
+    }
+    $top = $n;
+    while ($top->parentNode && $top->parentNode->nodeName !== 'body') {
+      if (in_array($top->parentNode->nodeName, ['td', 'th', 'li'], TRUE)) {
+        // Inside a list or a table it stays where it is.
+        $n->parentNode->replaceChild($new, $n);
+        if ($number !== NULL) {
+          $this->notes[] = 'A video, map or form inside a list or table needs a look';
+        }
+        return;
+      }
+      $top = $top->parentNode;
+    }
+    // Words before it stay before it, and words after it after it.
+    if ($top !== $n) {
+      $at = $n;
+      $chain = [];
+      for ($p = $n->parentNode; $p && $p !== $top->parentNode; $p = $p->parentNode) {
+        $chain[] = $p;
+      }
+      $rest = NULL;
+      foreach ($chain as $p) {
+        $copy = $p->cloneNode(FALSE);
+        if ($copy instanceof \DOMElement) {
+          $copy->removeAttribute('id');
+        }
+        if ($rest) {
+          $copy->appendChild($rest);
+        }
+        while ($at->nextSibling) {
+          $copy->appendChild($at->nextSibling);
+        }
+        $rest = $copy;
+        $at = $p;
+      }
+      $n->parentNode->removeChild($n);
+      $top->parentNode->insertBefore($rest, $top->nextSibling);
+      $top->parentNode->insertBefore($new, $rest);
+      return;
+    }
+    $n->parentNode->replaceChild($new, $n);
+  }
+
+  /**
+   * What an embedded frame becomes.
+   */
+  private function frame(\DOMElement $n): ?array {
+    $src = trim($n->getAttribute('src') ?: $n->getAttribute('data-src'));
+    $src = str_starts_with($src, '//') ? "https:$src" : $src;
+    $title = trim($n->getAttribute('title'));
+    $host = strtolower((string) parse_url($src, PHP_URL_HOST));
+    if ($src === '' || $src === 'about:blank') {
+      return NULL;
+    }
+    if (preg_match('~(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$~', $host)) {
+      return ['type' => 'video', 'url' => $src, 'title' => $title];
+    }
+    if (preg_match('~(^|\.)google\.com$~', $host) && str_contains($src, '/maps')) {
+      return ['type' => 'map', 'src' => $src, 'title' => $title];
+    }
+    return ['type' => 'frame', 'src' => $src, 'title' => $title];
+  }
+
+  /**
+   * What a script becomes.
+   */
+  private function script(\DOMElement $n): ?array {
+    $src = $n->getAttribute('src');
+    if (preg_match('~^(?:https?:)?//go\.mecknc\.gov/form/generate\.js\?id=(\d+)$~i', trim($src), $m)) {
+      return ['type' => 'form', 'id' => (int) $m[1]];
+    }
+    $code = trim($src . ' ' . $n->textContent);
+    return $code === '' ? NULL : ['type' => 'script', 'code' => $code];
+  }
+
+  /**
+   * A picture in text: a County media item when it is one.
+   */
+  private function picture(\DOMDocument $dom, \DOMElement $n): void {
+    $uuid = $n->getAttribute('data-entity-uuid');
+    if ($uuid !== '' && $this->source->media($uuid)) {
+      $this->liftOut($dom, $n, 'drupal-media');
+      return;
+    }
+    $this->notes[] = 'A picture in the text is not in the media library: ' . mb_substr($n->getAttribute('src'), 0, 200);
+    $n->parentNode->removeChild($n);
+  }
+
+  /**
+   * Keeps only plain tags and the attributes they need.
+   */
+  private function clean(\DOMDocument $dom, \DOMElement $parent): void {
+    foreach (iterator_to_array($parent->childNodes) as $n) {
+      if (!$n instanceof \DOMElement) {
+        continue;
+      }
+      if ($n->nodeName === 'x-part') {
+        continue;
+      }
+      $button = $n->nodeName === 'a' && preg_match('/\b(usa-button|button|btn|meckco-button)\b/', $n->getAttribute('class'));
+      $outline = $button && str_contains($n->getAttribute('class'), 'outline');
+      $id = trim($n->getAttribute('id') ?: ($n->nodeName === 'a' ? $n->getAttribute('name') : ''));
+      $this->clean($dom, $n);
+      $tag = self::RENAME[$n->nodeName] ?? $n->nodeName;
+      $empty = trim(str_replace("\u{00A0}", ' ', $n->textContent)) === '' && !$n->getElementsByTagName('drupal-media')->length && !$n->getElementsByTagName('x-part')->length;
+      if ($empty && !in_array($tag, ['br', 'hr', 'td', 'th', 'drupal-media'], TRUE)) {
+        // A space between words stays.
+        if ($n->textContent !== '' && $n->parentNode->nodeName !== 'body' && !in_array($tag, self::BLOCKS, TRUE)) {
+          $n->parentNode->insertBefore($dom->createTextNode(' '), $n);
+        }
+        if ($id !== '' && $this->source->isAnchor($id)) {
+          $next = $n->nextSibling;
+          while ($next && !$next instanceof \DOMElement) {
+            $next = $next->nextSibling;
+          }
+          if ($next && !$next->hasAttribute('id')) {
+            $next->setAttribute('id', $id);
+          }
+          else {
+            $this->loose[] = $id;
+          }
+        }
+        $n->parentNode->removeChild($n);
+        continue;
+      }
+      if (!in_array($tag, self::KEEP, TRUE)) {
+        // A box around words is a paragraph, unless it holds paragraphs.
+        $holds = FALSE;
+        foreach ($n->childNodes as $c) {
+          $holds = $holds || in_array($c->nodeName, self::BLOCKS, TRUE) || $c->nodeName === 'x-part';
+        }
+        if (in_array($n->nodeName, ['div', 'section', 'article', 'address', 'figcaption', 'center'], TRUE) && !$holds && !in_array($n->parentNode->nodeName, ['li', 'td', 'th', 'p', 'a', 'dd', 'dt'], TRUE)) {
+          $tag = 'p';
+        }
+        else {
+          $first = $n->firstChild;
+          while ($n->firstChild) {
+            $n->parentNode->insertBefore($n->firstChild, $n);
+          }
+          if ($id !== '' && $this->source->isAnchor($id)) {
+            if ($first instanceof \DOMElement && !$first->hasAttribute('id')) {
+              $first->setAttribute('id', $id);
+            }
+            else {
+              $this->loose[] = $id;
+            }
+          }
+          $n->parentNode->removeChild($n);
+          continue;
+        }
+      }
+      if ($tag !== $n->nodeName) {
+        $new = $dom->createElement($tag);
+        while ($n->firstChild) {
+          $new->appendChild($n->firstChild);
+        }
+        foreach ($n->attributes as $a) {
+          $new->setAttribute($a->name, $a->value);
+        }
+        $n->parentNode->replaceChild($new, $n);
+        $n = $new;
+      }
+      foreach (iterator_to_array($n->attributes) as $a) {
+        if (!in_array($a->name, self::ATTRIBUTES[$tag] ?? [], TRUE)) {
+          $n->removeAttribute($a->name);
+        }
+      }
+      if ($id !== '' && $this->source->isAnchor($id)) {
+        $n->setAttribute('id', $id);
+      }
+      if ($tag === 'a') {
+        if (!$n->hasAttribute('href')) {
+          while ($n->firstChild) {
+            $n->parentNode->insertBefore($n->firstChild, $n);
+          }
+          $n->parentNode->removeChild($n);
+          continue;
+        }
+        [$href, $note] = $this->source->link($n->getAttribute('href'));
+        $n->setAttribute('href', $href);
+        if ($note !== '') {
+          $this->notes[] = "$note: $href";
+        }
+        if ($n->getAttribute('target') !== '_blank') {
+          $n->removeAttribute('target');
+        }
+        if ($button) {
+          $n->setAttribute('class', 'meck-button ' . ($outline ? 'meck-button--white' : 'meck-button--solid') . ' meck-button--orange');
+        }
+      }
+    }
+  }
+
+  /**
+   * Loose words at the top level become paragraphs.
+   */
+  private function paragraphs(\DOMDocument $dom, \DOMElement $body): void {
+    $p = NULL;
+    foreach (iterator_to_array($body->childNodes) as $n) {
+      if ($n->nodeName === 'x-part' || in_array($n->nodeName, self::BLOCKS, TRUE)) {
+        $p = NULL;
+        continue;
+      }
+      if (!$p && $n->nodeType === XML_TEXT_NODE && trim(str_replace("\u{00A0}", ' ', $n->nodeValue)) === '') {
+        $body->removeChild($n);
+        continue;
+      }
+      if (!$p) {
+        $p = $dom->createElement('p');
+        $body->insertBefore($p, $n);
+      }
+      $p->appendChild($n);
+    }
+    // Line breaks at the start or end of a paragraph only made space.
+    $xp = new \DOMXPath($dom);
+    foreach ($xp->query('//p|//li|//h2|//h3|//h4|//h5|//h6') as $el) {
+      foreach (['firstChild', 'lastChild'] as $side) {
+        while (($c = $el->$side) && ($c->nodeName === 'br' || ($c->nodeType === XML_TEXT_NODE && trim(str_replace("\u{00A0}", ' ', $c->nodeValue)) === ''))) {
+          $el->removeChild($c);
+        }
+      }
+    }
+    foreach (iterator_to_array($xp->query('//p[not(node())]')) as $el) {
+      $el->parentNode->removeChild($el);
+    }
+  }
+
+  /**
+   * A table for the County responsive table component.
+   */
+  private function table(\DOMXPath $xp, \DOMElement $table): ?array {
+    if ($xp->query('.//*[(@colspan and @colspan > 1) or (@rowspan and @rowspan > 1)]|.//table', $table)->length) {
+      $this->notes[] = 'A table with merged cells stayed in the text and needs to be made by hand';
+      return NULL;
+    }
+    $rows = [];
+    foreach ($xp->query('./tr|./thead/tr|./tbody/tr|./tfoot/tr', $table) as $r => $tr) {
+      $head = $tr->parentNode->nodeName === 'thead';
+      foreach ($xp->query('./th|./td', $tr) as $c => $cell) {
+        $html = '';
+        foreach ($cell->childNodes as $child) {
+          $html .= $table->ownerDocument->saveHTML($child);
+        }
+        $html = trim((string) preg_replace('~^<p>(.*)</p>$~s', '$1', trim($html)));
+        $th = ($head || $cell->nodeName === 'th') && self::words($html) !== '';
+        $rows[$r][$c] = ['text' => $html, 'type' => $th ? 'th' : 'td', 'scope' => $th ? ($r === 0 ? 'col' : 'row') : 'auto'];
+      }
+    }
+    $rows = array_values(array_filter($rows));
+    if ($rows === []) {
+      return NULL;
+    }
+    $caption = self::words((string) $xp->query('./caption', $table)->item(0)?->textContent);
+    $shown = $caption !== '';
+    if (!$shown) {
+      for ($b = $table->previousSibling; $b; $b = $b->previousSibling) {
+        if (preg_match('/^h[2-6]$/', $b->nodeName)) {
+          $caption = self::words($b->textContent);
+          break;
+        }
+      }
+    }
+    return [
+      'caption' => $caption,
+      'caption_display' => $shown ? 'visible' : 'hidden',
+      'header_row' => count(array_filter($rows[0], static fn(array $c): bool => $c['type'] === 'th')) > 0,
+      'header_col' => FALSE,
+      'rows' => $rows,
+    ];
+  }
+
+}

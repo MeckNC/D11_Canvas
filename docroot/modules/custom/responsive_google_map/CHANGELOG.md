@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 – Jan. 1, 2027
+
+- Takes maps made in Google My Maps (`google.com/maps/d/…?mid=`), such as the commissioner district
+  maps: the link or the "Embed on my site" code. "Open in Google Maps" opens that map. There is no
+  "Get directions" link, because such a map has many places. Saved maps do not change.
+
 
 ## 1.5.1 – Dec. 17, 2026
 

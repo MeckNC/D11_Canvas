@@ -1,0 +1,40 @@
+meck_site_import.sites:
+  path: '/admin/content/site-import'
+  defaults:
+    _controller: '\Drupal\meck_site_import\Controller\ReviewController::sites'
+    _title: 'Live pages to approve'
+  requirements:
+    _permission: 'review imported pages'
+meck_site_import.site:
+  path: '/admin/content/site-import/{site}'
+  defaults:
+    _controller: '\Drupal\meck_site_import\Controller\ReviewController::site'
+    _title_callback: '\Drupal\meck_site_import\Controller\ReviewController::siteTitle'
+  requirements:
+    _permission: 'review imported pages'
+    site: '[a-z0-9]+'
+meck_site_import.page:
+  path: '/admin/content/site-import/{site}/{page}'
+  defaults:
+    _form: '\Drupal\meck_site_import\Form\ReviewForm'
+    _title_callback: '\Drupal\meck_site_import\Controller\ReviewController::pageTitle'
+  requirements:
+    _permission: 'review imported pages'
+    site: '[a-z0-9]+'
+    page: '\d+'
+meck_site_import.live:
+  path: '/admin/content/site-import/{site}/{page}/live'
+  defaults:
+    _controller: '\Drupal\meck_site_import\Controller\ReviewController::live'
+  requirements:
+    _permission: 'review imported pages'
+    site: '[a-z0-9]+'
+    page: '\d+'
+meck_site_import.css:
+  path: '/admin/content/site-import/{site}/css/{name}'
+  defaults:
+    _controller: '\Drupal\meck_site_import\Controller\ReviewController::css'
+  requirements:
+    _permission: 'review imported pages'
+    site: '[a-z0-9]+'
+    name: '[0-9a-f]{32}'

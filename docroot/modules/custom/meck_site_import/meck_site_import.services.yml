@@ -1,0 +1,10 @@
+services:
+  meck_site_import.store:
+    class: Drupal\meck_site_import\Store
+    arguments: ['@database', '@datetime.time']
+  meck_site_import.checker:
+    class: Drupal\meck_site_import\Checker
+    arguments: ['@entity_type.manager', '@renderer']
+  meck_site_import.importer:
+    class: Drupal\meck_site_import\Importer
+    arguments: ['@entity_type.manager', '@meck_canvas.layout_converter', '@meck_site_import.store', '@meck_site_import.checker']
