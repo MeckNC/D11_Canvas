@@ -187,7 +187,7 @@
 .rjp__caption {
   margin: 0.5rem 0 0;
   font-size: 0.9375rem;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .rjp__caption {
   display: flex;

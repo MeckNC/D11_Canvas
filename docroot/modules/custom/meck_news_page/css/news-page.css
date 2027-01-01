@@ -68,7 +68,7 @@
   gap: 0.25rem 0.5rem;
   margin: 0 0 1.5rem;
   padding: 0;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   list-style: none;
 }
 
@@ -145,8 +145,8 @@
 
 .meck-news-story__figure figcaption {
   margin-top: 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: var(--meck-type-small-size, 0.875rem);
+  line-height: var(--meck-type-body-line-height, 1.5);
   text-align: left;
 }
 

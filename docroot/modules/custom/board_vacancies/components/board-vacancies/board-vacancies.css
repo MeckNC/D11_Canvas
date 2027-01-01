@@ -8,7 +8,7 @@
   container-type: inline-size;
   container-name: brd;
   color: var(--brd-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   overflow-wrap: break-word;
 }
@@ -33,7 +33,7 @@
 /* Default size at zero specificity, so a Display heading style class wins. */
 :where(.brd__title) { font-size: 2rem; line-height: 1.2; }
 .brd__tag { display: inline-block; border: 2px dashed var(--brd-purple); color: var(--brd-purple); background: #fff; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .125rem .625rem; border-radius: 4px; }
-.brd__summary { max-width: 72ch; margin: 0 0 1.5rem; font-size: 1.125rem; }
+.brd__summary { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); }
 .brd__summary > :first-child { margin-top: 0; }
 .brd__summary > :last-child { margin-bottom: 0; }
 

@@ -152,7 +152,7 @@
 }
 .meck-node-title.meck-title-band > .meck-node-title__summary {
   margin-block-start: 0.75rem;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 400;
   line-height: 1.5rem;
 }
@@ -655,7 +655,7 @@
 .meck-card__title {
   color: var(--meck-theme-primary, #172c58);
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -705,7 +705,7 @@
 }
 
 .meck-card__summary {
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   overflow-wrap: anywhere;
 }
 
@@ -765,7 +765,7 @@
 }
 .meck-card:not(.meck-card--event, .meck-card--news, .meck-card--park) :is(.meck-card__eyebrow, .meck-card__date, .meck-card__location, .meck-card__type) {
   color: var(--meck-county-2020-black, #333);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 500;
 }
 
@@ -810,7 +810,7 @@
   padding: 0.25rem 1.25rem;
   background: var(--event-accent);
   color: var(--event-label);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-style: italic;
   line-height: 1.35;
   text-align: right;
@@ -828,7 +828,7 @@
 .meck-card--event .meck-card__location {
   margin: 0;
   color: var(--event-meta);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 .meck-card--event .meck-card__date .meck-fa,
 .meck-card--event .meck-card__location .meck-fa {
@@ -858,7 +858,7 @@
   border-radius: 999px;
   background: var(--news-pill-bg);
   color: var(--news-pill-text);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 .meck-card--news .meck-card__date .meck-fa {
   margin: 0;
@@ -1264,7 +1264,7 @@
 }
 :is(.meck-search-listing--services, .meck-listing__toolbar, .meck-listing:not(.meck-listing--parks)) form label {
   color: var(--meck-county-2020-black, #333);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 
 .search__clear-btn.meck-button {
@@ -1585,7 +1585,7 @@ svg.ext.ext path {
   max-width: 100%;
   margin: 0;
   color: #333;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 /* 1.0.64: the viewport meta now has viewport-fit=cover (so the page tasks
@@ -1657,7 +1657,7 @@ svg.ext.ext path {
   margin-inline: auto;
   padding: 0.75rem 1.5rem 0;
   background: transparent;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 
 @media (width < 1024px) {
@@ -1735,7 +1735,7 @@ svg.ext.ext path {
   padding: 0;
   background: transparent;
   color: inherit;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
 }
 .meck-node-title.meck-title-band .meck-node-title__breadcrumb {
@@ -2215,7 +2215,7 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset
 }
 .meck-search-scope .meck-search-scope__hint {
   margin-top: 0.125rem;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 400;
 }
 @media (forced-colors: active) {
@@ -2241,7 +2241,7 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset
 .meck-search-filters h2 {
   margin: 0 0 0.5rem;
   padding: 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.3;
   color: var(--meck-county-2027-navy, #001E62);
 }
@@ -2311,12 +2311,12 @@ form[data-drupal-selector^="views-exposed-form-search-page"].usa-search fieldset
   border-radius: 0.25rem;
   background: #fff;
   color: var(--meck-pager-title);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   text-decoration: none;
 }
 button.meck-pager__link {
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: normal;
   cursor: pointer;
 }
@@ -2666,10 +2666,10 @@ body .meck-main .meck-node-title__summary {
    pasted from Word carries inline line heights such as 107%. Components
    that set their own line height on a classed list item keep it. */
 .meck-main li {
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-main :is(.meck-text, .text-formatted, .ck-content, .meck-news-story__body) :is(p, li, span, div, ul, ol)[style*="line-height"] {
-  line-height: 1.5 !important;
+  line-height: var(--meck-type-body-line-height, 1.5) !important;
 }
 
 /* 1.0.159 (Mike, Dec. 13, 2026): breadcrumb links were hard to click: the

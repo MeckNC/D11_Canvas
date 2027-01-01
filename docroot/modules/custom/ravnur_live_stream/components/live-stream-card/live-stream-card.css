@@ -443,7 +443,7 @@
   border-inline-start: 4px solid currentColor;
   color: var(--rls-text);
   font-weight: 700;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .rls .rls__notice:empty {
   margin: 0;
@@ -870,7 +870,7 @@ html.rls-scroll-lock {
 .rls .rls-player p {
   margin: 0;
   color: #fff;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .rls .rls-player .rls__cc {
   margin: 0;

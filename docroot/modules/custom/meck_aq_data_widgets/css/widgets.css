@@ -12,7 +12,7 @@
 .aqw .aqw__meta {font-size:var(--meck-type-small-size, .875rem);color:var(--muted);line-height:1.45;display:block;}
 .aqw .aqw__notice {padding:.75rem;border-left:4px solid #0b6468;background:#edf6f5;}
 .aqw .aqw__bar {display:flex;position:relative;max-width:500px;height:14px;margin:1.25rem 0 1.5rem;}
-.aqw .aqw__pointer {position:absolute;top:12px;transform:translateX(-50%);font-size:14px;}
+.aqw .aqw__pointer {position:absolute;top:12px;transform:translateX(-50%);font-size: var(--meck-type-small-size, 0.875rem);}
 .aqw .aqw__scale {display:flex;justify-content:space-between;max-width:500px;font-size:.8rem;margin-bottom:.75rem;}
 .aqw .aqw__dial {display:block;width:250px;max-width:100%;color:var(--ink);}
 .aqw .aqw__dial text {font-size:9px;fill:currentColor;}

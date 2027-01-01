@@ -5,7 +5,7 @@
 .pra-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .pra-results > .pra-result { list-style: none; margin: 0; border: 1px solid #c6c6cf; border-left: 4px solid var(--meck-county-2020-purple, #211746); border-radius: 12px; padding: 1rem 1.25rem; background: #fff; }
 .pra-result--tournament { border-left-color: var(--meck-county-2020-poppy-red, #ef3e3d); }
-.pra-result h3 { margin: 0 0 .25rem; font-size: 1.125rem; color: var(--meck-county-2020-purple, #211746); }
+.pra-result h3 { margin: 0 0 .25rem; font-size: var(--meck-type-body-size, 1.125rem); color: var(--meck-county-2020-purple, #211746); }
 .pra-result__meta { margin: 0 0 .75rem; color: #3d3d47; }
 .pra-result__kind { display: inline-block; font-size: .8125rem; font-weight: 600; border: 1px solid var(--meck-county-2020-purple, #211746); color: var(--meck-county-2020-purple, #211746); border-radius: 12px; padding: 0 .5rem; margin-right: .5rem; }
 .pra-result form .form-actions { margin-bottom: 0; }

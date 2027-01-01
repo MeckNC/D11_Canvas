@@ -146,7 +146,7 @@
   border-radius: 0 !important;
   color: #1b1b1b !important;
   background: #f3f4f9 !important;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 1.45;
   opacity: 1 !important;
   text-shadow: none !important;

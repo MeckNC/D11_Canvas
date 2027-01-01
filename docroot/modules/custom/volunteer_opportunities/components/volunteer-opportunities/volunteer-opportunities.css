@@ -7,7 +7,7 @@
   container-type: inline-size;
   container-name: vol;
   color: var(--vol-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   overflow-wrap: break-word;
 }
@@ -28,7 +28,7 @@
 .vol__title { margin: 0; color: var(--vol-purple); }
 /* Default size at zero specificity, so a Display heading style class wins. */
 :where(.vol__title) { font-size: 2rem; line-height: 1.2; }
-.vol__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: 1.125rem; }
+.vol__intro { max-width: 72ch; margin: 0 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); }
 .vol__head--center + .vol__intro { margin-inline: auto; text-align: center; }
 .vol__buttons { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin: 1rem 0 0; }
 .vol .usa-button { margin: 0; min-height: 44px; }

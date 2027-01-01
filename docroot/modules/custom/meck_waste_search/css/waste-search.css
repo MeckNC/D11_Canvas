@@ -32,7 +32,7 @@
   border-radius: 0.25rem;
   background: #fff;
   color: #1b1b1b;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 .meck-waste-search__input::placeholder {
   color: #5c5c5c;

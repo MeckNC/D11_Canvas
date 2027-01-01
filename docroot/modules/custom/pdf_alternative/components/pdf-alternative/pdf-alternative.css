@@ -30,7 +30,7 @@
 .pda__title { margin: 0; color: var(--meck-type-h2-color, var(--pda-purple)); }
 :where(.pda__title) { font-size: var(--meck-type-h2-size, 2rem); line-height: var(--meck-type-h2-line-height, 1.2); }
 .pda__tag { display: inline-block; border: 2px dashed var(--pda-purple); color: var(--pda-purple); background: #fff; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .125rem .625rem; border-radius: 4px; }
-.pda__summary { max-width: 72ch; margin: .75rem 0 1.5rem; font-size: 1.125rem; }
+.pda__summary { max-width: 72ch; margin: .75rem 0 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); }
 .pda__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
 .pda__summary + .pda__layout { margin-top: 0; }
 @container pda (min-width: 48rem) {

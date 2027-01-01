@@ -1,7 +1,7 @@
 /* Mecklenburg Ordinance 1.1.6. Poppy red (#ef3e3d) is used only for accent
    borders, never behind text. Corners 12px. */
 /* Theme-independent roles (1.2.0): reset on the root so a nested copy never inherits its parent's colors; a section group class cascades in through --meck-section-*; a block's own pick is an inline --meck-block-*. */
-.meck-ord{--meck-block-primary:var(--meck-section-primary, var(--meck-county-2020-purple, #211746));--meck-block-secondary:var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));--meck-block-bg:initial;--meck-block-highlight:initial;--meck-block-muted:#5d594d;--mo-bar:initial;--mo-ink:#1b1b1b;--mo-purple:var(--meck-block-primary, #211746);--mo-teal:var(--meck-block-secondary, #00768a);--mo-gray:#565c65;--mo-text2:#3d4551;--mo-line:#dfe1e2;--mo-bg:var(--meck-county-2020-faded-purple, #f5f5fa);--mo-poppy:var(--meck-county-2020-poppy-red, #ef3e3d);--mo-focus:#2491ff;--mo-r:12px;color:var(--mo-ink)}
+.meck-ord{--meck-block-primary:var(--meck-section-primary, var(--meck-county-2020-purple, #211746));--meck-block-secondary:var(--meck-section-secondary, var(--meck-county-2020-teal, #00768a));--meck-block-bg:initial;--meck-block-highlight:initial;--meck-block-muted:#5d594d;--mo-bar:initial;--mo-ink:#1b1b1b;--mo-purple:var(--meck-block-primary, #211746);--mo-teal:var(--meck-block-secondary, #00768a);--mo-gray:#565c65;--mo-text2:#3d4551;--mo-line:#dfe1e2;--mo-bg:var(--meck-county-2020-faded-purple, #f5f5fa);--mo-poppy:var(--meck-county-2020-poppy-red, #ef3e3d);--mo-focus:#2491ff;--mo-r:12px;color:var(--meck-type-paragraph-color, var(--mo-ink));font-family:var(--meck-type-body-family, inherit);font-size:var(--meck-type-body-size, 1.125rem);line-height:var(--meck-type-body-line-height, 1.5)}
 /* Page container: matches the meck theme .grid-container (87.5rem, 1rem / 54px / 68px gutters).
    --meck-ord-sticky-top clears the theme's fixed header (round logo) for the desktop Contents sidebar and
    jump targets; override per site if needed. Phones (900px and narrower) use --meck-ord-top instead,
@@ -12,7 +12,7 @@
 body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord-wrap{max-width:87.5rem;margin-left:auto;margin-right:auto;padding:1.5rem var(--meck-ord-gutter) 2rem}
 .grid-container .meck-ord-wrap,.meck-ord-wrap .meck-ord-wrap{max-width:none;padding-left:0;padding-right:0}
-.meck-ord__title{margin:0 0 .75rem;line-height:1.15}
+.meck-ord__title{margin:0 0 .75rem;font-family:var(--meck-type-h1-family, inherit);font-size:var(--meck-type-h1-size, 3rem);font-weight:var(--meck-type-h1-weight, 700);line-height:var(--meck-type-h1-line-height, 1.208);color:var(--meck-type-h1-color, #213f7d)}
 .meck-ord *,.meck-ord *::before,.meck-ord *::after{box-sizing:border-box}
 .meck-ord [hidden]{display:none!important}
 /* Icons from the County font (meck_fontawesome/webfont). The theme has no Font Awesome classes. */
@@ -40,7 +40,7 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord .usa-alert::before{content:none}
 .meck-ord .usa-alert--info{background:#e7f6f8;border-left-color:var(--meck-county-2020-blue, #5aa3d2)}
 .meck-ord .meck-ord__official{background:#fff;border:2px solid var(--mo-line);border-left:.5rem solid var(--mo-poppy)}
-.meck-ord .usa-alert h2,.meck-ord .usa-alert h3,.meck-ord .usa-alert h4,.meck-ord .usa-alert h5,.meck-ord .usa-alert h6{margin:0 0 4px;font-size:1.05rem;color:var(--mo-purple)}
+.meck-ord .usa-alert h2,.meck-ord .usa-alert h3,.meck-ord .usa-alert h4,.meck-ord .usa-alert h5,.meck-ord .usa-alert h6{margin:0 0 4px;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-purple)}
 .meck-ord .usa-alert p{margin:0}
 .meck-ord .usa-alert>.fa-solid{flex:none;margin-top:4px;color:var(--mo-purple);font-size:1.1rem}
 
@@ -50,14 +50,14 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__fbox:focus-within{outline:.25rem solid var(--mo-focus);outline-offset:2px}
 .meck-ord__fbox input{border:0;font:inherit;padding:.65rem .5rem;flex:1;min-width:0;outline:none;background:transparent;margin:0;height:auto;max-width:none}
 .meck-ord__fbox .fa-solid{color:var(--meck-block-muted, #5d594d)}
-.meck-ord__clear{border:0;background:none;color:var(--mo-teal);font-weight:700;font-size:.95rem;text-decoration:underline;cursor:pointer;padding:6px;white-space:nowrap}
+.meck-ord__clear{border:0;background:none;color:var(--mo-teal);font-weight:700;font-size:var(--meck-type-body-size, 1.125rem);text-decoration:underline;cursor:pointer;padding:6px;white-space:nowrap}
 .meck-ord select{font:inherit;padding:.6rem 2.2rem .6rem .8rem;border:2px solid var(--mo-gray);border-radius:var(--mo-r);background-color:#fff;color:var(--mo-ink);margin:0;height:auto}
 .meck-ord__count{margin:0 0 14px;color:var(--mo-text2);font-size:var(--meck-type-body-size, 1.125rem)}
 
 /* ---------- list ---------- */
 .meck-ord__banner{background:linear-gradient(59deg,var(--meck-county-2020-purple, #211746) 0%,#7e4999);border-radius:var(--mo-r);padding:32px 40px;margin-bottom:24px;border-bottom:4px solid var(--mo-poppy)}
-.meck-ord__banner .meck-ord__banner-title{color:#fff;margin:0 0 6px;font-size:2.2rem;line-height:1.25}
-.meck-ord__banner p{color:#fff;margin:0;font-size:1.15rem;max-width:none}
+.meck-ord__banner .meck-ord__banner-title{color:#fff;margin:0 0 6px;font-size:var(--meck-type-h2-size, 2rem);line-height:var(--meck-type-h2-line-height, 1.25)}
+.meck-ord__banner p{color:#fff;margin:0;font-size:var(--meck-type-body-size, 1.125rem);max-width:none}
 .meck-ord__lhead{margin:0 0 12px}
 .meck-ord__lctl{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 16px}
 .meck-ord__listwrap{position:relative}
@@ -65,12 +65,12 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__card{position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:2px solid var(--mo-line);border-top:4px solid var(--mo-bar, var(--mo-poppy));border-radius:var(--mo-r);padding:20px 22px;margin:0}
 .meck-ord__card::before{content:none}
 .meck-ord__card:hover{border-color:var(--meck-county-2020-cool-grey, #a1a1a4);border-top-color:var(--mo-bar, var(--mo-poppy))}
-.meck-ord__card h2,.meck-ord__card h3,.meck-ord__card h4,.meck-ord__card h5,.meck-ord__card h6{margin:0;font-size:1.08rem;line-height:1.3}
+.meck-ord__card h2,.meck-ord__card h3,.meck-ord__card h4,.meck-ord__card h5,.meck-ord__card h6{margin:0;font-size:var(--meck-type-card-title-size, 1.25rem);line-height:var(--meck-type-card-title-line-height, 1.25)}
 .meck-ord__card a{color:var(--mo-teal);text-decoration:underline}
 .meck-ord__card a::after{content:"";position:absolute;inset:0;border-radius:var(--mo-r)}
 .meck-ord__card a:focus-visible{outline:none}
 .meck-ord__card:focus-within{outline:.25rem solid var(--mo-focus);outline-offset:2px}
-.meck-ord__card p{margin:0;font-size:.95rem;color:var(--mo-text2)}
+.meck-ord__card p{margin:0;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-text2)}
 .meck-ord__card.is-new{animation:meck-ord-in .35s ease-out}
 @keyframes meck-ord-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .meck-ord__fade{position:absolute;left:-4px;right:-4px;bottom:-2px;height:150px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 85%);pointer-events:none}
@@ -80,8 +80,8 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
 
 /* ---------- ordinance page ---------- */
-.meck-ord__sum{font-size:1.2rem;color:var(--mo-text2);margin:0 0 18px;max-width:70ch}
-.meck-ord__ref{font-size:.95rem;color:var(--mo-text2);margin:-10px 0 18px}
+.meck-ord__sum{font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-text2);margin:0 0 18px;max-width:70ch}
+.meck-ord__ref{font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-text2);margin:-10px 0 18px}
 .meck-ord__layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:start;margin-top:22px}
 .meck-ord__side{position:sticky;top:calc(var(--meck-ord-sticky-top) + var(--meck-ord-admin,0px));max-height:calc(100vh - var(--meck-ord-sticky-top) - var(--meck-ord-admin,0px) - 16px);overflow:auto;background:#fff;border:2px solid var(--mo-line);border-radius:var(--mo-r);padding:16px 0 12px}
 .meck-ord__side-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -90,11 +90,11 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord.meck-ord.meck-ord .meck-ord__side-hd h2::after,.meck-ord.meck-ord.meck-ord .meck-ord__plain-h::after,.meck-ord.meck-ord.meck-ord .meck-ord__official h2::after{content:none;display:none}
 .meck-ord__close{display:none}
 .meck-ord__scrim{display:none}
-.meck-ord__side h2{font-size:1rem;margin:0 16px 8px;display:flex;gap:8px;align-items:center}
-.meck-ord__side ul{list-style:none;margin:0;padding:0;font-size:.95rem}
+.meck-ord__side h2{font-size:var(--meck-type-body-size, 1.125rem);margin:0 16px 8px;display:flex;gap:8px;align-items:center}
+.meck-ord__side ul{list-style:none;margin:0;padding:0;font-size:var(--meck-type-body-size, 1.125rem)}
 .meck-ord__side li{margin:0;padding:0}.meck-ord__side li::before{content:none}
 .meck-ord__tart{border-top:1px solid var(--mo-line)}.meck-ord__tart:first-child{border-top:0}
-.meck-ord__tog{display:flex;align-items:flex-start;gap:6px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;font-weight:700;font-size:.95rem;color:var(--mo-purple);padding:8px 14px;cursor:pointer;line-height:1.35}
+.meck-ord__tog{display:flex;align-items:flex-start;gap:6px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;font-weight:700;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-purple);padding:8px 14px;cursor:pointer;line-height:1.35}
 /* 1.1.6: top-level Contents entries line up. Articles with no sections (for
    example "5. Amendments" and "9. Enforcement" in the Subdivision Ordinance)
    are plain links, not toggles; they used a fixed 24px left padding while the
@@ -110,29 +110,29 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__tog.is-cur{border-left-color:var(--mo-poppy);background:var(--mo-bg)}
 .meck-ord__side a{display:block;padding:5px 14px 5px 34px;text-decoration:none;color:var(--mo-ink);border-left:4px solid transparent;line-height:1.35}
 .meck-ord__side a:hover{text-decoration:underline}
-.meck-ord__side a.meck-ord__tlink{display:flex;align-items:flex-start;gap:6px;font-weight:700;font-size:.95rem;color:var(--mo-purple);padding:8px 14px;line-height:1.35}
+.meck-ord__side a.meck-ord__tlink{display:flex;align-items:flex-start;gap:6px;font-weight:700;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-purple);padding:8px 14px;line-height:1.35}
 .meck-ord__side a.is-on{border-left-color:var(--mo-poppy);font-weight:700;color:var(--mo-purple);background:var(--mo-bg)}
 .meck-ord__tools{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin:0 0 6px}
 .meck-ord__hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.meck-ord__code h2{font-size:1.6rem;margin:2.2rem 0 .6rem;padding-top:14px;border-top:2px solid var(--mo-line)}
+.meck-ord__code h2{font-family:var(--meck-type-h2-family, inherit);font-size:var(--meck-type-h2-size, 2rem);font-weight:var(--meck-type-h2-weight, 700);line-height:var(--meck-type-h2-line-height, 1.25);color:var(--meck-type-h2-color, #00768a);margin:2.2rem 0 .6rem;padding-top:14px;border-top:2px solid var(--mo-line)}
 .meck-ord__code .meck-ord__art:first-child h2{margin-top:.6rem}
-.meck-ord__code h3{font-size:1.2rem;margin:1.6rem 0 .5rem}
-.meck-ord__code h4{font-size:1.05rem;margin:1.2rem 0 .4rem}
+.meck-ord__code h3{font-family:var(--meck-type-h3-family, inherit);font-size:var(--meck-type-h3-size, 1.5rem);font-weight:var(--meck-type-h3-weight, 700);line-height:var(--meck-type-h3-line-height, 1.228);color:var(--meck-type-h3-color, #213f7d);margin:1.6rem 0 .5rem}
+.meck-ord__code h4{font-family:var(--meck-type-h4-family, inherit);font-size:var(--meck-type-h4-size, 1.25rem);font-weight:var(--meck-type-h4-weight, 700);line-height:var(--meck-type-h4-line-height, 1.256);color:var(--meck-type-h4-color, #213f7d);margin:1.2rem 0 .4rem}
 .meck-ord__num{color:var(--mo-purple);font-weight:700;margin-right:4px}
-.meck-ord__art>.meck-ord__hd h2 .meck-ord__num{display:block;font-size:.95rem;color:var(--mo-text2);text-transform:uppercase;letter-spacing:.04em}
+.meck-ord__art>.meck-ord__hd h2 .meck-ord__num{display:block;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-text2);text-transform:uppercase;letter-spacing:.04em}
 .meck-ord__art,.meck-ord__sec,.meck-ord__sub,#meck-ord-top,.meck-ord__code [id]{scroll-margin-top:calc(var(--meck-ord-sticky-top) + var(--meck-ord-admin,0px) + 12px)}
-.meck-ord__code p,.meck-ord__code li{max-width:72ch}
+.meck-ord__code p,.meck-ord__code li,.meck-ord__code dt,.meck-ord__code dd{max-width:72ch;font-size:var(--meck-type-body-size, 1.125rem);line-height:var(--meck-type-body-line-height, 1.5)}
 /* Items keep the labels of the law: (a), (1), iii. */
 .meck-ord__code .meck-ord__list{list-style:none;margin:.5rem 0 1rem;padding-left:0}
 .meck-ord__code .meck-ord__list .meck-ord__list{margin:.5rem 0 0;padding-left:.5rem}
 .meck-ord__code .meck-ord__list>li{margin:0 0 .5rem;padding-left:1.75rem;text-indent:-1.75rem}
 .meck-ord__code .meck-ord__list>li>*{text-indent:0}
-.meck-ord__copy{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.85rem;color:var(--mo-teal);background:#fff;border:1px solid var(--meck-county-2020-cool-grey, #a1a1a4);border-radius:var(--mo-r);padding:4px 10px;cursor:pointer;line-height:1.2}
-.meck-ord__hist{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--mo-text2);margin:0 0 1rem;padding:2px 0 2px 10px;border-left:3px solid var(--mo-poppy)}
+.meck-ord__copy{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:var(--meck-type-small-size, 0.875rem);color:var(--mo-teal);background:#fff;border:1px solid var(--meck-county-2020-cool-grey, #a1a1a4);border-radius:var(--mo-r);padding:4px 10px;cursor:pointer;line-height:1.2}
+.meck-ord__hist{display:flex;gap:8px;align-items:center;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-text2);margin:0 0 1rem;padding:2px 0 2px 10px;border-left:3px solid var(--mo-poppy)}
 .meck-ord__code dl dt{font-weight:700;margin-top:.8rem}
 .meck-ord__code dl dd{margin:0 0 0 1.2rem;max-width:72ch}
 .meck-ord__tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0 1.2rem;max-width:min(640px,100%);border-radius:var(--mo-r);border:1px solid var(--mo-line)}
-.meck-ord__tbl table{border-collapse:collapse;width:100%;font-size:.98rem;margin:0}
+.meck-ord__tbl table{border-collapse:collapse;width:100%;font-size:var(--meck-type-body-size, 1.125rem);margin:0}
 .meck-ord__tbl caption{text-align:left;font-weight:700;padding:10px 14px;background:var(--mo-bg);color:var(--mo-purple)}
 .meck-ord__tbl th,.meck-ord__tbl td{padding:8px 14px;border:0;border-top:1px solid var(--mo-line);text-align:left;vertical-align:top;background:#fff}
 .meck-ord__tbl thead th{background:#f0f0f0;font-weight:700}
@@ -153,7 +153,7 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__code pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .meck-ord__code img{max-width:100%;height:auto}
 .meck-ord__totop-wrap{margin:1.5rem 0 0}
-.meck-ord .meck-ord__totop{padding:.55rem 1rem;font-size:.95rem}
+.meck-ord .meck-ord__totop{padding:.55rem 1rem;font-size:var(--meck-type-body-size, 1.125rem)}
 .meck-ord__code [tabindex="-1"]:focus,.meck-ord__title[tabindex="-1"]:focus{outline:0}
 .meck-ord__code [tabindex="-1"]:focus-visible,.meck-ord__title[tabindex="-1"]:focus-visible{outline:.25rem solid var(--mo-focus);outline-offset:4px}
 .meck-ord mark{background:#fff3b0;color:inherit;padding:0 2px;border-radius:3px}
@@ -161,14 +161,14 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 
 /* In plain words (same look as the plain_language module's box; 12px corners per site rule) */
 .meck-ord__plain{background:#fff;border:2px solid var(--meck-county-2020-purple, #211746);border-left-width:10px;border-radius:var(--mo-r);padding:1.375rem 1.5rem;margin:0 0 1.5rem;max-width:none}
-.meck-ord__plain-h{display:flex;align-items:center;gap:.625rem;margin:0 0 .5rem;font-size:1.5rem;line-height:1.25;color:var(--meck-county-2020-purple, #211746)}
+.meck-ord__plain-h{display:flex;align-items:center;gap:.625rem;margin:0 0 .5rem;font-size:var(--meck-type-h3-size, 1.5rem);line-height:var(--meck-type-h3-line-height, 1.228);color:var(--meck-county-2020-purple, #211746)}
 .meck-ord__plain-h svg{flex:none}
 .meck-ord__plain-list{font-size:var(--meck-type-paragraph-size, 1.125rem);padding-left:1.3em;margin:0 0 .875rem}
 .meck-ord__plain-list li{margin:.375rem 0;max-width:70ch}
 .meck-ord__plain-foot{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:baseline;margin:0;font-weight:700}
 .meck-ord__plain-foot a{color:#1a4480;text-decoration:underline}
-.meck-ord__plain-foot span{font-weight:400;color:var(--meck-block-muted, #5d594d);font-size:.95rem}
-.meck-ord__plain-grade{margin:.875rem 0 0;padding:.5rem .75rem;background:#f0f0f0;border-radius:var(--mo-r);font-size:.9rem;color:#1b1b1b}
+.meck-ord__plain-foot span{font-weight:400;color:var(--meck-block-muted, #5d594d);font-size:var(--meck-type-body-size, 1.125rem)}
+.meck-ord__plain-grade{margin:.875rem 0 0;padding:.5rem .75rem;background:#f0f0f0;border-radius:var(--mo-r);font-size:var(--meck-type-body-size, 1.125rem);color:#1b1b1b}
 /* Cross-reference links */
 .meck-ord__xref{color:var(--mo-teal);text-decoration:underline}
 /* Full-text matches inside cards: above the stretched card link */
@@ -176,14 +176,14 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
 .meck-ord__hits{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .meck-ord__hits li{margin:0;padding:0}
 .meck-ord__hits li::before{content:none}
-.meck-ord__card .meck-ord__hits a{display:block;font-size:.92rem;line-height:1.4;color:#1b1b1b;text-decoration:none;border-radius:6px;padding:2px 4px;margin:0 -4px}
+.meck-ord__card .meck-ord__hits a{display:block;font-size:var(--meck-type-body-size, 1.125rem);line-height:1.4;color:#1b1b1b;text-decoration:none;border-radius:6px;padding:2px 4px;margin:0 -4px}
 .meck-ord__card .meck-ord__hits a::after{content:none}
 .meck-ord__card .meck-ord__hits a strong{color:var(--mo-teal);text-decoration:underline}
 .meck-ord__card .meck-ord__hits a:hover strong{text-decoration-thickness:2px}
 .meck-ord__card:has(.meck-ord__hits a:focus-visible){outline:none}
 .meck-ord__card .meck-ord__hits a:focus-visible{outline:.25rem solid var(--mo-focus);outline-offset:1px}
 .meck-ord__hits mark{background:#fff1d2;color:#1b1b1b;font-weight:700;padding:0 1px}
-.meck-ord__card .meck-ord__hitmore{font-size:.88rem;margin:6px 0 0}
+.meck-ord__card .meck-ord__hitmore{font-size:var(--meck-type-body-size, 1.125rem);margin:6px 0 0}
 @media (max-width:900px){
   .meck-ord__cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .meck-ord__grid2{grid-template-columns:minmax(0,1fr)}
@@ -196,7 +196,7 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
   .meck-ord__side.is-open{position:fixed;z-index:1001;left:12px;right:12px;top:10vh;max-height:80vh;overflow:auto;overscroll-behavior:contain;margin:0;padding:0 0 12px;box-shadow:0 10px 32px rgba(0,0,0,.3)}
   .meck-ord__side.is-open .meck-ord__side-hd{position:sticky;top:0;z-index:1;background:#fff;border-bottom:1px solid var(--mo-line);padding:10px 12px 10px 0;margin:0 0 6px}
   .meck-ord__side.is-open .meck-ord__side-hd h2{margin:0 16px}
-  .meck-ord__side.is-open .meck-ord__close{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:.95rem;color:var(--mo-purple);background:#fff;border:2px solid var(--mo-purple);border-radius:var(--mo-r);padding:.45rem .8rem;cursor:pointer;line-height:1.2}
+  .meck-ord__side.is-open .meck-ord__close{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-purple);background:#fff;border:2px solid var(--mo-purple);border-radius:var(--mo-r);padding:.45rem .8rem;cursor:pointer;line-height:1.2}
   .meck-ord__close:focus-visible{outline:.25rem solid var(--mo-focus);outline-offset:2px}
   .meck-ord__scrim.is-open{display:block;position:fixed;inset:0;z-index:1000;background:rgba(27,27,27,.5)}
   body.meck-ord-lock{overflow:hidden}
@@ -205,7 +205,7 @@ body.toolbar-fixed{--meck-ord-admin:3.75rem}
      (measured by ordinance.js into --meck-ord-top). */
   .meck-ord__mbar{display:flex;position:sticky;top:calc(var(--meck-ord-top,0px) + env(safe-area-inset-top,0px));z-index:5;background:#fff;box-shadow:0 -1px 0 #fff;border-bottom:2px solid var(--mo-line);margin:12px 0;padding:8px 0;gap:10px;align-items:center}
   .meck-ord__mbar .usa-button{padding:.55rem .9rem;margin:0}
-  .meck-ord__where{flex:1 1 auto;min-width:0;font-size:.9rem;color:var(--mo-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meck-ord__where{flex:1 1 auto;min-width:0;font-size:var(--meck-type-body-size, 1.125rem);color:var(--mo-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:640px){
   .meck-ord__code ol ol,.meck-ord__code ol ul,.meck-ord__code ul ol,.meck-ord__code ul ul{padding-left:1.15rem}

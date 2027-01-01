@@ -20,7 +20,7 @@
   --mcc-ink: #1b1b1b;
   --mcc-line: #dfe1e2;
   --mcc-focus: #2491ff;
-  --mcc-serif: "Merriweather Web", Merriweather, Georgia, Cambria, "Times New Roman", serif;
+  --mcc-serif: var(--meck-type-body-family, Roboto), sans-serif;
   margin-block: 1.5rem;
 }
 
@@ -150,7 +150,7 @@
 .meck-cc__role {
   margin: 0.25rem 0 0;
   color: var(--mcc-navy);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
   line-height: 1.25;
 }
@@ -553,7 +553,7 @@
   border-radius: 50%;
   background: var(--mcc-party, var(--meck-county-2027-county-dark-blue, #213F7D));
   color: #fff;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1;
   text-decoration: none;
 }

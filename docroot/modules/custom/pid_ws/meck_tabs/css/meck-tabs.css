@@ -70,7 +70,7 @@
 }
 
 .meck-tabs :is(.meck-tabs__intro, .meck-tabs__tab, .meck-tabs__panelintro, .meck-tabs__more, .meck-tabs__empty) {
-  font-family: var(--meck-font-lato, Lato), "Meck Tabs Lato Fallback", source-sans-pro, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Meck Tabs Lato Fallback", source-sans-pro, sans-serif;
 }
 
 .meck-tabs .meck-tabs__more .visually-hidden {
@@ -109,7 +109,7 @@
 
 .meck-tabs__intro {
   margin: 1rem 0 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.6;
   max-width: 48rem;
 }
@@ -192,7 +192,7 @@
 
 .meck-tabs__icon {
   flex: 0 0 auto;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 
 .meck-tabs__more-wrap {
@@ -338,7 +338,7 @@
 
 .meck-tabs__panelintro {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.45;
 }
 
@@ -353,7 +353,7 @@
 
 .meck-tabs__empty {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 
 /* Phone. */
@@ -366,7 +366,7 @@
 
   .meck-tabs__panelintro {
     font-size: var(--meck-type-body-size, 1.125rem);
-    line-height: 1.5;
+    line-height: var(--meck-type-body-line-height, 1.5);
   }
 
   /* The rule sits under the tabs; View all goes on its own line below. */
@@ -386,11 +386,11 @@
 
   .meck-tabs .meck-tabs__more {
     padding: 10px 0;
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
   }
 
   .meck-tabs .meck-tabs__tab {
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
   }
 
   /* Swipe (default): one scrolling row with a fade and arrow hint. */

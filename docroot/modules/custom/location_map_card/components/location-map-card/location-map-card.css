@@ -13,7 +13,7 @@
   container-type: inline-size;
   container-name: lmc;
   color: var(--lmc-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   overflow-wrap: break-word;
 }

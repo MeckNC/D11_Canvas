@@ -14,7 +14,7 @@
 .meck-header,
 .meck-footer {
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-header *,
 .meck-header *::before,
@@ -160,7 +160,7 @@
   /* Same size as the department name on department sites (1.0.51). */
   color: #fff;
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   line-height: 1.5rem;
   letter-spacing: 0;
@@ -354,7 +354,7 @@ img.meck-brand__seal {
   padding: 0.25rem;
   border-radius: 4px;
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 600;
   text-decoration: none;
 }
@@ -593,7 +593,7 @@ img.meck-brand__seal {
   border-radius: 0 999px 999px 0;
   background: var(--meck-theme-accent-warm, #bf472d);
   color: #fff;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   text-align: center;
 }
@@ -653,7 +653,7 @@ img.meck-brand__seal {
   padding: 0.28rem 0.8rem;
   border-radius: 999px;
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
@@ -706,7 +706,7 @@ img.meck-brand__seal {
   min-height: 3.5rem;
   padding: 0 0.75rem;
   color: var(--meck-county-2020-black, #333333);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 .meck-search-panel .meck-search-field input::placeholder {
   color: var(--meck-county-2020-dark-grey, #5d594d);
@@ -719,7 +719,7 @@ img.meck-brand__seal {
   padding: 0 1.75rem;
   border: 0;
   border-radius: 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
   line-height: 1.2;
   filter: none;
@@ -1054,7 +1054,7 @@ div.reciteme-button:not([data-meck-recite]) {
 }
 
 .meck-dept__name {
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.5rem;
@@ -1246,7 +1246,7 @@ div.reciteme-button:not([data-meck-recite]) {
   }
   .meck-dept-mega :is(.meck-dept-mega__col a, .meck-dept-mega__parent) {
     padding-block: 0;
-    font-size: 14px;
+    font-size: var(--meck-type-small-size, 0.875rem);
     letter-spacing: 0;
     line-height: 38px;
   }
@@ -1617,7 +1617,7 @@ div.reciteme-button:not([data-meck-recite]) {
     padding-bottom: 0.5rem;
     border-bottom: 1px solid rgba(148, 202, 210, 0.55);
     color: #fff;
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
     font-weight: 700;
     line-height: 1.3;
   }
@@ -1745,7 +1745,7 @@ div.reciteme-button:not([data-meck-recite]) {
   min-height: 0;
   padding: 0;
   color: var(--meck-msf-ink);
-  font-family: Lato, source-sans-pro, var(--meck-theme-roboto, Roboto), sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), source-sans-pro, var(--meck-theme-roboto, Roboto), sans-serif;
   font-size: var(--meck-type-paragraph-size, 1.125rem);
 }
 :is(.meck-search-form--menu, .meck-search-panel .meck-search-form) .meck-search-field input::placeholder {
@@ -1837,7 +1837,7 @@ div.reciteme-button:not([data-meck-recite]) {
 }
 @media (width < 1024px) {
   .meck-dept-mega__col > li > a.meck-dept-mega__home {
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
     border-bottom: 0;
   }
 }

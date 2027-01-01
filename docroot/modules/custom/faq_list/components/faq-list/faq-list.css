@@ -13,7 +13,7 @@
   container-type: inline-size;
   container-name: faq;
   color: var(--faq-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   overflow-wrap: break-word;
 }
@@ -75,7 +75,7 @@
 .faq__chips li::before { content: none; }
 .faq .faq__chips a { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.5rem; padding: .375rem .875rem; border-radius: 99px; border: 2px solid var(--faq-purple); color: var(--faq-purple); text-decoration: none; font-weight: 700; font-size: .95rem; background: #fff; }
 .faq .faq__chips a:hover { background: var(--faq-purple); color: #fff; }
-.faq__chip-n { font-weight: 400; font-size: .875rem; }
+.faq__chip-n { font-weight: 400; font-size: var(--meck-type-small-size, 0.875rem); }
 .faq__none { border: 2px dashed #757575; border-radius: .5rem; padding: 1rem; margin: .5rem 0; background: #fff; }
 .faq .faq__none p { margin: 0; }
 .faq .faq__none-actions { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .5rem !important; }
@@ -117,7 +117,7 @@
 .faq .faq__copy-wrap { flex: none; display: flex; align-items: center; gap: .375rem; }
 .faq .faq__copy-wrap[hidden] { display: none; }
 .faq .usa-button.faq__copy { margin: 0; width: 2.75rem; min-width: 2.75rem; height: 2.75rem; min-height: 2.75rem; padding: 0; display: inline-grid; place-items: center; border-radius: 12px; }
-.faq .faq__copy svg, .faq .faq__copy .meckco-fa-icon { width: 1.125rem; height: 1.125rem; fill: currentColor; font-size: 1.125rem; line-height: 1; grid-area: 1 / 1; }
+.faq .faq__copy svg, .faq .faq__copy .meckco-fa-icon { width: 1.125rem; height: 1.125rem; fill: currentColor; font-size: var(--meck-type-body-size, 1.125rem); line-height: 1; grid-area: 1 / 1; }
 .faq .faq__copy .faq-ico--check { display: none; }
 .faq .faq__copy-wrap.is-copied .faq-ico--check { display: inline-block; }
 .faq .faq__copy-wrap.is-copied .faq-ico--link { display: none; }

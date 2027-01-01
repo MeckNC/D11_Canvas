@@ -36,7 +36,7 @@
 }
 .meck-icon-card,
 .meck-icon-card :is(.mic__intro, .mic__all, .mic__link, .mic__desc, .mic__also-label, .mic__also-link) {
-  font-family: var(--meck-font-lato, Lato), "Meck Icon Card Lato Fallback", source-sans-pro, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Meck Icon Card Lato Fallback", source-sans-pro, sans-serif;
 }
 .meck-icon-card {
   --mic-gap: 1.5rem;
@@ -82,7 +82,7 @@
 }
 .meck-icon-card .mic__intro {
   margin: 0.5rem 0 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.45;
 }
 .meck-icon-card .mic__all {
@@ -136,7 +136,7 @@
 @media (max-width: 600px) {
   .meck-icon-card .mic__all {
     padding: 10px 0;
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
   }
 }
 @media (max-width: 30em) {
@@ -277,7 +277,7 @@
 .meck-icon-card .mic__desc {
   margin: 0;
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   overflow-wrap: anywhere;
 }
 
@@ -288,7 +288,7 @@
   align-items: baseline;
   gap: 0.625rem 1.75rem;
   margin-top: 1.75rem;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.55;
 }
 .meck-icon-card .mic__also-label {
