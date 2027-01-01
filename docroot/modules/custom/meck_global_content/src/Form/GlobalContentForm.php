@@ -67,8 +67,8 @@ class GlobalContentForm extends FormBase {
       '#title' => $this->t('Shared redirects'),
       '#rows' => 4,
       '#default_value' => implode("\n", array_map(static fn(array $r): string => $r['from'] . ' => ' . $r['to'], $shared['redirects'])),
-      '#placeholder' => '/privacy => https://www.mecknc.gov/privacy',
-      '#description' => $this->t('One per line: a path on every other site => the page on www (https://). For pages that are the same everywhere, such as the privacy policy.'),
+      '#placeholder' => '/old-address => https://www.mecknc.gov/new-address',
+      '#description' => $this->t('One per line: a path on every other site => the page on www (https://). Not for the policy pages: links to those are updated instead.'),
     ];
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = ['#type' => 'submit', '#value' => $this->t('Save'), '#button_type' => 'primary'];

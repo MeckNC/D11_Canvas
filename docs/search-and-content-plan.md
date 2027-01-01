@@ -126,8 +126,10 @@ Starting lists (to be checked against the real terms):
 - Content Hub is used today only for shared taxonomy and the Global page
   type. Both are replaced, so Content Hub will be removed from D11 (after
   checking production use and the contract).
-- Identical policy pages (/privacy and similar): one page on www, 301
-  redirects from every other site.
+- Identical policy pages (Web Accessibility Statement, Privacy & Legal
+  Notices): one page each, on www. Links on the other sites are updated to the
+  www address, with no redirects (Mike, Dec. 31, 2026).
+- The live 404, test and template global pages are not copied.
 - /subscribe: the County Subscriptions block is shared from www by Meck
   Global Content (copied on every deploy and with Run cron > Global content
   sync; never on a schedule), read-only on other sites, shown with Meck

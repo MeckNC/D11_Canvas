@@ -35,6 +35,10 @@ Kept in two places with the same text: the D11 Claude project
       across all sites vs 617 in production search, so services are not short.)
 - [ ] Calendar: 63 upcoming events imported Dec. 4 (`scripts/meck-event-import.php`);
       run it again (`--apply`, updates by UUID) just before cutover for new events.
+- [ ] Only news and events from July 1, 2026, on (Mike, Dec. 31). Take out the older ones
+      already on Stage, then update links (`scripts/STAGING.md`, "What comes over from
+      the live sites"). Keep a full backup of the live sites first.
+- [ ] Department Subscriptions: ask each department for its own mailing lists.
 - [x] Unsaved County Layout Builder drafts: nodes 1 and 25 deleted, node 9 (Department
       Directory) published (Dec. 5, Mike's call).
 - [ ] Remove Stage-only test content.

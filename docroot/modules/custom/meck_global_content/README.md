@@ -7,7 +7,7 @@ Appearance > Meck Global Content:
   Subscriptions tab on /subscribe). Copied to every site with the same UUID,
   so `block_content:<uuid>` (a page or a Meck Tabs panel) shows the shared
   block everywhere. Read-only away from www.
-- **Shared redirects:** `/privacy => https://www.mecknc.gov/privacy`, made on
+- **Shared redirects:** `/old-address => https://www.mecknc.gov/new-address`, made on
   every other site with the Redirect module (301).
 
 **When it copies (never on a schedule):**

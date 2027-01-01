@@ -11,7 +11,9 @@
  *   --source=   Live site to read (default https://calendar.mecknc.gov).
  *   --dry-run   Read and report; save nothing (the default).
  *   --apply     Save.
- *   --all       Past events too (default: events that end today or later).
+ *   --upcoming  Only events that end today or later (default: events from
+ *               July 1, 2026, on; Mike's rule, Dec. 31, 2026).
+ *   --all       Every event, whatever its date.
  *   --limit=N   Only the N events that start soonest (Dec. 19, 2026: a few
  *               sample events for a test site).
  *
@@ -28,6 +30,8 @@ use Drupal\media\Entity\Media;
 use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
 use Drupal\taxonomy\Entity\Vocabulary;
+
+require_once __DIR__ . '/lib/MeckImportRules.php';
 
 $args = $extra ?? [];
 $opt = static function (string $name, $default = NULL) use ($args) {
@@ -47,10 +51,13 @@ $all = (bool) $opt('all', FALSE);
 $limit = max(0, (int) $opt('limit', 0));
 $etm = \Drupal::entityTypeManager();
 $http = \Drupal::httpClient();
-$now = (new \DateTimeImmutable('today', new \DateTimeZone('America/New_York')))->getTimestamp();
+$upcoming = (bool) $opt('upcoming', FALSE);
+$today = (new \DateTimeImmutable('today', new \DateTimeZone('America/New_York')))->getTimestamp();
+// Events that end at this moment or later come over.
+$from = $upcoming ? $today : MeckImportRules::since();
 $report = [];
 
-echo ($apply ? 'APPLY' : 'DRY RUN') . ": events from $source" . ($all ? ' (all)' : ' (ending today or later)') . "\n";
+echo ($apply ? 'APPLY' : 'DRY RUN') . ": events from $source" . ($all ? ' (all)' : ($upcoming ? ' (ending today or later)' : ' (from ' . MeckImportRules::SINCE . ' on)')) . "\n";
 
 if (!$etm->getStorage('node_type')->load('meck_event')) {
   echo "This site has no Meck Event content type; nothing to do.\n";
@@ -126,7 +133,7 @@ foreach ($terms as $t) {
 echo 'Event categories on the live site: ' . count($terms) . ", new here: $made.\n";
 
 // ----------------------------------------------------------- Events.
-$filter = $all ? '' : '&filter[upcoming][condition][path]=field_event_datetime.end_value&filter[upcoming][condition][operator]=%3E%3D&filter[upcoming][condition][value]=' . $now;
+$filter = $all ? '' : '&filter[upcoming][condition][path]=field_event_datetime.end_value&filter[upcoming][condition][operator]=%3E%3D&filter[upcoming][condition][value]=' . $from;
 try {
   $events = $list('/jsonapi/node/event?sort=drupal_internal__nid&page[limit]=50&filter[status]=1' . $filter);
 }
@@ -134,27 +141,27 @@ catch (\Throwable $e) {
   // Some sites refuse a filter on the Smart Date field: read all and filter here.
   $events = $list('/jsonapi/node/event?sort=drupal_internal__nid&page[limit]=50&filter[status]=1');
 }
-$events = array_values(array_filter($events, static function (array $e) use ($all, $now): bool {
+$events = array_values(array_filter($events, static function (array $e) use ($all, $from): bool {
   if ($all) {
     return TRUE;
   }
   foreach ((array) ($e['attributes']['field_event_datetime'] ?? []) as $d) {
     $end = $d['end_value'] ?? $d['value'] ?? NULL;
-    if ($end !== NULL && (is_numeric($end) ? (int) $end : strtotime((string) $end)) >= $now) {
+    if ($end !== NULL && (is_numeric($end) ? (int) $end : strtotime((string) $end)) >= $from) {
       return TRUE;
     }
   }
   return FALSE;
 }));
 if ($limit) {
-  $first = static function (array $e) use ($now): int {
+  $first = static function (array $e) use ($today): int {
     $starts = [];
     foreach ((array) ($e['attributes']['field_event_datetime'] ?? []) as $d) {
       $v = $d['value'] ?? NULL;
       $t = $v === NULL ? NULL : (is_numeric($v) ? (int) $v : strtotime((string) $v));
       $end = $d['end_value'] ?? $v;
       $te = $end === NULL ? NULL : (is_numeric($end) ? (int) $end : strtotime((string) $end));
-      if ($t !== NULL && ($te === NULL || $te >= $now)) {
+      if ($t !== NULL && ($te === NULL || $te >= $today)) {
         $starts[] = $t;
       }
     }
