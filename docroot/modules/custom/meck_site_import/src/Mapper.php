@@ -650,15 +650,16 @@ final class Mapper {
         break;
       }
       $rest = array_values(array_filter(array_map('trim', preg_split('/,|\band\b/i', preg_replace('/\b(District\s+\d+|At[\s-]Large)\b/i', '', "$name, $about")) ?: [])));
+      $link = $this->link($v['link'] ?? [])['url'];
       $people[] = [
         'name' => $rest[0] ?? $name,
         'role' => $this->role(array_slice($rest, 1)),
         'district' => $m[1],
         'party' => 'none',
         'photo' => $this->photo($v['image'][0] ?? []),
-        'link' => $this->link($v['link'] ?? [])['url'],
+        'link' => $link,
         'chair' => (bool) preg_match('/^chair/i', $rest[1] ?? ''),
-      ];
+      ] + $this->source->contact($link);
     }
     if ($people) {
       foreach ($people as $p) {
