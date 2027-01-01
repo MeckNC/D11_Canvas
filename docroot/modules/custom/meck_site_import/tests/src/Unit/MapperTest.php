@@ -119,6 +119,7 @@ final class MapperTest extends UnitTestCase {
       $section([$block('subheading', ['heading' => '2', 'displayHeading' => '5', 'text' => 'Board'])]),
       $section([
         $block('card-image-text', ['cardName' => 'Ann, Chair and District 4', 'link' => ['link' => ['url' => '/jane-sample']]]),
+        $block('card-image-text', ['cardName' => 'Cy, Chair and District 2', 'details' => ['value' => '<p>First elected in 2018.</p>']]),
         $block('card-image-text', ['cardName' => 'Bo', 'details' => ['value' => '<p>At Large</p>']]),
       ]),
       $section([$block('js-widget', ['js_code' => 'x()'])]),
@@ -130,10 +131,11 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('5', $made[0]['heading_display']);
     $cards = $made[1]['data']['cards'];
     self::assertSame(['Ann', 'Chair', 'District 4', TRUE, '/bocc/Jane-Sample'], [$cards[0]['name'], $cards[0]['role'], $cards[0]['district'], $cards[0]['chair'], $cards[0]['link']]);
-    self::assertSame('At Large', $cards[1]['district']);
+    self::assertSame('Chair, first elected in 2018', $cards[1]['role']);
+    self::assertSame('At Large', $cards[2]['district']);
     // Every old component has a line, those left out too.
-    self::assertCount(6, $out['map']);
-    self::assertSame('', $out['map'][5]['new']);
+    self::assertCount(7, $out['map']);
+    self::assertSame('', $out['map'][6]['new']);
     self::assertCount(2, $out['notes']);
   }
 

@@ -490,6 +490,18 @@ final class Mapper {
   }
 
   /**
+   * A role and a short fact as one line: "Chair, first elected in 2018".
+   */
+  private function role(array $pieces): string {
+    $line = '';
+    foreach ($pieces as $piece) {
+      $piece = rtrim($piece, '. ');
+      $line .= $line === '' ? $piece : ', ' . (preg_match('/^(First|Elected|Appointed|Since)\b/', $piece) ? lcfirst($piece) : $piece);
+    }
+    return $line;
+  }
+
+  /**
    * A heading level that does not skip one.
    *
    * Headings that were side by side stay side by side.
@@ -640,7 +652,7 @@ final class Mapper {
       $rest = array_values(array_filter(array_map('trim', preg_split('/,|\band\b/i', preg_replace('/\b(District\s+\d+|At[\s-]Large)\b/i', '', "$name, $about")) ?: [])));
       $people[] = [
         'name' => $rest[0] ?? $name,
-        'role' => implode(', ', array_slice($rest, 1)),
+        'role' => $this->role(array_slice($rest, 1)),
         'district' => $m[1],
         'party' => 'none',
         'photo' => $this->photo($v['image'][0] ?? []),
@@ -697,8 +709,9 @@ final class Mapper {
         $this->notes[] = "The category \"$name\" is not on this site yet, so the listing can't filter by it";
       }
     }
-    $shown = !empty($v['display_title']);
-    $title = Cleaner::words((string) ($v['title'] ?? ''));
+    // The live listings always show a title, their own or this one.
+    $shown = TRUE;
+    $title = Cleaner::words((string) ($v['title'] ?? '')) ?: ($news ? 'Latest News' : 'Events');
     $level = (string) min(6, max(2, $this->level));
     $this->row($kind, $news ? 'News listing' : 'Events listing', '', $title);
     if ($news) {

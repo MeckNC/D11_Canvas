@@ -93,6 +93,14 @@
             if (view.parentElement !== document.body) {
               // Moving it loads the pages again, so only once.
               document.body.append(view);
+              // The rest of the page goes first; the two pages follow.
+              frames.forEach((frame) => {
+                const { src } = frame;
+                frame.removeAttribute('src');
+                setTimeout(() => {
+                  frame.src = src;
+                }, 3000);
+              });
             }
             view.setAttribute('aria-hidden', 'true');
             [...document.body.children].forEach((el) => {
