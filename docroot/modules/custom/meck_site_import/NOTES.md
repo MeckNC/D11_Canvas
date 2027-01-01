@@ -36,6 +36,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Home: listings with no title of their own are called "Events" and "Latest News", as on the live site.
 - Home: a commissioner's role and election year are one line, "Chair, first elected in 2018".
 - Home: the breadcrumb is at the top of a photo hero, not partway down (theme, every site).
-- Home: Commissioner cards get the phone, email and social links from each commissioner's own page. Party is not on
+- Home: Commissioner cards get the phone, email and social links from each commissioner's own page. A new
+  commissioner with none there gets the phone of the person replaced and first.last@mecknc.gov (`Answers::CONTACT`);
+  check both against the live Contact page. Party is not on
   the live site, so it is in `Answers::PARTY`. Look it up in election results, never guess, and check it after every
   election.
