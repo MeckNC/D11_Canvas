@@ -161,6 +161,10 @@ class CanvasComponentsTest extends CanvasKernelTestBase {
     $this->assertStringNotContainsString(' hidden>', $html);
     $this->assertStringNotContainsString('data-meck-tabs', $html);
     $this->assertSame(3, substr_count($html, 'meck-canvas-tabs__name'));
+    // Each link is in its own tab there, and only there.
+    $page = new \DOMXPath(\Drupal\Component\Utility\Html::load($html));
+    $this->assertSame(1, $page->query('//a[contains(@class, "meck-tabs__more")]')->length);
+    $this->assertSame('https://example.org/help', $page->evaluate('string((//div[@class="meck-tabs__panel"])[1]//a[contains(@class, "meck-tabs__more")]/@href)'));
     // Tabs inside a tab keep their own tabs.
     $html = $this->tabs([['label' => 'Outer', 'content' => $this->tabs($three)], ['label' => 'Other', 'content' => 'x']]);
     $page = new \DOMXPath(\Drupal\Component\Utility\Html::load($html));
