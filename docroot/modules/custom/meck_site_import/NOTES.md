@@ -52,8 +52,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
   and the names stay. To bring one over again, delete its line. After an election, compare with the home page.
 - Commissioners' pages: wording that goes out of date ("currently," "is serving his fifth term") is made evergreen
   (`Answers::TYPOS`). On every site, search for such words, show Mike old and new wording, and ask before each change.
-- Past and Present Commissioners: three dates are corrected. The page stays without the 2024-2026 board (Mike). The live
-  page needs the same corrections.
+- Past and Present Commissioners: three dates are corrected. The 2024-2026 and 2026-2028 boards
+  are added (`Answers::PANELS`), with dates from the County's own news. The live page needs all of it.
 - BOCC Meetings: the live "Event listing" has no title, a pager and "Displaying 1 - 12 of 57," so the new one does too.
   With no events it says "No Meetings Currently Scheduled" (`Answers::NO_EVENTS`); other sites say "No Events Currently
   Scheduled." The events themselves come from calendar.mecknc.gov with `scripts/meck-event-import.php --categories=`.

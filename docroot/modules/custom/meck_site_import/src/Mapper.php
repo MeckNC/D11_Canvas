@@ -561,7 +561,11 @@ final class Mapper {
 
   private function accordion(array $v): array {
     $panels = [];
-    foreach ((array) ($v['subitems'] ?? []) as $item) {
+    $items = (array) ($v['subitems'] ?? []);
+    foreach (Answers::panels($this->source->key, (int) ($this->page['nid'] ?? 0), Cleaner::words((string) (array_values($items)[0]['title'] ?? ''))) as $title => $html) {
+      $added[] = ['title' => $title, 'text' => ['value' => $html]];
+    }
+    foreach ([...$added ?? [], ...array_values($items)] as $item) {
       $parts = $this->cleaner->parts((string) ($item['text']['value'] ?? ''), FALSE);
       $html = '';
       foreach ($parts as $part) {
