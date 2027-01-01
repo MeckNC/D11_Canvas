@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2 – Jan. 1, 2027
+
+- The hidden month and week labels are never empty headings.
+
 ## 1.9.1 – Jan. 1, 2027
 
 - An all-day event says "All day," not "midnight-11:59 p.m."

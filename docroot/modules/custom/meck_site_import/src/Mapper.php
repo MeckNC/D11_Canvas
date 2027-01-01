@@ -740,6 +740,9 @@ final class Mapper {
       'display_images' => $full || !empty($v['display_images']),
       'display_address' => $full || !empty($v['display_address']),
       'empty_text' => Answers::noEvents($this->source->key),
+      // The site's own list of events, or the County calendar.
+      'link_title' => 'View All Events',
+      'link_url' => str_starts_with($all = $this->source->link('/events')[0], '/') ? $all : \MeckImportRules::INSTEAD['event'],
     ] + ($full ? ['pagination' => 'pager', 'show_count' => TRUE] : [])]];
   }
 
