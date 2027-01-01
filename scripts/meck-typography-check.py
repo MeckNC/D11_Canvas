@@ -16,6 +16,8 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docroot')
 SKIP = re.compile(r'uswds(\.full)?(\.min)?\.css|\.min\.css|/fontawesome/|/tests/|/libraries/|admin|oauth|miniorange|style-checker|meck_typography|meck_colors/|-editor|picker|reorder|canvas|settings|face-focus|dam-browser', re.I)
+# Icons are not text.
+ICON = re.compile(r'icon|chevron|svg|\bfa-|\.meck-fa|arrow|::(before|after)|glyph', re.I)
 KEEP = {'inherit', '0', '1', '100%', '1em', 'normal'}
 
 
@@ -30,9 +32,13 @@ def main():
         with open(path, encoding='utf-8', errors='ignore') as f:
             css = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m[0]), f.read(), flags=re.S)
         css = re.sub(r'@font-face\s*\{[^}]*\}', lambda m: re.sub(r'[^\n]', ' ', m[0]), css)
+        rules = [(r.start(2), r.end(2)) for r in re.finditer(r'([^{}]+)\{([^{}]*)\}', css) if ICON.search(r[1].split(',')[-1].split()[-1])]
         for m in re.finditer(r'(?<![-\w])(line-height|font-size|font-family)\s*:\s*([^;}]+)', css):
             value = m[2].replace('!important', '').strip()
-            if 'var(' in value or value in KEEP or 'FA solid' in value:
+            if 'var(' in value or value in KEEP or 'FA solid' in value or any(a <= m.start() < b for a, b in rules):
+                continue
+            if m[1] == 'line-height' and re.fullmatch(r'(3[2-9]|[4-9]\d)px|([2-9](\.\d+)?)rem', value):
+                # A tall fixed line height centers a control.
                 continue
             count[name] += 1
             if '--list' in sys.argv:

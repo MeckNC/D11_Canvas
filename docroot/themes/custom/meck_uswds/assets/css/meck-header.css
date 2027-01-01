@@ -162,7 +162,7 @@
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
-  line-height: 1.5rem;
+  line-height: var(--meck-type-body-line-height, 1.5);
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -441,7 +441,7 @@ img.meck-brand__seal {
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
   font-size: var(--meck-type-paragraph-size, 1.125rem);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--meck-type-body-line-height, 1.5);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -558,8 +558,8 @@ img.meck-brand__seal {
   background: transparent;
   color: #1a1a1a;
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  font-size: 1.25rem;
-  line-height: 1.3;
+  font-size: var(--meck-type-form-input-size, 1.125rem);
+  line-height: var(--meck-type-form-input-line-height, 1.4);
   outline: none;
 }
 .meck-search-field input::placeholder {
@@ -623,7 +623,7 @@ img.meck-brand__seal {
 
 .meck-pills__label {
   margin: 0 0 0.45rem;
-  font-size: 0.8rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -655,7 +655,7 @@ img.meck-brand__seal {
   color: #fff;
   font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--meck-type-small-line-height, 1.5);
   text-decoration: none;
 }
 .meck-pills__list a:focus-visible {
@@ -721,7 +721,7 @@ img.meck-brand__seal {
   border-radius: 0;
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--meck-type-body-line-height, 1.5);
   filter: none;
 }
 .meck-search-panel .meck-search-row .meck-search-submit.meck-button:hover {
@@ -754,7 +754,7 @@ img.meck-brand__seal {
 .meck-search-panel .meck-pills__list a {
   padding: 0.25rem 0.875rem;
   font-size: var(--meck-type-paragraph-size, 1.125rem);
-  line-height: 1.5rem;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-search-panel .meck-pills__list--teal a {
   background: var(--meck-county-2020-teal, #00768a);
@@ -798,9 +798,9 @@ img.meck-brand__seal {
   border-bottom: 1px solid var(--meck-theme-primary-light, #c0cfe9);
   border-radius: 0;
   color: #fff;
-  font-size: 1.35rem;
+  font-size: var(--meck-type-h3-size, 1.5rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--meck-type-h3-line-height, 1.228);
 }
 .meck-mobile-menu__nav .meck-nav__toggle:hover, .meck-header .meck-mobile-menu__nav .usa-nav__primary > li > .usa-nav__link:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -989,7 +989,7 @@ div.reciteme-button:not([data-meck-recite]) {
   background: none;
   color: #fff;
   font-size: var(--meck-type-paragraph-size, 1.125rem);
-  line-height: 1.25;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-header.meck-header .meck-mobile-menu__nav :is(.usa-nav__submenu-item--title, .meck-nav__heading) {
   font-weight: 700;
@@ -1047,7 +1047,7 @@ div.reciteme-button:not([data-meck-recite]) {
 .meck-dept__eyebrow {
   display: block;
   color: #fff;
-  font-size: 13px;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1;
@@ -1057,7 +1057,7 @@ div.reciteme-button:not([data-meck-recite]) {
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   letter-spacing: 0;
-  line-height: 1.5rem;
+  line-height: var(--meck-type-body-line-height, 1.5);
   overflow-wrap: anywhere;
 }
 
@@ -1229,9 +1229,9 @@ div.reciteme-button:not([data-meck-recite]) {
     min-height: 24px;
     padding: 0.5rem 0;
     color: #fff;
-    font-size: 0.95rem;
+    font-size: var(--meck-type-small-size, 0.875rem);
     font-weight: 600;
-    line-height: 1.35;
+    line-height: var(--meck-type-small-line-height, 1.5);
     text-decoration: none;
   }
   .meck-dept-mega__col a:focus-visible,
@@ -1258,7 +1258,7 @@ div.reciteme-button:not([data-meck-recite]) {
   }
   .meck-dept-mega .meck-dept-mega__deep a {
     font-weight: 400;
-    line-height: 1.35;
+    line-height: var(--meck-type-body-line-height, 1.5);
     padding-block: 0.35rem;
   }
   .meck-dept-mega__label {
@@ -1326,9 +1326,9 @@ div.reciteme-button:not([data-meck-recite]) {
   margin: 0;
   padding: 0.95rem 1rem 0.85rem;
   color: #fff;
-  font-size: 0.95rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: var(--meck-type-small-line-height, 1.5);
 }
 
 .meck-promo__button {
@@ -1399,7 +1399,7 @@ div.reciteme-button:not([data-meck-recite]) {
     color: #1a1a1a;
     font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
     font-size: var(--meck-type-paragraph-size, 1.125rem);
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
     outline: none;
   }
   .meck-dept-search__field input::placeholder {
@@ -1458,7 +1458,7 @@ div.reciteme-button:not([data-meck-recite]) {
     padding: 1rem 1.05rem;
     background: var(--meck-theme-primary-vivid, #2058ca);
     color: #fff;
-    font-size: 1.2rem;
+    font-size: var(--meck-type-card-title-size, 1.25rem);
     font-weight: 700;
   }
   .meck-dept-bar:focus-visible {
@@ -1507,7 +1507,7 @@ div.reciteme-button:not([data-meck-recite]) {
     color: var(--meck-theme-primary, #172c58);
     font-size: var(--meck-type-paragraph-size, 1.125rem);
     font-weight: 700;
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
     text-decoration: none;
   }
   .meck-dept-mega__col > li > a:focus-visible,
@@ -1544,7 +1544,7 @@ div.reciteme-button:not([data-meck-recite]) {
     color: var(--meck-theme-primary, #172c58);
     font-size: var(--meck-type-paragraph-size, 1.125rem);
     font-weight: 400;
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
     text-decoration: none;
   }
   .meck-mobile-menu__dept .meck-dept-mega__sub a:focus-visible {
@@ -1619,7 +1619,7 @@ div.reciteme-button:not([data-meck-recite]) {
     color: #fff;
     font-size: var(--meck-type-body-size, 1.125rem);
     font-weight: 700;
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
   }
   .meck-mega-cols__list {
     margin: 0;
@@ -1630,9 +1630,9 @@ div.reciteme-button:not([data-meck-recite]) {
     display: inline-block;
     padding: 0.4rem 0;
     color: #fff;
-    font-size: 0.95rem;
+    font-size: var(--meck-type-small-size, 0.875rem);
     font-weight: 400;
-    line-height: 1.4;
+    line-height: var(--meck-type-small-line-height, 1.5);
     text-decoration: none;
   }
   .meck-mega-cols__list a:focus-visible {
@@ -1826,13 +1826,13 @@ div.reciteme-button:not([data-meck-recite]) {
   justify-content: flex-start;
   align-items: center;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: var(--meck-type-body-line-height, 1.5);
   /* 1.0.185 (Mike, Dec. 19, 2026): no underline, 10% smaller. */
   text-decoration: none;
 }
 @media (min-width: 1024px) {
   .meck-dept-mega .meck-dept-mega__col a.meck-dept-mega__home {
-    font-size: 1.2375rem;
+    font-size: var(--meck-type-card-title-size, 1.25rem);
   }
 }
 @media (width < 1024px) {
@@ -1894,11 +1894,11 @@ div.reciteme-button:not([data-meck-recite]) {
   .meck-dept-mega :is(.meck-dept-mega__col a, .meck-dept-mega__parent) {
     min-height: 38px;
     padding-block: 0.55rem;
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
   }
   .meck-mega-cols__list a {
     padding-block: 0.5rem;
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
   }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
@@ -1953,7 +1953,7 @@ div.reciteme-button:not([data-meck-recite]) {
     font: inherit;
     font-size: var(--meck-type-paragraph-size, 1.125rem);
     font-weight: 700;
-    line-height: 1.3;
+    line-height: var(--meck-type-body-line-height, 1.5);
     text-align: left;
     cursor: pointer;
   }
@@ -2015,9 +2015,9 @@ div.reciteme-button:not([data-meck-recite]) {
   background: #fff;
   color: var(--meck-theme-primary, #172c58);
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  font-size: 1.0625rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--meck-type-body-line-height, 1.5);
   cursor: pointer;
 }
 .meck-mobile-tool:hover,

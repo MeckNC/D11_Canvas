@@ -26,8 +26,8 @@
 .meck-accordion .meck-accordion__heading {
   margin: 0;
   padding: 0;
-  font-size: 1.25rem;
-  line-height: 1.4;
+  font-size: var(--meck-type-card-title-size, 1.25rem);
+  line-height: var(--meck-type-card-title-line-height, 1.25);
   font-weight: 500;
 }
 .meck-accordion .meck-accordion__button {
@@ -226,7 +226,7 @@
 .meck-accordion--steps .meck-accordion__panel { padding-left: 0.75rem; }
 
 @media (max-width: 40em) {
-  .meck-accordion .meck-accordion__heading { font-size: 1.0625rem; }
+  .meck-accordion .meck-accordion__heading { font-size: var(--meck-type-body-size, 1.125rem); }
   .meck-accordion--steps .meck-accordion__item { padding-left: 3rem; }
   .meck-accordion--steps .meck-accordion__item::before { left: 1.0625rem; }
   .meck-accordion--steps .meck-accordion__number { width: 2.25rem; height: 2.25rem; }

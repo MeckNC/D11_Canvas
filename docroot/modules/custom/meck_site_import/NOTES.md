@@ -51,6 +51,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
   Pages of former commissioners have no card on the home page, so they stay as they were.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
+- Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of
+  Ethics has it over its opening text; Community Meeting Policy has it alone, above Purpose.
 - Code of Ethics: underlined phrases are not underlined any more: underlined text looks like a link.
 - Clerk to the Board: the phones and emails of Yvette Stradford and Barb Felder are the ones on the Contact page. The live Clerk
   page needs the same correction. "Sign Up to Speak" has a microphone icon (`Answers::TYPOS`).

@@ -95,7 +95,7 @@
   color: var(--mel-navy);
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 /* Event cards: Figma node 15:750, Events listing cards. */
@@ -182,9 +182,9 @@
   display: block;
   margin: 1.25rem 1.25rem 0;
   color: var(--card-title);
-  font-size: 1.25rem;
+  font-size: var(--meck-type-card-title-size, 1.25rem);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: var(--meck-type-card-title-line-height, 1.25);
   overflow-wrap: anywhere;
 }
 
@@ -318,7 +318,7 @@
 }
 
 .meck-events-listing .today-flag {
-  font-size: 0.75rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 600;
 }
 
@@ -395,7 +395,7 @@
 .meck-events-listing .week-day-list__title {
   margin: 0;
   color: var(--mel-navy);
-  font-size: 1.25rem;
+  font-size: var(--meck-type-card-title-size, 1.25rem);
 }
 
 .meck-events-listing .week-view {
@@ -440,7 +440,7 @@
 }
 
 .meck-events-listing .week-strip .dow {
-  font-size: 0.75rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 600;
 }
 
@@ -468,7 +468,7 @@
 }
 
 .meck-events-listing .week-count {
-  font-size: 0.75rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 400;
 }
 
@@ -589,7 +589,7 @@
   background: var(--card-accent);
   color: var(--mel-white, #fff);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 .meck-events-listing .event-card--online {
