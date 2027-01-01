@@ -21,6 +21,11 @@ function meck_waste_search_theme(): array {
         // visually-hidden).
         'heading_class' => '',
         'intro' => '',
+        // What each way means, by key: label, icon and text.
+        'ways' => [],
+        'items' => [],
+        'clear_icon' => [],
+        'popular' => [],
       ],
     ],
   ];

@@ -92,6 +92,11 @@ settings forms), new or changed.
   `scripts/lib/MeckImportRules.php`): news and events from July 1, 2026, on;
   Subscribe on every site; the two policy pages on www only; no live 404, test or
   template pages. Links to what stays behind are updated, never redirected.
+- How live pages come over (Mike's rules, Jan. 1, 2027): no old CSS at all (classes, inline
+  styles, style tags), only USWDS 3 and the Meck theme. Google maps become the Responsive Google
+  Map and videos the responsive video components. Color boxes with a number (`culturebox`)
+  become Data Stat Cards. The custom Public Health pages do not change: their hand-built
+  tools and designs are kept exactly as they are.
 - Athletics stays simple (Mike's rule, Dec. 29, 2026): it is run by a recreation
   admin with no technical background, who is a Content Contributor. Only
   developers delete a whole league or tournament or change Athletics settings. The main page has four buttons (Enter

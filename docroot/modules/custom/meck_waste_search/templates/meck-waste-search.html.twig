@@ -1,25 +1,56 @@
 {#
 /**
  * @file
- * CheckMeck Waste Search: a labeled field, a Search button, results.
+ * CheckMeck Waste Search: type an item and the answer shows at once.
  *
- * heading_class: heading style class ('' for none).
+ * The full list is on the page, A to Z, so it also works without JavaScript.
+ * The search shows copies of its items.
+ *
+ * - heading_class: heading style class ('' for none).
+ * - ways: what each way means (label, icon, text).
+ * - items: the items (name, ways, note, link, words).
+ * - clear_icon: the X in the field.
+ * - popular: searches offered under the field.
  */
 #}
 {% set h = 'h' ~ heading_level %}
-{% set sub = 'h' ~ (heading_level + 1) %}
-<div class="meck-waste-search" data-meck-waste-search data-heading-level="{{ heading_level + 1 }}">
+<div class="meck-waste-search" data-meck-waste-search>
   {% if heading %}<{{ h }} class="meck-waste-search__title{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ h }}>{% endif %}
   {% if intro %}<p class="meck-waste-search__intro">{{ intro }}</p>{% endif %}
-  <form class="meck-waste-search__form" role="search" action="#" novalidate>
-    <label class="meck-waste-search__label" for="{{ id }}-input">{{ 'Item name'|t }}</label>
-    <p class="meck-waste-search__hint" id="{{ id }}-hint">{{ 'Type at least 3 letters, for example “battery” or “paint”.'|t }}</p>
+  <form class="meck-waste-search__form" role="search" aria-label="{{ 'Recycling and disposal'|t }}" action="#" novalidate hidden>
+    <label class="meck-waste-search__label" for="{{ id }}-input">{{ 'What do you want to get rid of?'|t }}</label>
     <div class="meck-waste-search__row">
-      <input class="meck-waste-search__input" id="{{ id }}-input" name="item" type="search" autocomplete="off" spellcheck="false" aria-describedby="{{ id }}-hint" aria-controls="{{ id }}-results">
+      <div class="meck-waste-search__field">
+        <input class="meck-waste-search__input" id="{{ id }}-input" name="item" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{{ 'Battery, paint, couch …'|t }}">
+        <button class="meck-waste-search__clear" type="button" hidden>{{ clear_icon }}<span class="visually-hidden">{{ 'Clear search'|t }}</span></button>
+      </div>
       <button class="meck-button meck-button--solid meck-button--blue meck-waste-search__submit" type="submit">{{ 'Search'|t }}</button>
     </div>
+    <div class="meck-waste-search__popular" role="group" aria-label="{{ 'Popular searches'|t }}">
+      <span class="meck-waste-search__popular-label" aria-hidden="true">{{ 'Popular:'|t }}</span>
+      {% for word in popular %}<button class="meck-waste-search__chip" type="button">{{ word }}</button>{% endfor %}
+    </div>
   </form>
-  <p class="meck-waste-search__status" role="status" aria-live="polite" id="{{ id }}-status"></p>
-  <ul class="meck-waste-search__results" id="{{ id }}-results" hidden></ul>
-  <div class="meck-waste-search__detail" id="{{ id }}-detail" tabindex="-1" hidden></div>
+  <p class="meck-waste-search__status" role="status" tabindex="-1"></p>
+  <ul class="meck-waste-search__list meck-waste-search__results" hidden></ul>
+  <button class="meck-button meck-button--outline meck-button--blue meck-waste-search__more" type="button" hidden></button>
+  <details class="meck-waste-search__all">
+    <summary>{{ 'See all @count items, A to Z'|t({'@count': items|length}) }}</summary>
+    <ul class="meck-waste-search__list">
+      {% for item in items %}
+        <li class="meck-waste-search__item"{% if item.words %} data-words="{{ item.words }}"{% endif %}>
+          <p class="meck-waste-search__name">{{ item.name }}</p>
+          {% if item.ways %}
+            <ul class="meck-waste-search__ways">
+              {% for key in item.ways %}
+                {% set way = ways[key] %}
+                <li><span class="meck-waste-search__way meck-waste-search__way--{{ key }}">{{ way.icon }} {{ way.label }}</span> <span class="meck-waste-search__do">{{ way.text }}</span></li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if item.note %}<p class="meck-waste-search__note">{{ item.note }}{% if item.link %} <a href="{{ item.link.url }}">{{ item.link.text }}</a>{% endif %}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </details>
 </div>
