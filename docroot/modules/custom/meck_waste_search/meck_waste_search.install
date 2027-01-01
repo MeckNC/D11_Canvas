@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * CheckMeck Waste Search: who may change the items.
+ */
+
+declare(strict_types=1);
+
+use Drupal\meck_waste_search\WasteList;
+use Drupal\user\Entity\Role;
+
+/**
+ * Implements hook_install().
+ */
+function meck_waste_search_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    _meck_waste_search_roles();
+  }
+}
+
+/**
+ * Lets webmasters change the items (the screen is on the Solid Waste site).
+ */
+function _meck_waste_search_roles(): void {
+  foreach (['webmaster', 'developer'] as $id) {
+    Role::load($id)?->grantPermission(WasteList::PERMISSION)->save();
+  }
+}

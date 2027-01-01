@@ -1,0 +1,10 @@
+.meck-waste-admin__last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+}
+.meck-waste-admin__last :is(p, .button) {
+  margin: 0;
+}
