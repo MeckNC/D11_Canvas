@@ -48,6 +48,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
   the number field. Ask about each page named Policy, Code of Ethics or Ordinance: its content type is a choice.
 - Community Meeting Policy and Code of Ethics are Meck Policies too. The official version note leaves out "Amendment
   notes appear under the sections they changed": the live pages list those dates at the end.
+- Community Meeting Policy: its drop-down panels are subsections. A policy has no drop-downs. The import stops rather
+  than make a policy that lacks a part of the live page.
 - Appointment Policy: lists keep their A, B, C and i, ii, iii labels (they were old inline styles).
 - Appointment Policy: a page whose name ends in Policy, Ordinance, Resolution, Bylaws, Charter or Code of Ethics is
   official text. The publishing checks never change its words (`Style::isOfficial()`); bold
