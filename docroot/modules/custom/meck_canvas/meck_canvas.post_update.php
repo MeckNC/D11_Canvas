@@ -267,3 +267,18 @@ function meck_canvas_post_update_starter_kit_removal(): string {
     ? 'Removed: ' . implode(', ', $done['modules']) . '. Kept and released: ' . count($done['released']) . ' settings.'
     : 'The starter kit was not on this site.';
 }
+
+/**
+ * Turns on Meck Tabs, which the Canvas Tabs use (0.42.0).
+ *
+ * Canvas adds Tabs and Tab to the library at the next cache rebuild.
+ *
+ * @see \Drupal\meck_canvas\Hook\CanvasHooks::sortNewComponents()
+ */
+function meck_canvas_post_update_canvas_tabs(): string {
+  if (\Drupal::moduleHandler()->moduleExists('meck_tabs')) {
+    return 'Meck Tabs was already on.';
+  }
+  \Drupal::service('module_installer')->install(['meck_tabs']);
+  return 'Meck Tabs is on.';
+}

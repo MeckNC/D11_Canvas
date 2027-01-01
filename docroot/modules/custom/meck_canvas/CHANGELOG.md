@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.42.0 – Dec. 31, 2026
+
+- Tabs: a Canvas Tabs with Tab components inside. Each tab has a short form of its own, and any
+  content can be dragged into it. In the editor every tab is open, so content can go into each.
+  Visitors see the same tabs as before, with the same keyboard and phone behavior.
+- Tabs on Layout Builder pages become these, with their listings, shared content and links to
+  ?tab=. Tabs that show something Canvas can't place by itself, such as a Views listing, stay
+  "Tabs (older)".
+- Adding inside Tabs, an Accordion, cards or Quick links offers the right item first, under
+  "Goes here".
+- A newly added item is selected, so its settings are ready.
+- Editing an item no longer saves "undefined" for a color or choice nobody touched, which stopped
+  the page from publishing.
+- New components go to their own library folder by themselves after a cache rebuild.
+
 ## 0.41.6 – Dec. 31, 2026
 
 - Scheduled AI work also waits while AI is stopped on all County sites from the parent site.

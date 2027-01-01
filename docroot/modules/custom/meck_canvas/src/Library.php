@@ -44,8 +44,9 @@ final class Library {
       'sdc.meck_canvas.quick_link',
       'sdc.meck_canvas.accordion',
       'sdc.meck_canvas.accordion_panel',
+      'sdc.meck_canvas.tabs',
+      'sdc.meck_canvas.tab',
       'block.meck_shared_block',
-      'block.meck_tabs',
       'block.faq_list',
       'block.step_by_step_guide',
       'block.responsive_table_builder',
@@ -186,7 +187,8 @@ final class Library {
   public const BLOCK_LABELS = [
     'meck_accordion' => 'Accordion',
     'meck_shared_block' => 'Shared content',
-    'meck_tabs' => 'Tabs',
+    // Kept for tabs that can't become Canvas Tabs (0.42.0).
+    'meck_tabs' => 'Tabs (older)',
     'meck_page_alert' => 'Page alert',
     'meck_contact_info' => 'Contact info',
     'meck_office_location' => 'Office location',
@@ -277,6 +279,21 @@ final class Library {
       $this->saveFolders($plan, $off);
     }
     return $report;
+  }
+
+  /**
+   * Whether Canvas put one of our components in a folder of its own.
+   *
+   * It does so when a component is new (0.42.0).
+   */
+  public function unsorted(): bool {
+    $ours = array_merge(...array_values(self::FOLDERS));
+    foreach ($this->entityTypeManager->getStorage(Folder::ENTITY_TYPE_ID)->loadByProperties(['configEntityTypeId' => Component::ENTITY_TYPE_ID]) as $folder) {
+      if (!isset(self::FOLDERS[(string) $folder->label()]) && array_intersect($folder->get('items'), $ours) !== []) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**

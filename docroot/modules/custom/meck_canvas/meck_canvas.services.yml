@@ -13,6 +13,11 @@ services:
     class: Drupal\meck_canvas\AccordionTwigExtension
     tags:
       - { name: twig.extension }
+  meck_canvas.tabs_twig:
+    class: Drupal\meck_canvas\TabsTwigExtension
+    arguments: ['@request_stack']
+    tags:
+      - { name: twig.extension }
   meck_canvas.unpublisher:
     class: Drupal\meck_canvas\Unpublisher
     arguments: ['@entity_type.manager']

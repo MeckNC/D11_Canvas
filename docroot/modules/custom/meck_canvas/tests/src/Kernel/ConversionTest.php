@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_canvas\Kernel;
 
 use Drupal\Core\Routing\RouteObjectInterface;
+use Drupal\block\Entity\Block;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
@@ -15,6 +16,7 @@ use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\media\Entity\Media;
 use Drupal\meck_canvas\PageComparer;
+use Drupal\meck_canvas\Picker;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -555,17 +557,82 @@ class ConversionTest extends CanvasKernelTestBase {
     // Older saved settings are completed, with what was saved kept.
     $result = \Drupal::service('meck_canvas.layout_converter')->convertSections([
       new Section('meck_one_column', [], [
-        $this->placed('meck_tabs', ['data' => ['heading' => 'What is new', 'tabs' => [['label' => 'News'], ['label' => 'Events']]]]),
+        $this->placed('meck_tabs', ['data' => ['heading' => 'What is new', 'tabs' => [['label' => 'News'], ['label' => 'Events', 'items' => ['views:gone:block_1']]]]]),
         $this->placed('responsive_youtube_gallery', ['videos' => [['url' => 'https://youtu.be/abcdefghijk', 'title' => 'One']]], 2),
         $this->placed('ravnur_live_stream', ['heading' => 'Live'], 3),
       ]),
     ]);
     $this->assertSame([], $result['problems']);
     $this->assertSame('Events', $result['tree'][1]['inputs']['data']['tabs'][1]['label']);
+    $this->assertSame(['tabs stay the older Tabs: a tab shows views:gone:block_1'], $result['notes']);
     \Drupal::service('meck_canvas.template_builder')->build('meck_page');
     $node = Node::create(['type' => 'meck_page', 'title' => 'Home', TemplateBuilder::FIELD => $result['tree']]);
     $messages = array_map(static fn($v): string => $v->getPropertyPath() . ' ' . $v->getMessage(), iterator_to_array($node->get(TemplateBuilder::FIELD)->validate()));
     $this->assertSame([], $messages);
+  }
+
+  /**
+   * Each tab becomes a component with its content inside.
+   */
+  public function testTabs(): void {
+    \Drupal::service('module_installer')->install(['meck_tabs', 'block', 'block_content']);
+    $this->generateComponentConfig();
+    Block::create([
+      'id' => 'hours',
+      'theme' => 'stark',
+      'plugin' => 'meck_text',
+      'settings' => ['id' => 'meck_text', 'label' => 'Hours', 'label_display' => 'visible', 'data' => ['text' => ['value' => '<p>Open 9 a.m.</p>', 'format' => 'full_html']]],
+    ])->save();
+    // The Add window offers what goes inside, and only components that exist.
+    foreach (Picker::INSIDE as $outer => $inner) {
+      $this->assertNotNull(\Drupal::entityTypeManager()->getStorage('component')->load($outer), $outer);
+      $this->assertNotNull(\Drupal::entityTypeManager()->getStorage('component')->load($inner), $inner);
+    }
+    $shared = '0c9f6f4e-8f4a-4a51-9f0e-6f3e0d8a7b11';
+    $result = \Drupal::service('meck_canvas.layout_converter')->convertSections([
+      new Section('meck_one_column', [], [
+        $this->placed('meck_tabs', [
+          'data' => [
+            'heading' => 'What is new',
+            'heading_level' => '3',
+            'default_tab' => 'visit-us',
+            'phone_mode' => 'stack',
+            'accent_color' => 'county_2027/navy',
+            'tabs' => [
+              ['label' => 'News', 'icon' => 'newspaper', 'icon_style' => 'solid', 'view_all_text' => 'All news', 'view_all_link' => 'https://example.org/news', 'listing' => ['type' => 'news', 'count' => 6]],
+              ['label' => 'Visit', 'slug' => 'visit-us', 'items' => ['block:hours', "block_content:$shared"]],
+            ],
+          ],
+        ]),
+      ]),
+    ]);
+    $this->assertSame([], $result['problems']);
+    $this->assertSame(['a tab has its own copy of the block hours'], $result['notes']);
+    $tree = $result['tree'];
+    $this->assertSame([
+      'sdc.meck_layouts.meck_one_column',
+      'sdc.meck_canvas.tabs',
+      'sdc.meck_canvas.tab',
+      'block.meck_news_listing',
+      'sdc.meck_canvas.tab',
+      'sdc.meck_canvas.text',
+      'block.meck_shared_block',
+    ], array_column($tree, 'component_id'));
+    $this->assertSame([$tree[1]['uuid'], $tree[2]['uuid'], $tree[1]['uuid'], $tree[4]['uuid'], $tree[4]['uuid']], array_column(array_slice($tree, 2), 'parent_uuid'));
+    $this->assertSame(['tabs', 'content', 'tabs', 'content', 'content'], array_column(array_slice($tree, 2), 'slot'));
+    $this->assertSame('county_2027/navy', $tree[1]['inputs']['accent_color']);
+    $this->assertSame('visit-us', $tree[4]['inputs']['link_name']);
+    $this->assertTrue($tree[4]['inputs']['open']);
+    $this->assertSame($shared, $tree[6]['inputs']['item']);
+    \Drupal::service('meck_canvas.template_builder')->build('meck_page')->setStatus(TRUE)->save();
+    $node = Node::create(['type' => 'meck_page', 'title' => 'Home', TemplateBuilder::FIELD => $tree]);
+    $this->assertSame([], array_map(static fn($v): string => $v->getPropertyPath() . ' ' . $v->getMessage(), iterator_to_array($node->get(TemplateBuilder::FIELD)->validate())));
+    $node->save();
+    $html = $this->page($node);
+    $this->assertMatchesRegularExpression('/aria-selected="true"[^>]*data-slug="visit-us"/', $html);
+    $this->assertSame(2, substr_count($html, 'role="tabpanel"'));
+    $this->assertStringContainsString('Open 9 a.m.', $html);
+    $this->assertStringNotContainsString('data-meck-tab=', $html);
   }
 
   /**
