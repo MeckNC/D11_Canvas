@@ -11,6 +11,7 @@ use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\TypedData\Plugin\DataType\BooleanData;
+use Drupal\Core\TypedData\Plugin\DataType\Email;
 use Drupal\Core\TypedData\Plugin\DataType\FloatData;
 use Drupal\Core\TypedData\Plugin\DataType\IntegerData;
 use Drupal\Core\TypedData\Plugin\DataType\StringData;
@@ -862,7 +863,7 @@ final class LayoutConverter {
       BooleanData::class => (bool) $value,
       IntegerData::class => (int) $value,
       FloatData::class => (float) $value,
-      StringData::class, Uri::class => (string) $value,
+      StringData::class, Uri::class, Email::class => (string) $value,
       default => $value,
     };
   }

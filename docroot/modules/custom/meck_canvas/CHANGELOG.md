@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.42.1 – Dec. 31, 2026
+
+- Commissioner cards (and any block with an optional email) move from Layout Builder to Canvas when
+  the email is empty. Before, the page was not accepted.
+- In the editor, the links of the tabs no longer run together.
+
 ## 0.42.0 – Dec. 31, 2026
 
 - Tabs: a Canvas Tabs with Tab components inside. Each tab has a short form of its own, and any

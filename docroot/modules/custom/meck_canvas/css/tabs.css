@@ -18,6 +18,12 @@
 .meck-canvas-tabs--editing .meck-tabs__panels > * + .meck-tabs__panel {
   border-top: 1px dashed var(--mt-rule);
 }
+/* Every tab's link shows in the editor; keep them apart. */
+.meck-canvas-tabs--editing .meck-tabs__more-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
 .meck-canvas-tabs__name {
   display: inline-block;
   margin: 0 0 0.75rem;
