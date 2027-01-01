@@ -64,6 +64,7 @@ What was learned on each site, so that the next one starts right. Add a line wit
   (`Answers::SUMMARIES`). Look for this on every site.
 - Meetings: two typos in place names are corrected and an event listed twice comes over once
   (`scripts/meck-event-import.php`). The live calendar needs both. All-day events say "All day."
+- Home: "View All Events" goes to the site's own list of events, or to the County calendar when it has none.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of
