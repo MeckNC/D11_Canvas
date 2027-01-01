@@ -37,7 +37,15 @@ final class SiteImportCommands extends DrushCommands {
       $this->logger()->error('This is not for the live sites.');
       return self::EXIT_FAILURE;
     }
-    \Drupal::service('account_switcher')->switchTo(User::load(1));
+    // A sandbox may have no user 1: the first administrator who can sign in.
+    $roles = \Drupal::entityQuery('user_role')->condition('is_admin', TRUE)->execute();
+    $ids = $roles ? \Drupal::entityQuery('user')->accessCheck(FALSE)->condition('status', 1)->condition('roles', $roles, 'IN')->sort('uid')->range(0, 1)->execute() : [];
+    $account = User::load(1) ?? ($ids ? User::load(reset($ids)) : NULL);
+    if (!$account) {
+      $this->logger()->error('This site has no administrator to save the pages as.');
+      return self::EXIT_FAILURE;
+    }
+    \Drupal::service('account_switcher')->switchTo($account);
     $source = Source::load($site);
     $only = array_filter(array_map('intval', explode(',', (string) $options['pages'])));
     $n = [];
