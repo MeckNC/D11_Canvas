@@ -76,6 +76,7 @@ final class Mapper {
   private array $notes = [];
   private array $page = [];
   private int $level = 1;
+  private array $outline = [];
   private ?int $tables = NULL;
   private string $heading = '';
   private array $loose = [];
@@ -110,6 +111,7 @@ final class Mapper {
     $this->page = $page;
     $this->map = $this->notes = $this->loose = [];
     $this->level = 1;
+    $this->outline = [];
     $this->tables = NULL;
     $this->heading = '';
     $made = [];
@@ -400,6 +402,10 @@ final class Mapper {
           if ($this->loose && preg_match('/^<(p|h[2-6]|ul|ol)>/', $part['html'])) {
             $part['html'] = preg_replace('/^<(\w+)>/', '<$1 id="' . array_shift($this->loose) . '">', $part['html'], 1);
           }
+          $part['html'] = (string) preg_replace_callback('~<h([2-6])\b([^>]*>.*?)</h\1>~s', function (array $m): string {
+            $level = $this->fit((int) $m[1]);
+            return "<h$level$m[2]</h$level>";
+          }, $part['html']);
           if (preg_match_all('~<h([2-6])[^>]*>(.*?)</h\1>~s', $part['html'], $m)) {
             $this->level = (int) end($m[1]);
             $this->heading = Cleaner::words((string) end($m[2]));
@@ -425,7 +431,7 @@ final class Mapper {
             // Tables in a row have titles of one level.
             $this->tables ??= min(6, $this->level + 1);
             $level = $this->tables;
-            $out[] = $this->headingItem($part['title'], (string) $level, '');
+            $out[] = $this->headingItem($part['title'], (string) $level, '', FALSE);
             $this->tables = $level;
             $part['data']['caption'] = $part['data']['caption'] ?: $part['title'];
             $new['Meck Heading'] = TRUE;
@@ -470,8 +476,31 @@ final class Mapper {
       if (!$uuid) {
         $this->notes[] = 'A picture in the text could not be linked: ' . $m[1];
       }
-      return $uuid ? '<drupal-media data-entity-type="media" data-entity-uuid="' . $uuid . '"></drupal-media>' : '';
+      return $uuid ? $this->media($uuid, $m[1]) : '';
     }, $html);
+  }
+
+  /**
+   * A picture in text, with alt text when someone wrote it for the DAM's.
+   */
+  private function media(string $uuid, string $old): string {
+    $external = str_starts_with($old, 'dam:') ? explode(':', $old)[1] : (string) ($this->source->media($old)['fields']['acquia_dam_asset_id'][0]['external_id'] ?? '');
+    $alt = Answers::alt($external);
+    return '<drupal-media ' . ($alt !== '' ? 'alt="' . htmlspecialchars($alt) . '" ' : '') . 'data-entity-type="media" data-entity-uuid="' . $uuid . '"></drupal-media>';
+  }
+
+  /**
+   * A heading level that does not skip one.
+   *
+   * Headings that were side by side stay side by side.
+   */
+  private function fit(int $old): int {
+    while ($this->outline && end($this->outline)[0] >= $old) {
+      array_pop($this->outline);
+    }
+    $new = min($old, ($this->outline ? end($this->outline)[1] : 1) + 1);
+    $this->outline[] = [$old, $new];
+    return $new;
   }
 
   private function hero(array $v): array {
@@ -507,7 +536,8 @@ final class Mapper {
       return [];
     }
     $this->row('image', 'Meck Text with the picture from the DAM', '', $name);
-    return [$this->textItem('<drupal-media data-entity-type="media" data-entity-uuid="' . $uuid . '"></drupal-media>')];
+    $old = $v['srcref'][0] ?? $v['image'][0] ?? [];
+    return [$this->textItem($this->media($uuid, (string) ($old['uuid'] ?? $old['id'] ?? '')))];
   }
 
   private function accordion(array $v): array {
@@ -532,7 +562,10 @@ final class Mapper {
     $head = Cleaner::words((string) ($v['header'] ?? ''));
     if ($head !== '') {
       $out[] = $this->headingItem($head, (string) $level, (string) ($v['displayHeading'] ?? ''));
-      $level = min(6, $level + 1);
+      $level = min(6, $this->level + 1);
+    }
+    else {
+      $level = $this->fit($level);
     }
     $this->row('meck-accordion', $panels ? 'Accordion' : '', $panels ? '' : 'Left out: it was empty', $head ?: ($panels[0]['title'] ?? ''));
     if ($panels) {
@@ -649,6 +682,7 @@ final class Mapper {
    */
   private function listing(string $kind, array $v): array {
     $news = $kind === 'latest_news_views_block';
+    require_once dirname(__DIR__, 5) . '/scripts/lib/MeckImportRules.php';
     $ids = [];
     foreach ((array) ($v[$news ? 'news_categories' : 'event_categories'] ?? []) as $t) {
       $name = trim((string) preg_replace('/\s*\(\d+\)$/', '', (string) ($t['label'] ?? '')));
@@ -668,7 +702,7 @@ final class Mapper {
     $level = (string) min(6, max(2, $this->level));
     $this->row($kind, $news ? 'News listing' : 'Events listing', '', $title);
     if ($news) {
-      return [['meck_news_listing', ['display_title' => $shown, 'title' => $title, 'layout' => 'block_2', 'news_categories' => $ids, 'display_images' => !empty($v['display_images'])]]];
+      return [['meck_news_listing', ['display_title' => $shown, 'title' => $title, 'layout' => 'block_2', 'news_categories' => $ids, 'link_title' => 'View All News', 'link_url' => \MeckImportRules::INSTEAD['news'], 'display_images' => !empty($v['display_images'])]]];
     }
     return [['meck_events_listing', [
       'display_title' => $shown,
@@ -681,9 +715,14 @@ final class Mapper {
     ]]];
   }
 
-  private function headingItem(string $text, string $level, string $display): array {
+  private function headingItem(string $text, string $level, string $display, bool $fit = TRUE): array {
     $this->tables = NULL;
     $level = preg_match('/^[2-6]$/', $level) ? $level : '2';
+    if ($fit && ($new = (string) $this->fit((int) $level)) !== $level) {
+      // It keeps its look.
+      $display = $display !== '' ? $display : $level;
+      $level = $new;
+    }
     $this->level = (int) $level;
     $this->heading = $text;
     return ['meck_heading', [

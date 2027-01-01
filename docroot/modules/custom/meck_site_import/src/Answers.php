@@ -40,6 +40,17 @@ final class Answers {
   ];
 
   /**
+   * Alt text for pictures that have none in the DAM: DAM number => words.
+   */
+  private const ALT = [
+    'gncmkkvsze' => 'The nine members of the Mecklenburg Board of County Commissioners stand in a row outside the Meeting Chamber',
+  ];
+
+  public static function alt(string $external): string {
+    return self::ALT[strtolower($external)] ?? '';
+  }
+
+  /**
    * Where a link to a page that is gone goes, or NULL when nobody has said.
    */
   public static function link(string $site, string $path): ?string {

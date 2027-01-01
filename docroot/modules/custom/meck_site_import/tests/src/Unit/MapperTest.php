@@ -83,6 +83,18 @@ final class MapperTest extends UnitTestCase {
     self::assertSame(['meck_text', 'meck_embed_code'], array_column($made, 'id'));
     self::assertStringContainsString('<p>Ann leads</p>', json_encode($made[0], JSON_UNESCAPED_SLASHES));
     self::assertSame('<iframe class="border-0" src="https://mecklenburg.granicus.com/boards" title="Boards" width="100%" height="900" loading="lazy"></iframe>', $made[1]['code']);
+    // Headings never skip a level, and keep their look.
+    $out3 = $mapper->map(['title' => 'Home', 'fields' => [], 'layout' => [[
+      'layoutId' => 'datum_section:one_column',
+      'layoutSettings' => ['values' => []],
+      'components' => [
+        $block('subheading', ['heading' => '3', 'text' => 'Meet us']),
+        $block('text', ['text' => ['value' => '<h4>Deep</h4><p>x</p><h3>Side</h3><p>y</p>']]),
+      ],
+    ]]]);
+    $c = array_values(array_map(static fn($c) => $c->get('configuration'), $out3['sections'][0]->getComponents()));
+    self::assertSame(['2', '3'], [$c[0]['heading_level'], $c[0]['heading_display']]);
+    self::assertStringContainsString('<h3>Deep</h3><p>x</p><h2>Side</h2>', json_encode($c[1], JSON_UNESCAPED_SLASHES));
     // Only the frame nobody has decided on is left for a person.
     self::assertCount(1, $out['notes']);
   }
