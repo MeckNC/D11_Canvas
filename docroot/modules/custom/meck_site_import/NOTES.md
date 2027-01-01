@@ -50,6 +50,10 @@ What was learned on each site, so that the next one starts right. Add a line wit
   sentences are the description for search results (`Commissioner`). New commissioners get the phone and email too.
 - Former commissioners (Powell, Cotham, Leake, Meier) have no page here (`Answers::LEAVE`). Links to them come off
   and the names stay. To bring one over again, delete its line. After an election, compare with the home page.
+- Commissioners' pages: wording that goes out of date ("currently," "is serving his fifth term") is made evergreen
+  (`Answers::TYPOS`). On every site, search for such words, show Mike old and new wording, and ask before each change.
+- Past and Present Commissioners: three dates are corrected. The page stays without the 2024-2026 board (Mike). The live
+  page needs the same corrections.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of
