@@ -76,11 +76,9 @@ final class Importer {
     }
     $type = Answers::type($source->key, $old_nid) ?? TypeMover::MOVES[$page['type']];
     $path = $source->newPath($old_nid);
-    if ($node && $node->bundle() !== $type && !$dry) {
-      $this->retire($node);
-      $node = NULL;
-    }
-    if (!$node && !$dry) {
+    $old = $node && $node->bundle() !== $type ? $node : NULL;
+    $node = $old ? NULL : $node;
+    if (!$node && !$old && !$dry) {
       foreach ($this->entityTypeManager->getStorage('path_alias')->loadByProperties(['alias' => $path]) as $alias) {
         return ['result' => 'skipped', 'row' => ['notes' => ["another page has the address $path ({$alias->getPath()})"]]];
       }
@@ -99,6 +97,9 @@ final class Importer {
     ];
     if ($dry) {
       return ['result' => 'made', 'row' => $row];
+    }
+    if ($old) {
+      $this->retire($old);
     }
     $new = !$node;
     $node ??= $storage->create([

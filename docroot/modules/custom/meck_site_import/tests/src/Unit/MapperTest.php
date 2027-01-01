@@ -97,6 +97,21 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p>By January 31st.</p>', $items[3]['body']);
   }
 
+  public function testPolicyPanels(): void {
+    $c = static fn(string $id, int $w, array $v) => (new \Drupal\layout_builder\SectionComponent($id, 'column_one', $v))->setWeight($w);
+    $h = static fn(string $id, int $w, string $t) => $c($id, $w, ['id' => 'meck_heading', 'heading' => $t, 'heading_level' => '2']);
+    $section = new \Drupal\layout_builder\Section('meck_one_column', [], [
+      $h('a', 0, 'Events'), $h('b', 1, 'A: Intake'), $h('c', 2, 'Tactics'),
+      $c('d', 3, ['id' => 'meck_accordion', 'data' => ['heading_level' => '3', 'panels' => [['title' => 'Office', 'body' => ['value' => '<p>Sets the date.</p>']]]]]),
+      $h('e', 4, 'B: Practices'), $h('f', 5, 'Projects'),
+    ]);
+    $items = \Drupal\meck_site_import\Policy::fields([$section], ['title' => 'P', 'fields' => []], 'policy')['fields']['field_ord_sections'];
+    self::assertSame(['article', 'section', 'section', 'subsection', 'section', 'article'], array_column($items, 'level'));
+    self::assertSame('<p>Sets the date.</p>', $items[3]['body']);
+    $this->expectException(\RuntimeException::class);
+    \Drupal\meck_site_import\Policy::fields([new \Drupal\layout_builder\Section('x', [], [$c('a', 0, ['id' => 'meck_icon_card'])])], ['title' => 'P', 'fields' => []], 'policy');
+  }
+
   public function testOfficial(): void {
     foreach (['Community Meeting Policy' => TRUE, 'Code of Ethics' => TRUE, 'Policy Team' => FALSE, 'Contact' => FALSE] as $name => $official) {
       $page = $this->createMock(\Drupal\Core\Entity\EntityInterface::class);
