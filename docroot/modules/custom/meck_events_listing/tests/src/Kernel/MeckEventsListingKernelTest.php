@@ -333,8 +333,10 @@ class MeckEventsListingKernelTest extends KernelTestBase {
    */
   public function testEmptyAndUniqueIds(): void {
     $build = $this->block()->build();
-    $this->assertArrayNotHasKey('#theme', $build);
+    $this->assertSame('No Events Currently Scheduled', $build['#empty']);
+    $this->assertEmpty($build['#grid'] ?? FALSE);
     $this->assertArrayHasKey('#cache', $build);
+    $this->assertSame('No Meetings Currently Scheduled', $this->block(['empty_text' => 'No Meetings Currently Scheduled'])->build()['#empty']);
 
     $a = $this->block();
     $a->setInstanceId('aaaa-component');

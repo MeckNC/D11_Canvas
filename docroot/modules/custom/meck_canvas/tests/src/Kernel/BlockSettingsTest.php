@@ -161,12 +161,15 @@ class BlockSettingsTest extends CanvasKernelTestBase {
     $this->generateComponentConfig();
     $this->setUpCurrentUser([], [], TRUE);
     foreach (['meck_events_listing', 'meck_news_listing'] as $id) {
+      // The events listing says so to everyone (1.9.0).
+      $own = $id === 'meck_events_listing';
       $component = Component::load("block.$id");
       $inputs = ['settings' => ['label' => 'Test', 'label_display' => '0'] + $component->get('settings')['default_settings']];
       foreach ([TRUE, FALSE] as $preview) {
         $build = $component->getComponentSource()->renderComponent($inputs, [], \Drupal::service('uuid')->generate(), $preview);
         $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
-        $this->assertSame($preview, str_contains($html, 'has nothing to show right now'), $id);
+        $this->assertSame($own ? FALSE : $preview, str_contains($html, 'has nothing to show right now'), $id);
+        $this->assertSame($own, str_contains($html, 'No Events Currently Scheduled'), $id);
       }
     }
   }

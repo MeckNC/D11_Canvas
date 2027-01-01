@@ -68,7 +68,14 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     'show_search' => FALSE,
     // 1.7.0: "Displaying 1 - 6 of 54" above the List view.
     'show_count' => FALSE,
+    // 1.9.0: what the listing says when it has no events ('': EMPTY_TEXT).
+    'empty_text' => '',
   ];
+
+  /**
+   * Shown when there are no events (Mike, Jan. 1, 2027).
+   */
+  public const EMPTY_TEXT = 'No Events Currently Scheduled';
 
   /**
    * Search row query parameters (keywords, Sort by).
@@ -233,6 +240,14 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       '#description' => $this->t('Above the List view. The search bar shows its own count, so this is for listings without it.'),
       '#states' => ['visible' => [':input[name="settings[show_search]"]' => ['checked' => FALSE]]],
     ];
+    $form['empty_text'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Message when there are no events'),
+      '#default_value' => $c['empty_text'],
+      '#maxlength' => 255,
+      '#placeholder' => $this->t('No Events Currently Scheduled'),
+      '#description' => $this->t('Leave it empty for "No Events Currently Scheduled."'),
+    ];
     $form['columns'] = [
       '#type' => 'select',
       '#title' => $this->t('Card-grid columns'),
@@ -360,6 +375,7 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'columns' => $form_state->getValue('columns'),
       'show_search' => (bool) $form_state->getValue('show_search'),
       'show_count' => (bool) $form_state->getValue('show_count'),
+      'empty_text' => $form_state->getValue('empty_text'),
       'facilities' => $this->terms->uuidsForNodeValues($form_state->getValue('facilities')),
       'departments' => array_keys(array_filter((array) $form_state->getValue('departments'))),
       'display_images' => $form_state->getValue('display_images'),
@@ -484,14 +500,17 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
     }
     // With the search row, an empty result still shows the row (and says so).
     if (!$page['items'] && !$grid && !$c['show_search']) {
-      // Datum shows nothing on the published page and a note in preview.
-      if ($preview) {
-        return [
-          '#markup' => '<div>' . $this->t('Meck Events Listing placeholder. There are currently no results to show for this block. This message will not show on the published page.') . '</div>',
-          '#cache' => $cache,
-        ];
-      }
-      return ['#cache' => $cache];
+      // 1.9.0 (Mike, Jan. 1, 2027): say so instead of showing nothing.
+      return [
+        '#theme' => 'meck_events_listing',
+        '#id' => $this->htmlId(),
+        '#title' => $c['display_title'] ? $c['title'] : '',
+        '#title_level' => $levels['title'],
+        '#title_class' => Heading::props(['heading_display' => $c['heading_display'], 'text' => 'x'])['classes'],
+        '#empty' => $c['empty_text'] !== '' ? $c['empty_text'] : (string) $this->t('No Events Currently Scheduled'),
+        '#attached' => ['library' => ['meck_events_listing/listing', 'meck_component_base/heading']],
+        '#cache' => $cache,
+      ];
     }
 
     $id = $this->htmlId();

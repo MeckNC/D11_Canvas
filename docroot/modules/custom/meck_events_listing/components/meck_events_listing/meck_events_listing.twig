@@ -65,6 +65,9 @@
       {% endfor %}
     </ul>
     {% endif %}
+    {% if not cards and empty %}
+      <p class="meck-events-listing__empty">{{ empty }}</p>
+    {% endif %}
     {% if pager %}
       {{ pager }}
     {% endif %}

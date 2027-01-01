@@ -56,6 +56,42 @@ final class Answers {
   }
 
   /**
+   * New titles: site => live number => title. The address stays.
+   */
+  private const TITLES = [
+    // The title in the live banner. Mike, Jan. 1, 2027.
+    'bocc' => [201 => 'County Ordinances'],
+  ];
+
+  public static function title(string $site, int $nid, string $title): string {
+    return self::TITLES[$site][$nid] ?? $title;
+  }
+
+  /**
+   * New summaries: site => live number => words.
+   */
+  private const SUMMARIES = [
+    // The live one is "ewd". Mike, Jan. 1, 2027.
+    'bocc' => [201 => 'Research and review Mecklenburg County ordinances.'],
+  ];
+
+  public static function summary(string $site, int $nid): ?string {
+    return self::SUMMARIES[$site][$nid] ?? NULL;
+  }
+
+  /**
+   * What an events listing says when it has none: site => words.
+   */
+  private const NO_EVENTS = [
+    // Mike, Jan. 1, 2027.
+    'bocc' => 'No Meetings Currently Scheduled',
+  ];
+
+  public static function noEvents(string $site): string {
+    return self::NO_EVENTS[$site] ?? '';
+  }
+
+  /**
    * Sites whose sections are all white, whatever their live color.
    */
   private const WHITE = [

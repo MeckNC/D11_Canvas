@@ -129,6 +129,10 @@ final class Importer {
     foreach ($this->fields($source, $page, $node, $row['notes']) as $field => $value) {
       $node->set($field, $value);
     }
+    $summary = Answers::summary($source->key, $old_nid);
+    if ($summary !== NULL && $node->hasField('field_summary')) {
+      $node->set('field_summary', ['value' => "<p>$summary</p>", 'format' => 'simple']);
+    }
     if ($card && $node->hasField('field_summary')) {
       // Search results keep the sentences that stood in the title band.
       $words = trim(strip_tags((string) $node->get('field_summary')->value));

@@ -717,11 +717,13 @@ final class Mapper {
         $this->notes[] = "The category \"$name\" is not on this site yet, so the listing can't filter by it";
       }
     }
-    // The live listings always show a title, their own or this one.
-    $shown = TRUE;
-    $title = Cleaner::words((string) ($v['title'] ?? '')) ?: ($news ? 'Latest News' : 'Events');
+    // The live listings always show a title, their own or this one. The full
+    // list of events has none: the page's title is enough.
+    $full = $kind === 'events_views_block';
+    $title = Cleaner::words((string) ($v['title'] ?? '')) ?: ($news ? 'Latest News' : ($full ? '' : 'Events'));
+    $shown = $title !== '';
     $level = (string) min(6, max(2, $this->level));
-    $this->row($kind, $news ? 'News listing' : 'Events listing', '', $title);
+    $this->row($kind, $news ? 'News listing' : 'Events listing', '', $title ?: 'All events');
     if ($news) {
       return [['meck_news_listing', ['display_title' => $shown, 'title' => $title, 'layout' => 'block_2', 'news_categories' => $ids, 'link_title' => 'View All News', 'link_url' => \MeckImportRules::INSTEAD['news'], 'display_images' => !empty($v['display_images'])]]];
     }
@@ -731,9 +733,10 @@ final class Mapper {
       'heading_level' => $level,
       'num_display' => max(1, (int) ($v['num_display'] ?? 4)),
       'event_categories' => $ids,
-      'display_images' => !empty($v['display_images']),
-      'display_address' => !empty($v['display_address']),
-    ]]];
+      'display_images' => $full || !empty($v['display_images']),
+      'display_address' => $full || !empty($v['display_address']),
+      'empty_text' => Answers::noEvents($this->source->key),
+    ] + ($full ? ['pagination' => 'pager', 'show_count' => TRUE] : [])]];
   }
 
   private function headingItem(string $text, string $level, string $display, bool $fit = TRUE): array {

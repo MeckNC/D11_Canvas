@@ -54,6 +54,11 @@ What was learned on each site, so that the next one starts right. Add a line wit
   (`Answers::TYPOS`). On every site, search for such words, show Mike old and new wording, and ask before each change.
 - Past and Present Commissioners: three dates are corrected. The page stays without the 2024-2026 board (Mike). The live
   page needs the same corrections.
+- BOCC Meetings: the live "Event listing" has no title, a pager and "Displaying 1 - 12 of 57," so the new one does too.
+  With no events it says "No Meetings Currently Scheduled" (`Answers::NO_EVENTS`); other sites say "No Events Currently
+  Scheduled." The events themselves come from calendar.mecknc.gov with `scripts/meck-event-import.php --categories=`.
+- Ordinances: the title is the live banner's, "County Ordinances" (`Answers::TITLES`), and the live summary "ewd" is replaced
+  (`Answers::SUMMARIES`). The live page needs the same summary. Look for such stray summaries on every site.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of
