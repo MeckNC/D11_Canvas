@@ -2726,6 +2726,25 @@ body .meck-main .meck-node-title__summary {
 .meck-hero .meck-hero__breadcrumb .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link::before {
   background-color: currentColor;
 }
+/* 1.0.194 (Mike, Jan. 1, 2027): the breadcrumb is at the top of a tall photo
+   hero, and the rest is centered under it. It was centered with the rest,
+   with a large gap above it. */
+@media (min-width: 1024px) {
+  .meck-hero--has-image:not(.meck-hero--beside) .meck-hero__content:has(.meck-hero__breadcrumb) {
+    align-items: stretch;
+  }
+  .meck-hero--has-image:not(.meck-hero--beside) .meck-hero__inner:has(> .meck-hero__breadcrumb) {
+    display: flex;
+    flex-direction: column;
+    padding-block: 1.5rem 3rem;
+  }
+  .meck-hero--has-image:not(.meck-hero--beside) .meck-hero__breadcrumb + .meck-hero__title {
+    margin-block-start: auto;
+  }
+  .meck-hero--has-image:not(.meck-hero--beside) .meck-hero__inner:has(> .meck-hero__breadcrumb) > :last-child {
+    margin-block-end: auto;
+  }
+}
 /* That hero starts right under the header, as the title band does. */
 .meck-section.meck-section--full-width:not(#meck-section-full-width):has(.meck-hero__breadcrumb) {
   padding-block-start: 0;
