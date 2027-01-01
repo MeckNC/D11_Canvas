@@ -260,7 +260,7 @@ final class Importer {
       if ($found || $dry || !\Drupal::hasService('acquia_dam.client.factory')) {
         return $found ? reset($found)->uuid() : NULL;
       }
-      $items = \Drupal::service('acquia_dam.client.factory')->getSiteClient()->search("fn:$file*", '-created_date', 20)['items'] ?? [];
+      $items = \Drupal::service('acquia_dam.client.factory')->getSiteClient()->search('fn:' . strtok($file, ' ') . '*', '-created_date', 20)['items'] ?? [];
       foreach ($items as $item) {
         if (strtolower((string) ($item['external_id'] ?? '')) === $external) {
           $media = $storage->create([
