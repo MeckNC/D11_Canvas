@@ -24,6 +24,18 @@ final class Answers {
   ];
 
   /**
+   * Live pages that get another content type: site => live number => type.
+   */
+  private const TYPES = [
+    // Advisory Board Appointment Policy. Mike, Jan. 1, 2027.
+    'bocc' => [216 => 'policy'],
+  ];
+
+  public static function type(string $site, int $nid): ?string {
+    return self::TYPES[$site][$nid] ?? NULL;
+  }
+
+  /**
    * Scripts made for one page that are not needed: site => words in the script.
    */
   private const NO_SCRIPT = [

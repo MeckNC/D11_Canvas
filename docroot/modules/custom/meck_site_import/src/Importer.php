@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_site_import;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\meck_ai_core\Style;
 use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\meck_canvas\TypeMover;
@@ -73,7 +74,12 @@ final class Importer {
         return ['result' => 'kept', 'row' => ['notes' => ['edited by hand since']] + $row];
       }
     }
+    $type = Answers::type($source->key, $old_nid) ?? TypeMover::MOVES[$page['type']];
     $path = $source->newPath($old_nid);
+    if ($node && $node->bundle() !== $type && !$dry) {
+      $this->retire($node);
+      $node = NULL;
+    }
     if (!$node && !$dry) {
       foreach ($this->entityTypeManager->getStorage('path_alias')->loadByProperties(['alias' => $path]) as $alias) {
         return ['result' => 'skipped', 'row' => ['notes' => ["another page has the address $path ({$alias->getPath()})"]]];
@@ -81,11 +87,12 @@ final class Importer {
     }
     $mapper = new Mapper($source, fn(string $id): ?string => $this->media($source, $id, $dry), $this->term(...));
     $mapped = $mapper->map($page);
-    $made = $this->converter->convertSections($mapped['sections']);
+    $record = Style::isRecord($type) ? Policy::fields($mapped['sections'], $page, $type) : NULL;
+    $made = $record === NULL ? $this->converter->convertSections($mapped['sections']) : ['tree' => [], 'problems' => $record['problems'], 'notes' => []];
     $notes = [...$mapped['notes'], ...array_map(static fn(string $p): string => "Not exact: $p", $made['problems']), ...array_map(ucfirst(...), $made['notes'])];
     $row = [
       'title' => mb_substr($page['title'], 0, 255),
-      'type' => TypeMover::MOVES[$page['type']],
+      'type' => $type,
       'path' => $path,
       'map' => $mapped['map'],
       'notes' => $notes,
@@ -101,7 +108,12 @@ final class Importer {
       'path' => ['alias' => $path, 'pathauto' => 0],
     ]);
     $node->setTitle($row['title']);
-    $node->set(TemplateBuilder::FIELD, $made['tree']);
+    if ($record === NULL) {
+      $node->set(TemplateBuilder::FIELD, $made['tree']);
+    }
+    foreach ($record['fields'] ?? [] as $field => $value) {
+      $node->set($field, $value);
+    }
     foreach ($this->fields($source, $page, $node, $row['notes']) as $field => $value) {
       $node->set($field, $value);
     }
@@ -125,6 +137,25 @@ final class Importer {
     $row['notes'] = array_values(array_unique($row['notes']));
     $this->store->imported($source->key, $old_nid, $row);
     return ['result' => $new ? 'made' : 'updated', 'row' => $row];
+  }
+
+  /**
+   * Takes a page off its address when the live page gets another content type.
+   *
+   * It is kept, unpublished. A person deletes it.
+   */
+  private function retire(NodeInterface $node): void {
+    $storage = $this->entityTypeManager->getStorage('path_alias');
+    $storage->delete($storage->loadByProperties(['path' => '/node/' . $node->id()]));
+    $node->set('path', ['alias' => '', 'pathauto' => 0]);
+    $node->setTitle(mb_substr('Old copy: ' . $node->label(), 0, 255));
+    $node->setUnpublished();
+    if ($node->hasField('moderation_state')) {
+      $node->set('moderation_state', 'archived');
+    }
+    $node->setNewRevision();
+    $node->setRevisionLogMessage('Replaced by a page of another content type.');
+    $node->save();
   }
 
   /**
