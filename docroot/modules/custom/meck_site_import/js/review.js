@@ -115,6 +115,12 @@
           }
         };
         window.addEventListener('hashchange', picture);
+        document.addEventListener('keydown', (e) => {
+          const m = /^#picture-(\d+)$/.exec(window.location.hash);
+          if (m && e.key === 'ArrowRight') {
+            window.location.hash = `picture-${Number(m[1]) + 1}`;
+          }
+        });
         picture();
         const ready = (frame) => {
           const doc = page(frame);
