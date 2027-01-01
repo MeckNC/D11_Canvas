@@ -235,10 +235,8 @@ final class CommissionerData {
     if ($card['name'] === '') {
       $errors['name'] = new TranslatableMarkup('Card @n: add the name (or clear the whole card).', $args);
     }
-    if ($card['link'] === '') {
-      $errors['link'] = new TranslatableMarkup('Card @n: add the bio page this card links to.', $args);
-    }
-    elseif (LinkField::safe($card['link']) === NULL) {
+    // 1.10.0: no link on the commissioner's own page.
+    if ($card['link'] !== '' && LinkField::safe($card['link']) === NULL) {
       $errors['link'] = new TranslatableMarkup('Card @n link: pick a page or paste a full web address starting with https://.', $args);
     }
     // 1.5.0: Email and Phone are checked, so only real addresses and

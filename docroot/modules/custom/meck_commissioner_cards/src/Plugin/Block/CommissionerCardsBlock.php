@@ -145,7 +145,7 @@ final class CommissionerCardsBlock extends BlockBase {
     $form['cards_help'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('Up to @max cards. Each card needs a name and a bio page; the whole card links to the bio. The party color is used on the top bar, underline, icon and button of each card, and the party name is written out; pick "No party shown" for nonpartisan seats. Clear every field of a card to remove it.', ['@max' => CommissionerData::MAX_CARDS]),
+      '#value' => $this->t('Up to @max cards. Each card needs a name; the whole card links to the bio page. The party color is used on the top bar, underline, icon and button of each card, and the party name is written out; pick "No party shown" for nonpartisan seats. Clear every field of a card to remove it.', ['@max' => CommissionerData::MAX_CARDS]),
     ];
     // 1.4.0 (Mike, Dec. 7, 2026): drag handles and Move up / Move down
     // buttons (js/reorder.js) set the Position selects.
@@ -277,7 +277,7 @@ final class CommissionerCardsBlock extends BlockBase {
       }
       $c['link'] = LinkField::element([
         '#title' => $this->t('Bio page'),
-        '#description' => $this->t("The commissioner's bio page. The button goes there, and so does a click anywhere on the card."),
+        '#description' => $this->t("The commissioner's bio page. The button goes there, and so does a click anywhere on the card. Leave it empty when the card is on that page."),
       ], $card['link']);
       $c['weight'] = [
         '#type' => 'select',
@@ -371,7 +371,7 @@ final class CommissionerCardsBlock extends BlockBase {
   public function blockValidate($form, FormStateInterface $form_state) {
     $cards = $this->submittedCards($form_state);
     if ($cards === []) {
-      $form_state->setError($form['cards'][0]['name'], $this->t('Add at least one card with a name and a bio page.'));
+      $form_state->setError($form['cards'][0]['name'], $this->t('Add at least one card with a name.'));
       return;
     }
     $chairs = 0;

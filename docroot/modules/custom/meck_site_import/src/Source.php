@@ -117,6 +117,13 @@ final class Source {
   }
 
   /**
+   * The site's front page.
+   */
+  public function front(): ?array {
+    return $this->nodes[$this->paths['/'] ?? 0] ?? NULL;
+  }
+
+  /**
    * A media item by its number or UUID.
    */
   public function media(int|string $id): ?array {

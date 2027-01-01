@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\meck_site_import;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Component\Serialization\Json;
+use Drupal\Component\Utility\Html;
 use Drupal\meck_ai_core\Style;
 use Drupal\meck_canvas\LayoutConverter;
 use Drupal\meck_canvas\TemplateBuilder;
@@ -85,6 +87,11 @@ final class Importer {
     }
     $mapper = new Mapper($source, fn(string $id): ?string => $this->media($source, $id, $dry), $this->term(...));
     $mapped = $mapper->map($page);
+    $front = $source->front();
+    $card = $front && (int) $front['nid'] !== $old_nid ? Commissioner::card($mapper->map($front)['sections'], $path) : NULL;
+    if ($card) {
+      $mapped['sections'] = Commissioner::page($mapped['sections'], $card);
+    }
     $record = Style::isRecord($type) ? Policy::fields($mapped['sections'], $page, $type) : NULL;
     $made = $record === NULL ? $this->converter->convertSections($mapped['sections']) : ['tree' => [], 'problems' => $record['problems'], 'notes' => []];
     $notes = [...$mapped['notes'], ...array_map(static fn(string $p): string => "Not exact: $p", $made['problems']), ...array_map(ucfirst(...), $made['notes'])];
@@ -117,6 +124,14 @@ final class Importer {
     }
     foreach ($this->fields($source, $page, $node, $row['notes']) as $field => $value) {
       $node->set($field, $value);
+    }
+    if ($card && $node->hasField('field_summary')) {
+      // Search results keep the sentences that stood in the title band.
+      $words = trim(strip_tags((string) $node->get('field_summary')->value));
+      if ($words !== '' && $node->hasField('field_metatag')) {
+        $node->set('field_metatag', Json::encode(['description' => Html::decodeEntities($words)]));
+      }
+      $node->set('field_summary', ['value' => '<p>' . Commissioner::office($card) . '</p>', 'format' => 'simple']);
     }
     if ($node->hasField('field_page_title_color')) {
       // A hero that gives the page its title takes the title band's place.

@@ -97,6 +97,27 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p>By January 31st.</p>', $items[3]['body']);
   }
 
+  public function testCommissioner(): void {
+    $uuid = $this->createMock(\Drupal\Component\Uuid\UuidInterface::class);
+    $uuid->method('generate')->willReturn('new');
+    $container = new \Drupal\Core\DependencyInjection\ContainerBuilder();
+    $container->set('uuid', $uuid);
+    \Drupal::setContainer($container);
+    $c = static fn(string $id, int $w, string $region, array $v) => (new \Drupal\layout_builder\SectionComponent($id, $region, $v))->setWeight($w);
+    $front = [new \Drupal\layout_builder\Section('x', [], [$c('a', 0, 'column_one', ['id' => 'meck_commissioner_cards', 'data' => ['cards' => [['name' => 'Ann', 'district' => 'At Large', 'link' => '/bocc/ann']]]])])];
+    $card = \Drupal\meck_site_import\Commissioner::card($front, '/bocc/Ann');
+    self::assertSame('Commissioner At Large', \Drupal\meck_site_import\Commissioner::office($card));
+    self::assertSame('Commissioner, District 2', \Drupal\meck_site_import\Commissioner::office(['district' => 'District 2']));
+    self::assertNull(\Drupal\meck_site_import\Commissioner::card($front, '/bocc/bo'));
+    $page = \Drupal\meck_site_import\Commissioner::page([new \Drupal\layout_builder\Section('meck_two_column', [], [
+      $c('h', 0, 'column_one', ['id' => 'meck_heading', 'heading' => 'Ann Sample, At Large']),
+      $c('t', 1, 'column_one', ['id' => 'meck_text']),
+      $c('p', 0, 'column_two', ['id' => 'meck_text']),
+    ])], $card);
+    self::assertSame(['t', 'new'], array_keys($page[0]->getComponents()));
+    self::assertSame('', $page[0]->getComponent('new')->get('configuration')['data']['cards'][0]['link']);
+  }
+
   public function testPolicyOpening(): void {
     $section = new \Drupal\layout_builder\Section('x', [], [new \Drupal\layout_builder\SectionComponent('a', 'column_one', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<p>WHEREAS, one.</p><h2>Rules</h2><p>Two.</p>']]])]);
     $page = ['title' => 'Code of Ethics', 'fields' => [], 'layout' => [['components' => [['configuration' => ['id' => 'datum_block:page-title', 'values' => '{"title":"Resolution Adopting a Code"}']]]]]];
