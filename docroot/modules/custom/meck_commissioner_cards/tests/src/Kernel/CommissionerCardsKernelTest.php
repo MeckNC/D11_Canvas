@@ -194,6 +194,9 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $items = $x->query('//ul[contains(@class,"meck-cc__grid")]/li');
     $this->assertSame(4, $items->length);
     $this->assertStringContainsString('Sample Chair', $items->item(1)->textContent);
+    // 1.9.0: the same size, with a border, on that card only.
+    $this->assertSame(1, $x->query('//article[contains(@class, "meck-cc__card--is-chair")]')->length);
+    $this->assertStringContainsString('meck-cc__card--is-chair', $x->query('.//article', $items->item(1))->item(0)->getAttribute('class'));
   }
 
   /**

@@ -41,3 +41,6 @@ What was learned on each site, so that the next one starts right. Add a line wit
   check both against the live Contact page. Party is not on
   the live site, so it is in `Answers::PARTY`. Look it up in election results, never guess, and check it after every
   election.
+- Home: the Chair's card is the same size as the others, with a "Chair" label on the photo and a border.
+- Home: section background colors from the live site are not kept; sections are white.
+- BOCC has no site menu: it is a migration test.
