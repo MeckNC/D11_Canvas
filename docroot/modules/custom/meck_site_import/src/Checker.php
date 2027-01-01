@@ -62,6 +62,10 @@ final class Checker {
       if (str_contains($new, 'meck-cc__icons') && ($key === 'followme' || filter_var($words, FILTER_VALIDATE_EMAIL))) {
         continue;
       }
+      // Commissioner cards leave this out (Mike, Jan. 1, 2027).
+      if (str_contains($new, 'meck-cc__card') && preg_match('/^firstelected(in)?\d{4}$/', $key)) {
+        continue;
+      }
       // The site's menu and office details are the site's, not the page's.
       if (in_array($key, ['sitemenu', 'businessoffice', 'businesshours', 'officeaddress'], TRUE)) {
         continue;

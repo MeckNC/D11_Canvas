@@ -214,7 +214,7 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('5', $made[0]['heading_display']);
     $cards = $made[1]['data']['cards'];
     self::assertSame(['Ann', 'Chair', 'District 4', TRUE, '/bocc/Jane-Sample'], [$cards[0]['name'], $cards[0]['role'], $cards[0]['district'], $cards[0]['chair'], $cards[0]['link']]);
-    self::assertSame('Chair, first elected in 2018', $cards[1]['role']);
+    self::assertSame('Chair', $cards[1]['role']);
     self::assertSame('At Large', $cards[2]['district']);
     self::assertSame(['Jane@MeckNC.gov', '980-314-2871', [['network' => 'x', 'url' => 'https://www.twitter.com/jane']]], [$cards[0]['email'], $cards[0]['phone'], $cards[0]['social']]);
     self::assertArrayNotHasKey('email', $cards[1]);
