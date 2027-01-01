@@ -51,6 +51,10 @@ What was learned on each site, so that the next one starts right. Add a line wit
   Pages of former commissioners have no card on the home page, so they stay as they were.
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
+- Clerk to the Board: the phones of Yvette Stradford and Barb Felder are the ones on the Contact page. The live Clerk
+  page needs the same correction. "Sign Up to Speak" has a microphone icon (`Answers::TYPOS`).
+- Text banners: the top and bottom text are one Meck Text, so there is space between them.
+- Contact: two typos are corrected. The live page needs the same.
 - Morris McAdoo: the live page calls his district map "YouTube video player" for screen readers. A map on a
   commissioner's page is named "Map of District 1"; elsewhere it is named after its heading or page.
 - Hidden zero-width characters in live page titles (Mark Jerrell, Leigh Altman) are removed.
