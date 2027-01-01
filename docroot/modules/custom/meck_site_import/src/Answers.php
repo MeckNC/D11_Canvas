@@ -63,11 +63,13 @@ final class Answers {
         'commissionercfor' => 'commissioner for',
         'inquries' => 'inquiries',
       ],
-      // Clerk: two phone numbers as on Contact, and a clearer icon for "Sign
+      // Clerk: two phone numbers and emails as on Contact, and a clearer icon for "Sign
       // Up to Speak".
       246 => [
         '980-704-7894' => '980-314-2914',
         '980-314-2855' => '704-572-0048',
+        'Andrea.Stradford@mecklenburgcountync.gov' => 'Andrea.Stradford@MeckNC.gov',
+        'barbara.felder@mecklenburgcountync.gov' => 'Barb.Felder@MeckNC.gov',
         'podium' => 'microphone',
       ],
     ],

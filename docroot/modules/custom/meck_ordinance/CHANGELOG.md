@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5 – Jan. 1, 2027
+
+- A heading with no text of its own has no Back to top button after it.
+
 ## 1.4.4 – Dec. 27, 2026
 
 - "Section IX" becomes a link when the page has Sec. IX.

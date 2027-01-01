@@ -104,7 +104,10 @@
             {% endfor %}
           </section>
           {% endfor %}
+          {# 1.4.5: not after a heading that stands alone. #}
+          {% if art.children or art.history or art.body|striptags('<img><iframe><table>')|trim %}
           <p class="meck-ord__totop-wrap"><a class="usa-button usa-button--outline meck-ord__totop" href="#meck-ord-top" aria-label="{{ 'Back to top of @title'|t({'@title': title}) }}"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> {{ 'Back to top'|t }}</a></p>
+          {% endif %}
         </section>
       {% endfor %}
       </div>
