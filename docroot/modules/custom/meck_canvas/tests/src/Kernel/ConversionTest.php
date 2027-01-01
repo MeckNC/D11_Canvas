@@ -662,6 +662,10 @@ class ConversionTest extends CanvasKernelTestBase {
     ]);
     $this->assertContains('section layout_onecol has no Canvas match yet', $result['problems']);
     $this->assertStringContainsString('does not offer "county_2020/gold"', implode($result['problems']));
+
+    // An optional email left empty is an empty text; Canvas refuses NULL.
+    $described = new \ReflectionMethod($converter, 'described');
+    $this->assertSame('', $described->invoke($converter, NULL, ['type' => 'email']));
   }
 
 }
