@@ -18,11 +18,16 @@
 .meck-canvas-tabs--editing .meck-tabs__panels > * + .meck-tabs__panel {
   border-top: 1px dashed var(--mt-rule);
 }
-/* Every tab's link shows in the editor; keep them apart. */
-.meck-canvas-tabs--editing .meck-tabs__more-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+/* In the editor each tab's link is at the top right of its own tab. */
+.meck-canvas-tabs__link {
+  float: right;
+}
+.meck-canvas-tabs .meck-canvas-tabs__link .meck-tabs__more {
+  min-height: 0;
+  padding: 0;
+}
+.meck-canvas-tabs--editing .meck-tabs__panel > :is(.meck-tabs__items, .meck-tabs__panelhead, .meck-tabs__empty) {
+  clear: both;
 }
 .meck-canvas-tabs__name {
   display: inline-block;

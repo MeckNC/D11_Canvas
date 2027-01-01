@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.2 – Dec. 31, 2026
+
+- In the editor, each tab's link shows at the top of its own tab, not beside the other links.
+  Visitors see no change.
+
 ## 0.42.1 – Dec. 31, 2026
 
 - Commissioner cards (and any block with an optional email) move from Layout Builder to Canvas when

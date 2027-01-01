@@ -8,6 +8,7 @@ use Drupal\Component\Render\MarkupInterface;
 use Drupal\Component\Serialization\Json;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Template\Attribute;
 use Drupal\meck_canvas\Plugin\Field\FieldWidget\ColorWidget;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_tabs\TabsColors;
@@ -141,7 +142,7 @@ final class TabsTwigExtension extends AbstractExtension {
     $single = count($tabs) === 1;
 
     // Finish the panels. In the editor every tab is open, one below the other,
-    // so content can be dropped into each.
+    // so content can be dropped into each, and has its own link at the top.
     $n = 0;
     $panels = (string) preg_replace_callback(self::PANEL, static function () use ($tabs, &$n, $single, $preview): string {
       $tab = $tabs[$n++];
@@ -149,7 +150,7 @@ final class TabsTwigExtension extends AbstractExtension {
       if (!$single && !$preview) {
         $attributes .= ' role="tabpanel" aria-labelledby="' . Html::escape($tab['tab_id']) . '" tabindex="0"' . ($tab['selected'] ? '' : ' hidden');
       }
-      return "<div $attributes>";
+      return "<div $attributes>" . ($preview ? self::editorLink($tab) : '');
     }, $panels);
 
     $libraries = ['meck_tabs/tabs', 'meck_canvas/tabs'];
@@ -178,7 +179,7 @@ final class TabsTwigExtension extends AbstractExtension {
 {% if not single %}<div class="meck-tabs__tablist"{% if editing %} aria-hidden="true"{% else %} role="tablist"{% if heading %} aria-labelledby="{{ id }}-heading"{% else %} aria-label="{{ 'Tabs'|t }}"{% endif %}{% endif %}>
 {% for tab in tabs %}{% if editing %}<span class="meck-tabs__tab"{% if tab.selected %} aria-selected="true"{% endif %}{% if tab.accent_style %} style="{{ tab.accent_style }}"{% endif %}>{% else %}<a class="meck-tabs__tab" role="tab" id="{{ tab.tab_id }}" href="{{ tab.href }}" aria-controls="{{ tab.panel_id }}" aria-selected="{{ tab.selected ? 'true' : 'false' }}" tabindex="{{ tab.selected ? '0' : '-1' }}" data-slug="{{ tab.slug }}"{% if tab.accent_style %} style="{{ tab.accent_style }}"{% endif %}>{% endif %}{{ tab.icon }}<span class="meck-tabs__label" data-label="{{ tab.label }}">{{ tab.label }}</span>{{ editing ? '</span>'|raw : '</a>'|raw }}{% endfor %}
 </div>{% endif %}
-<div class="meck-tabs__more-wrap">{% for tab in tabs %}{% if tab.view_all %}<a{{ create_attribute(tab.view_all.attributes).addClass('meck-tabs__more').setAttribute('href', tab.view_all.href).setAttribute('data-for', tab.slug).setAttribute('style', tab.accent_style ?: false) }}{% if not tab.selected and not single and not editing %} hidden{% endif %}>{{ tab.view_all.text }}{% if tab.view_all.context %}<span class="visually-hidden"> {{ tab.view_all.context }}</span>{% endif %}{% if tab.view_all.suffix %}<span class="visually-hidden"> {{ tab.view_all.suffix }}</span>{% endif %}<span class="meck-tabs__arrow" aria-hidden="true"></span></a>{% endif %}{% endfor %}</div>
+{% if not editing %}<div class="meck-tabs__more-wrap">{% for tab in tabs %}{% if tab.view_all %}<a{{ create_attribute(tab.view_all.attributes).addClass('meck-tabs__more').setAttribute('href', tab.view_all.href).setAttribute('data-for', tab.slug).setAttribute('style', tab.accent_style ?: false) }}{% if not tab.selected and not single %} hidden{% endif %}>{{ tab.view_all.text }}{% if tab.view_all.context %}<span class="visually-hidden"> {{ tab.view_all.context }}</span>{% endif %}{% if tab.view_all.suffix %}<span class="visually-hidden"> {{ tab.view_all.suffix }}</span>{% endif %}<span class="meck-tabs__arrow" aria-hidden="true"></span></a>{% endif %}{% endfor %}</div>{% endif %}
 </div>{% endif %}
 <div class="meck-tabs__panels">{{ panels }}</div>
 </section>
@@ -204,6 +205,27 @@ TWIG,
         'tags' => Palette::TAGS,
       ],
     ];
+  }
+
+  /**
+   * A tab's link at the top of its own panel, in the editor.
+   *
+   * Visitors see the link of the open tab beside the tabs. In the editor every
+   * tab is open, so each link stays with its tab.
+   *
+   * @param array $tab
+   *   The tab, from TabsRenderer::tabMetadata().
+   */
+  private static function editorLink(array $tab): string {
+    if (empty($tab['view_all'])) {
+      return '';
+    }
+    $attributes = new Attribute(['class' => ['meck-tabs__more'], 'href' => $tab['view_all']['href']]);
+    if (!empty($tab['accent_style'])) {
+      $attributes->setAttribute('style', $tab['accent_style']);
+    }
+    return '<div class="meck-canvas-tabs__link"><a' . $attributes . '>' . Html::escape((string) $tab['view_all']['text'])
+      . '<span class="meck-tabs__arrow" aria-hidden="true"></span></a></div>';
   }
 
   /**
