@@ -105,6 +105,8 @@ final class CommissionerRenderer {
       'name' => $card['name'],
       'role' => $card['role'],
       'seat' => $card['seat'],
+      // 1.9.0: a label on the photo and a border, at the normal card size.
+      'is_chair' => !empty($card['chair']),
       'district' => $card['district'],
       // 1.5.0 (Mike, Dec. 7, 2026): Email and Phone, each a link only when
       // valid (mailto:, tel: with digits only); the text shown is as typed.

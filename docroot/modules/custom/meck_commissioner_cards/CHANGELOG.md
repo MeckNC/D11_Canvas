@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 – Jan. 1, 2027
+
+- The card marked "This is the Chair" has a "Chair" label on the photo and a navy border, at the
+  same size as the other cards.
+
 ## 1.8.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

@@ -75,10 +75,11 @@
 {% endmacro %}
 {% macro card(card, heading_tag, button_text, icons, chair, heading_class) %}
   {% import _self as self %}
-  <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
+  <article class="meck-cc__card{{ chair ? ' meck-cc__card--chair' }}{{ card.is_chair|default(false) and not chair ? ' meck-cc__card--is-chair' }}{{ card.photo ? ' meck-cc__card--photo' }}{{ card.link ? ' meck-cc__card--linked' }} meck-cc__card--{{ card.party ? card.party.key : 'none' }}" style="--mcc-party: {{ card.party ? card.party.color : 'var(--meck-button-navy-bg, #001e62)' }}">
     {% if card.photo %}
       <div class="meck-cc__photo">
         <img src="{{ card.photo.src }}"{% if card.photo.position|default('') %} style="object-position: {{ card.photo.position }}"{% endif %}{% if card.photo.srcset %} srcset="{{ card.photo.srcset }}" sizes="{{ chair ? '(min-width: 48rem) 20rem, 40vw' : '(min-width: 48rem) 11rem, 40vw' }}"{% endif %} alt="{{ card.photo.alt }}"{% if card.photo.width %} width="{{ card.photo.width }}"{% endif %}{% if card.photo.height %} height="{{ card.photo.height }}"{% endif %} loading="lazy" decoding="async">
+        {% if card.is_chair|default(false) %}<span class="meck-cc__chair-label"{% if 'chair' in card.role|lower or 'chair' in card.seat|lower %} aria-hidden="true"{% endif %}>{{ 'Chair'|t }}</span>{% endif %}
       </div>
     {% endif %}
     <div class="meck-cc__main">

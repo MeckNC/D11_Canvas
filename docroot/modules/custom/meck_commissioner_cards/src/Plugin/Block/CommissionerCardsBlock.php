@@ -213,7 +213,7 @@ final class CommissionerCardsBlock extends BlockBase {
       $c['chair'] = [
         '#type' => 'checkbox',
         '#title' => $this->t('This is the Chair'),
-        '#description' => $this->t('Gets a row of its own when that layout option is on.'),
+        '#description' => $this->t('Adds a "Chair" label to the photo and a border around the card. Gets a row of its own when that layout option is on.'),
         '#default_value' => $card['chair'],
       ];
       $c['photo'] = $this->photoField($bundles, $card['photo']);
