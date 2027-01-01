@@ -38,7 +38,7 @@ php -r '$n = []; foreach (file($argv[1]) as $l) { $d = json_decode(gzinflate(bas
 echo "2/3 How each page looks..."
 # curl runs on the live server, and checks the site's certificate.
 {
-  echo 'get() { curl -s --max-time 40 --connect-to '"$host:443:$origin:443"' "$1" | base64 -w0; echo; }'
+  echo 'get() { curl -sL --max-time 40 --connect-to '"$host:443:$origin:443"' "$1" | base64 -w0; echo; }'
   while IFS=$'\t' read -r nid alias; do
     printf 'printf "%%s " %q; get %q\n' "$nid" "$live$alias"
   done < "$dir/pages.tsv"
@@ -49,7 +49,7 @@ done
 echo "3/3 Stylesheets..."
 grep -rhoE '<link[^>]+rel="stylesheet"[^>]*>' "$dir/html" | grep -oE 'href="/[^"]+"' | sed 's/^href="//; s/"$//; s/&amp;/\&/g' | sort -u > "$dir/css.txt" || true
 {
-  echo 'get() { curl -s --max-time 40 --connect-to '"$host:443:$origin:443"' "$1" | base64 -w0; echo; }'
+  echo 'get() { curl -sL --max-time 40 --connect-to '"$host:443:$origin:443"' "$1" | base64 -w0; echo; }'
   while read -r path; do
     printf 'printf "%%s " %q; get %q\n' "$(echo -n "$path" | md5sum | cut -c1-32)" "$live$path"
   done < "$dir/css.txt"
