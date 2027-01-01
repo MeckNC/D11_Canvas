@@ -49,12 +49,16 @@
               // Measured small first, or a page never gets shorter again.
               frame.style.height = '800px';
               const doc = page(frame);
+              if (doc?.documentElement) {
+                doc.documentElement.style.overflow = 'hidden';
+              }
               const length = doc?.body ? Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, 800) : 800;
               frame.style.height = `${length}px`;
               box.style.height = `${Math.ceil(length * scale)}px`;
             }
             else {
               box.style.height = '';
+              page(frame)?.documentElement?.style.removeProperty('overflow');
               frame.style.height = `${box.clientHeight / scale}px`;
             }
             frame.style.transform = `scale(${scale})`;
@@ -86,7 +90,10 @@
             whole = true;
             size = 'desktop';
             // Nothing else on the screen, for any tool that reads it too.
-            document.body.append(view);
+            if (view.parentElement !== document.body) {
+              // Moving it loads the pages again, so only once.
+              document.body.append(view);
+            }
             view.setAttribute('aria-hidden', 'true');
             [...document.body.children].forEach((el) => {
               if (el !== view) {
