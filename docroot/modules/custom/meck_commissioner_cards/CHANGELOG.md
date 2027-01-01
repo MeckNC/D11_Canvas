@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 – Jan. 1, 2027
+
+- The bio page is optional, for a card on the commissioner's own page. The card has no button there.
+- In a side column the photo stays beside the text.
+
 ## 1.9.0 – Jan. 1, 2027
 
 - The card marked "This is the Chair" has a "Chair" label on the photo and a navy border, at the

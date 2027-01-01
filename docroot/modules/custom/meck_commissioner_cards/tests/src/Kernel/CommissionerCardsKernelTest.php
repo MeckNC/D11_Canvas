@@ -255,7 +255,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
   }
 
   /**
-   * One chair; columns 2-4; empty cards drop; the bio link is required.
+   * One chair; columns 2-4; empty cards drop; the bio link is optional.
    */
   public function testNormalize(): void {
     $data = $this->sample();
@@ -269,7 +269,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $this->assertSame('none', CommissionerData::normalizeCard(['party' => 'whig'])['party']);
     $this->assertSame('', CommissionerData::normalizeCard(['photo' => 'not-a-uuid'])['photo']);
     $errors = CommissionerData::cardErrors(CommissionerData::normalizeCard(['name' => 'Sample']), 1);
-    $this->assertArrayHasKey('link', $errors);
+    $this->assertSame([], $errors);
     $errors = CommissionerData::cardErrors(CommissionerData::normalizeCard(['name' => 'Sample', 'link' => '/bio']), 1);
     $this->assertSame([], $errors);
 

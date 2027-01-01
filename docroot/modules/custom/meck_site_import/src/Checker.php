@@ -58,6 +58,10 @@ final class Checker {
       // The title band: the new page has its own title.
       $words = trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', self::text($a, $el)));
       $key = self::letters($words);
+      // On a Commissioner card these are icons. Their links are checked below.
+      if (str_contains($new, 'meck-cc__icons') && ($key === 'followme' || filter_var($words, FILTER_VALIDATE_EMAIL))) {
+        continue;
+      }
       // The site's menu and office details are the site's, not the page's.
       if (in_array($key, ['sitemenu', 'businessoffice', 'businesshours', 'officeaddress'], TRUE)) {
         continue;
