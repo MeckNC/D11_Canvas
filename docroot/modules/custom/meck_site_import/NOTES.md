@@ -37,4 +37,5 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Home: a commissioner's role and election year are one line, "Chair, first elected in 2018".
 - Home: the breadcrumb is at the top of a photo hero, not partway down (theme, every site).
 - Home: Commissioner cards get the phone, email and social links from each commissioner's own page. Party is not on
-  the live site, so it stays empty until someone gives it.
+  the live site, so it is in `Answers::PARTY`. Look it up in election results, never guess, and check it after every
+  election.
