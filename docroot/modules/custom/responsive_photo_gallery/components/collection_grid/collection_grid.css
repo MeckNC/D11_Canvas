@@ -109,7 +109,7 @@
 }
 .rpg-cg .rpg-cg__title:not([class*="meckco-heading-"]) {
   color: var(--rpg-text, #1b1b1b);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
   line-height: 1.3;
 }

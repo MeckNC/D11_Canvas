@@ -114,6 +114,10 @@ settings forms), new or changed.
   `scripts/data/uswds-removed-classes.txt`; to bring one back, delete its line
   and run `php scripts/meck-trim-css.php`. Run `scripts/meck-unused-css.php` on
   each site before it goes live.
+- All public text follows MeckNC Typography, always and everywhere (Mike's rule, Jan. 1, 2027): font, size,
+  weight, line height and heading color come from its `--meck-type-*` values, with the current value only as
+  the fallback (`font-size: var(--meck-type-body-size, 1.125rem)`), never typed in. That goes for components,
+  templates and the theme. Run `python3 scripts/meck-typography-check.py NAME` on what you changed.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

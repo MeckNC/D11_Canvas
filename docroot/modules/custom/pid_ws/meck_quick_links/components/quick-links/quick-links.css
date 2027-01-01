@@ -87,7 +87,7 @@
 }
 .meck-quick-links .meck-quick-links__intro {
   margin: 0.375rem 0 0;
-  font-family: var(--meck-font-lato, Lato), "Meck Quick Links Lato Fallback", source-sans-pro, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Meck Quick Links Lato Fallback", source-sans-pro, sans-serif;
 }
 .meck-quick-links .meck-quick-links__grid {
   display: grid;
@@ -139,8 +139,8 @@
   border-radius: 10px;
   background: var(--mql-tile);
   color: var(--mql-text);
-  font-family: var(--meck-font-lato, Lato), "Meck Quick Links Lato Fallback", source-sans-pro, sans-serif;
-  font-size: 1.125rem;
+  font-family: var(--meck-type-body-family, Roboto), "Meck Quick Links Lato Fallback", source-sans-pro, sans-serif;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
   line-height: 1.5rem;
   text-decoration: none;
@@ -187,8 +187,8 @@
   border-radius: 6px;
   background: var(--mql-page);
   color: var(--mql-button);
-  font-family: var(--meck-font-lato, Lato), "Meck Quick Links Lato Fallback", source-sans-pro, sans-serif;
-  font-size: 1.125rem;
+  font-family: var(--meck-type-body-family, Roboto), "Meck Quick Links Lato Fallback", source-sans-pro, sans-serif;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 700;
   line-height: 1.5rem;
   text-align: center;

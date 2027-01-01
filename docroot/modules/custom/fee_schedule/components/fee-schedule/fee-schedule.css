@@ -13,7 +13,7 @@
   container-type: inline-size;
   container-name: fee;
   color: var(--fee-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   overflow-wrap: break-word;
 }
@@ -92,7 +92,7 @@
 .fee__bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: .75rem 1rem; margin: 0 0 .875rem; }
 .fee__bar .fee__sortby { display: none; flex: 1 1 14rem; max-width: 22rem; margin-right: auto; }
 .fee .usa-button.fee__print { display: inline-flex; align-items: center; gap: .5rem; border-radius: 12px; cursor: pointer; }
-.fee .fee__print svg, .fee .fee__print .meckco-fa-icon { width: 1.125rem; height: 1.125rem; fill: currentColor; font-size: 1.125rem; line-height: 1; flex: none; }
+.fee .fee__print svg, .fee .fee__print .meckco-fa-icon { width: 1.125rem; height: 1.125rem; fill: currentColor; font-size: var(--meck-type-body-size, 1.125rem); line-height: 1; flex: none; }
 /* 1.4.5: Print button on white (also faded purple and overlay gray). The
    meck theme colors every span in those sections #333333
    (.bg-meckco-color-white span, specificity 0-1-1), which beat the button's

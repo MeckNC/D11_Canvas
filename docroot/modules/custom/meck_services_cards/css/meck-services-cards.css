@@ -234,7 +234,7 @@
 .meck-services-cards__group-description {
   color: var(--msc-text);
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 .meck-services-cards__group-description > :first-child {
@@ -324,7 +324,7 @@
   border-radius: 999px;
   background: var(--msc-rule);
   color: var(--msc-text);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 1.4;
 }
 

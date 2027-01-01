@@ -61,7 +61,7 @@
 }
 .meck-cta,
 .meck-cta :is(.meck-cta__heading, .meck-cta__text, .meck-cta__button) {
-  font-family: var(--meck-font-lato, Lato), "Meck CTA Lato Fallback", source-sans-pro, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Meck CTA Lato Fallback", source-sans-pro, sans-serif;
 }
 .meck-cta .meck-cta__grid {
   list-style: none;
@@ -113,7 +113,7 @@
   border: 1px solid var(--mcta-edge, var(--mcta-bg));
   border-left: 0.5rem solid var(--mcta-trim);
   border-radius: 0.375rem;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 @container meck-cta-card (min-width: 24rem) {
   .meck-cta__card {
@@ -130,7 +130,7 @@
     padding: 1rem 0.875rem 1rem 0.75rem;
   }
   .meck-cta .meck-cta__card .meck-cta__heading:not(.meckco-heading-1, .meckco-heading-2, .meckco-heading-3, .meckco-heading-4, .meckco-heading-5, .meckco-heading-6) {
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
   }
   .meck-cta .meck-cta__card .meck-cta__button {
     padding: 0.5rem 0.625rem;
@@ -216,7 +216,7 @@
   margin: 0 0 1.25rem;
   color: var(--mcta-text);
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -278,7 +278,7 @@
   background-color: var(--mcta-btn);
   color: var(--mcta-btn-text);
   font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   line-height: 1.2;
 }

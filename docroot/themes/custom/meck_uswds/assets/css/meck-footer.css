@@ -14,7 +14,7 @@
 .meck-header,
 .meck-footer {
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-header *,
 .meck-header *::before,
@@ -120,7 +120,7 @@
 
 .meck-footer__contact .meck-office-location__title {
   margin-bottom: 18px;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 .meck-footer__contact dl {
   margin: 0;
@@ -128,7 +128,7 @@
 .meck-footer__contact dt,
 .meck-footer__contact dd {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 24px;
 }
 .meck-footer__contact dt {
@@ -210,7 +210,7 @@
 }
 
 .meck-social__icon {
-  font-size: 14px;
+  font-size: var(--meck-type-small-size, 0.875rem);
   vertical-align: 0;
 }
 
@@ -263,7 +263,7 @@
   width: fit-content;
   max-width: 100%;
   min-height: 24px;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 24px;
 }
 
@@ -353,7 +353,7 @@
 .meck-subscribe .description {
   margin: 0;
   color: #fff;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 24px;
 }
 .meck-subscribe label {
@@ -399,7 +399,7 @@
   background: var(--meck-theme-accent-warm, #bf472d);
   color: #fff;
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 600;
   line-height: 20px;
   text-decoration: none;
@@ -450,7 +450,7 @@
   gap: 0.25rem 1.5rem;
   margin-top: 0.75rem;
   padding-top: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 1.4;
 }
 .meck-footer-secondary p {

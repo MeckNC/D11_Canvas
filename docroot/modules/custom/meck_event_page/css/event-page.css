@@ -87,7 +87,7 @@
 .meck-event-share__title {
   margin: 0;
   color: var(--meck-county-2027-county-blue, #283e79);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 .meck-event-share__close,
 .meck-event-share__copy-button {
@@ -125,7 +125,7 @@
   color: #fff;
   border-radius: 50%;
   background: var(--meck-county-2027-bright-blue, #2058ca);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 .meck-event-share__list a:hover span,
 .meck-event-share__list a:focus-visible span {
@@ -146,12 +146,12 @@
   min-width: 0;
   padding: 0.5rem 0.75rem;
   border: 0;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 .meck-event-share__status {
   min-height: 1.25em;
   margin: 0.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 
 /* Shared headings in the main column and side panel. */
@@ -230,7 +230,7 @@
   border: 1px solid #b7c3dc;
   border-radius: 999px;
   background: #f1f4fa;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   text-decoration: none;
 }
 .meck-event-chip:hover,
@@ -275,7 +275,7 @@
 }
 .meck-event-future__note {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-style: italic;
 }
 .meck-event-future__actions {
@@ -378,7 +378,7 @@
   gap: 0.5rem;
   align-items: baseline;
   margin: 0.25rem 0 0;
-  line-height: 1.5; /* 1.2.4 (#993). */
+  line-height: var(--meck-type-body-line-height, 1.5); /* 1.2.4 (#993). */
 }
 .meck-event-card__line .meck-fa {
   color: var(--meck-event-card-tone);

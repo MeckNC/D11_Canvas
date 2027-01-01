@@ -24,7 +24,7 @@
   --tb-soft: #ececf0;
   --tb-acc: var(--meck-county-2020-poppy-red, #ef3e3d);
   color: var(--tb-text);
-  font-family: var(--meck-font-lato, Lato), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Helvetica Neue", Arial, sans-serif;
 }
 .tb--accent-poppy { --tb-acc: var(--meck-county-2020-poppy-red, #ef3e3d); }
 .tb--accent-teal { --tb-acc: var(--meck-county-2020-teal, #00768a); }
@@ -91,20 +91,20 @@
 .tb .tb-next__title {
   margin: 0 0 14px;
   color: var(--tb-purple);
-  font-family: "Merriweather Web", Merriweather, Georgia, serif;
+  font-family: var(--meck-type-body-family, Roboto), sans-serif;
   font-size: 1.45rem;
   line-height: 1.35;
 }
 .tb-vs {
   margin: 0 0.35em;
   color: var(--tb-text);
-  font-family: Lato, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), sans-serif;
   font-size: 1rem;
   font-weight: 400;
 }
 .tb-seed {
   color: var(--tb-muted);
-  font-family: Lato, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), sans-serif;
   font-size: 0.95rem;
   font-weight: 400;
 }
@@ -185,7 +185,7 @@
   padding-bottom: 6px;
   border-bottom: 3px solid var(--tb-line);
   color: var(--tb-text);
-  font-family: Lato, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), sans-serif;
   font-size: 0.95rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -244,7 +244,7 @@
 .tb .tb-game__title {
   margin: 0;
   color: var(--tb-purple);
-  font-family: Lato, sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), sans-serif;
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -321,11 +321,11 @@
 .tb-champ__who {
   margin: 0;
   color: var(--tb-purple);
-  font-family: "Merriweather Web", Merriweather, Georgia, serif;
+  font-family: var(--meck-type-body-family, Roboto), sans-serif;
   font-size: 1.2rem;
   font-weight: 700;
 }
-.tb-champ__who.is-tbd { color: var(--tb-muted); font-family: Lato, sans-serif; font-size: var(--meck-type-body-size, 1.125rem); font-style: italic; font-weight: 400; }
+.tb-champ__who.is-tbd { color: var(--tb-muted); font-family: var(--meck-type-body-family, Roboto), sans-serif; font-size: var(--meck-type-body-size, 1.125rem); font-style: italic; font-weight: 400; }
 .tb-champ__note { margin: 4px 0 0; font-size: 0.9rem; }
 
 /* Round tabs (added by bracket.js on phones). */

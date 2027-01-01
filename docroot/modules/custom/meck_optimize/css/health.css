@@ -12,7 +12,7 @@
 .meck-optimize-health__meta {
   margin: 0 0 1rem;
   color: #475467;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 .meck-optimize-health__stats {
   display: grid;
@@ -34,7 +34,7 @@
 }
 .meck-optimize-health__label {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   color: #344054;
 }
 .meck-optimize-health h3 {

@@ -93,8 +93,8 @@
  * Small never goes under 14px for body text; buttons stay at least 36px
  * tall (WCAG 2.5.8 needs 24px); focus outlines and colors do not change.
  */
-.mpf.mpf--size-small { font-size: var(--meck-type-small-size, .875rem); line-height: 1.5; padding: 1rem 1.25rem; }
-.mpf.mpf--size-medium { font-size: var(--meck-type-body-size, 1.125rem); line-height: 1.5; padding: 1.125rem 1.375rem; }
+.mpf.mpf--size-small { font-size: var(--meck-type-small-size, .875rem); line-height: var(--meck-type-body-line-height, 1.5); padding: 1rem 1.25rem; }
+.mpf.mpf--size-medium { font-size: var(--meck-type-body-size, 1.125rem); line-height: var(--meck-type-body-line-height, 1.5); padding: 1.125rem 1.375rem; }
 .mpf.mpf--size-small :is(p, span, strong, label, legend, a, textarea, input, button),
 .mpf.mpf--size-medium :is(p, span, strong, label, legend, a, textarea, input, button) { font-size: inherit; line-height: inherit; }
 /* The question and thank-you headings, unless a heading style is chosen. */

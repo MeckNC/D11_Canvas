@@ -23,5 +23,5 @@
   font-weight: 700;
 }
 .meck-import__table {
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }

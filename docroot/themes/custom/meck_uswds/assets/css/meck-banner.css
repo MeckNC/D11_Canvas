@@ -14,7 +14,7 @@
 .meck-header,
 .meck-footer {
   font-family: var(--meck-theme-roboto, Roboto, Helvetica Neue, Arial, sans-serif);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-header *,
 .meck-header *::before,
@@ -221,7 +221,7 @@
 .meck-official__grid p {
   max-width: 42rem;
   color: inherit;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   line-height: 1.45;
 }
 

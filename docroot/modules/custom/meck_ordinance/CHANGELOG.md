@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 – Jan. 1, 2027
+
+- All text follows MeckNC Typography: the title and headings (size, weight, line height and color of H1 to H4), paragraphs,
+  lists, tables and the Contents list. Paragraphs had the browser's line height (1.15).
+
 ## 1.4.5 – Jan. 1, 2027
 
 - A heading with no text of its own has no Back to top button after it.

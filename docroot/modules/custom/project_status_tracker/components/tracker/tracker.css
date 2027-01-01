@@ -20,7 +20,7 @@
   container-type: inline-size;
   container-name: pst;
   color: var(--pst-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   hyphens: manual;
   overflow-wrap: break-word;
@@ -169,7 +169,7 @@
 .pst button.pst-fold__toggle:focus-visible { outline: 3px solid var(--pst-link); outline-offset: 2px; }
 .pst .pst-fold.is-open > .pst-fold__title > .pst-fold__toggle { border-radius: 12px 12px 0 0; }
 .pst .pst-fold__count,
-.pst .pst-fold__badge { font-family: Lato, source-sans-pro, sans-serif; }
+.pst .pst-fold__badge { font-family: var(--meck-type-body-family, Roboto), source-sans-pro, sans-serif; }
 .pst .pst-fold__count { font-size: .95rem; font-weight: 400; color: var(--pst-muted); }
 .pst .pst-fold__badge { display: inline-block; font-size: .8125rem; font-weight: 700; color: var(--pst-ink); border: 2px solid var(--meck-county-2020-poppy-red, #ef3e3d); border-radius: 12px; padding: 0 .5rem; }
 /* Chevron: right when folded, down when open; hidden until the button exists. */

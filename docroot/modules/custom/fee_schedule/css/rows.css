@@ -11,7 +11,7 @@
 .fee-rows__shown { margin: 0; color: #5d594d; }
 .fee-rows__table-wrap { overflow-x: auto; border: 1px solid #c0cfe9; border-radius: 10px; }
 .fee-rows__table { width: 100%; border-collapse: collapse; margin: 0; }
-.fee-rows__h { text-align: left; background: #eef2fa; padding: .5rem; font-size: .875rem; position: sticky; top: 0; }
+.fee-rows__h { text-align: left; background: #eef2fa; padding: .5rem; font-size: var(--meck-type-small-size, 0.875rem); position: sticky; top: 0; }
 .fee-rows__h--code { width: 9%; } .fee-rows__h--service { width: 34%; } .fee-rows__h--fee { width: 10%; }
 .fee-rows__h--program { width: 18%; } .fee-rows__h--category { width: 13%; } .fee-rows__h--act { width: 16%; }
 .fee-rows__c { padding: .25rem .5rem; border-top: 1px solid #e3e9f4; vertical-align: middle; }
@@ -27,7 +27,7 @@
 .fee-rows__row.is-deleted .fee-rows__c { background: #eef0f4; }
 .fee-rows__row.is-deleted .fee-rows__cell { text-decoration: line-through; color: #5a6478; }
 .fee-rows__add { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid #d5dcea; border-radius: 10px; }
-.fee-rows__add legend { font-weight: 700; font-size: 1.125rem; padding: 0 .25rem; }
+.fee-rows__add legend { font-weight: 700; font-size: var(--meck-type-body-size, 1.125rem); padding: 0 .25rem; }
 .fee-rows__add-fields { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-bottom: .75rem; }
 .fee-rows__add-field { flex: 1 1 9rem; min-width: 0; }
 .fee-rows__add-field--service { flex: 3 1 18rem; }

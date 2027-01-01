@@ -114,7 +114,7 @@
 .lan .lan__name {
   margin: 0 0 0.125rem;
   color: var(--meck-county-2020-purple, #211746);
-  font-family: Lato, "Source Sans Pro", sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Source Sans Pro", sans-serif;
   font-size: 1.15rem;
   font-weight: 900;
   line-height: 1.3;
@@ -149,97 +149,97 @@
 
 /* Arabic script (Arabic, Dari, Persian, Urdu, Pashto). */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ar), :lang(fa), :lang(prs), :lang(ur), :lang(ps)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Noto Naskh Arabic", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", "Noto Naskh Arabic", sans-serif;
 }
 
 /* Hebrew. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(he), :lang(yi)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Hebrew", "Segoe UI", "Arial Hebrew", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Hebrew", "Segoe UI", "Arial Hebrew", sans-serif;
 }
 
 /* Tamil. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ta)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Tamil", Latha, "Nirmala UI", "Tamil Sangam MN", "Tamil MN", "Hind Madurai", Catamaran, sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Tamil", Latha, "Nirmala UI", "Tamil Sangam MN", "Tamil MN", "Hind Madurai", Catamaran, sans-serif;
 }
 
 /* Devanagari (Hindi, Marathi, Nepali). */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(mai)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Devanagari", "Nirmala UI", Mangal, "Kohinoor Devanagari", "Devanagari Sangam MN", Mukta, Hind, sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Devanagari", "Nirmala UI", Mangal, "Kohinoor Devanagari", "Devanagari Sangam MN", Mukta, Hind, sans-serif;
 }
 
 /* Telugu. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(te)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Telugu", "Nirmala UI", Gautami, "Kohinoor Telugu", "Telugu Sangam MN", "Hind Guntur", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Telugu", "Nirmala UI", Gautami, "Kohinoor Telugu", "Telugu Sangam MN", "Hind Guntur", sans-serif;
 }
 
 /* Bengali. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(bn), :lang(as)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Bengali", "Nirmala UI", Vrinda, "Kohinoor Bangla", "Bangla Sangam MN", "Hind Siliguri", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Bengali", "Nirmala UI", Vrinda, "Kohinoor Bangla", "Bangla Sangam MN", "Hind Siliguri", sans-serif;
 }
 
 /* Gujarati. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(gu)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Gujarati", "Nirmala UI", Shruti, "Kohinoor Gujarati", "Gujarati Sangam MN", "Hind Vadodara", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Gujarati", "Nirmala UI", Shruti, "Kohinoor Gujarati", "Gujarati Sangam MN", "Hind Vadodara", sans-serif;
 }
 
 /* Gurmukhi (Punjabi). */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(pa)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Gurmukhi", "Nirmala UI", Raavi, "Gurmukhi Sangam MN", "Mukta Mahee", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Gurmukhi", "Nirmala UI", Raavi, "Gurmukhi Sangam MN", "Mukta Mahee", sans-serif;
 }
 
 /* Kannada. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(kn)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Kannada", "Nirmala UI", Tunga, "Kannada Sangam MN", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Kannada", "Nirmala UI", Tunga, "Kannada Sangam MN", sans-serif;
 }
 
 /* Malayalam. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ml)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Malayalam", "Nirmala UI", Kartika, "Malayalam Sangam MN", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Malayalam", "Nirmala UI", Kartika, "Malayalam Sangam MN", sans-serif;
 }
 
 /* Burmese. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(my)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Myanmar", "Myanmar Text", "Myanmar Sangam MN", Padauk, sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Myanmar", "Myanmar Text", "Myanmar Sangam MN", Padauk, sans-serif;
 }
 
 /* Khmer. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(km)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", "Khmer Sangam MN", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Khmer", "Khmer UI", "Leelawadee UI", "Khmer Sangam MN", sans-serif;
 }
 
 /* Lao. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(lo)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Lao", "Lao UI", "Leelawadee UI", "Lao Sangam MN", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Lao", "Lao UI", "Leelawadee UI", "Lao Sangam MN", sans-serif;
 }
 
 /* Thai. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(th)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Thai", "Leelawadee UI", Thonburi, sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Thai", "Leelawadee UI", Thonburi, sans-serif;
 }
 
 /* Ethiopic (Amharic, Tigrinya). */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(am), :lang(ti)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans Ethiopic", Ebrima, Nyala, Kefa, sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans Ethiopic", Ebrima, Nyala, Kefa, sans-serif;
 }
 
 /* Korean. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ko)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", "Nanum Gothic", NanumGothic, sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", "Nanum Gothic", NanumGothic, sans-serif;
 }
 
 /* Japanese. */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(ja)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, "Hiragino Sans", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, "Hiragino Sans", sans-serif;
 }
 
 /* Chinese, Simplified (default for zh). */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(zh)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 /* Chinese, Traditional (after zh so it wins). */
 .lan :is(.lan__name, .lan__text, .lan__more, .lan__langs [lang]):is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK), :lang(zh-MO)) {
-  font-family: Lato, "Source Sans Pro", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
+  font-family: var(--meck-font-roboto, Roboto), "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
 }
 
 /* No faux styling on these scripts: no letter spacing or case change, and
@@ -273,7 +273,7 @@
 .lan .lan__banner-title {
   margin: 0;
   color: inherit;
-  font-family: Lato, "Source Sans Pro", sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Source Sans Pro", sans-serif;
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.3;

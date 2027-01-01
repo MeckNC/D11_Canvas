@@ -14,7 +14,7 @@
   container-type: inline-size;
   container-name: sdir;
   color: var(--sdir-ink);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
   margin-block: 1.5rem;
   overflow-wrap: break-word;
 }
@@ -160,7 +160,7 @@ html.sdir-lb-lock { overflow: hidden; }
 /* 1.1.5: Copy email is pinned to the top-right corner of the card (cards) or
    sits in its own column beside the name (compact list), so it never wraps
    onto a line by itself. It stays right after the name link in the markup. */
-.sdir .sdir__copy { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; margin: 0; padding: 0; color: var(--meck-county-2020-teal, #00768a); background: transparent; border: 0; border-radius: 12px; font: inherit; font-size: .875rem; line-height: 1; cursor: pointer; }
+.sdir .sdir__copy { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 32px; height: 32px; margin: 0; padding: 0; color: var(--meck-county-2020-teal, #00768a); background: transparent; border: 0; border-radius: 12px; font: inherit; font-size: var(--meck-type-small-size, 0.875rem); line-height: 1; cursor: pointer; }
 .sdir--cards .sdir__person { position: relative; }
 .sdir--cards .sdir__copy { position: absolute; top: .375rem; right: .375rem; z-index: 1; }
 .sdir--cards .sdir__name-row--copy { padding-right: 1.75rem; }

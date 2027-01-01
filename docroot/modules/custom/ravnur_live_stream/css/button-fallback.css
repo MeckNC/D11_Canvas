@@ -59,7 +59,7 @@
   border: 0;
   border-radius: 0.5rem;
   cursor: pointer;
-  font-family: Lato, "Source Sans Pro", sans-serif;
+  font-family: var(--meck-type-body-family, Roboto), "Source Sans Pro", sans-serif;
   font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 400;
   text-decoration: none;

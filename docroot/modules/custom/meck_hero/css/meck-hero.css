@@ -107,7 +107,7 @@
     border-radius: 0.75rem;
     background: #211746;
     color: #fff;
-    line-height: 1.5;
+    line-height: var(--meck-type-body-line-height, 1.5);
   }
   .meck-hero.usa-hero .meckco-hero__callout .usa-hero__heading,
   .meck-hero.usa-hero .meckco-hero__callout p {

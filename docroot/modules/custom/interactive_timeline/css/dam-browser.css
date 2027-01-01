@@ -56,7 +56,7 @@ form.meck-dam-browser :is(label, legend, button, input, select, textarea, .form-
 form.meck-dam-browser :is(.meck-dam-browser__count, .view-header) {
   margin: 0.25rem 0 0.75rem;
   color: #4b5563;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 
 /* Filters: one row that wraps. */
@@ -91,7 +91,7 @@ form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) :is(.
 form.meck-dam-browser :is(.meck-dam-browser__filters, .views-exposed-form) label {
   display: block;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
   font-weight: 600;
   color: #1f2430;
 }

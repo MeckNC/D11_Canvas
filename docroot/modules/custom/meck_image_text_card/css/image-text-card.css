@@ -38,7 +38,7 @@
   margin: 0 0 1.5rem;
   max-width: 48rem;
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 
 /* Up to --mitc-cols per row; a narrow section gets fewer, never squeezed. */
@@ -97,7 +97,7 @@
 .mitc__text {
   margin: 0;
   font-size: var(--meck-type-body-size, 1.125rem);
-  line-height: 1.5; /* 1.6.1 (A-7): was 1.33. */
+  line-height: var(--meck-type-body-line-height, 1.5); /* 1.6.1 (A-7): was 1.33. */
 }
 
 /* "Learn More >": bottom right; its area covers the whole card. */

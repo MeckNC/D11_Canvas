@@ -39,7 +39,7 @@
 .property-map__category { font-size:.85rem; font-weight:600; }
 .property-map__badge { display:inline-grid; place-items:center; width:1.6rem; height:1.6rem; border:2px solid #fff; box-shadow:0 0 0 1px currentColor; border-radius:50%; color:#fff; font:700 .9rem/1 system-ui,sans-serif; flex-shrink:0; }
 .property-map__color-0 { --pm-category:#123a70; }.property-map__color-1 { --pm-category:#236d32; }.property-map__color-2 { --pm-category:#007572; }.property-map__color-3 { --pm-category:#a54600; }.property-map__color-4 { --pm-category:#6b327e; }.property-map__color-5 { --pm-category:#a32e3a; }
-.property-map__show { font-size:.875rem !important; padding:.25rem .6rem !important; }
+.property-map__show { font-size: var(--meck-type-small-size, 0.875rem)!important; padding:.25rem .6rem !important; }
 .property-map__selected { display:block; font-weight:700; }
 .property-map__more { padding:1rem .7rem .7rem; text-align:center; }
 .property-map__pager { margin-block:1rem; }
@@ -74,7 +74,7 @@
   border:1px solid #dfe1e2; border-top:6px solid var(--pm-category,#123a70); border-radius:12px;
   background:#fff;
   box-shadow:0 1px 3px rgb(0 0 0 / .08); color:#1b1b1b;
-  font-family:"Lato",system-ui,sans-serif;
+  font-family:var(--meck-type-body-family, Roboto),system-ui,sans-serif;
 }
 .property-map__card.is-map-ready { cursor:pointer; }
 .property-map__card.is-selected { border-color:#1a4480; border-top-color:var(--pm-category,#123a70); border-inline-start-width:1px; outline:none; }
@@ -96,8 +96,8 @@
 .property-map__category { display:inline-flex; align-items:center; gap:.25rem; max-width:100%; padding:1px .375rem 1px 2px; border:1px solid #d6d8db; border-radius:999px; background:#eff0f1; color:#3d4551; font-size:.8125rem; font-weight:700; line-height:1.375; }
 .property-map__category > span:last-child { min-width:0; }
 .property-map__category .property-map__badge { width:1rem; height:1rem; border:0; box-shadow:none; font-size:.6875rem; }
-.property-map__selected { display:inline-flex; align-items:center; gap:.25rem; max-width:100%; padding:1px .375rem; border:1px solid #b3d9df; border-radius:999px; color:#005f6f; background:#e6f3f5; font-size:.75rem; line-height:1.5; font-weight:700; }
-.property-map__name { margin:0; font:700 1.1875rem/1.263158 "Lato",system-ui,sans-serif; color:#1a4480; }
+.property-map__selected { display:inline-flex; align-items:center; gap:.25rem; max-width:100%; padding:1px .375rem; border:1px solid #b3d9df; border-radius:999px; color:#005f6f; background:#e6f3f5; font-size:.75rem; line-height: var(--meck-type-body-line-height, 1.5); font-weight:700; }
+.property-map__name { margin:0; font:700 1.1875rem/1.263158 var(--meck-type-body-family, Roboto),system-ui,sans-serif; color:#1a4480; }
 .property-map .property-map__name a { display:inline-block; min-width:24px; min-height:24px; color:#1a4480; text-decoration:underline; text-underline-offset:3px; }
 .property-map .property-map__name a:focus-visible { outline:3px solid #1a4480; outline-offset:3px; box-shadow:0 0 0 2px #fff; }
 .property-map__details p { margin:0; font-size:var(--meck-type-body-size, 1.125rem); line-height:1.375; }
@@ -167,10 +167,10 @@
   @page property-map-print { margin:.6in; }
   html.property-map-printing, html.property-map-printing body { margin:0 !important; padding:0 !important; background:#fff !important; }
   html.property-map-printing body > *:not(.property-map-print) { display:none !important; }
-  html.property-map-printing .property-map-print { display:block !important; page:property-map-print; color:#000; font:10pt/1.4 "Lato",Arial,sans-serif; overflow-wrap:anywhere; }
+  html.property-map-printing .property-map-print { display:block !important; page:property-map-print; color:#000; font:10pt/1.4 var(--meck-type-body-family, Roboto),Arial,sans-serif; overflow-wrap:anywhere; }
   .property-map-print p { margin:2pt 0; font-size:9pt; }
   .property-map-print .property-map-print__site { font-weight:700; }
-  .property-map-print .property-map-print__title { margin:2pt 0 4pt; color:#000; font:700 18pt/1.2 "Merriweather",Georgia,serif; }
+  .property-map-print .property-map-print__title { margin:2pt 0 4pt; color:#000; font:700 18pt/1.2 var(--meck-type-body-family, Roboto), sans-serif; }
   .property-map-print a { color:#000; text-decoration:underline; }
   .property-map-print__table { width:100%; margin-top:10pt; border-collapse:collapse; }
   .property-map-print__table thead { display:table-header-group; }

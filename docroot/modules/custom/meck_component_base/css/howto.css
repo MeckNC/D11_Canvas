@@ -105,7 +105,7 @@
 .meck-howto__hint {
   margin: 0.5rem 0 0.75rem;
   color: #454545;
-  font-size: 0.875rem;
+  font-size: var(--meck-type-small-size, 0.875rem);
 }
 .meck-howto__transcript {
   max-height: 14rem;
@@ -116,7 +116,7 @@
   background: #f7f7f7;
   color: #1b1b1b;
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .meck-howto__transcript[hidden] {
   display: none;

@@ -173,7 +173,7 @@
   border-inline-start: 4px solid var(--ryt-play-bg);
   color: var(--ryt-meta-fg);
   font-weight: 700;
-  line-height: 1.5;
+  line-height: var(--meck-type-body-line-height, 1.5);
 }
 .ryt__notice:empty {
   margin: 0;

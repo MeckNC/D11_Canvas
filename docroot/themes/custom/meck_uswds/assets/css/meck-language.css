@@ -207,7 +207,7 @@ html.meck-lang-open {
   place-items: center;
   width: 1.125rem;
   height: 1.125rem;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   color: #3d4551;
   transform: translateY(-50%);
   pointer-events: none;
@@ -374,7 +374,7 @@ html.meck-lang-open {
   place-items: center;
   width: 1.125rem;
   height: 1.125rem;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
 }
 
 /* Search results: one column, English name at the right. */
