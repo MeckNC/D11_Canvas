@@ -35,7 +35,7 @@ props:
       type: string
       title: Embed URL
       description: Validated https://www.google.com/maps embed URL (built by MapRenderer, never editor HTML).
-      pattern: '^https://www\.google\.com/maps(/embed)?(/v1/place)?\?'
+      pattern: '^https://www\.google\.com/maps(/d)?(/embed)?(/v1/place)?\?'
     location:
       type: string
       title: Location text
