@@ -3,7 +3,7 @@ type: module
 description: 'Sandbox tool: brings one live site at a time over to Canvas, with a review screen (live page beside new page, what each old component became, Approve or Needs work). Not for the live sites.'
 package: 'Mecklenburg Tools'
 core_version_requirement: ^11
-version: '0.2.0'
+version: 0.3.0
 configure: meck_site_import.sites
 dependencies:
   - drupal:content_moderation

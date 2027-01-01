@@ -145,7 +145,8 @@ final class Source {
    * A link as it should be here.
    *
    * @return array{0: string, 1: string}
-   *   The address, and a note when it could not be matched to a page.
+   *   The address (empty: no link), and a note when it could not be matched to
+   *   a page.
    */
   public function link(string $href): array {
     $url = trim(html_entity_decode($href, ENT_QUOTES | ENT_HTML5));
@@ -175,6 +176,10 @@ final class Source {
     $nid = $this->paths[self::path(rawurldecode($m[2]))] ?? NULL;
     if ($nid !== NULL) {
       return [$this->newPath($nid) . ($m[3] ?? ''), ''];
+    }
+    $answer = Answers::link($this->key, self::path(rawurldecode($m[2])));
+    if ($answer !== NULL) {
+      return $answer === '' ? ['', ''] : $this->link($answer . ($m[3] ?? ''));
     }
     $full = "https://$this->host" . str_replace(' ', '%20', $m[2]) . ($m[3] ?? '');
     return [$full, "This link stays on the live site, because its page is not among the site's published pages"];

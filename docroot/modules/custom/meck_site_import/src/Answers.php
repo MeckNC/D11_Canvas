@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_site_import;
+
+/**
+ * What was decided, site by site, for the few things code cannot know.
+ *
+ * Kept here so that bringing a site over again gives the same page.
+ */
+final class Answers {
+
+  /**
+   * Links to pages that are gone: site => lower-case path => the live page to
+   * go to instead. Empty: the link comes off and its words stay.
+   */
+  private const LINKS = [
+    // Mike, Jan. 1, 2027.
+    'bocc' => [
+      '/node/271' => '',
+      '/town-hall-policy' => '/Community-Meeting-Policy',
+    ],
+  ];
+
+  /**
+   * Scripts made for one page that are not needed: site => words in the script.
+   */
+  private const NO_SCRIPT = [
+    // The home page's banner. Mike, Jan. 1, 2027.
+    'bocc' => ['fm-banner-root'],
+  ];
+
+  /**
+   * Websites that may be shown inside a page.
+   */
+  private const FRAMES = [
+    // The boards directory. Mike, Jan. 1, 2027.
+    'granicus.com',
+  ];
+
+  /**
+   * Where a link to a page that is gone goes, or NULL when nobody has said.
+   */
+  public static function link(string $site, string $path): ?string {
+    return self::LINKS[$site][$path] ?? NULL;
+  }
+
+  public static function dropScript(string $site, string $code): bool {
+    foreach (self::NO_SCRIPT[$site] ?? [] as $words) {
+      if (str_contains($code, $words)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+  public static function frame(string $url): bool {
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    foreach (self::FRAMES as $site) {
+      if (str_starts_with($url, 'https://') && ($host === $site || str_ends_with($host, ".$site"))) {
+        return TRUE;
+      }
+    }
+    return FALSE;
+  }
+
+}

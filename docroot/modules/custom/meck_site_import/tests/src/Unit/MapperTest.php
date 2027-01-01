@@ -65,6 +65,28 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p><a href="/bocc/Jane-Sample" class="meck-button meck-button--solid meck-button--orange">Go</a></p>', $parts[5]['html']);
   }
 
+  public function testAnswers(): void {
+    $s = Source::load('bocc');
+    self::assertSame(['', ''], $s->link('/node/271'));
+    self::assertSame('https://bocc.mecknc.gov/Community-Meeting-Policy', $s->link('/Town-Hall-Policy')[0]);
+    $block = static fn(string $kind, array $v): array => ['region' => 'column_one', 'weight' => 0, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
+    $mapper = new Mapper($s, static fn(): ?string => NULL, static fn(): ?string => NULL);
+    $out = $mapper->map(['title' => 'Boards', 'fields' => [], 'layout' => [[
+      'layoutId' => 'datum_section:one_column',
+      'layoutSettings' => ['values' => []],
+      'components' => [
+        $block('text', ['text' => ['value' => '<p><a href="/node/271">Ann</a> leads</p><p><iframe style="min-height:900px" src="https://mecklenburg.granicus.com/boards" title="Boards"></iframe></p><p><iframe src="https://a.org/x"></iframe></p>']]),
+        $block('js-widget', ['js_code' => 'x(".fm-banner-root")']),
+      ],
+    ]]]);
+    $made = array_values(array_map(static fn($c) => $c->get('configuration'), $out['sections'][0]->getComponents()));
+    self::assertSame(['meck_text', 'meck_embed_code'], array_column($made, 'id'));
+    self::assertStringContainsString('<p>Ann leads</p>', json_encode($made[0], JSON_UNESCAPED_SLASHES));
+    self::assertSame('<iframe class="border-0" src="https://mecklenburg.granicus.com/boards" title="Boards" width="100%" height="900" loading="lazy"></iframe>', $made[1]['code']);
+    // Only the frame nobody has decided on is left for a person.
+    self::assertCount(1, $out['notes']);
+  }
+
   public function testTitleRow(): void {
     $c = new Cleaner(Source::load('bocc'));
     $parts = $c->parts('<table><thead><tr><th colspan="2">Board Support</th></tr><tr><th>Name</th><th>Phone</th></tr></thead><tbody><tr><td>A</td><td>1</td></tr></tbody></table>');
