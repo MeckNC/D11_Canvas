@@ -34,7 +34,7 @@ What was learned on each site, so that the next one starts right. Add a line wit
 (Added page by page.)
 
 - Home: listings with no title of their own are called "Events" and "Latest News", as on the live site.
-- Home: a commissioner's role and election year are one line, "Chair, first elected in 2018".
+- Commissioner cards: "First elected in 2018" is left out. The role (Chair, Vice-Chair) stays.
 - Home: the breadcrumb is at the top of a photo hero, not partway down (theme, every site).
 - Home: Commissioner cards get the phone, email and social links from each commissioner's own page. A new
   commissioner with none there gets the phone of the person replaced and first.last@mecknc.gov (`Answers::CONTACT`);

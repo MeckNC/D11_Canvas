@@ -491,12 +491,17 @@ final class Mapper {
   }
 
   /**
-   * A role and a short fact as one line: "Chair, first elected in 2018".
+   * A role and short facts as one line: "Chair, appointed in 2018".
+   *
+   * "First elected in 2018" is left out (Mike, Jan. 1, 2027).
    */
   private function role(array $pieces): string {
     $line = '';
     foreach ($pieces as $piece) {
       $piece = rtrim($piece, '. ');
+      if (preg_match('/^first elected\b/i', $piece)) {
+        continue;
+      }
       $line .= $line === '' ? $piece : ', ' . (preg_match('/^(First|Elected|Appointed|Since)\b/', $piece) ? lcfirst($piece) : $piece);
     }
     return $line;
