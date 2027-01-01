@@ -117,7 +117,10 @@ final class Checker {
       }
     }
     foreach ($b->query('//*[contains(@class, "meckco-")]') as $el) {
-      $out[] = 'An old class is left in the page: ' . $el->getAttribute('class');
+      // The theme's own headings use meckco-heading-N too.
+      if (!preg_match('/^(\S+__\S+\s+)meckco-heading-\d$/', trim($el->getAttribute('class')))) {
+        $out[] = 'An old class is left in the page: ' . $el->getAttribute('class');
+      }
     }
     return array_values(array_unique($out));
   }

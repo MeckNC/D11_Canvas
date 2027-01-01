@@ -194,6 +194,54 @@ final class Source {
   }
 
   /**
+   * How to reach the person a page is about, from the page itself.
+   *
+   * @return array{email?: string, phone?: string, social?: array}
+   *   As the Commissioner cards keep them.
+   */
+  public function contact(string $path): array {
+    if ($path === '') {
+      return [];
+    }
+    $prefix = $this->prefix();
+    $path = $prefix !== '' && str_starts_with($path, "$prefix/") ? substr($path, strlen($prefix)) : $path;
+    $nid = $this->paths[self::path(rawurldecode($path))] ?? NULL;
+    $html = $nid !== NULL ? $this->html($nid) : NULL;
+    if ($html === NULL) {
+      return [];
+    }
+    $previous = libxml_use_internal_errors(TRUE);
+    $dom = new \DOMDocument();
+    $dom->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+    $out = [];
+    $sites = ['facebook.com' => 'facebook', 'x.com' => 'x', 'twitter.com' => 'x', 'linkedin.com' => 'linkedin', 'instagram.com' => 'instagram', 'threads.net' => 'threads', 'threads.com' => 'threads', 'youtube.com' => 'youtube'];
+    foreach ((new \DOMXPath($dom))->query('//main//article//a[@href]') as $a) {
+      $href = trim($a->getAttribute('href'));
+      $host = (string) preg_replace('/^(www|m)\./', '', strtolower((string) parse_url($href, PHP_URL_HOST)));
+      if (preg_match('/^mailto:([^?]+)/i', $href, $m)) {
+        $out['email'] ??= trim($m[1]);
+      }
+      elseif (preg_match('/^tel:/i', $href)) {
+        $digits = (string) preg_replace('/\D/', '', $href);
+        if (preg_match('/^1?(\d{3})(\d{3})(\d{4})$/', $digits, $m)) {
+          $out['phone'] ??= "$m[1]-$m[2]-$m[3]";
+        }
+      }
+      // A page, not a post or a video.
+      elseif (isset($sites[$host]) && !preg_match('~/(watch|embed|status|posts|videos|playlist|share)\b~i', $href)) {
+        $network = $sites[$host];
+        $out['social'][$network] ??= ['network' => $network, 'url' => (string) preg_replace('~^http:~i', 'https:', $href)];
+      }
+    }
+    if (isset($out['social'])) {
+      $out['social'] = array_slice(array_values($out['social']), 0, 4);
+    }
+    return $out;
+  }
+
+  /**
    * The live page as a visitor saw it, or NULL.
    */
   public function html(int $nid): ?string {

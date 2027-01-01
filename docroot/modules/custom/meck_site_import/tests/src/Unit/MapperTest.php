@@ -32,10 +32,14 @@ final class MapperTest extends UnitTestCase {
     ];
     file_put_contents("$this->folder/bocc/export.txt", implode("\n", array_map(static fn(array $l): string => 'EX ' . base64_encode(gzdeflate(json_encode($l))), $lines)) . "\n");
     file_put_contents("$this->folder/bocc/host.txt", "bocc.mecknc.gov\n");
+    mkdir("$this->folder/bocc/html");
+    file_put_contents("$this->folder/bocc/html/1.html", '<html><body><a href="mailto:site@a.org">x</a><main><article><a href="mailto:Jane@MeckNC.gov">e</a><a href="tel:980-314-2871">p</a><a href="http://www.twitter.com/jane">x</a><a href="https://www.youtube.com/watch?v=1">v</a></article></main></body></html>' . str_repeat(' ', 500));
     new Settings(['meck_site_import_folder' => $this->folder]);
   }
 
   protected function tearDown(): void {
+    array_map('unlink', glob("$this->folder/bocc/html/*"));
+    rmdir("$this->folder/bocc/html");
     array_map('unlink', glob("$this->folder/bocc/*"));
     rmdir("$this->folder/bocc");
     rmdir($this->folder);
@@ -133,6 +137,8 @@ final class MapperTest extends UnitTestCase {
     self::assertSame(['Ann', 'Chair', 'District 4', TRUE, '/bocc/Jane-Sample'], [$cards[0]['name'], $cards[0]['role'], $cards[0]['district'], $cards[0]['chair'], $cards[0]['link']]);
     self::assertSame('Chair, first elected in 2018', $cards[1]['role']);
     self::assertSame('At Large', $cards[2]['district']);
+    self::assertSame(['Jane@MeckNC.gov', '980-314-2871', [['network' => 'x', 'url' => 'https://www.twitter.com/jane']]], [$cards[0]['email'], $cards[0]['phone'], $cards[0]['social']]);
+    self::assertArrayNotHasKey('email', $cards[1]);
     // Every old component has a line, those left out too.
     self::assertCount(7, $out['map']);
     self::assertSame('', $out['map'][6]['new']);
