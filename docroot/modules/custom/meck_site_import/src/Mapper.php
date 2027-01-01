@@ -326,9 +326,8 @@ final class Mapper {
           $out[] = $this->headingItem($head, (string) ($v['heading'] ?? '2'), (string) ($v['displayHeading'] ?? ''));
         }
         $n = count($this->map);
-        foreach (['topText', 'bottomText'] as $part) {
-          array_push($out, ...$this->text((string) ($v[$part]['value'] ?? ''), ''));
-        }
+        // One text, so that its paragraphs keep their space.
+        array_push($out, ...$this->text(($v['topText']['value'] ?? '') . ($v['bottomText']['value'] ?? ''), ''));
         array_splice($this->map, $n);
         $this->row($kind, 'Meck Heading and Meck Text', '', $head ?: $words($v['topText'] ?? ''));
         return $out;
