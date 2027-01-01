@@ -44,6 +44,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Home: the Chair's card is the same size as the others, with a "Chair" label on the photo and a border.
 - Home: section background colors from the live site are not kept; sections are white.
 - BOCC has no site menu: it is a migration test.
+- Appointment Policy: it is a Meck Policy now, not a Meck Page (`Answers::TYPES`). Its book and document number is in
+  the number field. Ask about each page named Policy, Code of Ethics or Ordinance: its content type is a choice.
 - Appointment Policy: lists keep their A, B, C and i, ii, iii labels (they were old inline styles).
 - Appointment Policy: a page whose name ends in Policy, Ordinance, Resolution, Bylaws, Charter or Code of Ethics is
   official text. The publishing checks never change its words (`Style::isOfficial()`); bold

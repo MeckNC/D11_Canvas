@@ -79,6 +79,24 @@ final class MapperTest extends UnitTestCase {
     $this->assertSame("<p><strong>11. \u{00A0}Procedures</strong></p>", html_entity_decode($parts[0]['html']));
   }
 
+  public function testPolicy(): void {
+    $text = '<p>Purpose: Open government.</p><p><strong>1. Terms</strong></p><ol type="A"><li>One</li></ol><p><strong>2.</strong> \u{00A0}The Board may deviate.</p><p><strong>3. Procedures</strong></p><p>By January 31st.</p>';
+    $section = new \Drupal\layout_builder\Section('meck_one_column', [], [
+      new \Drupal\layout_builder\SectionComponent('a', 'column_one', ['id' => 'meck_heading', 'heading' => 'Board Policy']),
+      (new \Drupal\layout_builder\SectionComponent('b', 'column_one', ['id' => 'meck_text', 'data' => ['text' => ['value' => str_replace('\u{00A0}', '&nbsp;', $text)]]]))->setWeight(1),
+    ]);
+    $made = \Drupal\meck_site_import\Policy::fields([$section], ['title' => 'Appointment Policy', 'fields' => ['field_summary' => [['value' => '<p>Appointments.</p><p>Mecklenburg County, NC Ordinance Book 52</p><p>Document&nbsp;#86</p>']]]], 'policy');
+    self::assertSame([], $made['problems']);
+    self::assertSame('Appointments.', $made['fields']['field_ord_summary']);
+    self::assertSame('Ordinance Book 52, Document 86', $made['fields']['field_ord_number']);
+    $items = $made['fields']['field_ord_sections'];
+    self::assertSame(['', '1.', '2.', '3.'], array_column($items, 'number'));
+    self::assertSame(['Board Policy', 'Terms', '', 'Procedures'], array_column($items, 'heading'));
+    self::assertSame('<ol type="A"><li>One</li></ol>', $items[1]['body']);
+    self::assertSame('<p>The Board may deviate.</p>', $items[2]['body']);
+    self::assertSame('<p>By January 31st.</p>', $items[3]['body']);
+  }
+
   public function testOfficial(): void {
     foreach (['Community Meeting Policy' => TRUE, 'Code of Ethics' => TRUE, 'Policy Team' => FALSE, 'Contact' => FALSE] as $name => $official) {
       $page = $this->createMock(\Drupal\Core\Entity\EntityInterface::class);
