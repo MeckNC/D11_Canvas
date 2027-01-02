@@ -94,6 +94,7 @@ final class Cleaner {
     $body = $dom->getElementsByTagName('body')->item(0);
     $this->clean($dom, $body);
     $this->paragraphs($dom, $body);
+    $this->typedBullets($dom, $xp);
     $this->lists($xp);
     if ($this->labels) {
       $this->labels($dom, $xp);
@@ -131,6 +132,31 @@ final class Cleaner {
     }
     $flush();
     return $out;
+  }
+
+  /**
+   * Makes lines that start with a typed "o" or "•" a list.
+   */
+  private function typedBullets(\DOMDocument $dom, \DOMXPath $xp): void {
+    $is = static fn(?\DOMElement $n): bool => $n?->nodeName === 'p' && $n->firstChild instanceof \DOMText && preg_match('/^[\s\x{00A0}]*(?:o[\s\x{00A0}]|[•·▪])/u', $n->firstChild->nodeValue) === 1;
+    foreach (iterator_to_array($xp->query('//body/p')) as $p) {
+      if (!$p->parentNode || !$is($p) || !$is($this->following($p))) {
+        continue;
+      }
+      $ul = $dom->createElement('ul');
+      $p->parentNode->insertBefore($ul, $p);
+      while ($is($p)) {
+        $next = $this->following($p);
+        $p->firstChild->nodeValue = (string) preg_replace('/^[\s\x{00A0}]*(?:o[\s\x{00A0}]+|[•·▪][\s\x{00A0}]*)/u', '', $p->firstChild->nodeValue);
+        $li = $dom->createElement('li');
+        while ($p->firstChild) {
+          $li->appendChild($p->firstChild);
+        }
+        $ul->appendChild($li);
+        $p->parentNode->removeChild($p);
+        $p = $next;
+      }
+    }
   }
 
   /**

@@ -13,8 +13,8 @@ props:
       type: string
       format: uri
       title: Web address
-      description: The page to show. Only granicus.com addresses work.
-      pattern: '^https://([a-z0-9-]+\.)*granicus\.com/'
+      description: The page to show. Only granicus.com and the Air Quality Learning Station work.
+      pattern: '^https://(([a-z0-9-]+\.)*granicus\.com|meck-sus-aqls-web-tst\.azurewebsites\.net)/'
       examples:
         - 'https://mecklenburg.granicus.com/boards/'
     title:

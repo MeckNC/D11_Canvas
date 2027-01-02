@@ -563,7 +563,10 @@ class ConversionTest extends CanvasKernelTestBase {
     $this->assertSame(['Boards & more', 900], [$result['tree'][1]['inputs']['title'], $result['tree'][1]['inputs']['height']]);
     $build = ['#type' => 'component', '#component' => 'meck_canvas:web_frame', '#props' => ['url' => 'https://mecklenburg.granicus.com/boards/w/ba25/boards', 'title' => 'Boards & more', 'height' => 900]];
     $this->assertStringContainsString('<iframe class="border-0" src="https://mecklenburg.granicus.com/boards/w/ba25/boards" title="Boards &amp; more" width="100%" height="900" loading="lazy">', (string) \Drupal::service('renderer')->renderInIsolation($build));
-    foreach (['https://granicus.com.evil.example/x', 'http://mecklenburg.granicus.com/x', 'https://evil.example/granicus.com/'] as $src) {
+    $result = $frame('https://meck-sus-aqls-web-tst.azurewebsites.net');
+    $this->assertSame([], $result['problems']);
+    $this->assertSame('https://meck-sus-aqls-web-tst.azurewebsites.net/', $result['tree'][1]['inputs']['url']['uri'] ?? $result['tree'][1]['inputs']['url']);
+    foreach (['https://meck-sus-aqls-web-tst.azurewebsites.net.evil.example/', 'https://granicus.com.evil.example/x', 'http://mecklenburg.granicus.com/x', 'https://evil.example/granicus.com/'] as $src) {
       $this->assertCount(1, $frame($src)['problems'], $src);
     }
     // Older saved settings are completed, with what was saved kept.

@@ -21,6 +21,13 @@ final class Answers {
       '/node/271' => '/arthur-griffin',
       '/town-hall-policy' => '/Community-Meeting-Policy',
     ],
+    // Where the live site sends these. 531 is not published.
+    'aq' => [
+      '/education-engagement/air-pollution-reduction-tips' => '/education-engagement/sources-reduction-tips',
+      '/data/aqi' => '/aqi',
+      '/service/aqhelp' => '/service/get-help-air-quality-concern',
+      '/node/531' => '',
+    ],
   ];
 
   /**
@@ -50,6 +57,15 @@ final class Answers {
     // Services: setup notes for staff, left from the template site.
     // Events: empty on the live site, and not in its menu. Mike, Jan. 1, 2027.
     'afm' => [76 => 'a 404, test or template page', 156 => 'an empty page'],
+    // About: about the Public Information Department, left from the template
+    // site. MeckTV, and a Public Health building: the same. Services: an
+    // automatic list, not in the menu.
+    'aq' => [
+      41 => 'a 404, test or template page',
+      76 => 'a 404, test or template page',
+      116 => 'a 404, test or template page',
+      641 => 'a 404, test or template page',
+    ],
     // "Women, Infants and Children (WIC) - Cloned": a copy, hidden from search.
     // Mike, Jan. 1, 2027.
     'health' => [3251 => 'a copy of another page'],
@@ -164,6 +180,7 @@ final class Answers {
     // Mike, Jan. 1, 2027.
     'bocc',
     'afm',
+    'aq',
   ];
 
   public static function white(string $site): bool {
@@ -277,7 +294,125 @@ final class Answers {
   private const FRAMES = [
     // The boards directory. Mike, Jan. 1, 2027.
     'granicus.com',
+    // Readings of the Air Quality Learning Station.
+    'meck-sus-aqls-web-tst.azurewebsites.net',
   ];
+
+  /**
+   * Titles for image cards that had only words: site => how the words start =>
+   * title.
+   */
+  private const CARD_TITLES = [
+    'aq' => [
+      'Telework' => 'Change Your Commute',
+      'Bring your lunch' => 'Bring Your Lunch',
+      'Plan ahead' => 'Combine Trips',
+      'Help reduce idling' => 'Avoid Idling',
+      'Keep vehicles' => 'Maintain Your Vehicle',
+      'Use electric' => 'Mow Green',
+      'Buy energy efficient' => 'Use LED Lighting',
+      'Turn off lights' => 'Turn Off Lights',
+      'Never burn trash' => 'Never Burn Trash',
+      'Install programmable' => 'Use a Programmable Thermostat',
+    ],
+  ];
+
+  public static function cardTitle(string $site, string $text): string {
+    foreach (self::CARD_TITLES[$site] ?? [] as $start => $title) {
+      if (str_starts_with($text, $start)) {
+        return $title;
+      }
+    }
+    return '';
+  }
+
+  /**
+   * Meck components for things that were scripts or other websites' frames.
+   *
+   * Site => live number => pattern in the old component => what it is now and
+   * the new blocks. No blocks: it is left out, because the new component has
+   * it already.
+   *
+   * @return array{0: string, 1: array, 2?: string}|null
+   *   The name of the new component, its blocks, and why there are none.
+   */
+  public static function instead(string $site, int $nid, string $json): ?array {
+    if ($site !== 'aq') {
+      return NULL;
+    }
+    $block = static fn(string $id, string $heading, string $level, array $more = []): array => [[$id, ['heading' => $heading, 'heading_level' => $level] + $more]];
+    $gone = ['', []];
+    $script = ['', [], 'Left out: a script that is no longer needed'];
+    $all = [
+      // Air Quality Data.
+      186 => [
+        'aq-dial-widget' => ['Current AQI indicator', $block('maq_current', 'Air Quality Index Now', '2', [
+          'display_style' => 'dial',
+          'intro' => 'Mecklenburg County Air Quality maintains a network of real-time, federally-approved monitoring stations that measure the amount of pollution in our outdoor air. The data collected from the monitoring stations is used to generate an Air Quality Index value that allows county residents to make informed decisions to protect their health.',
+        ])],
+        'Air Quality maintains a network' => $gone,
+        '"Current Air Quality"' => $gone,
+        'id=\\\\"currentaqi' => ['Monitoring-site AQI', [...$block('maq_stations', 'Current Air Quality', '2'), ['meck_text', ['data' => ['text' => ['value' => '<p>Disclaimer: This table reports the <a href="https://www.airnow.gov/aqi/aqi-basics/using-air-quality-index/#nowcast">NowCast AQI</a>. The data has not been subjected to quality assurance/quality control review. These are only preliminary readings which are subject to change. Missing data may result from down time due to instrument maintenance, calibration, or malfunction.</p>', 'format' => 'full_html']]]]]],
+        '"Meteorological Data"' => $gone,
+        'Current Meterological Data' => ['Meteorological data', $block('maq_weather', 'Meteorological Data', '2')],
+        '"Visibility Camera"' => $gone,
+        'mecksusftp001' => ['Visibility camera', $block('maq_camera', 'Visibility Camera', '2')],
+        'Example of Good Conditions|Good AQ Image|Visible Landmarks|Landmarks Image' => $gone,
+        'Interactive Map of Air Quality' => $gone,
+        'gispub\\.epa\\.gov' => ['Air quality station map', $block('maq_map', 'Interactive Map of Air Quality', '2')],
+        '<script' => $script,
+      ],
+      // Education and Engagement.
+      216 => [
+        'aq-dial-widget' => ['Current AQI indicator', $block('maq_current', 'Air Quality Index Now', '2', ['display_style' => 'dial'])],
+      ],
+      // Air Pollution Sources & Reduction Tips: the numbers of the bar chart.
+      246 => [
+        'apexcharts' => ['Responsive table', [['responsive_table_builder', [
+          'table' => self::numbers('Percent of each pollutant by type of source, Mecklenburg County, 2020', [
+            ['Pollutant', 'On-road mobile', 'Non-road mobile', 'Area sources', 'Point sources'],
+            ['Carbon monoxide (CO)', '50%', '45%', '4%', '1%'],
+            ['Nitrogen dioxide (NO2)', '59%', '30%', '7%', '4%'],
+            ['Particulate matter (PM2.5)', '6%', '8%', '81%', '5%'],
+            ['Volatile organic compounds (VOC)', '16%', '19%', '58%', '7%'],
+            ['Sulfur dioxide (SO2)', '17%', '58%', '7%', '18%'],
+          ]),
+          'width' => 'full',
+          'heading_none' => TRUE,
+        ]]]],
+      ],
+      // Recent AQI.
+      306 => [
+        '<script[^>]*recentcalendar|id=\\\\"calendar' => ['Recent AQI calendar', $block('maq_recent', 'Daily Air Quality Index', '2')],
+        '<script|<table' => $script,
+      ],
+      // Monitoring Stations: small maps that Google maps replaced.
+      361 => ['<script' => $script],
+      // The home page.
+      606 => [
+        '"Air Quality Data"' => $gone,
+        'aqiwidget' => ['Air quality', $block('meck_air_quality', 'Air Quality Data', '2')],
+      ],
+    ];
+    foreach ($all[$nid] ?? [] as $pattern => $new) {
+      if (preg_match("~$pattern~", $json)) {
+        return $new;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * A table with a heading for each row and column.
+   */
+  private static function numbers(string $caption, array $rows): array {
+    foreach ($rows as $r => $row) {
+      foreach ($row as $c => $text) {
+        $rows[$r][$c] = ['text' => $text, 'type' => $r && $c ? 'td' : 'th', 'scope' => $r && $c ? 'auto' : ($r ? 'row' : 'col')];
+      }
+    }
+    return ['caption' => $caption, 'caption_display' => 'visible', 'header_row' => TRUE, 'header_col' => TRUE, 'rows' => $rows];
+  }
 
   /**
    * Alt text for pictures with none, or only a file name, in the DAM: DAM

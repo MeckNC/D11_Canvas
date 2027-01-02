@@ -21,15 +21,22 @@ final class Mapper {
    */
   public const OLD = [
     'alert-banner' => 'Alert banner',
+    'card-icon-cta' => 'Icon card with a button',
     'card-icon-text' => 'Icon card',
+    'card-icon-with-list' => 'Icon card with a list of links',
     'card-image-cta' => 'Image card with a button',
+    'card-image-information' => 'Image card with text only',
     'card-image-text' => 'Image card',
+    'card-title-with-text' => 'Link card',
+    'cta-banner' => 'Banner with a button',
     'cta-with-image' => 'Call to action with a picture',
     'hero' => 'Hero',
     'hero-with-textbox' => 'Hero with a text box',
     'image' => 'Picture',
     'image-text' => 'Picture beside text',
     'js-widget' => 'Custom script',
+    'link' => 'Link',
+    'link-list-banner' => 'List of links',
     'meck-accordion' => 'Accordion',
     'page-title' => 'Title band',
     'quick-link-button' => 'Quick link button',
@@ -38,6 +45,7 @@ final class Mapper {
     'subheading' => 'Heading',
     'text' => 'Text',
     'text-banner' => 'Text banner',
+    'two-column-cards' => 'Two cards side by side',
     'event_components_views_block' => 'Events listing',
     'events_views_block' => 'Events listing',
     'latest_news_views_block' => 'News listing',
@@ -84,7 +92,21 @@ final class Mapper {
   /**
    * Cards that merge into one component when they stand together.
    */
-  private const CARDS = ['card-icon-text' => 'icon', 'card-image-text' => 'image', 'card-image-cta' => 'image', 'quick-link-button' => 'quick'];
+  private const CARDS = [
+    'card-icon-text' => 'icon',
+    'card-icon-cta' => 'icon',
+    'card-icon-with-list' => 'list',
+    'card-image-text' => 'image',
+    'card-image-cta' => 'image',
+    'card-image-information' => 'image',
+    'card-title-with-text' => 'quick',
+    'quick-link-button' => 'quick',
+  ];
+
+  /**
+   * Stands for items that go side by side: a list of items for each column.
+   */
+  private const BESIDE = '@beside';
 
   private array $map = [];
   private array $notes = [];
@@ -217,6 +239,9 @@ final class Mapper {
     uksort($regions, static fn(string $a, string $b): int => ($order[$a] ?? 9) <=> ($order[$b] ?? 9));
     $per_row = (int) ($values['desktopDisplay']['numberOfColumns'] ?? 3);
     $split = self::COLUMNS[str_replace([' ', '-'], ['', '/'], (string) ($values['layout'] ?? ''))] ?? NULL;
+    if ($regions && preg_grep('/^grid_\d_\d$/', array_keys($regions), PREG_GREP_INVERT) === []) {
+      return $this->grid($regions, $bg);
+    }
     $only_links = $components !== [] && array_filter($components, static fn(array $c): bool => !str_ends_with((string) $c['configuration']['id'], ':quick-link-button')) === [];
     if (!$split || str_contains($kind, 'card_container') || count($regions) < 2 || $only_links) {
       // One column, from top to bottom.
@@ -232,6 +257,14 @@ final class Mapper {
           $out[] = ['layout' => 'meck_full_width', 'bg' => '', 'regions' => ['column_one' => [$item]]];
           continue;
         }
+        if ($item[0] === self::BESIDE) {
+          if ($items) {
+            $out[] = ['layout' => 'meck_one_column', 'bg' => $bg, 'regions' => ['column_one' => $items]];
+            $items = [];
+          }
+          $out[] = ['layout' => 'meck_two_column', 'columns' => '50/50', 'bg' => $bg, 'regions' => array_filter(['column_one' => $item[1][0], 'column_two' => $item[1][1] ?? []])];
+          continue;
+        }
         $items[] = $item;
       }
       if ($items) {
@@ -241,7 +274,7 @@ final class Mapper {
     }
     $new = [];
     foreach ($regions as $region => $list) {
-      if ($items = $this->items($list, 1)) {
+      if ($items = $this->flat($this->items($list, 1))) {
         $new[$region] = $items;
       }
     }
@@ -252,6 +285,45 @@ final class Mapper {
       return [['layout' => 'meck_one_column', 'bg' => $bg, 'regions' => ['column_one' => reset($new)]]];
     }
     return [['layout' => $split[0], 'columns' => $split[1], 'bg' => $bg, 'regions' => $new]];
+  }
+
+  /**
+   * Maps a grid: each row is a section, with a column for each cell.
+   */
+  private function grid(array $regions, string $bg): array {
+    ksort($regions);
+    $rows = [];
+    foreach ($regions as $region => $list) {
+      if ($items = $this->flat($this->items($list, 1))) {
+        $rows[substr($region, 5, 1)][] = $items;
+      }
+    }
+    $out = [];
+    foreach ($rows as $cells) {
+      if (count($cells) === 2 || count($cells) === 3) {
+        $names = ['column_one', 'column_two', 'column_three'];
+        $out[] = [
+          'layout' => count($cells) === 2 ? 'meck_two_column' : 'meck_three_column',
+          'columns' => count($cells) === 2 ? '50/50' : '33/33/33',
+          'bg' => $bg,
+          'regions' => array_combine(array_slice($names, 0, count($cells)), $cells),
+        ];
+        continue;
+      }
+      $out[] = ['layout' => 'meck_one_column', 'bg' => $bg, 'regions' => ['column_one' => array_merge(...$cells)]];
+    }
+    return $out;
+  }
+
+  /**
+   * Items in one column, also those that would go side by side.
+   */
+  private function flat(array $items): array {
+    $out = [];
+    foreach ($items as $item) {
+      array_push($out, ...($item[0] === self::BESIDE ? array_merge(...$item[1]) : [$item]));
+    }
+    return $out;
   }
 
   /**
@@ -277,6 +349,17 @@ final class Mapper {
       $id = (string) $conf['id'];
       $kind = (string) preg_replace('/^datum_block:/', '', $id);
       $v = $this->json($conf['values'] ?? $conf['filters']['value'] ?? []);
+      $instead = Answers::instead($this->source->key, (int) ($this->page['nid'] ?? 0), (string) json_encode($v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+      if ($instead) {
+        $flush();
+        [$name, $blocks] = $instead;
+        $this->row($kind, $name, $blocks ? '' : ($instead[2] ?? 'Left out: it is part of another component now'), Cleaner::words((string) ($v['text']['value'] ?? $v['text'] ?? '')));
+        array_push($out, ...$blocks);
+        foreach ($blocks as [, $config]) {
+          $this->level = max($this->level, (int) ($config['heading_level'] ?? 0));
+        }
+        continue;
+      }
       if (isset(self::CARDS[$kind])) {
         if ($cards && $family !== self::CARDS[$kind]) {
           $flush();
@@ -367,6 +450,58 @@ final class Mapper {
         return [['meck_image_text', ['data' => ['item_level' => '2', 'items' => [
           ['media_uuid' => $uuid, 'side' => 'left', 'title' => $title, 'text' => $words($v['details'] ?? $v['text'] ?? ''), 'link' => $link['url'], 'action_text' => $link['title'] ?: 'Learn more'],
         ]]]]];
+
+      case 'cta-banner':
+        $link = $this->link($v['button'] ?? []);
+        $title = $words($v['title'] ?? '') ?: $link['title'];
+        $this->row($kind, 'Banner CTA', '', $title);
+        $level = $this->fit(preg_match('/^[2-6]$/', (string) ($v['heading'] ?? '')) ? (int) $v['heading'] : 2);
+        // What follows is not about the banner.
+        array_pop($this->outline);
+        return [['meck_banner_cta', ['data' => [
+          'heading' => $title,
+          'heading_level' => (string) $level,
+          'heading_display' => '3',
+          'subheading' => $words($v['text'] ?? $v['details'] ?? ''),
+          'button_text' => $link['title'] ?: 'Learn more',
+          'link' => $link['url'],
+          'button_style' => 'white',
+          'bg_color' => 'county_2027/teal',
+        ]]]];
+
+      case 'link':
+        $link = $this->link($v['link'] ?? []);
+        if ($link['url'] === '') {
+          $this->row($kind, '', 'Left out: it was empty');
+          return [];
+        }
+        $this->row($kind, 'Meck Text', '', $link['title']);
+        return [$this->textItem('<p><a href="' . htmlspecialchars($link['url']) . '">' . htmlspecialchars($link['title'] ?: $words($v['text'] ?? $v['title'] ?? '') ?: $this->page['title']) . '</a></p>')];
+
+      case 'link-list-banner':
+        $title = $words($v['title'] ?? $v['header'] ?? '');
+        $out = $title !== '' ? [$this->headingItem($title, (string) ($v['heading'] ?? '3'), '')] : [];
+        $list = $this->linkList((array) ($v['links'] ?? []));
+        $this->row($kind, 'Meck Text', $list === '' ? 'Left out: it was empty' : '', $title);
+        return $list === '' ? [] : [...$out, $this->textItem($list)];
+
+      case 'two-column-cards':
+        $sides = [];
+        foreach (['left', 'right'] as $side) {
+          $card = (array) ($v[$side] ?? []);
+          $title = $words($card['title'] ?? '');
+          $link = $this->link($card['button'] ?? []);
+          $n = count($this->map);
+          $items = $title !== '' ? [$this->headingItem($title, (string) ($card['heading'] ?? $v['heading'] ?? '3'), '')] : [];
+          array_push($items, ...$this->text((string) ($card['details']['value'] ?? ''), ''));
+          array_splice($this->map, $n);
+          if ($link['url'] !== '') {
+            $items[] = $this->textItem($this->button($link, $title));
+          }
+          $this->row($kind, 'Meck Heading and Meck Text, side by side', '', $title);
+          $sides[] = $items;
+        }
+        return [[self::BESIDE, $sides]];
 
       case 'image-text':
         $link = $this->link($v['button'] ?? []);
@@ -659,9 +794,22 @@ final class Mapper {
     $words = static fn(mixed $x): string => Cleaner::words((string) (is_array($x) ? ($x['value'] ?? '') : $x));
     $level = (string) min(6, max(2, $this->level + 1));
     $columns = (string) max(2, min(4, $per_row));
+    if ($family === 'list') {
+      $sides = [];
+      foreach ($cards as [$kind, $v]) {
+        $title = $words($v['title'] ?? '');
+        $list = $this->linkList((array) ($v['links'] ?? []));
+        $this->row($kind, 'Meck Heading and Meck Text, side by side', '', $title);
+        $sides[] = array_filter([
+          $title !== '' ? $this->headingItem($title, (string) ($v['heading'] ?? $level), '') : NULL,
+          $list !== '' ? $this->textItem($list) : NULL,
+        ]);
+      }
+      return array_map(static fn(array $two): array => [self::BESIDE, $two], array_chunk(array_filter($sides), 2));
+    }
     if ($family === 'quick') {
       // Quick links have no room for a description. Icon cards do.
-      if (array_filter($cards, static fn(array $c): bool => $words($c[1]['text'] ?? '') !== '')) {
+      if (array_filter($cards, static fn(array $c): bool => $words($c[1]['text'] ?? $c[1]['details'] ?? '') !== '')) {
         $family = 'icon';
         $columns = (string) max(2, min(4, count($cards)));
       }
@@ -670,8 +818,10 @@ final class Mapper {
       $tiles = [];
       foreach ($cards as [$kind, $v]) {
         $link = $this->link($v['link'] ?? []);
-        $label = $link['title'];
-        $tiles[] = ['label' => $label, 'link' => $link['url'], 'icon' => $this->icon($v['icon'] ?? []), 'icon_style' => 'solid'];
+        $label = $kind === 'card-title-with-text' ? ($words($v['title'] ?? '') ?: $link['title']) : $link['title'];
+        // Link cards have no icon of their own. Those to a document say so.
+        $icon = $this->icon($v['icon'] ?? []) ?: (str_contains($link['url'], '.widen.net/') ? 'file-lines' : '');
+        $tiles[] = ['label' => $label, 'link' => $link['url'], 'icon' => $icon, 'icon_style' => 'solid'];
         $this->row($kind, 'Quick links', '', $label);
       }
       return [['meck_quick_links', ['data' => ['heading' => '', 'columns' => 'auto', 'tiles' => $tiles, 'browse_enabled' => FALSE], 'width' => 'full']]];
@@ -679,9 +829,9 @@ final class Mapper {
     if ($family === 'icon') {
       $new = [];
       foreach ($cards as [$kind, $v]) {
-        $link = $this->link($v['link'] ?? []);
+        $link = $this->link($v['link'] ?? $v['button'] ?? []);
         $title = $words($v['title'] ?? '') ?: $link['title'];
-        $new[] = ['title' => $title, 'link' => $link['url'], 'icon' => $this->icon($v['icon'] ?? []), 'description' => $words($v['details'] ?? $v['text'] ?? '')];
+        $new[] = ['title' => $title, 'link' => $link['url'], 'icon' => $this->icon($v['icon'] ?? []), 'description' => $words($v['details'] ?? $v['text'] ?? $v['cardText'] ?? '')];
         $this->row($kind, 'Icon cards', $link['url'] === '' ? 'The card has no link, and icon cards need one' : '', $title);
       }
       $out = [];
@@ -721,14 +871,26 @@ final class Mapper {
     foreach ($cards as [$kind, $v]) {
       $link = $this->link($v['button'] ?? $v['link'] ?? []);
       $name = $words($v['cardName'] ?? $v['title'] ?? '') ?: $link['title'];
+      $text = $words($v['details'] ?? '');
+      if ($kind === 'card-image-information') {
+        // These have only words, and maybe a link in them.
+        if (preg_match('~<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>~is', (string) ($v['details']['value'] ?? ''), $m)) {
+          $link = $this->link(['url' => html_entity_decode($m[1]), 'title' => ucfirst(rtrim(Cleaner::words($m[2]), ',. '))]);
+        }
+        $name = Answers::cardTitle($this->source->key, $text);
+        if ($name === '') {
+          $name = mb_strimwidth($text, 0, 40, '…');
+          $this->notes[] = "An image card had no title, and needs one: \"$name\"";
+        }
+      }
       $new[] = [
         'media_uuid' => $this->photo($v['image'][0] ?? []),
         'title' => $name,
-        'text' => $words($v['details'] ?? ''),
+        'text' => $text,
         'link' => $link['url'],
-        'action_text' => $kind === 'card-image-cta' && $link['title'] !== '' ? $link['title'] : 'Learn More',
+        'action_text' => in_array($kind, ['card-image-cta', 'card-image-information'], TRUE) && $link['title'] !== '' ? $link['title'] : 'Learn More',
       ];
-      if (stripos((string) ($v['details']['value'] ?? ''), '<a ') !== FALSE) {
+      if ($kind !== 'card-image-information' && stripos((string) ($v['details']['value'] ?? ''), '<a ') !== FALSE) {
         $this->notes[] = "The words on the card \"$name\" had a link. Image cards take links as buttons only";
       }
       $this->row($kind, 'Image cards', '', $name);
@@ -806,6 +968,28 @@ final class Mapper {
       'heading_display' => preg_match('/^[1-6]$/', $display) && $display !== $level ? $display : '',
       'anchor' => (string) array_shift($this->loose),
     ]];
+  }
+
+  /**
+   * A list of saved links.
+   */
+  private function linkList(array $rows): string {
+    $html = '';
+    foreach ($rows as $row) {
+      $link = $this->link((array) ($row['link'] ?? $row));
+      if ($link['url'] !== '') {
+        $html .= '<li><a href="' . htmlspecialchars($link['url']) . '">' . htmlspecialchars($link['title']) . '</a></li>';
+      }
+    }
+    return $html === '' ? '' : "<ul>$html</ul>";
+  }
+
+  /**
+   * A Meck button. Its name says what a short word such as "Report" is about.
+   */
+  private function button(array $link, string $about): string {
+    $name = $about !== '' && !str_contains($link['title'], ' ') ? ' aria-label="' . htmlspecialchars("$link[title]: $about") . '"' : '';
+    return '<p><a class="meck-button meck-button--solid meck-button--orange" href="' . htmlspecialchars($link['url']) . '"' . $name . '>' . htmlspecialchars($link['title'] ?: 'Learn more') . '</a></p>';
   }
 
   private function textItem(string $html): array {

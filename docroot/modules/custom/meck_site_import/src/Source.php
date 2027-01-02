@@ -181,6 +181,10 @@ final class Source {
     if (preg_match('/^[\w.+-]+@[\w-]+\.[\w.-]+$/', $url)) {
       return ["mailto:$url", ''];
     }
+    // "Email us" that only worked for people with Gmail.
+    if (preg_match('~^https://mail\.google\.com/mail/.*[?&]to=([^&]+)~i', $url, $m)) {
+      return ['mailto:' . rawurldecode($m[1]), ''];
+    }
     if (str_starts_with($url, '//')) {
       $url = "https:$url";
     }

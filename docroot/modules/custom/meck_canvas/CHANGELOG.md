@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.0 – Jan. 1, 2027
+
+- The six air quality components (current index, readings by station, recent days, weather, camera and
+  map) are in the library under Listings.
+- Web frame also shows the readings of the Air Quality Learning Station.
+
 ## 0.43.0 – Jan. 1, 2027
 
 - New component: Web frame. It shows a page of an approved County service inside a page, such as the

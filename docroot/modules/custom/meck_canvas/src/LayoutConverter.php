@@ -613,12 +613,13 @@ final class LayoutConverter {
       $this->notes[] = 'an empty embed code block was left out';
       return;
     }
-    // The Granicus boards directory, such as on Advisory Boards.
+    // The Granicus boards directory, such as on Advisory Boards, and the Air
+    // Quality Learning Station.
     if (preg_match('~^<iframe\b([^<>]*)>\s*</iframe>$~i', $code, $match)) {
       $get = static fn(string $name): string => preg_match('~\s' . $name . '="([^"]*)"~i', $match[1], $m) ? trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5)) : '';
-      if (preg_match('~^https://([a-z0-9-]+\.)*granicus\.com/\S*$~', $get('src')) && $get('title') !== '') {
+      if (preg_match('~^https://(([a-z0-9-]+\.)*granicus\.com/\S*|meck-sus-aqls-web-tst\.azurewebsites\.net(/\S*)?)$~', $get('src')) && $get('title') !== '') {
         $inputs = ['title' => $get('title'), 'height' => max(200, min(2000, (int) $get('height') ?: 1000))];
-        $this->link($inputs, 'url', $get('src'));
+        $this->link($inputs, 'url', (string) preg_replace('~^(https://[^/]+)$~', '$1/', $get('src')));
         $this->add('sdc.meck_canvas.web_frame', $inputs, $parent, $slot);
         return;
       }

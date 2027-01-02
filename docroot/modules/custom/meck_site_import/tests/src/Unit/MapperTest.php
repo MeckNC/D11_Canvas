@@ -249,6 +249,55 @@ final class MapperTest extends UnitTestCase {
     self::assertCount(2, $out['notes']);
   }
 
+  /**
+   * The components of Air Quality.
+   */
+  public function testAirQuality(): void {
+    mkdir("$this->folder/aq");
+    $c = static fn(string $id, array $v, string $region = 'column_one', int $w = 0): array => ['region' => $region, 'weight' => $w, 'configuration' => ['id' => "datum_block:$id", 'values' => json_encode($v)]];
+    $link = static fn(string $url, string $title): array => ['link' => ['url' => $url, 'title' => $title]];
+    $page = ['nid' => 606, 'type' => 'page', 'title' => 'Air Quality', 'alias' => '/Home', 'fields' => [], 'layout' => [
+      ['layoutId' => 'datum_section:one_column', 'layoutSettings' => [], 'components' => [
+        $c('subheading', ['text' => 'Air Quality Data', 'heading' => '3']),
+        $c('text', ['text' => ['value' => '<script src="https://blog.mecknc.gov/aqi-widget.js"></script><div class="aqiwidget">&nbsp;</div>']], w: 1),
+        $c('cta-banner', ['title' => 'Schedule a Meeting', 'heading' => '4', 'button' => $link('https://mail.google.com/mail/u/0/?fs=1&to=webaq%40mecklenburgcountync.gov', 'Email Us')], w: 2),
+        $c('two-column-cards', ['left' => ['title' => 'One', 'details' => ['value' => '<p>a</p>'], 'button' => $link('https://a.org/1', 'Report')], 'right' => ['title' => 'Two', 'details' => ['value' => '<p>b</p>'], 'button' => $link('https://a.org/2', 'Respond')]], w: 3),
+        $c('card-title-with-text', ['title' => 'Boiler', 'link' => ['url' => 'https://mecknc.widen.net/s/x/boiler'], 'details' => ['value' => '']], w: 4),
+        $c('card-image-information', ['details' => ['value' => '<p>Never <a href="https://a.org/b">burn trash</a>.</p>']], w: 5),
+        $c('text', ['text' => ['value' => '<p>o&nbsp;<a href="https://a.org">A</a></p><p>o <a href="https://b.org">B</a></p><p>of c</p>']], w: 6),
+      ]],
+      ['layoutId' => 'datum_section:grid', 'layoutSettings' => [], 'components' => [
+        $c('text', ['text' => ['value' => '<p>right</p>']], 'grid_2_2'),
+        $c('text', ['text' => ['value' => '<p>left</p>']], 'grid_2_1'),
+        $c('text', ['text' => ['value' => '<p>top</p>']], 'grid_1_1'),
+      ]],
+    ]];
+    file_put_contents("$this->folder/aq/export.txt", implode("\n", array_map(static fn(array $l): string => 'EX ' . base64_encode(gzdeflate(json_encode($l))), [['kind' => 'site', 'front' => '/home'], ['kind' => 'node'] + $page, ['kind' => 'end']])) . "\n");
+    file_put_contents("$this->folder/aq/host.txt", "airquality.mecknc.gov\n");
+    $mapper = new Mapper(Source::load('aq'), static fn(): ?string => NULL, static fn(): ?string => NULL);
+    $result = $mapper->map($page);
+    array_map('unlink', glob("$this->folder/aq/*"));
+    rmdir("$this->folder/aq");
+    $seen = [];
+    foreach ($result['sections'] as $section) {
+      $row = [];
+      foreach ($section->getComponents() as $part) {
+        $row[] = $part->getRegion() . ' ' . $part->getPluginId();
+        $conf[$part->getPluginId()][] = $part->get('configuration');
+      }
+      $seen[] = $row;
+    }
+    self::assertSame(['column_one meck_air_quality', 'column_one meck_banner_cta'], $seen[0]);
+    self::assertSame(['column_one meck_heading', 'column_one meck_text', 'column_one meck_text', 'column_two meck_heading', 'column_two meck_text', 'column_two meck_text'], $seen[1]);
+    self::assertSame(['column_one meck_quick_links', 'column_one meck_image_text_card', 'column_one meck_text'], $seen[2]);
+    self::assertSame([['column_one meck_text'], ['column_one meck_text', 'column_two meck_text']], array_slice($seen, 3));
+    self::assertSame('mailto:webaq@mecklenburgcountync.gov', $conf['meck_banner_cta'][0]['data']['link']);
+    self::assertSame(['label' => 'Boiler', 'link' => 'https://mecknc.widen.net/s/x/boiler', 'icon' => 'file-lines', 'icon_style' => 'solid'], $conf['meck_quick_links'][0]['data']['tiles'][0]);
+    self::assertSame(['Never Burn Trash', 'Burn trash'], [$conf['meck_image_text_card'][0]['data']['cards'][0]['title'], $conf['meck_image_text_card'][0]['data']['cards'][0]['action_text']]);
+    self::assertStringContainsString('aria-label="Report: One"', $conf['meck_text'][1]['data']['text']['value']);
+    self::assertSame('<ul><li><a href="https://a.org">A</a></li><li><a href="https://b.org">B</a></li></ul><p>of c</p>', $conf['meck_text'][4]['data']['text']['value']);
+  }
+
   public function testTitleRow(): void {
     $c = new Cleaner(Source::load('bocc'));
     $parts = $c->parts('<table><thead><tr><th colspan="2">Board Support</th></tr><tr><th>Name</th><th>Phone</th></tr></thead><tbody><tr><td>A</td><td>1</td></tr></tbody></table>');
