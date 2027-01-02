@@ -246,8 +246,29 @@ final class Importer {
       elseif ($def->getType() === 'boolean') {
         $out[$name] = (int) ($items[0]['value'] ?? 0);
       }
+      elseif ($def->getType() === 'metatag') {
+        $tags = self::metatags((string) ($items[0]['value'] ?? ''));
+        if ($tags) {
+          $out[$name] = Json::encode($tags);
+        }
+      }
     }
     return $out;
+  }
+
+  /**
+   * A live page's own search and sharing settings.
+   *
+   * Its addresses are left out: the new page makes its own from its path.
+   */
+  public static function metatags(string $json): array {
+    $tags = Json::decode($json);
+    $tags = is_array($tags) ? array_filter($tags, static fn(mixed $v): bool => is_string($v) && trim($v) !== '') : [];
+    $tags = array_filter($tags, static fn(string $k): bool => !preg_match('/url|shortlink|canonical/i', $k), ARRAY_FILTER_USE_KEY);
+    if (preg_match('/^index,\s*follow$/i', $tags['robots'] ?? '')) {
+      unset($tags['robots']);
+    }
+    return $tags;
   }
 
   /**
