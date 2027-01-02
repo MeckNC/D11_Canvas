@@ -1,0 +1,23 @@
+uuid: a75970de-68c1-4438-93b2-b08596c7adde
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_canvas
+active_version: 2ded9b74775f85d1
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_shared_block
+        label: 'Shared content'
+        label_display: '0'
+        provider: meck_canvas
+        item: ''
+    fallback_metadata:
+      slot_definitions: null
+label: 'Shared content'
+id: block.meck_shared_block
+provider: meck_canvas
+source: block
+source_local_id: meck_shared_block

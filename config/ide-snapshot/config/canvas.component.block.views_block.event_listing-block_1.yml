@@ -19,6 +19,28 @@ versioned_properties:
         items_per_page: null
     fallback_metadata:
       slot_definitions: null
+  ae34f7d5d5f03f69:
+    settings:
+      default_settings:
+        id: 'views_block:event_listing-block_1'
+        label: 'Event listing: Block'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+  984146dd7a2834ef:
+    settings:
+      default_settings:
+        id: 'views_block:event_listing-block_1'
+        label: 'Event listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
 label: 'Event listing'
 id: block.views_block.event_listing-block_1
 provider: views

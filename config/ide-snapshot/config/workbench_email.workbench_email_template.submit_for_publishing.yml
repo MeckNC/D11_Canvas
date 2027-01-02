@@ -24,4 +24,4 @@ body:
 replyTo: ''
 transitions:
   editorial:
-    submit_for_publishing: submit_for_publishing
+    checks_passed: checks_passed

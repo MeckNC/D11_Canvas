@@ -1,0 +1,11 @@
+uuid: d6c5eca6-5f98-43e8-acef-f2265644324d
+langcode: en
+status: true
+dependencies: {  }
+name: 'Meck Policy'
+type: policy
+description: 'One County policy as accessible HTML: numbered sections and subsections with deep links. Works the same way as Meck Ordinance.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

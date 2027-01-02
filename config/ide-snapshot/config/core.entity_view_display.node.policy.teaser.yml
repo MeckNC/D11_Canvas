@@ -1,0 +1,37 @@
+uuid: 44b73234-6b86-4228-b6eb-756215f15d38
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.policy.field_ord_number
+    - field.field.node.policy.field_ord_official_note
+    - field.field.node.policy.field_ord_plain
+    - field.field.node.policy.field_ord_sections
+    - field.field.node.policy.field_ord_summary
+    - field.field.node.policy.field_ord_tags
+    - node.type.policy
+  module:
+    - user
+id: node.policy.teaser
+targetEntityType: node
+bundle: policy
+mode: teaser
+content:
+  field_ord_summary:
+    type: string
+    label: hidden
+    settings:
+      link_to_entity: false
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  field_ord_number: true
+  field_ord_official_note: true
+  field_ord_plain: true
+  field_ord_sections: true
+  field_ord_tags: true
+  langcode: true
+  links: true
+  search_api_excerpt: true

@@ -1,6 +1,6 @@
 uuid: 22d918d8-7b38-4597-ba5c-07c0b5225636
 langcode: en
-status: false
+status: true
 dependencies:
   module:
     - meck_aq_data_widgets

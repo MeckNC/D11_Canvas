@@ -1,0 +1,66 @@
+keep:
+  - 'Mecklenburg County'
+  - Charlotte
+  - BOCC
+  - 'CharMeck 311'
+  - MeckNC
+  - MeckNC.gov
+  - DSS
+  - LUESA
+  - GIS
+  - HR
+  - 'Park and Rec'
+  - Medic
+  - AFM
+  - CSS
+  - CSE
+  - CMO
+  - CAO
+  - OTC
+  - ROD
+  - ITS
+  - PID
+  - MCAQ
+  - BOE
+  - CMGC
+  - CPCC
+  - UNCC
+  - NACo
+  - NCACC
+  - ADA
+  - HUD
+  - APS
+  - CPS
+  - FNS
+  - EOC
+  - EAP
+  - NCGS
+  - DCM
+  - CMS
+  - NACIO
+terms:
+  -
+    english: 'Top Stories'
+    translations:
+      es: 'Noticias destacadas'
+      vi: 'Tin nổi bật'
+  -
+    english: 'Board of County Commissioners'
+    translations:
+      es: 'Junta de Comisionados del Condado'
+      vi: 'Hội đồng Ủy viên Quận'
+  -
+    english: 'County Manager'
+    translations:
+      es: 'Administrador del Condado'
+      vi: 'Quản lý Quận'
+  -
+    english: 'Public Information Department'
+    translations:
+      es: 'Departamento de Información Pública'
+      vi: 'Phòng Thông tin Công cộng'
+  -
+    english: 'Learn More'
+    translations:
+      es: 'Más información'
+      vi: 'Tìm hiểu thêm'

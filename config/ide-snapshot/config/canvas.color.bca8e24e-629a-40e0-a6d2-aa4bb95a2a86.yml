@@ -1,0 +1,16 @@
+uuid: bca8e24e-629a-40e0-a6d2-aa4bb95a2a86
+langcode: en
+status: true
+dependencies: {  }
+name: 'Midnight Navy'
+cssVariable: '--meck-county-2027-midnight-navy'
+value:
+  colorSpace: srgb
+  components:
+    - 0.0588
+    - 0.1059
+    - 0.2
+  alpha: 1.0
+  hex: '#0f1b33'
+displayFormat: hex
+weight: 13

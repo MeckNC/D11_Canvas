@@ -19,6 +19,28 @@ versioned_properties:
         items_per_page: null
     fallback_metadata:
       slot_definitions: null
+  4e383a80f4adbb22:
+    settings:
+      default_settings:
+        id: 'views_block:department_listing-block_1'
+        label: 'Department listing: Block'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+  236244363dca9518:
+    settings:
+      default_settings:
+        id: 'views_block:department_listing-block_1'
+        label: 'Department listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
 label: 'Department listing'
 id: block.views_block.department_listing-block_1
 provider: views

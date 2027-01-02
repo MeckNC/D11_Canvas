@@ -6,7 +6,7 @@ dependencies:
     - canvas.component.sdc.meck_canvas.accordion
     - canvas.component.sdc.meck_canvas.accordion_panel
     - canvas.component.sdc.meck_canvas.heading
-    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_one_column
     - filter.format.canvas_html_block
     - filter.format.filtered_html
     - filter.format.full_html
@@ -20,7 +20,7 @@ label: 'Questions and answers (accordion)'
 component_tree:
   '0:ab46c866-83cb-46fb-8b73-f82871538063':
     uuid: ab46c866-83cb-46fb-8b73-f82871538063
-    component_id: sdc.meck_layouts.meck_full_width
+    component_id: sdc.meck_layouts.meck_one_column
     component_version: a4dada4111bfaf90
     inputs:
       bg_color: county_2020/overlay_gray

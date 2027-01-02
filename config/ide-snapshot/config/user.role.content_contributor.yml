@@ -10,6 +10,7 @@ dependencies:
     - core.entity_view_display.node.service.full
     - entity_browser.browser.meck_dam_image_modal_browser
     - filter.format.filtered_html
+    - filter.format.full_html
     - filter.format.meck_safe_embed
     - filter.format.simple
     - media.type.acquia_dam_archive_asset
@@ -20,6 +21,7 @@ dependencies:
     - media.type.acquia_dam_pdf_asset
     - media.type.acquia_dam_spinset_asset
     - media.type.acquia_dam_video_asset
+    - media.type.document
     - media.type.image
     - node.type.facility
     - node.type.meck_event
@@ -32,12 +34,12 @@ dependencies:
     - node.type.news
     - node.type.ordinance
     - node.type.page
+    - node.type.policy
     - node.type.service
     - workflows.workflow.editorial
   module:
     - acquia_dam
     - acquia_optimize
-    - canvas_ai
     - content_moderation
     - contextual
     - editoria11y
@@ -58,7 +60,6 @@ dependencies:
     - section_library
     - system
     - taxonomy
-    - toolbar
     - tournament_bracket
 id: content_contributor
 label: 'Content Contributor'
@@ -75,8 +76,9 @@ permissions:
   - 'access navigation'
   - 'access responsive preview'
   - 'access taxonomy overview'
-  - 'access toolbar'
   - 'administer budget book'
+  - 'administer leagues'
+  - 'administer tournaments'
   - 'authorize with acquia dam'
   - 'clone node entity'
   - 'configure editable meck_event node layout overrides'
@@ -112,6 +114,7 @@ permissions:
   - 'edit any news content'
   - 'edit any ordinance content'
   - 'edit any page content'
+  - 'edit any policy content'
   - 'edit any service content'
   - 'edit league game schedule'
   - 'edit own acquia_dam_archive_asset media'
@@ -135,6 +138,7 @@ permissions:
   - 'edit own news content'
   - 'edit own ordinance content'
   - 'edit own page content'
+  - 'edit own policy content'
   - 'edit own service content'
   - 'edit tournament game schedule'
   - 'import template from section library'
@@ -145,7 +149,6 @@ permissions:
   - 'scan acquia optimize'
   - 'take_ownership_on_clone node entity'
   - 'update media'
-  - 'use Drupal Canvas AI'
   - 'use editorial transition create_new_draft'
   - 'use editorial transition send_back'
   - 'use editorial transition submit_for_publishing'

@@ -6,7 +6,7 @@ dependencies:
     - canvas.component.sdc.meck_canvas.buttons
     - canvas.component.sdc.meck_canvas.heading
     - canvas.component.sdc.meck_canvas.text
-    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_one_column
     - filter.format.canvas_html_block
     - filter.format.filtered_html
     - filter.format.full_html
@@ -63,7 +63,7 @@ component_tree:
       align: left
   '0:d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8':
     uuid: d6c2d0a6-9ec2-44c0-bfda-90a38034ebe8
-    component_id: sdc.meck_layouts.meck_full_width
+    component_id: sdc.meck_layouts.meck_one_column
     component_version: a4dada4111bfaf90
     inputs:
       spacing_outer: md

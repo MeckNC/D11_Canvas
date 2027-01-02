@@ -1,0 +1,16 @@
+uuid: 6ce8702b-aadf-44b2-acd8-681cc0f0f3c7
+langcode: en
+status: true
+dependencies: {  }
+name: Navy
+cssVariable: '--meck-county-2027-navy'
+value:
+  colorSpace: srgb
+  components:
+    - 0.0
+    - 0.1176
+    - 0.3843
+  alpha: 1.0
+  hex: '#001e62'
+displayFormat: hex
+weight: 0

@@ -1,0 +1,16 @@
+uuid: f43980cc-defe-418a-800f-d1db9ae7b6c6
+langcode: en
+status: true
+dependencies: {  }
+name: Periwinkle
+cssVariable: '--meck-county-2027-periwinkle'
+value:
+  colorSpace: srgb
+  components:
+    - 0.7529
+    - 0.8118
+    - 0.9137
+  alpha: 1.0
+  hex: '#c0cfe9'
+displayFormat: hex
+weight: 7

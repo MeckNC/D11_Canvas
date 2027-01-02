@@ -1,6 +1,6 @@
 uuid: c28b73c0-5178-4abb-8056-bfbc991c3568
 langcode: en
-status: true
+status: false
 dependencies:
   module:
     - meck_accordion

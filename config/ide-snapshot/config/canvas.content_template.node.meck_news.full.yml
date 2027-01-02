@@ -53,7 +53,7 @@ component_tree:
     slot: column_one
     uuid: b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d014
     component_id: sdc.meck_canvas.news_story
-    component_version: afee294a864248fe
+    component_version: '2405577704325585'
     inputs:
       title:
         sourceType: entity-field

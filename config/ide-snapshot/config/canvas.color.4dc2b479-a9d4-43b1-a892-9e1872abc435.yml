@@ -1,0 +1,16 @@
+uuid: 4dc2b479-a9d4-43b1-a892-9e1872abc435
+langcode: en
+status: true
+dependencies: {  }
+name: Gold
+cssVariable: '--meck-county-2027-gold'
+value:
+  colorSpace: srgb
+  components:
+    - 0.7137
+    - 0.5843
+    - 0.2588
+  alpha: 1.0
+  hex: '#b69542'
+displayFormat: hex
+weight: 6

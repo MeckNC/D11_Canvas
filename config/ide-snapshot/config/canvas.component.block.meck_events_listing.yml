@@ -4,9 +4,38 @@ status: true
 dependencies:
   module:
     - meck_events_listing
-active_version: 61b0928d5133a2aa
+active_version: 78bc2da50a9cbdce
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: meck_events_listing
+        label: 'Events listing'
+        label_display: '0'
+        provider: meck_events_listing
+        display_title: true
+        title: ''
+        heading_level: ''
+        heading_display: ''
+        num_display: 4
+        pagination: none
+        event_categories: {  }
+        facilities: {  }
+        departments: {  }
+        age_groups: {  }
+        program_types: {  }
+        display_images: true
+        display_address: true
+        show_link: true
+        link_title: ''
+        link_url: ''
+        columns: 3
+        show_search: false
+        show_count: false
+        empty_text: ''
+    fallback_metadata:
+      slot_definitions: null
+  61b0928d5133a2aa:
     settings:
       default_settings:
         id: meck_events_listing

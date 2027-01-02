@@ -1,0 +1,16 @@
+uuid: b12c4787-7e17-445d-968c-aa79526e623d
+langcode: en
+status: true
+dependencies: {  }
+name: 'Light Orange'
+cssVariable: '--meck-county-2027-light-orange'
+value:
+  colorSpace: srgb
+  components:
+    - 0.8745
+    - 0.4
+    - 0.2392
+  alpha: 1.0
+  hex: '#df663d'
+displayFormat: hex
+weight: 4

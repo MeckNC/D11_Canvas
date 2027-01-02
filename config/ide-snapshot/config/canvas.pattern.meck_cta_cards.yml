@@ -6,7 +6,7 @@ dependencies:
     - canvas.component.sdc.meck_canvas.cta_card
     - canvas.component.sdc.meck_canvas.cta_cards
     - canvas.component.sdc.meck_canvas.heading
-    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_one_column
   module:
     - link
     - options
@@ -15,7 +15,7 @@ label: 'Action cards'
 component_tree:
   '0:625cae73-e6e3-4052-b1d0-76a74f6a0301':
     uuid: 625cae73-e6e3-4052-b1d0-76a74f6a0301
-    component_id: sdc.meck_layouts.meck_full_width
+    component_id: sdc.meck_layouts.meck_one_column
     component_version: a4dada4111bfaf90
     inputs:
       spacing_outer: md

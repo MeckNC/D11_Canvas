@@ -1,0 +1,16 @@
+uuid: 0360c5c7-99ef-40f5-83df-5e733899c2f7
+langcode: en
+status: true
+dependencies: {  }
+name: 'Bright Blue'
+cssVariable: '--meck-county-2027-bright-blue'
+value:
+  colorSpace: srgb
+  components:
+    - 0.1255
+    - 0.3451
+    - 0.7922
+  alpha: 1.0
+  hex: '#2058ca'
+displayFormat: hex
+weight: 1

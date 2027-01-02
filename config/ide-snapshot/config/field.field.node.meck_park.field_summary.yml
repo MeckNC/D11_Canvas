@@ -16,7 +16,7 @@ bundle: meck_park
 label: Summary
 description: 'One or two sentences shown on park cards and at the top of the park page.'
 required: true
-translatable: false
+translatable: true
 default_value: {  }
 default_value_callback: ''
 settings: {  }

@@ -11,6 +11,12 @@ dependencies:
     - canvas.component.block.holiday_schedule
     - canvas.component.block.job_listings
     - canvas.component.block.league_schedule_block
+    - canvas.component.block.maq_camera
+    - canvas.component.block.maq_current
+    - canvas.component.block.maq_map
+    - canvas.component.block.maq_recent
+    - canvas.component.block.maq_stations
+    - canvas.component.block.maq_weather
     - canvas.component.block.meck_air_quality
     - canvas.component.block.meck_budget_book
     - canvas.component.block.meck_budget_book_department
@@ -24,6 +30,7 @@ dependencies:
     - canvas.component.block.meck_news_listing
     - canvas.component.block.meck_ordinance_list
     - canvas.component.block.meck_ordinance_listing
+    - canvas.component.block.meck_popular_pages
     - canvas.component.block.meck_services_cards
     - canvas.component.block.meck_waste_search
     - canvas.component.block.poll_recent_block
@@ -45,6 +52,12 @@ items:
   - block.holiday_schedule
   - block.job_listings
   - block.league_schedule_block
+  - block.maq_camera
+  - block.maq_current
+  - block.maq_map
+  - block.maq_recent
+  - block.maq_stations
+  - block.maq_weather
   - block.meck_air_quality
   - block.meck_budget_book
   - block.meck_budget_book_department
@@ -58,6 +71,7 @@ items:
   - block.meck_news_listing
   - block.meck_ordinance_list
   - block.meck_ordinance_listing
+  - block.meck_popular_pages
   - block.meck_services_cards
   - block.meck_waste_search
   - block.poll_recent_block

@@ -16,6 +16,7 @@ dependencies:
     - node.type.news
     - node.type.ordinance
     - node.type.page
+    - node.type.policy
     - node.type.service
   module:
     - content_moderation
@@ -31,7 +32,7 @@ type_settings:
       default_revision: true
     draft:
       label: Draft
-      weight: -4
+      weight: -5
       published: false
       default_revision: false
     published:
@@ -44,6 +45,11 @@ type_settings:
       weight: -3
       published: false
       default_revision: false
+    submitted:
+      label: Submitted
+      weight: -4
+      published: false
+      default_revision: false
   transitions:
     archive:
       label: Archive
@@ -51,6 +57,7 @@ type_settings:
         - draft
         - published
         - ready_to_publish
+        - submitted
       to: archived
       weight: 1
     archived_published:
@@ -59,6 +66,12 @@ type_settings:
         - archived
       to: published
       weight: 2
+    checks_passed:
+      label: 'Both checks passed (set by the site)'
+      from:
+        - submitted
+      to: ready_to_publish
+      weight: -1
     create_new_draft:
       label: 'Create New Draft'
       from:
@@ -73,19 +86,24 @@ type_settings:
         - draft
         - published
         - ready_to_publish
+        - submitted
       to: published
       weight: 0
     send_back:
       label: 'Send back to draft'
       from:
         - ready_to_publish
+        - submitted
       to: draft
       weight: -1
     submit_for_publishing:
-      label: 'Submit for publishing'
+      label: Submit
       from:
         - draft
-      to: ready_to_publish
+        - published
+        - ready_to_publish
+        - submitted
+      to: submitted
       weight: -2
   entity_types:
     node:
@@ -102,5 +120,6 @@ type_settings:
       - news
       - ordinance
       - page
+      - policy
       - service
   default_moderation_state: draft

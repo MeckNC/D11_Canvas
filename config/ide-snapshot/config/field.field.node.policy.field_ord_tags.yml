@@ -1,0 +1,29 @@
+uuid: 0b51ecb0-2d1a-464c-8902-4a7598e621d2
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_tags
+    - node.type.policy
+    - taxonomy.vocabulary.policy_topics
+id: node.policy.field_ord_tags
+field_name: field_ord_tags
+entity_type: node
+bundle: policy
+label: Tags
+description: 'Policy topics. Used by the policy list filter.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      policy_topics: policy_topics
+    sort:
+      field: name
+      direction: asc
+    auto_create: true
+    auto_create_bundle: ''
+field_type: entity_reference

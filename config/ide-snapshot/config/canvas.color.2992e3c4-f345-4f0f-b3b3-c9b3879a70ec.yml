@@ -1,0 +1,16 @@
+uuid: 2992e3c4-f345-4f0f-b3b3-c9b3879a70ec
+langcode: en
+status: true
+dependencies: {  }
+name: 'Lime Green'
+cssVariable: '--meck-county-2027-lime-green'
+value:
+  colorSpace: srgb
+  components:
+    - 0.7098
+    - 0.8118
+    - 0.3333
+  alpha: 1.0
+  hex: '#b5cf55'
+displayFormat: hex
+weight: 5

@@ -1,0 +1,11 @@
+uuid: 7daf5bcc-4c64-469a-a4cf-af22b2124bd8
+langcode: en
+status: true
+dependencies:
+  config:
+    - canvas.component.block.meck_tabs
+name: More
+configEntityTypeId: component
+weight: 7
+items:
+  - block.meck_tabs

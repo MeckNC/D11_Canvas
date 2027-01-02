@@ -1,0 +1,63 @@
+_core:
+  default_config_hash: mzDNZZubD25aYS_YR6_lu9LLxfQn0Q36xwunrN3tgB4
+tasks:
+  -
+    'on': false
+    label: 'Pay a tax bill'
+    department: 'Office of the Tax Collector'
+    start: 'https://tax.mecknc.gov/services/pay'
+    finish: 'https://billpay.forte.net/mecklenburgconctax/'
+  -
+    'on': false
+    label: 'Request a public record'
+    department: 'Public Information'
+    start: 'https://pi.mecknc.gov/Services/Public-Records-Requests'
+    finish: 'https://mkbgcoeddprr.exterro.net/'
+  -
+    'on': false
+    label: 'Request a birth or death certificate'
+    department: 'Public Health'
+    start: 'https://health.mecknc.gov/services/office-vital-records'
+    finish: 'https://meckrodhd.permitium.com/'
+  -
+    'on': false
+    label: 'Request a marriage certificate'
+    department: 'Register of Deeds'
+    start: 'https://deeds.mecknc.gov/services/request-marriage-record'
+    finish: 'https://meckrod.permitium.com/'
+  -
+    'on': false
+    label: 'Apply for a marriage license'
+    department: 'Register of Deeds'
+    start: 'https://deeds.mecknc.gov/Services/Marriage-Licenses'
+    finish: ''
+  -
+    'on': false
+    label: 'Book an outdoor shelter'
+    department: 'Park and Recreation'
+    start: 'https://parkandrec.mecknc.gov/'
+    finish: 'https://apm.activecommunities.com/mecklenburgparks/'
+  -
+    'on': false
+    label: 'Apply for a County job'
+    department: 'Human Resources'
+    start: 'https://hr.mecknc.gov/'
+    finish: 'https://meckcounty.csod.com/'
+  -
+    'on': false
+    label: 'Get a building permit'
+    department: 'Code Enforcement'
+    start: 'https://code.mecknc.gov/permitting'
+    finish: ''
+  -
+    'on': false
+    label: 'Apply for property tax relief'
+    department: "County Assessor's Office"
+    start: 'https://cao.mecknc.gov/tax-relief-programs'
+    finish: ''
+  -
+    'on': false
+    label: 'Find where to recycle'
+    department: 'Solid Waste and Recycling'
+    start: 'https://wipeoutwaste.mecknc.gov/residential-recycling-and-waste-reduction'
+    finish: ''

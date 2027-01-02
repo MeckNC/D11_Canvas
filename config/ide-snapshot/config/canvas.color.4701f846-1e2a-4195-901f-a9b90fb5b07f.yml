@@ -1,0 +1,16 @@
+uuid: 4701f846-1e2a-4195-901f-a9b90fb5b07f
+langcode: en
+status: true
+dependencies: {  }
+name: Black
+cssVariable: '--meck-county-2027-black'
+value:
+  colorSpace: srgb
+  components:
+    - 0.0
+    - 0.0
+    - 0.0
+  alpha: 1.0
+  hex: '#000000'
+displayFormat: hex
+weight: 17

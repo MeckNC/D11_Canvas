@@ -1,0 +1,16 @@
+uuid: 40a22e6d-a1cf-45f5-a65d-040d49e367f5
+langcode: en
+status: true
+dependencies: {  }
+name: 'Dark Teal'
+cssVariable: '--meck-county-2027-dark-teal'
+value:
+  colorSpace: srgb
+  components:
+    - 0.1059
+    - 0.2314
+    - 0.2314
+  alpha: 1.0
+  hex: '#1b3b3b'
+displayFormat: hex
+weight: 8

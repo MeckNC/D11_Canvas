@@ -1,0 +1,8 @@
+uuid: de590caa-1404-48ca-8214-7a475ada7c51
+langcode: en
+status: true
+dependencies: {  }
+id: node__policy
+label: 'Content: Meck Policy'
+tags:
+  description: '[node:field_ord_summary]'

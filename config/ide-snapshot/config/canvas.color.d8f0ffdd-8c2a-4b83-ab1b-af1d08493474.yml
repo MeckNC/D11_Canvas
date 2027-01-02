@@ -1,0 +1,16 @@
+uuid: d8f0ffdd-8c2a-4b83-ab1b-af1d08493474
+langcode: en
+status: true
+dependencies: {  }
+name: Green
+cssVariable: '--meck-county-2027-green'
+value:
+  colorSpace: srgb
+  components:
+    - 0.2078
+    - 0.451
+    - 0.1255
+  alpha: 1.0
+  hex: '#357320'
+displayFormat: hex
+weight: 16

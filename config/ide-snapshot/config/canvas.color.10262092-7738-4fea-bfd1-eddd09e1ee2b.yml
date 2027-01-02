@@ -1,0 +1,16 @@
+uuid: 10262092-7738-4fea-bfd1-eddd09e1ee2b
+langcode: en
+status: true
+dependencies: {  }
+name: 'Light Turquoise'
+cssVariable: '--meck-county-2027-light-turquoise'
+value:
+  colorSpace: srgb
+  components:
+    - 0.302
+    - 0.6549
+    - 0.7059
+  alpha: 1.0
+  hex: '#4da7b4'
+displayFormat: hex
+weight: 14

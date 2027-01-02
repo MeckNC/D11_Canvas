@@ -5,7 +5,7 @@ dependencies:
   config:
     - canvas.component.block.meck_services_cards
     - canvas.component.sdc.meck_canvas.heading
-    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_one_column
   module:
     - options
 id: meck_services
@@ -13,7 +13,7 @@ label: Services
 component_tree:
   '0:7b03e2d5-b1c4-4bda-a471-960d8ea9cbf1':
     uuid: 7b03e2d5-b1c4-4bda-a471-960d8ea9cbf1
-    component_id: sdc.meck_layouts.meck_full_width
+    component_id: sdc.meck_layouts.meck_one_column
     component_version: a4dada4111bfaf90
     inputs:
       spacing_outer: md

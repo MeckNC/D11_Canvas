@@ -1,0 +1,16 @@
+uuid: 8d5ea9ae-3036-4bc8-85ae-bee85a828aae
+langcode: en
+status: true
+dependencies: {  }
+name: 'County Blue'
+cssVariable: '--meck-county-2027-county-blue'
+value:
+  colorSpace: srgb
+  components:
+    - 0.1569
+    - 0.2431
+    - 0.4745
+  alpha: 1.0
+  hex: '#283e79'
+displayFormat: hex
+weight: 10

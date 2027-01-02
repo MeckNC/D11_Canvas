@@ -36,7 +36,6 @@ settings:
     ckeditor5_alignment:
       enabled_alignments:
         - center
-        - justify
         - left
         - right
     ckeditor5_codeBlock:
@@ -244,9 +243,6 @@ settings:
         -
           label: 'H2 bar: Overlay Gray (County 2020)'
           element: '<h2 class="meck-bar-county-2020-overlay-gray">'
-        -
-          label: 'H2 bar: none'
-          element: '<h2 class="meck-bar-none">'
     linkit_extension:
       linkit_enabled: true
       linkit_profile: default

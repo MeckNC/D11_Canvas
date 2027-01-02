@@ -312,10 +312,10 @@ display:
           admin_label: ''
           plugin_id: text
           empty: true
-          tokenize: 0
           content:
             value: 'No pages matched your search. Check the spelling, or try fewer or more general words.'
             format: filtered_html
+          tokenize: false
       sorts:
         search_api_relevance:
           id: search_api_relevance

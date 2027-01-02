@@ -1,0 +1,19 @@
+uuid: 18575033-1609-4203-a8cf-d4dc68102ac4
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_number
+    - node.type.policy
+id: node.policy.field_ord_number
+field_name: field_ord_number
+entity_type: node
+bundle: policy
+label: 'Policy number'
+description: 'How the County cites this policy, for example "Policy No. 4.2". Optional.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -1,0 +1,16 @@
+uuid: 38ae7ff8-1841-403c-b2ac-db45e23bcb67
+langcode: en
+status: true
+dependencies: {  }
+name: Blush
+cssVariable: '--meck-county-2027-blush'
+value:
+  colorSpace: srgb
+  components:
+    - 0.9451
+    - 0.7529
+    - 0.7059
+  alpha: 1.0
+  hex: '#f1c0b4'
+displayFormat: hex
+weight: 15

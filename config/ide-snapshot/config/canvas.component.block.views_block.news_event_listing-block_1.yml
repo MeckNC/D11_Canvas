@@ -19,6 +19,28 @@ versioned_properties:
         items_per_page: null
     fallback_metadata:
       slot_definitions: null
+  6eae72837cc12f63:
+    settings:
+      default_settings:
+        id: 'views_block:news_event_listing-block_1'
+        label: 'News event listing: Block'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
+  0ed09cff20ee1084:
+    settings:
+      default_settings:
+        id: 'views_block:news_event_listing-block_1'
+        label: 'News event listing'
+        label_display: '0'
+        provider: views
+        views_label: ''
+        items_per_page: null
+    fallback_metadata:
+      slot_definitions: null
 label: 'News event listing'
 id: block.views_block.news_event_listing-block_1
 provider: views

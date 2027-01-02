@@ -1,0 +1,16 @@
+uuid: e1a32c4d-bf00-42cf-ac36-4dce83d0c5b8
+langcode: en
+status: true
+dependencies: {  }
+name: Purple
+cssVariable: '--meck-county-2027-purple'
+value:
+  colorSpace: srgb
+  components:
+    - 0.2314
+    - 0.1137
+    - 0.4235
+  alpha: 1.0
+  hex: '#3b1d6c'
+displayFormat: hex
+weight: 11

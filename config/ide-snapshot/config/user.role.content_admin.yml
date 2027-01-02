@@ -11,6 +11,7 @@ dependencies:
     - core.entity_view_display.node.service.full
     - entity_browser.browser.meck_dam_image_modal_browser
     - filter.format.filtered_html
+    - filter.format.full_html
     - filter.format.meck_safe_embed
     - filter.format.simple
     - media.type.acquia_dam_archive_asset
@@ -34,6 +35,7 @@ dependencies:
     - node.type.news
     - node.type.ordinance
     - node.type.page
+    - node.type.policy
     - node.type.service
     - taxonomy.vocabulary.age_group
     - taxonomy.vocabulary.categories
@@ -52,6 +54,7 @@ dependencies:
     - taxonomy.vocabulary.news_category
     - taxonomy.vocabulary.ordinance_topics
     - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.policy_topics
     - taxonomy.vocabulary.pr_age_group
     - taxonomy.vocabulary.pr_facility
     - taxonomy.vocabulary.pr_region
@@ -66,7 +69,6 @@ dependencies:
     - acquia_dam
     - acquia_optimize
     - canvas
-    - canvas_ai
     - content_moderation
     - content_translation
     - contextual
@@ -79,6 +81,8 @@ dependencies:
     - honeypot
     - jsonrpc
     - layout_builder
+    - meck_ai_analytics
+    - meck_ai_documents
     - media
     - navigation
     - navigation_plus
@@ -89,7 +93,6 @@ dependencies:
     - smart_date_recur
     - system
     - taxonomy
-    - toolbar
 id: content_admin
 label: 'Communication Specialist'
 weight: -7
@@ -105,7 +108,7 @@ permissions:
   - 'access navigation'
   - 'access responsive preview'
   - 'access taxonomy overview'
-  - 'access toolbar'
+  - 'administer patterns'
   - 'authorize with acquia dam'
   - 'bypass honeypot protection'
   - 'cancel smart date recur instances'
@@ -187,6 +190,7 @@ permissions:
   - 'edit any news content'
   - 'edit any ordinance content'
   - 'edit any page content'
+  - 'edit any policy content'
   - 'edit any service content'
   - 'edit own acquia_dam_archive_asset media'
   - 'edit own acquia_dam_audio_asset media'
@@ -209,11 +213,11 @@ permissions:
   - 'edit own news content'
   - 'edit own ordinance content'
   - 'edit own page content'
+  - 'edit own policy content'
   - 'edit own service content'
   - 'import template from section library'
   - 'make smart dates recur'
   - 'mark as hidden in editoria11y'
-  - 'publish auto-saves'
   - 'rebuild node access permissions'
   - 'reschedule smart date recur instances'
   - 'revert all revisions'
@@ -244,13 +248,12 @@ permissions:
   - 'update any media'
   - 'update content translations'
   - 'update media'
-  - 'use Drupal Canvas AI'
   - 'use editorial transition archive'
   - 'use editorial transition create_new_draft'
-  - 'use editorial transition publish'
   - 'use editorial transition send_back'
   - 'use editorial transition submit_for_publishing'
   - 'use jsonrpc services'
+  - 'use meck ai documents'
   - 'use text format filtered_html'
   - 'use text format full_html'
   - 'use text format meck_safe_embed'
@@ -272,6 +275,7 @@ permissions:
   - 'view editoria11y checker'
   - 'view facility revisions'
   - 'view latest version'
+  - 'view meck analytics briefs'
   - 'view meck_event revisions'
   - 'view meck_facility revisions'
   - 'view meck_historic_property revisions'
@@ -285,6 +289,7 @@ permissions:
   - 'view own unpublished content'
   - 'view own unpublished media'
   - 'view page revisions'
+  - 'view policy revisions'
   - 'view scheduled content'
   - 'view scheduled media'
   - 'view scheduled taxonomy_term'
@@ -307,6 +312,7 @@ permissions:
   - 'view term revisions in news_category'
   - 'view term revisions in ordinance_topics'
   - 'view term revisions in person_group'
+  - 'view term revisions in policy_topics'
   - 'view term revisions in pr_age_group'
   - 'view term revisions in pr_facility'
   - 'view term revisions in pr_region'

@@ -1,0 +1,21 @@
+uuid: 0c758059-c142-4072-8c45-04e83da7f0bf
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_ord_sections
+    - node.type.policy
+  module:
+    - meck_ordinance
+id: node.policy.field_ord_sections
+field_name: field_ord_sections
+entity_type: node
+bundle: policy
+label: Sections
+description: 'Main sections, sections and subsections in reading order. Drag to reorder. Body allows basic HTML only: paragraphs, line breaks, bold, italic, links, superscript, subscript, abbreviations, lists, definition lists, preformatted text and tables.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: meck_ordinance_section

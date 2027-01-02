@@ -4,7 +4,7 @@ status: true
 dependencies:
   config:
     - canvas.component.block.meck_events_listing
-    - canvas.component.sdc.meck_layouts.meck_full_width
+    - canvas.component.sdc.meck_layouts.meck_one_column
   module:
     - options
 id: meck_upcoming_events
@@ -12,7 +12,7 @@ label: 'Upcoming events'
 component_tree:
   '0:08294604-27af-461a-964e-e214504cdacf':
     uuid: 08294604-27af-461a-964e-e214504cdacf
-    component_id: sdc.meck_layouts.meck_full_width
+    component_id: sdc.meck_layouts.meck_one_column
     component_version: a4dada4111bfaf90
     inputs:
       spacing_outer: md

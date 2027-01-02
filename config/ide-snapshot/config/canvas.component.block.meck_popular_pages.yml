@@ -1,0 +1,32 @@
+uuid: 9147b4d7-2b55-405e-8d5f-8943ea7d274c
+langcode: en
+status: true
+dependencies:
+  module:
+    - meck_listing_filter
+active_version: b8b9c94ffbbfbc2e
+versioned_properties:
+  active:
+    settings:
+      default_settings:
+        id: meck_popular_pages
+        label: 'Popular pages'
+        label_display: '0'
+        provider: meck_listing_filter
+        heading: ''
+        heading_level: '2'
+        heading_display: ''
+        sites_from: auto
+        sites: {  }
+        days: 30
+        count: 6
+        columns: 3
+        pins: {  }
+        hides: {  }
+    fallback_metadata:
+      slot_definitions: null
+label: 'Popular pages'
+id: block.meck_popular_pages
+provider: meck_listing_filter
+source: block
+source_local_id: meck_popular_pages

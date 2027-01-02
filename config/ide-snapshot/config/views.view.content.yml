@@ -3,6 +3,8 @@ langcode: en
 status: true
 dependencies:
   module:
+    - meck_ai_quality
+    - meck_canvas
     - meck_page_feedback
     - node
     - user
@@ -166,6 +168,57 @@ display:
             format: custom
             format_custom_false: Unpublished
             format_custom_true: Published
+        meck_page_status:
+          id: meck_page_status
+          table: node_field_data
+          field: meck_page_status
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: node
+          plugin_id: meck_canvas_page_status
+          label: 'Page status'
+          exclude: false
+          element_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+        meck_page_health:
+          id: meck_page_health
+          table: node_field_data
+          field: meck_page_health
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: node
+          plugin_id: meck_ai_quality_health
+          label: Health
+          exclude: false
+          element_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+        meck_page_speed:
+          id: meck_page_speed
+          table: node_field_data
+          field: meck_page_speed
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: node
+          plugin_id: meck_ai_quality_speed
+          label: Speed
+          exclude: false
+          element_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
         changed:
           id: changed
           table: node_field_data
@@ -453,7 +506,8 @@ display:
           entity_field: langcode
           plugin_id: language
           operator: in
-          value: {  }
+          value:
+            '***LANGUAGE_site_default***': '***LANGUAGE_site_default***'
           group: 1
           exposed: true
           expose:
@@ -601,6 +655,9 @@ display:
             type: type
             name: name
             status: status
+            meck_page_status: meck_page_status
+            meck_page_health: meck_page_health
+            meck_page_speed: meck_page_speed
             changed: changed
             meck_page_feedback: meck_page_feedback
             edit_node: edit_node
@@ -678,6 +735,27 @@ display:
               empty_column: false
               responsive: ''
             timestamp:
+              sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            meck_page_status:
+              sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            meck_page_speed:
+              sortable: true
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            meck_page_health:
               sortable: false
               default_sort_order: asc
               align: ''

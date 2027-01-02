@@ -1,0 +1,16 @@
+uuid: 2d7e434f-38c4-41d2-983a-0dd13f2bf544
+langcode: en
+status: true
+dependencies: {  }
+name: Burgundy
+cssVariable: '--meck-county-2027-burgundy'
+value:
+  colorSpace: srgb
+  components:
+    - 0.3765
+    - 0.1294
+    - 0.2196
+  alpha: 1.0
+  hex: '#602138'
+displayFormat: hex
+weight: 9

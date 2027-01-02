@@ -1,0 +1,16 @@
+uuid: e7d4b3af-ab6e-4cda-99b5-b1520601251d
+langcode: en
+status: true
+dependencies: {  }
+name: Amber
+cssVariable: '--meck-county-2027-amber'
+value:
+  colorSpace: srgb
+  components:
+    - 0.9255
+    - 0.6706
+    - 0.2314
+  alpha: 1.0
+  hex: '#ecab3b'
+displayFormat: hex
+weight: 12

@@ -4,9 +4,31 @@ status: true
 dependencies:
   module:
     - meck_commissioner_cards
-active_version: e7cac7f51a7a3ca7
+active_version: af276610b189cace
 versioned_properties:
   active:
+    settings:
+      default_settings:
+        id: meck_commissioner_cards
+        label: 'Commissioner cards'
+        label_display: '0'
+        provider: meck_commissioner_cards
+        title_intro:
+          heading: ''
+          heading_level: '2'
+          intro: ''
+        data:
+          columns: '3'
+          style: full
+          layout: horizontal
+          heading_level: '3'
+          heading_display: ''
+          button_text: 'View Biography'
+          chair_featured: false
+          cards: {  }
+    fallback_metadata:
+      slot_definitions: null
+  e7cac7f51a7a3ca7:
     settings:
       default_settings:
         id: meck_commissioner_cards

@@ -1,0 +1,16 @@
+uuid: ee918479-b870-4dba-a0e0-222baa0e7dd9
+langcode: en
+status: true
+dependencies: {  }
+name: White
+cssVariable: '--meck-county-2027-white'
+value:
+  colorSpace: srgb
+  components:
+    - 1.0
+    - 1.0
+    - 1.0
+  alpha: 1.0
+  hex: '#ffffff'
+displayFormat: hex
+weight: 18

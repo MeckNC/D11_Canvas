@@ -8,7 +8,7 @@ dependencies:
     - canvas.component.block.faq_list
     - canvas.component.block.language_access_notice
     - canvas.component.block.meck_page_alert
-    - canvas.component.block.meck_tabs
+    - canvas.component.block.meck_shared_block
     - canvas.component.block.pdf_alternative
     - canvas.component.block.plain_language_summary
     - canvas.component.block.preparedness_checklist
@@ -21,6 +21,8 @@ dependencies:
     - canvas.component.sdc.meck_canvas.heading
     - canvas.component.sdc.meck_canvas.quick_link
     - canvas.component.sdc.meck_canvas.quick_links
+    - canvas.component.sdc.meck_canvas.tab
+    - canvas.component.sdc.meck_canvas.tabs
     - canvas.component.sdc.meck_canvas.text
 name: 'Text and content'
 configEntityTypeId: component
@@ -31,7 +33,7 @@ items:
   - block.faq_list
   - block.language_access_notice
   - block.meck_page_alert
-  - block.meck_tabs
+  - block.meck_shared_block
   - block.pdf_alternative
   - block.plain_language_summary
   - block.preparedness_checklist
@@ -44,4 +46,6 @@ items:
   - sdc.meck_canvas.heading
   - sdc.meck_canvas.quick_link
   - sdc.meck_canvas.quick_links
+  - sdc.meck_canvas.tab
+  - sdc.meck_canvas.tabs
   - sdc.meck_canvas.text

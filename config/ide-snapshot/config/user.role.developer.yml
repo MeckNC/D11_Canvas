@@ -11,6 +11,7 @@ dependencies:
     - core.entity_view_display.node.service.full
     - entity_browser.browser.meck_dam_image_modal_browser
     - filter.format.filtered_html
+    - filter.format.full_html
     - filter.format.meck_alert
     - filter.format.meck_safe_embed
     - filter.format.simple
@@ -37,6 +38,7 @@ dependencies:
     - node.type.news
     - node.type.ordinance
     - node.type.page
+    - node.type.policy
     - node.type.service
     - taxonomy.vocabulary.age_group
     - taxonomy.vocabulary.categories
@@ -55,6 +57,7 @@ dependencies:
     - taxonomy.vocabulary.news_category
     - taxonomy.vocabulary.ordinance_topics
     - taxonomy.vocabulary.person_group
+    - taxonomy.vocabulary.policy_topics
     - taxonomy.vocabulary.pr_age_group
     - taxonomy.vocabulary.pr_facility
     - taxonomy.vocabulary.pr_region
@@ -99,6 +102,7 @@ dependencies:
     - image
     - imce
     - job_listings
+    - jsonapi_extras
     - jsonrpc
     - key
     - language
@@ -109,6 +113,8 @@ dependencies:
     - linkit
     - locale
     - location_exchange
+    - meck_ai_analytics
+    - meck_ai_documents
     - meck_budget_book
     - meck_buttons
     - meck_colors
@@ -125,9 +131,11 @@ dependencies:
     - meck_park
     - meck_regions
     - meck_service_categories
+    - meck_site_import
     - meck_style_checker
     - meck_tabs
     - meck_typography
+    - meck_waste_search
     - media
     - memcache_admin
     - metatag
@@ -163,10 +171,8 @@ dependencies:
     - smart_date_recur
     - system
     - taxonomy
-    - toolbar
     - tournament_bracket
     - update
-    - vwo
     - workbench_email
     - workflows
 _core:
@@ -197,7 +203,6 @@ permissions:
   - 'access site reports'
   - 'access slab cachedump'
   - 'access taxonomy overview'
-  - 'access toolbar'
   - 'access unpublished polls'
   - 'add section library templates'
   - 'administer 404 feedback'
@@ -240,6 +245,7 @@ permissions:
   - 'administer imce'
   - 'administer job listings'
   - 'administer js assets injector'
+  - 'administer json api extra configuration'
   - 'administer key configuration overrides'
   - 'administer keys'
   - 'administer languages'
@@ -299,7 +305,6 @@ permissions:
   - 'administer themes'
   - 'administer tournaments'
   - 'administer url aliases'
-  - 'administer vwo'
   - 'administer workbench_email templates'
   - 'administer workflows'
   - 'authorize with acquia dam'
@@ -438,6 +443,7 @@ permissions:
   - 'create news content'
   - 'create ordinance content'
   - 'create page content'
+  - 'create policy content'
   - 'create polls'
   - 'create service content'
   - 'create terms in age_group'
@@ -457,6 +463,7 @@ permissions:
   - 'create terms in news_category'
   - 'create terms in ordinance_topics'
   - 'create terms in person_group'
+  - 'create terms in policy_topics'
   - 'create terms in pr_age_group'
   - 'create terms in pr_facility'
   - 'create terms in pr_region'
@@ -505,6 +512,7 @@ permissions:
   - 'delete any news content'
   - 'delete any ordinance content'
   - 'delete any page content'
+  - 'delete any policy content'
   - 'delete any service content'
   - 'delete content translations'
   - 'delete facility revisions'
@@ -545,8 +553,10 @@ permissions:
   - 'delete own news content'
   - 'delete own ordinance content'
   - 'delete own page content'
+  - 'delete own policy content'
   - 'delete own service content'
   - 'delete page revisions'
+  - 'delete policy revisions'
   - 'delete section library templates'
   - 'delete service revisions'
   - 'delete term revisions in age_group'
@@ -566,6 +576,7 @@ permissions:
   - 'delete term revisions in news_category'
   - 'delete term revisions in ordinance_topics'
   - 'delete term revisions in person_group'
+  - 'delete term revisions in policy_topics'
   - 'delete term revisions in pr_age_group'
   - 'delete term revisions in pr_facility'
   - 'delete term revisions in pr_region'
@@ -592,6 +603,7 @@ permissions:
   - 'delete terms in news_category'
   - 'delete terms in ordinance_topics'
   - 'delete terms in person_group'
+  - 'delete terms in policy_topics'
   - 'delete terms in pr_age_group'
   - 'delete terms in pr_facility'
   - 'delete terms in pr_region'
@@ -624,6 +636,7 @@ permissions:
   - 'edit any news content'
   - 'edit any ordinance content'
   - 'edit any page content'
+  - 'edit any policy content'
   - 'edit any polls'
   - 'edit any service content'
   - 'edit entity sitemap settings'
@@ -652,6 +665,7 @@ permissions:
   - 'edit own news content'
   - 'edit own ordinance content'
   - 'edit own page content'
+  - 'edit own policy content'
   - 'edit own polls'
   - 'edit own service content'
   - 'edit park contact'
@@ -674,6 +688,7 @@ permissions:
   - 'edit terms in news_category'
   - 'edit terms in ordinance_topics'
   - 'edit terms in person_group'
+  - 'edit terms in policy_topics'
   - 'edit terms in pr_age_group'
   - 'edit terms in pr_facility'
   - 'edit terms in pr_region'
@@ -684,6 +699,7 @@ permissions:
   - 'edit terms in tags'
   - 'edit terms in user_type'
   - 'edit tournament game schedule'
+  - 'edit waste search items'
   - 'exchange meck layout sections'
   - 'execute solr admin task'
   - 'export configuration'
@@ -700,6 +716,7 @@ permissions:
   - 'mark as ok in editoria11y'
   - 'notify of path changes'
   - 'perform field analysis'
+  - 'pick meck social media icons'
   - 'promote layout builder + blocks'
   - 'publish auto-saves'
   - 'rebuild node access permissions'
@@ -729,6 +746,7 @@ permissions:
   - 'revert news revisions'
   - 'revert ordinance revisions'
   - 'revert page revisions'
+  - 'revert policy revisions'
   - 'revert service revisions'
   - 'revert term revisions in age_group'
   - 'revert term revisions in categories'
@@ -747,6 +765,7 @@ permissions:
   - 'revert term revisions in news_category'
   - 'revert term revisions in ordinance_topics'
   - 'revert term revisions in person_group'
+  - 'revert term revisions in policy_topics'
   - 'revert term revisions in pr_age_group'
   - 'revert term revisions in pr_facility'
   - 'revert term revisions in pr_region'
@@ -756,6 +775,7 @@ permissions:
   - 'revert term revisions in service_type'
   - 'revert term revisions in tags'
   - 'revert term revisions in user_type'
+  - 'review imported pages'
   - 'scan acquia optimize'
   - 'schedule publishing of media'
   - 'schedule publishing of nodes'
@@ -783,12 +803,11 @@ permissions:
   - 'use Drupal Canvas AI'
   - 'use ai ckeditor'
   - 'use editorial transition archive'
-  - 'use editorial transition archived_published'
   - 'use editorial transition create_new_draft'
-  - 'use editorial transition publish'
   - 'use editorial transition send_back'
   - 'use editorial transition submit_for_publishing'
   - 'use jsonrpc services'
+  - 'use meck ai documents'
   - 'use moderation dashboard'
   - 'use moderation sidebar'
   - 'use text format filtered_html'
@@ -820,6 +839,7 @@ permissions:
   - 'view global revisions'
   - 'view latest version'
   - 'view league change log'
+  - 'view meck analytics briefs'
   - 'view meck_event revisions'
   - 'view meck_facility revisions'
   - 'view meck_global revisions'
@@ -837,6 +857,7 @@ permissions:
   - 'view own unpublished media'
   - 'view page feedback'
   - 'view page revisions'
+  - 'view policy revisions'
   - 'view poll results'
   - 'view scheduled content'
   - 'view scheduled media'
@@ -860,6 +881,7 @@ permissions:
   - 'view term revisions in news_category'
   - 'view term revisions in ordinance_topics'
   - 'view term revisions in person_group'
+  - 'view term revisions in policy_topics'
   - 'view term revisions in pr_age_group'
   - 'view term revisions in pr_facility'
   - 'view term revisions in pr_region'

@@ -23,7 +23,7 @@ component_tree:
     slot: column_one
     uuid: fc68dec4-8ad4-4f38-9ea0-3ab6dbfa7b60
     component_id: sdc.meck_canvas.hero
-    component_version: 6c4260ad444ee995
+    component_version: cf026c67f3043f4d
     inputs:
       title: 'Page or program name'
       heading_level: '1'
