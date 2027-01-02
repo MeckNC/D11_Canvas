@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 – Jan. 1, 2027
+
+- The card shows the email address beside the email icon, as one link.
+
 ## 1.0.3 – Jan. 1, 2027
 
 - In a side column the photo is on top and the text below. They were side by side, with one letter on each line.

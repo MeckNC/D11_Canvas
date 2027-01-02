@@ -14,7 +14,7 @@ phone and an optional workplan button.
    Facility Management"), a department icon (Meck Font Awesome picker; it
    takes the place of the Commissioner card's party icon), and a photo
    (Acquia DAM first, then the Media Library) with its alt text.
-3. **Contact and workplan:** email (a round email icon), phone (optional, a
+3. **Contact and workplan:** email (the address beside a round icon), phone (optional, a
    link that calls it), and the workplan link and button text (optional).
 4. **Look:** the card color from the Meck palette (default County 2020
    Purple, #211746; only colors that keep white text at 4.5:1 or more are
@@ -33,6 +33,6 @@ phone and an optional workplan button.
 
 ## Requires
 
-meck_commissioner_cards 1.8.0+, meck_buttons 1.1.0+, meck_colors,
+meck_commissioner_cards 1.12.0+, meck_buttons 1.1.0+, meck_colors,
 meck_component_base 1.6.6+, meck_fontawesome, staff_directory 1.5.5+ and
 core Media.

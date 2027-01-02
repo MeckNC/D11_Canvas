@@ -574,6 +574,38 @@
     color: LinkText;
   }
 }
+/* 1.12.0 (Mike, Jan. 1, 2027): the email address in words beside its icon. */
+.meck-cc .meck-cc__icon-row {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.meck-cc .meck-cc__icon-link {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  border-radius: 1.125rem;
+  color: var(--meck-county-2027-county-dark-blue, #213F7D);
+  text-decoration: none;
+}
+.meck-cc .meck-cc__icon-link .meck-cc__icon {
+  flex: none;
+}
+.meck-cc .meck-cc__icon-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.meck-cc .meck-cc__icon-link:hover .meck-cc__icon-text {
+  text-decoration-thickness: 2px;
+}
+.meck-cc .meck-cc__icon-link:focus-visible {
+  outline: 3px solid var(--meck-county-2027-navy, #001e62);
+  outline-offset: 2px;
+}
 .meck-cc__contact-label {
   font-weight: 700;
 }

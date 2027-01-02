@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 – Jan. 1, 2027
+
+- A contact icon can have words beside it. The Department director card uses it for the email address. Commissioner cards
+  are as before.
+
 ## 1.11.0 – Jan. 1, 2027
 
 - "Card layout": Horizontal (photo beside the text, as before) or Vertical (photo on top, text below), for

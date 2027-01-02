@@ -48,7 +48,8 @@ final class Answers {
       286 => 'a former commissioner',
     ],
     // Services: setup notes for staff, left from the template site.
-    'afm' => [76 => 'a 404, test or template page'],
+    // Events: empty on the live site, and not in its menu. Mike, Jan. 1, 2027.
+    'afm' => [76 => 'a 404, test or template page', 156 => 'an empty page'],
     // "Women, Infants and Children (WIC) - Cloned": a copy, hidden from search.
     // Mike, Jan. 1, 2027.
     'health' => [3251 => 'a copy of another page'],
