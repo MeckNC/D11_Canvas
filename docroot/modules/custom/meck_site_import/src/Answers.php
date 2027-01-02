@@ -119,7 +119,7 @@ final class Answers {
   /**
    * Sites whose home page keeps the plain Hero: reviewed before the rule.
    */
-  private const PLAIN_HOME = ['bocc', 'afm'];
+  private const PLAIN_HOME = ['bocc'];
 
   /**
    * If a site's home page opens with "Hero, department home" (Jan. 1, 2027).
@@ -466,8 +466,8 @@ final class Answers {
         '"Visibility Camera"' => $gone,
         'mecksusftp001' => ['Visibility camera', $block('maq_camera', 'Visibility Camera', '2')],
         'Example of Good Conditions|Good AQ Image|Visible Landmarks|Landmarks Image' => $gone,
-        'gispub\\.epa\\.gov' => ['Air quality station map', $block('maq_map', 'Interactive Map of Air Quality', '2')],
-        'Interactive Map of Air Quality' => $gone,
+        'Interactive Map of Air Quality' => ['Air quality station map', $block('maq_map', 'Interactive Map of Air Quality', '2')],
+        'gispub\\.epa\\.gov' => $gone,
         '<script' => $script,
       ],
       // Education and Engagement.
@@ -538,6 +538,8 @@ final class Answers {
     'ze330m4fmi' => 'Portrait of Vilma D. Leake',
     // The same pictures by their asset number, when the DAM has no alt text here.
     'd8e28bf3-7786-42f1-a308-4d085018f1e4' => 'Fresh Air Rides, Aug. 3-30. Cartoon of a road and sidewalk with a bus, bicyclist, scooters, a carpool and walkers',
+    'dno4gcxl7d' => 'A microphone in front of a room of people',
+    '9ernerzrcd' => 'A microphone in front of a room of people',
     'exsew2trqa' => 'Portrait of Laura Meier',
     'unncwadyat' => 'Portrait of Commissioner Morris McAdoo',
     'wyulpowcip' => 'Portrait of Commissioner Charles DeLoach',
