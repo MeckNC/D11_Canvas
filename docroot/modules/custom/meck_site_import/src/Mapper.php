@@ -116,6 +116,7 @@ final class Mapper {
   private ?int $tables = NULL;
   private string $heading = '';
   private array $loose = [];
+  private array $made = [];
   private Cleaner $cleaner;
   private Uuid $uuid;
 
@@ -148,7 +149,7 @@ final class Mapper {
     $this->cleaner->labels = Answers::labels($this->source->key, (string) ($page['title'] ?? ''));
     $official = in_array($page['type'] ?? '', ['policy', 'ordinance', 'news'], TRUE) || preg_match('/\b(policy|policies|ordinances?|resolution|by-?laws|charter|code of (?:ethics|conduct))$/i', trim((string) ($page['title'] ?? '')));
     $this->cleaner->plain = !$official && !Answers::tables($this->source->key);
-    $this->map = $this->notes = $this->loose = [];
+    $this->map = $this->notes = $this->loose = $this->made = [];
     $this->level = 1;
     $this->outline = [];
     $this->tables = NULL;
@@ -364,6 +365,14 @@ final class Mapper {
       if ($instead) {
         $flush();
         [$name, $blocks] = $instead;
+        // Two old pieces can make one new component: it goes in once.
+        $key = serialize($blocks);
+        if ($blocks && isset($this->made[$key])) {
+          $blocks = [];
+        }
+        elseif ($blocks) {
+          $this->made[$key] = TRUE;
+        }
         $this->row($kind, $name, $blocks ? '' : ($instead[2] ?? 'Left out: it is part of another component now'), Cleaner::words((string) ($v['text']['value'] ?? $v['text'] ?? '')));
         array_push($out, ...$blocks);
         foreach ($blocks as [, $config]) {
