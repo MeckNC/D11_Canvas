@@ -8,6 +8,6 @@
  */
 #}
 {% set address = url|default('') %}
-{% if address matches '{^https://([a-z0-9-]+\\.)*granicus\\.com/}' and title|default('')|trim %}
+{% if address matches '{^https://(([a-z0-9-]+\\.)*granicus\\.com|meck-sus-aqls-web-tst\\.azurewebsites\\.net)/}' and title|default('')|trim %}
 <div class="meck-embed-code"><iframe class="border-0" src="{{ address }}" title="{{ title|trim }}" width="100%" height="{{ height|default(1000) }}" loading="lazy"></iframe></div>
 {% endif %}

@@ -282,3 +282,23 @@ function meck_canvas_post_update_canvas_tabs(): string {
   \Drupal::service('module_installer')->install(['meck_tabs']);
   return 'Meck Tabs is on.';
 }
+
+/**
+ * Offers the air quality components in the library (0.44.0).
+ */
+function meck_canvas_post_update_air_quality_components(): string {
+  $on = [];
+  $storage = \Drupal::entityTypeManager()->getStorage('component');
+  foreach (['current', 'stations', 'recent', 'weather', 'camera', 'map'] as $name) {
+    $component = $storage->load("block.maq_$name");
+    if ($component && !$component->status()) {
+      $component->enable()->save();
+      \Drupal::service(\Drupal\canvas\ComponentIncompatibilityReasonRepository::class)->removeReason($component->getComponentSource()->getPluginId(), "block.maq_$name");
+      $on[] = $name;
+    }
+  }
+  if ($on) {
+    \Drupal::service('meck_canvas.library')->sort(TRUE);
+  }
+  return $on ? 'Air quality components are on: ' . implode(', ', $on) . '.' : 'The air quality components were on, or are not on this site.';
+}
