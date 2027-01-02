@@ -305,7 +305,7 @@ final class MapperTest extends UnitTestCase {
     self::assertSame([['Ann', 'De Bee', 'Monitoring', 'A.B@MeckNC.gov'], ['Cy', 'Dee', 'Admin', '']], array_map(static fn(array $p): array => [$p['first'], $p['last'], $p['division'], $p['email']], $conf['staff_directory'][0]['data']['people']));
     self::assertSame('<h2>Dates</h2><p>On Jan. 9, 2008, see it <a href="https://arcg.is/zXnrq3">on the historical stations map</a>.</p>', $conf['meck_text'][5]['data']['text']['value']);
     self::assertSame('<ul><li>Feb. 23, 2026</li><li>March 23, 2026</li><li>July 27, 2026</li></ul>', $conf['meck_text'][6]['data']['text']['value']);
-    self::assertSame('mailto:webaq@mecklenburgcountync.gov', $conf['meck_banner_cta'][0]['data']['link']);
+    self::assertSame('mailto:webaq@MeckNC.gov', $conf['meck_banner_cta'][0]['data']['link']);
     self::assertSame(['label' => 'Boiler', 'link' => 'https://mecknc.widen.net/s/x/boiler', 'icon' => 'file-lines', 'icon_style' => 'solid'], $conf['meck_quick_links'][0]['data']['tiles'][0]);
     self::assertSame(['Never Burn Trash', 'Burn trash'], [$conf['meck_image_text_card'][0]['data']['cards'][0]['title'], $conf['meck_image_text_card'][0]['data']['cards'][0]['action_text']]);
     self::assertStringContainsString('aria-label="Report: One"', $conf['meck_text'][1]['data']['text']['value']);
