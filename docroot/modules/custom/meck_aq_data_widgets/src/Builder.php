@@ -31,16 +31,16 @@ final class Builder {
    $directory=StationDirectory::data($reg,$d['rows'],$config);
    if($d['state']==='stale')foreach($directory['locations'] as &$location){
     if($location['description']!=='Current readings unavailable'){
-     $prefix='Previously retrieved — retrieval age at display update: '.$d['timing']['age_text'].' (not measurement age). ';
+     $prefix='Earlier reading. ';
      $location['description']=$prefix.$location['description'];$location['map_summary']=$prefix.$location['map_summary'];
     }
    }
    unset($location);
    $snapshot=array_map(static fn(array $row):array=>['id'=>$row['id'],'description'=>$row['description'],'summary'=>$row['map_summary']??$row['description']],$directory['locations']);
    $map=\Drupal\property_map\DirectoryRenderer::build($directory,$config['_runtime_id']??Html::getUniqueId('aq-map'));
-   $status=match($d['state']){'ok'=>'Current readings from the county feed.','stale'=>'Previously retrieved readings; see check and retrieval times.','disabled'=>'Current readings unavailable.',default=>'Current readings unavailable.'};
+   $status=match($d['state']){'ok'=>'These are the current readings.','stale'=>'These are earlier readings. New ones are not available right now.','disabled'=>'Current readings unavailable.',default=>'Current readings unavailable.'};
    return ['#type'=>'container','#attributes'=>['class'=>['aqw-frame'],'data-aqw-key'=>$d['refresh_key'],'data-aqw-source'=>'aqi','data-aqw-map-readings'=>'','data-aqw-station-readings'=>json_encode($snapshot,JSON_INVALID_UTF8_SUBSTITUTE)],
-    'map'=>$map,'meta'=>['#type'=>'container','#attributes'=>['data-aqw-map-meta'=>''],'timing'=>['#type'=>'inline_template','#template'=>"{% include '@meck_aq_data_widgets/readings-timing.html.twig' %}",'#context'=>['timing'=>$d['timing'],'compact'=>TRUE]],'status'=>['#type'=>'html_tag','#tag'=>'p','#value'=>$status.' Numbers match station cards to their map pins. Colors identify stations, not AQI health categories. Pollutant readings and AQI health categories remain in the list.']],
+    'map'=>$map,'meta'=>['#type'=>'container','#attributes'=>['data-aqw-map-meta'=>''],'timing'=>['#type'=>'inline_template','#template'=>"{% include '@meck_aq_data_widgets/readings-timing.html.twig' %}",'#context'=>['timing'=>$d['timing'],'compact'=>TRUE]],'status'=>['#type'=>'html_tag','#tag'=>'p','#value'=>$status.' The numbers match the stations in the list to the pins on the map. The pin colors do not show air quality.']],
     'controls'=>['#type'=>'inline_template','#template'=>"{% include '@meck_aq_data_widgets/readings-controls.html.twig' %}"],
     '#attached'=>['library'=>['meck_aq_data_widgets/widgets','meck_aq_data_widgets/readings','meck_component_base/heading']],
     '#cache'=>['max-age'=>0,'tags'=>['meck_aq_data_widgets','location_exchange']]];
