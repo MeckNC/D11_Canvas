@@ -78,6 +78,15 @@ final class Cleaner {
     foreach (iterator_to_array($xp->query('//comment()|//style|//noscript|//svg|//link|//meta')) as $n) {
       $n->parentNode?->removeChild($n);
     }
+    // The live pages' old CSS puts the dollar sign in front of these numbers.
+    foreach ($xp->query('//*[contains(concat(" ", normalize-space(@class), " "), " dollars ")]') as $n) {
+      if (preg_match('/^[\s\x{00A0}]*\d[\d,.]*/u', $n->textContent)) {
+        // The pattern above says that there is one with a digit.
+        $texts = iterator_to_array($xp->query('.//text()', $n));
+        $first = array_values(array_filter($texts, static fn(\DOMNode $t): bool => (bool) preg_match('/\d/', $t->nodeValue)))[0];
+        $first->nodeValue = '$' . preg_replace('/^[\s\x{00A0}]+/u', '', $first->nodeValue);
+      }
+    }
     $apart = [];
     foreach (iterator_to_array($xp->query('//iframe|//script')) as $n) {
       $part = $n->nodeName === 'iframe' ? $this->frame($n) : $this->script($n);
@@ -771,6 +780,7 @@ final class Cleaner {
         }
         $html = (string) preg_replace('/[ \t\r\n]+/', ' ', $html);
         $html = trim((string) preg_replace('~^<p>((?:(?!<p>).)*)</p>$~s', '$1', trim($html)));
+        $html = (string) preg_replace('/^(?:\x{00A0}|&nbsp;|\s)+|(?:\x{00A0}|&nbsp;|\s)+$/u', '', $html);
         $th = ($head || $cell->nodeName === 'th') && self::words($html) !== '';
         $rows[$r][$c] = ['text' => $html, 'type' => $th ? 'th' : 'td', 'scope' => $th ? ($r === 0 ? 'col' : 'row') : 'auto'];
       }
