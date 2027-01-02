@@ -144,3 +144,5 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - A bold line made into a heading goes one level below the heading above it. Bold in every cell of a table comes off.
 - A small table in an alert becomes a list: alerts take text only.
 - The old CSS adds the dollar sign to numbers with the class "dollars" (fee tables here and on Health). It is put in the text.
+- Table cells take no paragraphs: each becomes a line, with a blank line between groups.
+- Headings at the wrong level beside their equals: `Answers::LEVELS`.

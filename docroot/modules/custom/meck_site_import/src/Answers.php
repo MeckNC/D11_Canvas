@@ -341,6 +341,22 @@ final class Answers {
     ],
   ];
 
+  /**
+   * Headings at a level that is not that of the ones beside them: site =>
+   * live number => heading => level.
+   */
+  private const LEVELS = [
+    'aq' => [
+      446 => ["Electronic Reporting Through EPA's CDX System" => 2, 'Stack Testing' => 2],
+      451 => ['How Does MCAQ Regulate Stationary Engines?' => 2],
+      461 => ['Drycleaner Registration Information' => 2, 'Dry Cleaner Application Forms' => 2, 'Applicable Regulations' => 2, 'Helpful Information' => 2],
+    ],
+  ];
+
+  public static function level(string $site, int $nid, string $heading): ?int {
+    return self::LEVELS[$site][$nid][str_replace("\u{2019}", "'", $heading)] ?? NULL;
+  }
+
   public static function typos(string $site, int $nid, string $text): string {
     return strtr($text, self::TYPOS[$site][$nid] ?? []);
   }
