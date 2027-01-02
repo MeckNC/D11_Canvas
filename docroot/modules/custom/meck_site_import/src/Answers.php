@@ -466,8 +466,8 @@ final class Answers {
         '"Visibility Camera"' => $gone,
         'mecksusftp001' => ['Visibility camera', $block('maq_camera', 'Visibility Camera', '2')],
         'Example of Good Conditions|Good AQ Image|Visible Landmarks|Landmarks Image' => $gone,
-        'Interactive Map of Air Quality' => $gone,
         'gispub\\.epa\\.gov' => ['Air quality station map', $block('maq_map', 'Interactive Map of Air Quality', '2')],
+        'Interactive Map of Air Quality' => $gone,
         '<script' => $script,
       ],
       // Education and Engagement.

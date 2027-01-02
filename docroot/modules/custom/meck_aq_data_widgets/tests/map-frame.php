@@ -21,8 +21,8 @@ test('map meta (initial and refresh source) omits routine lines but keeps timest
   $h='<div data-aqw-map-meta>'.$tw->createTemplate("{% include '@meck_aq_data_widgets/readings-timing.html.twig' %}")->render(['timing'=>$t,'compact'=>true]).'</div>';
   foreach([AQW_S1,AQW_S2] as $x)if(str_contains($h,$x))throw new Exception("$disp has $x");
   if($disp==='source'&&str_contains($h,AQW_S0))throw new Exception('source note shown');
-  if($disp!=='source'&&!str_contains($h,$t['note']))throw new Exception("$disp note lost");
+  if(str_contains($h,$t['note']))throw new Exception("$disp note shown");
   foreach(['Last updated:','data-aqw-timing','data-disposition="'.$disp.'"'] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
-  if($disp==='failed'&&!str_contains($h,'Previously retrieved readings'))throw new Exception('stale lost');
+  if($disp==='failed'&&!str_contains($h,'These are earlier readings'))throw new Exception('stale lost');
  }
 });

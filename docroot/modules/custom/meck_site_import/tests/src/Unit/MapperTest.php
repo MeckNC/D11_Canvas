@@ -296,7 +296,8 @@ final class MapperTest extends UnitTestCase {
       }
       $seen[] = $row;
     }
-    self::assertSame(['column_one meck_air_quality', 'column_one meck_banner_cta'], $seen[0]);
+    self::assertSame([['column_one meck_air_quality'], ['column_one meck_banner_cta']], array_slice($seen, 0, 2));
+    array_shift($seen);
     self::assertSame(['column_one meck_heading', 'column_one meck_text', 'column_one meck_text', 'column_two meck_heading', 'column_two meck_text', 'column_two meck_text'], $seen[1]);
     self::assertSame(['column_one meck_quick_links', 'column_one meck_image_text_card', 'column_one meck_text'], $seen[2]);
     self::assertSame([['column_one meck_text'], ['column_one meck_text', 'column_two meck_text']], array_slice($seen, -2));

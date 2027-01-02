@@ -267,6 +267,15 @@ final class Mapper {
           $out[] = ['layout' => 'meck_two_column', 'columns' => '50/50', 'bg' => $bg, 'regions' => array_filter(['column_one' => $item[1][0], 'column_two' => $item[1][1] ?? []])];
           continue;
         }
+        if ($item[0] === 'meck_banner_cta') {
+          // A banner stands in a section of its own, with space around it.
+          if ($items) {
+            $out[] = ['layout' => 'meck_one_column', 'bg' => $bg, 'regions' => ['column_one' => $items]];
+            $items = [];
+          }
+          $out[] = ['layout' => 'meck_one_column', 'bg' => $bg, 'regions' => ['column_one' => [$item]]];
+          continue;
+        }
         $items[] = $item;
       }
       if ($items) {
@@ -682,7 +691,7 @@ final class Mapper {
         'title' => $title,
         'division' => $table['title'],
         'phone' => $phone,
-        'email' => preg_match('/href="mailto:([^"?]+)/i', $row[0]['text'], $m) ? trim($m[1]) : '',
+        'email' => preg_match('/href="mailto:([^"?]+)/i', $row[0]['text'], $m) ? preg_replace('/@(mecknc|mecklenburgcountync)\.gov$/i', '@mecknc.gov', trim($m[1])) : '',
       ];
     }
     $this->level = max($this->level, 2);

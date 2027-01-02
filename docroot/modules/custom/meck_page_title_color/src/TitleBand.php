@@ -249,6 +249,21 @@ final class TitleBand implements TrustedCallbackInterface {
       $hero->parentNode->insertBefore($row, $hero);
       return;
     }
+    // Jan. 1, 2027: the same for the department home hero, in place of its own
+    // one-step breadcrumb, which only the site's home page needs.
+    if ($hero->parentNode instanceof \DOMElement && self::hasClass($hero->parentNode, 'meck-hero-search__main')) {
+      foreach (iterator_to_array($xpath->query('./nav', $hero->parentNode)) as $own) {
+        $own->parentNode->removeChild($own);
+      }
+      foreach (iterator_to_array($crumb->childNodes) as $child) {
+        if ($child instanceof \DOMElement) {
+          self::addClass($child, 'meck-hero-search__breadcrumb');
+        }
+        $hero->parentNode->insertBefore($child, $hero);
+      }
+      $crumb->parentNode->removeChild($crumb);
+      return;
+    }
     $anchor = NULL;
     $outer = NULL;
     for ($element = $hero->parentNode; $element instanceof \DOMElement && $element !== $main; $element = $element->parentNode) {
