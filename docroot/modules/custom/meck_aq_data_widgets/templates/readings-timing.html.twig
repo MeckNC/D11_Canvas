@@ -1,6 +1,4 @@
 <div class="aqw__meta" data-aqw-timing data-checked="{{ timing.checked }}" data-fetched="{{ timing.fetched }}" data-disposition="{{ timing.disposition }}">
 {% if show_stale is not defined or show_stale %}{% include '@meck_aq_data_widgets/readings-stale.html.twig' %}{% endif %}
-<p>{{ 'Last checked:'|t }} {% if timing.checked_text %}<time datetime="{{ timing.checked_iso }}">{{ timing.checked_text }}</time>{% else %}{{ 'Not recorded yet'|t }}{% endif %}<br>{{ 'Last successful retrieval:'|t }} {% if timing.fetched_text %}<time datetime="{{ timing.fetched_iso }}">{{ timing.fetched_text }}</time>{% else %}{{ 'Not recorded yet'|t }}{% endif %}{% if timing.fetched_text %}<br>{{ 'Retrieval age at display update:'|t }} {{ timing.age_text }}{% endif %}</p>
-{% if compact|default(false) %}{% if timing.disposition != 'source' %}<p>{{ timing.note }}</p>{% endif %}{% else %}<p>{{ timing.note }} {{ 'Retrieval age is not measurement age. Refresh respects the 15-minute cache and five-minute failure backoff.'|t }}</p>
-<p>{{ 'Observation times not shown are not provided or unverified.'|t }}</p>{% endif %}
+{% if timing.fetched_text %}<p>{{ 'Last updated:'|t }} <time datetime="{{ timing.fetched_iso }}">{{ timing.fetched_text }}</time></p>{% endif %}
 </div>

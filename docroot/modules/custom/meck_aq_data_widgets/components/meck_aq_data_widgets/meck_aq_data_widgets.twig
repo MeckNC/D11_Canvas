@@ -18,7 +18,7 @@
    <div class="aqw__bar" aria-hidden="true">{% for band in data.bands %}<span class="aqw-fill-{{ band.category }}" style="width:{{ band.width }}%"></span>{% endfor %}<span class="aqw__pointer" style="left:{{ data.position }}%">▲</span></div><div class="aqw__scale" aria-hidden="true"><span>0</span><span>500</span></div>
   {% endif %}
   {% if data.current.aqi > 500 %}<p>{{ 'Indicator capped at 500; the actual AQI is shown above.'|t }}</p>{% endif %}
-  <p class="aqw__meta">{{ 'Highest available ozone / PM2.5 AQI.'|t }} {% if data.current.observed %}{{ 'Observed at'|t }} {{ data.current.observed }}{% else %}{{ 'Observation time not provided or unverified.'|t }}{% endif %}</p>
+  <p class="aqw__meta">{{ 'Highest available ozone / PM2.5 AQI.'|t }} {% if data.current.observed %}{{ 'Observed at'|t }} {{ data.current.observed }}{% endif %}</p>
  {% else %}<p>{{ 'Current AQI unavailable.'|t }}</p>{% endif %}
  <a href="https://airquality.mecknc.gov/education-engagement/criteria-air-pollutants">{{ 'About air pollutants and AQI'|t }}</a>
  {% if data.intro %}</div></div>{% endif %}
@@ -53,10 +53,10 @@
 {% elseif type == 'maq_weather' %}
  {% if data.state == 'unconfigured' %}<p class="aqw__notice">{{ 'Weather source not configured: hourly period and timezone semantics require verification.'|t }}</p>{% elseif data.state == 'unavailable' %}<p class="aqw__notice">{{ 'Weather readings unavailable.'|t }}</p>{% endif %}
  <dl class="aqw__metrics">{% for label in ['Temperature','Pressure','Precipitation','Humidity'] %}<div><dt>{{ label|t }}</dt><dd>{{ data.metrics[label].value }}</dd></div>{% endfor %}<div><dt>{{ 'Wind speed & direction'|t }}</dt><dd>{{ data.metrics['Wind speed'].value }} · {{ data.metrics['Wind direction'].value }}</dd></div><div><dt>{{ 'Solar radiation'|t }}</dt><dd>{{ data.metrics['Solar radiation'].value }}</dd></div></dl>
- <p class="aqw__meta">{{ 'Garinger station.'|t }} {% if data.source_time %}{{ 'Source timestamp:'|t }} {{ data.source_time }} {{ '(timezone not supplied).'|t }}{% else %}{{ 'Measurement timestamp unavailable.'|t }}{% endif %}</p>
+ <p class="aqw__meta">{{ 'Garinger station.'|t }} {% if data.source_time %}{{ 'Reading for:'|t }} {{ data.source_time }}{% endif %}</p>
 {% elseif type == 'maq_camera' %}
  {% if data.ready %}
- <div class="aqw__camera-layout"><figure><img class="aqw__camera" data-src="{{ data.image }}" alt="{{ data.viewpoint }}" decoding="async" data-camera-image hidden><p class="aqw__notice" data-camera-fallback>{{ 'Current visibility image unavailable'|t }}</p><noscript><p>{{ 'JavaScript is required to check image availability here.'|t }} <a href="{{ data.image }}">{{ 'Open the camera source image'|t }}</a></p></noscript><figcaption>{{ data.viewpoint }} {{ 'The timestamp is supplied by the camera; its timezone and image freshness haven’t been verified.'|t }}</figcaption></figure>
+ <div class="aqw__camera-layout"><figure><img class="aqw__camera" data-src="{{ data.image }}" alt="{{ data.viewpoint }}" decoding="async" data-camera-image hidden><p class="aqw__notice" data-camera-fallback>{{ 'Current visibility image unavailable'|t }}</p><noscript><p>{{ 'JavaScript is required to check image availability here.'|t }} <a href="{{ data.image }}">{{ 'Open the camera source image'|t }}</a></p></noscript><figcaption>{{ data.viewpoint }} {{ 'The camera adds the date and time in the picture.'|t }}</figcaption></figure>
  <div><{{ child }}>{{ 'Reference images and landmark descriptions'|t }}</{{ child }}><p>{{ data.equivalent }}</p><button type="button" class="usa-button usa-button--outline" data-camera-refresh hidden>{{ 'Refresh image'|t }}</button><p role="status" data-camera-status></p>{% if data.equivalent_source %}<p class="aqw__meta">{{ data.equivalent_source }}</p>{% endif %}
  </div></div><div class="aqw__references">
  <figure><img src="{{ data.good_image }}" loading="lazy" decoding="async" alt="{{ data.good_alt }}" aria-describedby="{{ id }}-good-description"><figcaption>{{ 'Example of good conditions (reference image, not current conditions)'|t }}</figcaption>

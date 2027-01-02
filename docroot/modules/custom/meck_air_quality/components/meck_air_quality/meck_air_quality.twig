@@ -8,14 +8,14 @@
 {% set body %}
 <div class="maq__grid">
   <div class="maq__card maq__card--current">
-    <{{ card_tag }} class="maq__card-title">{{ current.state == 'stale' ? 'Previously retrieved AQI'|t : 'Current AQI'|t }}</{{ card_tag }}>
+    <{{ card_tag }} class="maq__card-title">{{ current.state == 'stale' ? 'Earlier AQI'|t : 'Current AQI'|t }}</{{ card_tag }}>
     {% if current.data %}
       <p class="maq__aqi"><span class="visually-hidden">{{ 'Air Quality Index'|t }} </span>{{ current.data.aqi }}</p>
       <p class="maq__badge-wrap"><span class="maq__badge maq-cat-{{ current.data.category }}">{{ current.data.category_label }}</span></p>
       <p class="maq__line">{{ 'Main pollutant:'|t }} {{ current.data.pollutant }}</p>
       {% if current.data.observed %}
         <p class="maq__meta">{{ 'Observed at'|t }} {{ current.data.observed }}</p>
-      {% else %}<p class="maq__meta">{{ 'Observation time not provided or unverified.'|t }}</p>{% endif %}
+      {% endif %}
     {% else %}
       <p class="maq__note">{{ 'Current reading unavailable. Please check back soon.'|t }}</p>
     {% endif %}
@@ -55,7 +55,7 @@
 <section class="maq" aria-labelledby="{{ heading_id }}"{% if refresh_url %} data-maq-refresh="{{ refresh_url }}" data-maq-auto="{{ auto_refresh ? '1' : '0' }}"{% endif %}>
   <{{ heading_tag }} id="{{ heading_id }}" class="maq__title{{ heading_classes ? ' ' ~ heading_classes }}">{{ heading }}</{{ heading_tag }}>
   <div class="maq__body" data-maq-body>{{ body }}</div>
-  <button type="button" data-maq-button hidden>{{ 'Refresh readings'|t }}</button><p role="status" aria-atomic="true" data-maq-status></p>
+  <button type="button" class="meck-button meck-button--white meck-button--navy meck-button--small" data-maq-button hidden>{{ 'Refresh readings'|t }}</button><p role="status" aria-atomic="true" data-maq-status></p>
   <p class="maq__more"><a class="maq__link" href="{{ link_url }}">{{ 'View all air quality data'|t }}<span aria-hidden="true"> →</span></a></p>
 </section>
 {% endif %}

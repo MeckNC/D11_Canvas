@@ -465,7 +465,7 @@ final class Mapper {
           'heading_level' => (string) $level,
           'heading_display' => '3',
           'subheading' => $words($v['text'] ?? $v['details'] ?? ''),
-          'button_text' => $link['title'] ?: 'Learn more',
+          'button_text' => $this->action($link['title'], $title),
           'link' => $link['url'],
           'button_style' => 'white',
           'bg_color' => 'county_2027/teal',
@@ -473,12 +473,13 @@ final class Mapper {
 
       case 'link':
         $link = $this->link($v['link'] ?? []);
-        if ($link['url'] === '') {
-          $this->row($kind, '', 'Left out: it was empty');
+        $title = $link['title'] ?: $words($v['text'] ?? $v['title'] ?? '');
+        if ($link['url'] === '' || $title === '') {
+          $this->row($kind, '', 'Left out: it was empty, so visitors did not see it');
           return [];
         }
-        $this->row($kind, 'Meck Text', '', $link['title']);
-        return [$this->textItem('<p><a href="' . htmlspecialchars($link['url']) . '">' . htmlspecialchars($link['title'] ?: $words($v['text'] ?? $v['title'] ?? '') ?: $this->page['title']) . '</a></p>')];
+        $this->row($kind, 'Meck Text', '', $title);
+        return [$this->textItem('<p><a href="' . htmlspecialchars($link['url']) . '">' . htmlspecialchars($title) . '</a></p>')];
 
       case 'link-list-banner':
         $title = $words($v['title'] ?? $v['header'] ?? '');
@@ -685,13 +686,13 @@ final class Mapper {
       ];
     }
     $this->level = max($this->level, 2);
-    return ['staff_directory', [
+    return ['staff_directory', ['data' => [
       'heading' => 'Staff Directory',
       'heading_level' => '2',
       'organize' => 'division',
       'show_division' => TRUE,
       'people' => $people,
-    ]];
+    ]]];
   }
 
   /**
@@ -733,6 +734,7 @@ final class Mapper {
   private function media(string $uuid, string $old): string {
     $external = str_starts_with($old, 'dam:') ? explode(':', $old)[1] : (string) ($this->source->media($old)['fields']['acquia_dam_asset_id'][0]['external_id'] ?? '');
     $alt = Answers::alt($external);
+    $alt = $alt ?: Answers::alt((string) ($this->source->media($old)['fields']['acquia_dam_asset_id'][0]['asset_id'] ?? ''));
     return '<drupal-media ' . ($alt !== '' ? 'alt="' . htmlspecialchars($alt) . '" ' : '') . 'data-entity-type="media" data-entity-uuid="' . $uuid . '"></drupal-media>';
   }
 
@@ -856,7 +858,7 @@ final class Mapper {
         continue;
       }
       if ($item[0] === 'staff_directory' && $last !== NULL && $out[$last][0] === 'staff_directory') {
-        array_push($out[$last][1]['people'], ...$item[1]['people']);
+        array_push($out[$last][1]['data']['people'], ...$item[1]['data']['people']);
         continue;
       }
       if ($item[0] === 'meck_accordion' && $last !== NULL && $out[$last][0] === 'meck_accordion' && $out[$last][1]['data']['heading_level'] === $item[1]['data']['heading_level'] && count($out[$last][1]['data']['panels']) + count($item[1]['data']['panels']) <= 25) {
@@ -1049,6 +1051,16 @@ final class Mapper {
       'heading_display' => preg_match('/^[1-6]$/', $display) && $display !== $level ? $display : '',
       'anchor' => (string) array_shift($this->loose),
     ]];
+  }
+
+  /**
+   * A banner's button: "View Air Quality Regulations" and not "Learn More".
+   */
+  private function action(string $words, string $about): string {
+    if ($words !== '' && !preg_match('/^(learn|read|view|see) more$/i', $words)) {
+      return $words;
+    }
+    return mb_strlen($about) <= 35 && $about !== '' ? "View $about" : ($words ?: 'Learn more');
   }
 
   /**

@@ -31,7 +31,7 @@ test('weather works by default using existing exact seasonal request and real fi
  eq($w['Temperature']['value'],'63.7 °F');eq($w['Pressure']['value'],'742 mmHg');eq($w['Precipitation']['value'],'0 mm');eq($w['Humidity']['value'],'41%');eq($w['Wind speed']['value'],'4 mph');eq($w['Wind direction']['value'],'NNE (32°)');eq($w['Solar radiation']['value'],'640 W/m²');
  parse_str($history[0]['request']->getUri()->getQuery(),$q);eq($q['table'],'Reporting.ReadingAverageDataFull');
  if(!str_contains($q['parameters'],"GETDATE()) - 1,"))throw new Exception('wrong standard-time branch');
- eq(\Drupal\meck_aq_data_widgets\Data::sourceTime($r['raw']),'2026-11-07 12:00:00.000');
+ eq(\Drupal\meck_aq_data_widgets\Data::sourceTime($r['raw']),'Nov. 7, 2026, noon');
 });
 test('summer uses exact existing minus2 branch, not visitor timezone',function(){
  $c=new Clock(strtotime('2026-07-07 13:28 America/New_York'));$h=[];$s=HandlerStack::create(new MockHandler([new Response(200,[],'{"rows":[]}')]));$s->push(\GuzzleHttp\Middleware::history($h));

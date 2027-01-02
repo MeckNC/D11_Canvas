@@ -16,7 +16,7 @@
 .maq .maq__title { margin: 0 0 1.25rem; color: var(--maq-ink); line-height: 1.2; }
 .maq .maq__grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) {
-  .maq .maq__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .maq .maq__grid { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
 }
 .maq .maq__card { border: 1px solid var(--maq-line); border-radius: 0.5rem; padding: 1.25rem; min-width: 0; overflow-wrap: anywhere; }
 .maq .maq__card-title { font-size: 1.25rem; margin: 0 0 0.75rem; color: var(--maq-ink); line-height: 1.25; }

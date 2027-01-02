@@ -447,7 +447,7 @@ final class Answers {
         ])],
         'Air Quality maintains a network' => $gone,
         '"Current Air Quality"' => $gone,
-        'id=\\\\"currentaqi' => ['Monitoring-site AQI', [...$block('maq_stations', 'Current Air Quality', '2'), ['meck_text', ['data' => ['text' => ['value' => '<p>Disclaimer: This table reports the <a href="https://www.airnow.gov/aqi/aqi-basics/using-air-quality-index/#nowcast">NowCast AQI</a>. The data has not been subjected to quality assurance/quality control review. These are only preliminary readings which are subject to change. Missing data may result from down time due to instrument maintenance, calibration, or malfunction.</p>', 'format' => 'full_html']]]]]],
+        'id=\\\\"currentaqi' => ['Monitoring-site AQI', $block('maq_stations', 'Current Air Quality', '2')],
         '"Meteorological Data"' => $gone,
         'Current Meterological Data' => ['Meteorological data', $block('maq_weather', 'Meteorological Data', '2')],
         '"Visibility Camera"' => $gone,
@@ -523,6 +523,8 @@ final class Answers {
     'qxzlhkl14x' => 'Portrait of Commissioner Yvette Townsend-Ingram',
     '8sps7mwgic' => 'Portrait of Elaine Powell',
     'ze330m4fmi' => 'Portrait of Vilma D. Leake',
+    // The same pictures by their asset number, when the DAM has no alt text here.
+    'd8e28bf3-7786-42f1-a308-4d085018f1e4' => 'Fresh Air Rides, Aug. 3-30. Cartoon of a road and sidewalk with a bus, bicyclist, scooters, a carpool and walkers',
     'exsew2trqa' => 'Portrait of Laura Meier',
     'unncwadyat' => 'Portrait of Commissioner Morris McAdoo',
     'wyulpowcip' => 'Portrait of Commissioner Charles DeLoach',

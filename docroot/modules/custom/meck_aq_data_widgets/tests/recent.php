@@ -70,7 +70,7 @@ test('recent: template accessible structure, text not color-only, no verbose cac
  $t=\Drupal\meck_aq_data_widgets\Timing::view('ok',1800000000,1800000000,1800000060,'cache');
  $vars=['id'=>'aqr-1','tag'=>'h2','child'=>'h3','title'=>'Recent air quality','data'=>Recent::view($i,$rows,'2026-11-07','2026-11','2026-11-08','ok','ok',$t,'aqr-k')];
  $h=aqw_render_recent($vars);
- foreach(['AQI calendar','Highest Daily AQIs','Monitoring site','Pollutant','Air quality','AQI value','aria-current="true"','November 7, 2026: AQI 34, Good, selected','November 8, 2026: No data, today','aqr__dc-abbr','role="status"','type="date"','min="2014-01-01"','max="2026-11-08"','Data date:','Last successful retrieval:','scope="col"','aqr-cat-1','Previous month','No data','aqr_date=2026-11-06'] as $s)if(!str_contains($h,$s))throw new Exception('missing '.$s);
+ foreach(['AQI calendar','Highest Daily AQIs','Monitoring site','Pollutant','Air quality','AQI value','aria-current="true"','November 7, 2026: AQI 34, Good, selected','November 8, 2026: No data, today','aqr__dc-abbr','role="status"','type="date"','min="2014-01-01"','max="2026-11-08"','Data date:','Last updated:','scope="col"','aqr-cat-1','Previous month','No data','aqr_date=2026-11-06'] as $s)if(!str_contains($h,$s))throw new Exception('missing '.$s);
  foreach(['Retrieval age is not measurement age','15-minute cache','Observation times not shown','µg','ppb','parameterconcentration','Next month</a>'] as $s)if(str_contains($h,$s))throw new Exception('unexpected '.$s);
  if(str_contains($h,'aria-current="date"'))throw new Exception('selected is not current date');
  if(substr_count($h,'aria-current="true"')!==1)throw new Exception('one selected');

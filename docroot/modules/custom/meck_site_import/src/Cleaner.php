@@ -264,6 +264,22 @@ final class Cleaner {
         continue;
       }
       $next = $this->following($p);
+      if (preg_match('/\d{3}-\d{4}/', $words) && $xp->query('.//em', $p)->length) {
+        // "Not sure who to call? Start with our main number": only the
+        // question stays bold.
+        foreach (iterator_to_array($xp->query('./strong', $p)) as $strong) {
+          foreach (iterator_to_array($strong->childNodes) as $c) {
+            if ($c->nodeName === 'em') {
+              $b = $dom->createElement('strong');
+              $b->appendChild($dom->createTextNode($c->textContent));
+              $c = $b;
+            }
+            $p->insertBefore($c, $strong);
+          }
+          $p->removeChild($strong);
+        }
+        continue;
+      }
       if (mb_strlen($words) > 60 || preg_match('/[.!]$/', $words) || !$next || preg_match('/^h[2-6]$/', $next->nodeName)) {
         continue;
       }

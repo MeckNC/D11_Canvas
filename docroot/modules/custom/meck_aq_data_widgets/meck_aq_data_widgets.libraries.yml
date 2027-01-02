@@ -7,6 +7,7 @@ widgets:
   dependencies:
     - core/drupal
     - core/once
+    - meck_buttons/buttons
 
 readings:
   js:
@@ -14,6 +15,7 @@ readings:
   dependencies:
     - core/drupal
     - core/once
+    - meck_buttons/buttons
 
 recent:
   css:

@@ -33,7 +33,7 @@
         if(body.contains(target.ownerDocument.activeElement)){deferred=true;continue;}apply(target,data);
       }
       const dispositions=[...root.querySelectorAll('[data-maq-timing]')].map(n=>n.getAttribute('data-disposition')).filter(Boolean);
-      announce(root,failed?'Some readings could not be refreshed. See the retrieval times beside each reading and try again.':deferred?'Some readings were not replaced while a link is focused. Refresh again after moving focus.':dispositions.includes('failed')?'Source request failed. See retrieval status beside the readings.':dispositions.includes('backoff')?'Source retry is delayed by the five-minute backoff. See retrieval status beside the readings.':dispositions.includes('busy')?'Another source check is in progress. Displayed readings may be unchanged.':!dispositions.length?'No source check was made. See availability and retrieval status beside the readings.':dispositions.every(s=>s==='cache')?'Using cached results; no new source check. Displayed readings may be unchanged.':'Source checked. Displayed readings may be unchanged.');
+      announce(root,failed||dispositions.includes('failed')||dispositions.includes('backoff')?'Some readings could not be updated. Please try again in a few minutes.':deferred?'Some readings were not updated while a link in them is selected. Please try again.':'The readings are up to date.');
     }).finally(()=>{buttons.forEach(b=>b.removeAttribute('aria-disabled'));manual=null;});return manual;
   }
   Drupal.behaviors.meckAirQuality={attach(context){
