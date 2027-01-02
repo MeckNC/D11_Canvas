@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.57 – Jan. 1, 2027
+
+- Text no longer touches the links, cards, videos or frames right above or below it in a section. Two alerts in a row have space between them.
+
 ## 2.0.56 – Dec. 26, 2026
 
 - Canvas headings, text, buttons, questions and cards placed straight in a Full width section get the site gutter instead of touching the edge of the page. Heroes stay edge to edge.

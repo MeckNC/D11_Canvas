@@ -140,3 +140,5 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Texts that follow each other become one, or their paragraphs touch (Air Pollutants).
 - The live page's own words for a picture are kept when they say what it shows.
 - A card's picture with no description, or only a file name, is set to Decorative: its title says it.
+- A red alert stays red, and yellow and green ones keep their kind.
+- A bold line made into a heading goes one level below the heading above it. Bold in every cell of a table comes off.

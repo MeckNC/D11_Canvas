@@ -303,7 +303,7 @@ final class MapperTest extends UnitTestCase {
     self::assertSame([['column_one meck_text'], ['column_one meck_text', 'column_two meck_text']], array_slice($seen, -2));
     self::assertSame(['column_one staff_directory'], $seen[3]);
     self::assertSame([['Ann', 'De Bee', 'Monitoring', 'A.B@MeckNC.gov'], ['Cy', 'Dee', 'Admin', '']], array_map(static fn(array $p): array => [$p['first'], $p['last'], $p['division'], $p['email']], $conf['staff_directory'][0]['data']['people']));
-    self::assertSame('<h2>Dates</h2><p>On Jan. 9, 2008, see it <a href="https://arcg.is/zXnrq3">on the historical stations map</a>.</p>', $conf['meck_text'][3]['data']['text']['value']);
+    self::assertSame('<h3>Dates</h3><p>On Jan. 9, 2008, see it <a href="https://arcg.is/zXnrq3">on the historical stations map</a>.</p>', $conf['meck_text'][3]['data']['text']['value']);
     self::assertSame('<ul><li>Feb. 23, 2026</li><li>March 23, 2026</li><li>July 27, 2026</li></ul>', $conf['meck_text'][4]['data']['text']['value']);
     self::assertSame('mailto:webaq@MeckNC.gov', $conf['meck_banner_cta'][0]['data']['link']);
     self::assertSame(['label' => 'Boiler', 'link' => 'https://mecknc.widen.net/s/x/boiler', 'icon' => 'file-lines', 'icon_style' => 'solid'], $conf['meck_quick_links'][0]['data']['tiles'][0]);
@@ -395,6 +395,31 @@ final class MapperTest extends UnitTestCase {
     $made = array_values($out['sections'][0]->getComponents());
     self::assertCount(1, $made);
     self::assertSame("<p>One</p>\n<p>Two</p>", $made[0]->get('configuration')['data']['text']['value']);
+  }
+
+  public function testAlertBoldAndTable(): void {
+    $block = static fn(string $kind, array $v, int $w = 0): array => ['region' => 'column_one', 'weight' => $w, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
+    $section = static fn(array $c): array => ['layoutId' => 'datum_section:one_column', 'layoutSettings' => ['values' => []], 'components' => $c];
+    @mkdir("$this->folder/aq");
+    file_put_contents("$this->folder/aq/export.txt", implode("\n", array_map(static fn(array $l): string => 'EX ' . base64_encode(gzdeflate(json_encode($l))), [['kind' => 'site', 'front' => '/home'], ['kind' => 'end']])) . "\n");
+    file_put_contents("$this->folder/aq/host.txt", "airquality.mecknc.gov\n");
+    $mapper = new Mapper(Source::load('aq'), static fn(): ?string => NULL, static fn(): ?string => NULL);
+    $out = $mapper->map(['title' => 'Jane', 'fields' => [], 'layout' => [
+      $section([$block('alert-banner', ['type' => 'error', 'heading' => 'Now', 'text' => ['value' => '<p>Go</p>']])]),
+      $section([$block('subheading', ['heading' => '3', 'text' => 'Report']), $block('text', ['text' => ['value' => '<p><strong>How do I?</strong></p><p>So.</p><p><strong>And then?</strong></p><p>Then.</p>']], 1)]),
+      $section([$block('text', ['text' => ['value' => '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>2</strong></td></tr></tbody></table>']])]),
+    ]]);
+    $made = [];
+    foreach ($out['sections'] as $s) {
+      foreach ($s->getComponents() as $c) {
+        $made[] = $c->get('configuration');
+      }
+    }
+    self::assertSame(['meck_page_alert', 'meck_heading', 'meck_text', 'responsive_table_builder'], array_column($made, 'id'));
+    self::assertSame('warning', $made[0]['type']);
+    self::assertSame('2', $made[1]['heading_level']);
+    self::assertSame('<h3>How do I?</h3><p>So.</p><h3>And then?</h3><p>Then.</p>', $made[2]['data']['text']['value']);
+    self::assertStringNotContainsString('strong', json_encode($made[3]));
   }
 
   public function testNumberDates(): void {

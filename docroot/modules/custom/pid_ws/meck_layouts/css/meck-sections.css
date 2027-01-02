@@ -318,6 +318,15 @@
   margin-inline: 0;
 }
 
+/* Text keeps a paragraph's space from the links, cards, videos and other parts
+ * next to it, and alerts from each other. Headings have their own space, and a
+ * component with a margin of its own keeps it. */
+:where(.meck-section__region > .meck-text + :not(.meck-heading)),
+:where(.meck-section__region > :not(.meck-heading) + .meck-text),
+:where(.meck-section__region > .block-meck-page-alert + .block-meck-page-alert) {
+  margin-block-start: 1.5rem;
+}
+
 /* Columns. */
 .meck-section__columns {
   display: grid;
