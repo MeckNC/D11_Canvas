@@ -471,7 +471,7 @@ final class Mapper {
 
       case 'alert-banner':
         $parts = $this->cleaner->parts((string) ($v['text']['value'] ?? ''), FALSE);
-        $html = implode('', array_column($parts, 'html'));
+        $html = self::tableLines(implode('', array_column($parts, 'html')));
         $head = $words($v['heading'] ?? '');
         if (preg_match('/^[1-6]$/', $head)) {
           $head = '';
@@ -902,6 +902,25 @@ final class Mapper {
   private function same(string $a, string $b): bool {
     $plain = static fn(string $t): string => (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($t));
     return $plain($a) !== '' && $plain($a) === $plain($b);
+  }
+
+  /**
+   * A small table in an alert, which takes text only: one line for each row.
+   */
+  private static function tableLines(string $html): string {
+    return (string) preg_replace_callback('~<table\b.*?</table>~s', static function (array $t): string {
+      preg_match_all('~<tr\b.*?</tr>~s', $t[0], $rows);
+      $out = '';
+      foreach ($rows[0] as $row) {
+        preg_match_all('~<t[hd]\b[^>]*>(.*?)</t[hd]>~s', $row, $cells);
+        $cells = array_values(array_filter(array_map(static fn(string $c): string => trim(strip_tags($c, '<a><strong><em>')), $cells[1]), static fn(string $c): bool => $c !== ''));
+        if ($cells !== []) {
+          $first = rtrim(array_shift($cells), ': ');
+          $out .= '<li>' . $first . ($cells ? ': ' . implode(', ', $cells) : '') . '</li>';
+        }
+      }
+      return $out === '' ? '' : "<ul>$out</ul>";
+    }, $html);
   }
 
   private function accordion(array $v): array {

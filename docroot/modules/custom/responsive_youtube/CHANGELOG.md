@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 – Jan. 1, 2027
+
+- A 4:3 preview image no longer runs over what is below the video.
+
 ## 1.3.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.

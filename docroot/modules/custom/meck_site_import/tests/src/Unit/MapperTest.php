@@ -405,7 +405,7 @@ final class MapperTest extends UnitTestCase {
     file_put_contents("$this->folder/aq/host.txt", "airquality.mecknc.gov\n");
     $mapper = new Mapper(Source::load('aq'), static fn(): ?string => NULL, static fn(): ?string => NULL);
     $out = $mapper->map(['title' => 'Jane', 'fields' => [], 'layout' => [
-      $section([$block('alert-banner', ['type' => 'error', 'heading' => 'Now', 'text' => ['value' => '<p>Go</p>']])]),
+      $section([$block('alert-banner', ['type' => 'error', 'heading' => 'Now', 'text' => ['value' => '<p>Go</p><table><tr><th>Fee for eCheck:</th><th>$1.50</th></tr><tr><td>Fee for cards:</td><td>2.5%</td></tr></table>']])]),
       $section([$block('subheading', ['heading' => '3', 'text' => 'Report']), $block('text', ['text' => ['value' => '<p><strong>How do I?</strong></p><p>So.</p><p><strong>And then?</strong></p><p>Then.</p>']], 1)]),
       $section([$block('text', ['text' => ['value' => '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>2</strong></td></tr></tbody></table>']])]),
     ]]);
@@ -417,6 +417,7 @@ final class MapperTest extends UnitTestCase {
     }
     self::assertSame(['meck_page_alert', 'meck_heading', 'meck_text', 'responsive_table_builder'], array_column($made, 'id'));
     self::assertSame('warning', $made[0]['type']);
+    self::assertSame('<p>Go</p><ul><li>Fee for eCheck: $1.50</li><li>Fee for cards: 2.5%</li></ul>', $made[0]['text']['value']);
     self::assertSame('2', $made[1]['heading_level']);
     self::assertSame('<h3>How do I?</h3><p>So.</p><h3>And then?</h3><p>Then.</p>', $made[2]['data']['text']['value']);
     self::assertStringNotContainsString('strong', json_encode($made[3]));
