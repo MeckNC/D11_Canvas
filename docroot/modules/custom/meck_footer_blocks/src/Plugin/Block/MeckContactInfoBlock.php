@@ -32,7 +32,7 @@ class MeckContactInfoBlock extends BlockBase {
     return [
       'name' => 'Mecklenburg County',
       'phone' => '980-314-2900',
-      'email' => 'clerk@mecknc.gov',
+      'email' => 'clerk@MeckNC.gov',
     ] + parent::defaultConfiguration();
   }
 

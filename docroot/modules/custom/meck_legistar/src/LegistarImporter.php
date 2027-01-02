@@ -81,10 +81,10 @@ class LegistarImporter {
 <h2><strong>Meeting Agendas:</strong></h2>
 [agenda]
 <h2><strong>Special Accommodations (ADA):</strong></h2>
-<p>Anyone needing special accommodations to attend this meeting and/or if information is needed in an alternative format, please contact the <a href="mailto:clerk@mecknc.gov">Clerk to the Board</a> at least 72 hours prior to the meeting.</p>
+<p>Anyone needing special accommodations to attend this meeting and/or if information is needed in an alternative format, please contact the <a href="mailto:clerk@MeckNC.gov">Clerk to the Board</a> at least 72 hours prior to the meeting.</p>
 <h2><strong>The Clerk's office is located at:</strong></h2>
 <p><a href="https://goo.gl/maps/9HH8riWd64TGRzDX7">Charlotte-Mecklenburg Government Center, 11th Floor</a><br><a href="https://goo.gl/maps/9HH8riWd64TGRzDX7">600 E. 4th St.</a><br><a href="https://goo.gl/maps/9HH8riWd64TGRzDX7">Charlotte, NC 28202</a></p>
-<p><strong>Phone:</strong> <a href="tel:980-314-2914">980-314-2914</a><br><strong>Fax:</strong> <a href="tel:704-336-5887">704-336-5887</a><br><strong>Email:</strong> <a href="mailto:clerk@mecknc.gov">clerk@mecknc.gov</a></p>
+<p><strong>Phone:</strong> <a href="tel:980-314-2914">980-314-2914</a><br><strong>Fax:</strong> <a href="tel:704-336-5887">704-336-5887</a><br><strong>Email:</strong> <a href="mailto:clerk@MeckNC.gov">clerk@MeckNC.gov</a></p>
 HTML,
   ];
 

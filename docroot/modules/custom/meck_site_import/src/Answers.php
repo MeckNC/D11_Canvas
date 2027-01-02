@@ -572,12 +572,12 @@ final class Answers {
    *
    * New commissioners keep the phone of the person they replaced, which is also
    * what the live Contact page shows (Jan. 1, 2027). Email is
-   * first.last@mecknc.gov.
+   * First.Last@MeckNC.gov.
    */
   private const CONTACT = [
-    'Morris McAdoo' => ['phone' => '980-314-2876', 'email' => 'morris.mcadoo@mecknc.gov'],
-    'Monifa Drayton' => ['phone' => '980-314-2875', 'email' => 'monifa.drayton@mecknc.gov'],
-    'Charles DeLoach' => ['phone' => '980-314-2877', 'email' => 'charles.deloach@mecknc.gov'],
+    'Morris McAdoo' => ['phone' => '980-314-2876', 'email' => 'Morris.McAdoo@MeckNC.gov'],
+    'Monifa Drayton' => ['phone' => '980-314-2875', 'email' => 'Monifa.Drayton@MeckNC.gov'],
+    'Charles DeLoach' => ['phone' => '980-314-2877', 'email' => 'Charles.DeLoach@MeckNC.gov'],
   ];
 
   public static function contact(string $name): array {

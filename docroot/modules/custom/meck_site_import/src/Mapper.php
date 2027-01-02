@@ -7,6 +7,7 @@ namespace Drupal\meck_site_import;
 use Drupal\Component\Uuid\Php as Uuid;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
+use Drupal\meck_component_base\StaffEmail;
 
 /**
  * Turns one old page into Meck sections and components.
@@ -173,6 +174,12 @@ final class Mapper {
         $settings['columns'] = $s['columns'];
       }
       $section = new Section($s['layout'], $settings);
+      if (!in_array($page['type'] ?? '', ['policy', 'ordinance'], TRUE)) {
+        // County emails: First.Last@MeckNC.gov (Mike's rule, Jan. 1, 2027).
+        array_walk_recursive($s['regions'], static function (mixed &$value): void {
+          $value = is_string($value) ? StaffEmail::format($value) : $value;
+        });
+      }
       foreach ($s['regions'] as $region => $items) {
         foreach ($items as $w => [$plugin, $config]) {
           $c = new SectionComponent($this->uuid->generate(), $region, ['id' => $plugin, 'label' => $plugin, 'label_display' => '0', 'provider' => $plugin] + $config);
@@ -700,7 +707,7 @@ final class Mapper {
         'title' => $title,
         'division' => $table['title'],
         'phone' => $phone,
-        'email' => preg_match('/href="mailto:([^"?]+)/i', $row[0]['text'], $m) ? preg_replace('/@(mecknc|mecklenburgcountync)\.gov$/i', '@mecknc.gov', trim($m[1])) : '',
+        'email' => preg_match('/href="mailto:([^"?]+)/i', $row[0]['text'], $m) ? StaffEmail::format(trim($m[1]), $name) : '',
       ];
     }
     $this->level = max($this->level, 2);

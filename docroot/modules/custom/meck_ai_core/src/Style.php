@@ -36,6 +36,7 @@ Write in Associated Press (AP) style, as Mecklenburg County (North Carolina) sta
 - Titles: capitalize a formal title only before a name ("County Manager Jane Smith"; "Jane Smith, county manager").
 - Write "Mecklenburg County" in full on first use, then "the county" (lowercase) or "Mecklenburg County"; spell out an acronym on first use.
 - Punctuation: no Oxford comma in a simple series; one space after a period; no exclamation marks; "email", "website", "online", "health care".
+- County staff email addresses: First.Last@MeckNC.gov, with those capitals; never @mecklenburgcountync.gov.
 TXT;
 
   /**
