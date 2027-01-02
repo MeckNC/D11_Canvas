@@ -171,7 +171,7 @@ final class Checker {
   }
 
   private static function letters(string $t): string {
-    return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($t));
+    return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower(Cleaner::apDates($t)));
   }
 
   /**

@@ -133,6 +133,8 @@ final class Mapper {
     private readonly Source $source,
     private readonly \Closure $media,
     private readonly \Closure $term,
+    // The title YouTube has for a video's address, or "".
+    private readonly ?\Closure $videoTitle = NULL,
   ) {
     $this->cleaner = new Cleaner($source);
     $this->uuid = new Uuid();
@@ -164,6 +166,14 @@ final class Mapper {
           continue;
         }
         $made[] = $new;
+      }
+    }
+    // A first heading that only repeats the page title above it.
+    $first = $made[0]['regions']['column_one'][0] ?? NULL;
+    if ($first && $first[0] === 'meck_heading' && $first[1]['anchor'] === '' && $this->same($first[1]['heading'], (string) ($page['title'] ?? ''))) {
+      array_shift($made[0]['regions']['column_one']);
+      if ($made[0]['regions']['column_one'] === [] && count($made[0]['regions']) === 1) {
+        array_shift($made);
       }
     }
     $made = array_merge(...array_map($this->split(...), $made) ?: [[]]);
@@ -613,8 +623,7 @@ final class Mapper {
           break;
 
         case 'video':
-          $title = $part['title'] !== '' && !preg_match('/^youtube video player$/i', $part['title']) ? $part['title'] : trim((string) preg_replace('/^video:\s*/i', '', $this->heading));
-          $out[] = ['responsive_youtube', ['video' => ['url' => $part['url'], 'title' => $title ?: $this->page['title'] . (str_contains($part['url'], 'list=') ? ' videos' : ' video')], 'display' => [], 'width' => 'full', 'heading_none' => TRUE]];
+          $out[] = $this->video($part, $this->heading);
           $new['Responsive YouTube'] = TRUE;
           break;
 
@@ -844,8 +853,24 @@ final class Mapper {
     return [$this->textItem($this->media($uuid, (string) ($old['uuid'] ?? $old['id'] ?? '')))];
   }
 
+  /**
+   * A video is always the Responsive YouTube component (Mike, Jan. 1, 2027).
+   */
+  private function video(array $part, string $about): array {
+    $title = preg_match('/^youtube video player$/i', $part['title']) ? '' : $part['title'];
+    $title = $title ?: trim((string) preg_replace('/^video:\s*/i', '', $about));
+    $title = $title ?: trim((string) ($this->videoTitle ? ($this->videoTitle)($part['url']) : ''));
+    return ['responsive_youtube', ['video' => ['url' => $part['url'], 'title' => $title ?: $this->page['title'] . (str_contains($part['url'], 'list=') ? ' videos' : ' video')], 'display' => [], 'width' => 'full', 'heading_none' => TRUE]];
+  }
+
+  private function same(string $a, string $b): bool {
+    $plain = static fn(string $t): string => (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($t));
+    return $plain($a) !== '' && $plain($a) === $plain($b);
+  }
+
   private function accordion(array $v): array {
     $panels = [];
+    $videos = [];
     $items = (array) ($v['subitems'] ?? []);
     foreach (Answers::panels($this->source->key, (int) ($this->page['nid'] ?? 0), Cleaner::words((string) (array_values($items)[0]['title'] ?? ''))) as $title => $html) {
       $added[] = ['title' => $title, 'text' => ['value' => $html]];
@@ -861,7 +886,10 @@ final class Mapper {
           continue;
         }
         if ($part['type'] === 'video') {
-          $html .= '<p><a href="' . htmlspecialchars($part['url']) . '">Watch the video</a></p>';
+          // A panel holds text only, so its video goes right below.
+          $html .= '<p>The video is below.</p>';
+          $videos[] = $this->video($part, Cleaner::words((string) ($item['title'] ?? '')));
+          continue;
         }
         $this->notes[] = "An accordion panel held a $part[type], which needs a person: " . Cleaner::words((string) ($item['title'] ?? ''));
       }
@@ -881,7 +909,7 @@ final class Mapper {
     if ($panels) {
       $out[] = ['meck_accordion', ['data' => ['heading_level' => (string) $level, 'panels' => $panels]]];
     }
-    return $out;
+    return [...$out, ...$videos];
   }
 
   /**
@@ -1097,6 +1125,9 @@ final class Mapper {
   private function action(string $words, string $about): string {
     if ($words !== '' && !preg_match('/^(learn|read|view|see) more$/i', $words)) {
       return $words;
+    }
+    if (preg_match('/\bnewsletter\b/i', $about)) {
+      return 'Read the Newsletter';
     }
     return mb_strlen($about) <= 35 && $about !== '' ? "View $about" : ($words ?: 'Learn more');
   }

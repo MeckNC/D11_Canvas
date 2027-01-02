@@ -132,3 +132,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - County emails are First.Last@MeckNC.gov on every site (Mike's rule, Jan. 1, 2027).
 - A live chart becomes the responsive table with its chart (Mike, Jan. 1, 2027): bars and numbers, from one set of numbers.
 - Air Quality: the older complaint page (/AQHelp) stays behind.
+- Videos are always the Responsive YouTube component (Mike, Jan. 1, 2027). One inside an accordion goes right below it.
+- A video with no title gets the one it has on YouTube. A first heading that repeats the page title comes off.
+- Dates such as 11/1/2026 become Nov. 1, 2026, except in official text.
+- After each site, run `scripts/look.php` for weak alt text, repeated headings and dates.
+- Mike keeps the even tint on the department hero; he did not like it lighter on the right (Jan. 1, 2027).

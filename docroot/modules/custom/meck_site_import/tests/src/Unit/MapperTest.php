@@ -366,6 +366,34 @@ final class MapperTest extends UnitTestCase {
     self::assertCount(2, $out['notes']);
   }
 
+  public function testVideosAndTitle(): void {
+    $block = static fn(string $kind, array $v): array => ['region' => 'column_one', 'weight' => 0, 'configuration' => ['id' => "datum_block:$kind", 'values' => json_encode($v)]];
+    $section = static fn(array $c): array => ['layoutId' => 'datum_section:one_column', 'layoutSettings' => ['values' => []], 'components' => [$c]];
+    $video = '<iframe src="https://www.youtube.com/embed/N4EPMwXj8dI"></iframe>';
+    $mapper = new Mapper(Source::load('bocc'), static fn(): ?string => NULL, static fn(): ?string => NULL, static fn(): string => 'From YouTube');
+    $out = $mapper->map(['title' => 'Jane', 'fields' => [], 'layout' => [
+      $section($block('subheading', ['heading' => '2', 'text' => 'JANE'])),
+      $section($block('meck-accordion', ['subitems' => [['title' => 'How to apply', 'text' => ['value' => "<p>Words</p>$video"]]]])),
+    ]]);
+    $made = [];
+    foreach ($out['sections'] as $s) {
+      foreach ($s->getComponents() as $c) {
+        $made[] = $c->get('configuration');
+      }
+    }
+    self::assertSame(['meck_accordion', 'responsive_youtube'], array_column($made, 'id'));
+    self::assertSame('How to apply', $made[1]['video']['title']);
+    self::assertStringNotContainsString('<a ', $made[0]['data']['panels'][0]['body']['value']);
+    $out = $mapper->map(['title' => 'Jane', 'fields' => [], 'layout' => [$section($block('text', ['text' => ['value' => $video]]))]]);
+    self::assertSame('From YouTube', array_values($out['sections'][0]->getComponents())[0]->get('configuration')['video']['title']);
+  }
+
+  public function testNumberDates(): void {
+    self::assertSame('(Updated Nov. 1, 2026)', Cleaner::apDates('(Updated 11/1/2026)'));
+    self::assertSame('March 26, 2020 to April 29, 2020', Cleaner::apDates('3/26/20-4/29/20'));
+    self::assertSame('24/7, 1/2 and a/b/c 1/2/3/4', Cleaner::apDates('24/7, 1/2 and a/b/c 1/2/3/4'));
+  }
+
   public function testLivePageAndChecker(): void {
     $live = '<html><head><link rel="stylesheet" href="/a.css"></head><body onload="x()"><script>x()</script><main><p>Kept words</p><p>Lost words</p><a href="https://a.org/x">Kept</a><a href="https://b.org">words</a></main></body></html>';
     $html = LivePage::html($live, 'bocc.mecknc.gov', static fn(string $p): string => "/css$p");
