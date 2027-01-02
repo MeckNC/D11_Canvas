@@ -22,6 +22,7 @@ What was learned on each site, so that the next one starts right. Add a line wit
 
 ## Done by code for every site
 
+- A page's own search and sharing settings come over, without the old addresses. The new page makes those from its path.
 - Headings never skip a level, and keep their look.
 - "View All News" goes to https://news.mecknc.gov.
 - Table title rows become a heading. Quick links with a description become icon cards.

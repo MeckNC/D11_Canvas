@@ -175,6 +175,13 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('Subscribe to Mecklenburg County', \Drupal\meck_site_import\Answers::title('health', 5, 'Subscribe to Receive Email'));
   }
 
+  public function testMetatags(): void {
+    $json = '{"robots":"index, follow","canonical_url":"https://bocc.mecknc.gov/x","og_url":"https://bocc.mecknc.gov/x","description":"Words"}';
+    self::assertSame(['description' => 'Words'], \Drupal\meck_site_import\Importer::metatags($json));
+    self::assertSame(['robots' => 'noindex'], \Drupal\meck_site_import\Importer::metatags('{"robots":"noindex"}'));
+    self::assertSame([], \Drupal\meck_site_import\Importer::metatags(''));
+  }
+
   public function testLabels(): void {
     $cleaner = new \Drupal\meck_site_import\Cleaner(Source::load('bocc'));
     $old = '<p>It meets.<br><br><strong>Members</strong>:</p><ul><li>Ann</li></ul><p><b>Committee Staff:</b></p><ul><li>Bo</li></ul><p><b>Note</b> this:</p><ul><li>Cy</li></ul>';
