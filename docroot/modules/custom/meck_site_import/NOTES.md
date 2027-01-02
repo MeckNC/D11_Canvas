@@ -146,3 +146,5 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - The old CSS adds the dollar sign to numbers with the class "dollars" (fee tables here and on Health). It is put in the text.
 - Table cells take no paragraphs: each becomes a line, with a blank line between groups.
 - Headings at the wrong level beside their equals: `Answers::LEVELS`.
+- Air Quality calendar: events come with `scripts/meck-event-import.php -- --apply --upcoming '--categories=Air Quality Commission'`.
+  The live page hides the cards' pictures, so the new one does too.
