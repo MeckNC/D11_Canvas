@@ -592,10 +592,18 @@ final class Cleaner {
     if ($new === '') {
       return;
     }
+    // Spaces typed inside the link move outside it.
+    $old = (string) preg_replace('/\x{00A0}/u', ' ', $a->textContent);
     while ($a->firstChild) {
       $a->removeChild($a->firstChild);
     }
     $a->appendChild($dom->createTextNode($new));
+    if (preg_match('/^\s/', $old)) {
+      $a->parentNode->insertBefore($dom->createTextNode(' '), $a);
+    }
+    if (preg_match('/\s$/', $old)) {
+      $a->parentNode->insertBefore($dom->createTextNode(' '), $a->nextSibling);
+    }
     if (str_ends_with($words, '.')) {
       $a->parentNode->insertBefore($dom->createTextNode('.'), $a->nextSibling);
     }

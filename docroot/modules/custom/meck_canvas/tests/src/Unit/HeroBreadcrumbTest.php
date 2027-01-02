@@ -22,6 +22,14 @@ final class HeroBreadcrumbTest extends UnitTestCase {
     $this->assertSame('<header></header><main><!-- canvas-start-1 --><section class="meck-hero"><div class="meck-hero__inner"><div class="meck-hero__breadcrumb">' . self::NAV . '</div><!-- canvas-prop-start-x --><h1 class="meck-hero__title">Title</h1></div></section><h2>Next</h2></main>', $html);
   }
 
+  public function testDepartmentHero(): void {
+    $hero = '<section><div class="meck-hero-search__main">%s<h1>Air Quality</h1></div></section>';
+    $nav = str_replace('meck-breadcrumb"', 'meck-breadcrumb meck-hero-search__breadcrumb"', self::NAV);
+    foreach (['', "\n" . str_replace('PID', 'Own', $nav)] as $own) {
+      $this->assertSame('<main>' . sprintf($hero, $nav) . '</main>', (string) HeroBreadcrumb::apply(self::NAV . '<main>' . sprintf($hero, $own) . '</main>', []));
+    }
+  }
+
   public function testOtherPagesAreLeftAlone(): void {
     foreach ([
       // No hero.

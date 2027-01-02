@@ -147,7 +147,7 @@ final class Importer {
       $first = $mapped['sections'][0] ?? NULL;
       $hero = $first ? array_values($first->getComponents())[0]->get('configuration') : [];
       $value = $node->get('field_page_title_color')->first()?->getValue() ?? [];
-      $node->set('field_page_title_color', ['hide_title' => (int) (($hero['id'] ?? '') === 'meck_hero' && ($hero['heading_level'] ?? '') === '1')] + $value);
+      $node->set('field_page_title_color', ['hide_title' => (int) (in_array($hero['id'] ?? '', ['meck_hero', 'meck_hero_dept'], TRUE) && ($hero['data']['heading_level'] ?? $hero['heading_level'] ?? '') === '1')] + $value);
     }
     $node->set('moderation_state', 'draft');
     $node->setNewRevision();

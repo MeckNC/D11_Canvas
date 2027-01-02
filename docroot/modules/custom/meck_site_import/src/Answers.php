@@ -116,11 +116,24 @@ final class Answers {
    * Words for links that said only "here" or an address: site => part of the
    * address => words.
    */
+  /**
+   * Sites whose home page keeps the plain Hero: reviewed before the rule.
+   */
+  private const PLAIN_HOME = ['bocc', 'afm'];
+
+  /**
+   * If a site's home page opens with "Hero, department home" (Jan. 1, 2027).
+   */
+  public static function departmentHero(string $site): bool {
+    return !in_array($site, self::PLAIN_HOME, TRUE);
+  }
+
   private const LINK_WORDS = [
     'aq' => [
       '/FAR' => 'on our Contests page',
       'servicerequest.charlottenc.gov' => 'on the city’s service request page',
       '/education-engagement/asbestos' => 'on our Asbestos page',
+      '/regulated-industry/asbestos-neshap' => 'our Asbestos NESHAP page',
       '/node/186' => 'on our Air Quality Data page',
       'arcg.is/zXnrq3' => 'on the historical stations map',
       'epa.gov/ozone-pollution' => 'EPA’s ozone pollution page',
