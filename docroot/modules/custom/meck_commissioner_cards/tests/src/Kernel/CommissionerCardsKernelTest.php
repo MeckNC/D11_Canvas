@@ -344,7 +344,7 @@ class CommissionerCardsKernelTest extends KernelTestBase {
     $build = $this->container->get('plugin.manager.block')->createInstance('meck_commissioner_cards', ['data' => CommissionerData::normalize($this->sample())])->build();
     $html = (string) \Drupal::service('renderer')->renderInIsolation($build);
     // 1.6.0: email is a round icon named for the commissioner.
-    $this->assertStringContainsString('href="mailto:Vice.Chair@MecklenburgCountyNC.gov" aria-label="Email Sample Vice Chair"', $html);
+    $this->assertStringContainsString('href="mailto:Vice.Chair@MeckNC.gov" aria-label="Email Sample Vice Chair"', $html);
     $this->assertStringNotContainsString('Contact me', $html);
     $this->assertStringContainsString('href="tel:9803142000">980-314-2000<span class="visually-hidden">, phone for Sample Vice Chair</span></a>', $html);
     $this->assertSame(1, substr_count($html, 'meck-cc__contact"'));

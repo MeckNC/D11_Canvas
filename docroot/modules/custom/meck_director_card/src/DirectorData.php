@@ -81,6 +81,7 @@ final class DirectorData {
     foreach (['name', 'title', 'department', 'email', 'phone', 'workplan_text', 'photo_alt_text'] as $key) {
       $d[$key] = $text($values[$key] ?? $d[$key], self::MAX_LENGTH[$key]);
     }
+    $d['email'] = \Drupal\meck_component_base\StaffEmail::format($d['email'], $d['name']);
     if ($d['workplan_text'] === '') {
       $d['workplan_text'] = 'View Workplan';
     }
