@@ -11,7 +11,7 @@ test('real reference geography and fixed projected points',function(){
 });
 test('camera defaults functional, contextual not fabricated live conditions',function(){
  $c=Camera::defaults();eq($c['ready'],true);eq(str_contains($c['image'],'current_visibility_image.jpg'),true);
- if(!str_contains($c['landmarks'],'17.2')||$c['equivalent']!=='The reference images and landmark descriptions below do not indicate current visibility.')throw new Exception('missing description/limitation');
+ if(!str_contains($c['landmark_intro'],'17.2'))throw new Exception('missing description');
 });
 test('unmatched station reading retained but never assigned guessed coordinates',function(){
  $rows=\Drupal\meck_aq_data_widgets\Data::stations(['rows'=>[['row'=>['site'=>'Unknown new monitor','parameter'=>'PM2.5','aqi'=>'0']]]]);

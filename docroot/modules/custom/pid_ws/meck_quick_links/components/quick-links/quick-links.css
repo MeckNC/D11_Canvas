@@ -376,3 +376,8 @@
 @media (max-width: 40em) {
   .meck-quick-links .meck-quick-links__grid.meck-quick-links__grid { --mql-cols: 1; }
 }
+
+/* Jan. 1, 2027: links right after text or another block do not touch it. */
+:where(.meck-gutter, .meck-text) + .meck-gutter:has(> .meck-quick-links) {
+  margin-top: 1.25rem;
+}

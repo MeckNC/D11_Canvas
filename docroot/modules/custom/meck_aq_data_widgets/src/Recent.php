@@ -144,7 +144,7 @@ final class Recent {
   }
 
   public static function long(string $date): string {
-    return \DateTimeImmutable::createFromFormat('!Y-m-d', $date)->format('F j, Y');
+    return \Drupal\meck_component_base\ApDate::date(\DateTimeImmutable::createFromFormat('!Y-m-d', $date, new \DateTimeZone('America/New_York')));
   }
 
   /**
