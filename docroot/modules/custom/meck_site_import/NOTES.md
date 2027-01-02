@@ -113,4 +113,6 @@ What was learned on each site, so that the next one starts right. Add a line wit
 
 - Services was setup notes for staff from the template site, live for anyone to read (`Answers::LEAVE`). Look for it on every
   site made from the template: "Services can only be created after a site is cloned."
+- "Performance Data" on the director's page goes to a page that is gone (`Answers::DEAD`). Other departments' directors may have
+  the same button.
 - The site's news category has another name here (`Importer::SAME_TERMS`).

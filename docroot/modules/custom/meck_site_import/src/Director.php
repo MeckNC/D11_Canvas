@@ -40,8 +40,10 @@ final class Director {
     foreach ($side as $component) {
       $c = $component->get('configuration');
       if ($c['id'] === 'meck_quick_links' && count($c['data']['tiles']) === 1) {
-        $card['workplan'] = $c['data']['tiles'][0]['link'];
-        $card['workplan_text'] = $c['data']['tiles'][0]['label'];
+        if ($c['data']['tiles'][0]['link'] !== '') {
+          $card['workplan'] = $c['data']['tiles'][0]['link'];
+          $card['workplan_text'] = $c['data']['tiles'][0]['label'];
+        }
         continue;
       }
       if ($c['id'] !== 'meck_text') {
