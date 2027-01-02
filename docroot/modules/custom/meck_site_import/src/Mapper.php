@@ -915,7 +915,7 @@ final class Mapper {
         preg_match_all('~<t[hd]\b[^>]*>(.*?)</t[hd]>~s', $row, $cells);
         $cells = array_values(array_filter(array_map(static fn(string $c): string => trim(strip_tags($c, '<a><strong><em>')), $cells[1]), static fn(string $c): bool => $c !== ''));
         if ($cells !== []) {
-          $first = rtrim(array_shift($cells), ': ');
+          $first = (string) preg_replace('/(?:\x{00A0}|&nbsp;|[:\s])+$/u', '', array_shift($cells));
           $out .= '<li>' . $first . ($cells ? ': ' . implode(', ', $cells) : '') . '</li>';
         }
       }

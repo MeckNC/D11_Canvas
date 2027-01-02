@@ -405,9 +405,9 @@ final class MapperTest extends UnitTestCase {
     file_put_contents("$this->folder/aq/host.txt", "airquality.mecknc.gov\n");
     $mapper = new Mapper(Source::load('aq'), static fn(): ?string => NULL, static fn(): ?string => NULL);
     $out = $mapper->map(['title' => 'Jane', 'fields' => [], 'layout' => [
-      $section([$block('alert-banner', ['type' => 'error', 'heading' => 'Now', 'text' => ['value' => '<p>Go</p><table><tr><th>Fee for eCheck:</th><th>$1.50</th></tr><tr><td>Fee for cards:</td><td>2.5%</td></tr></table>']])]),
+      $section([$block('alert-banner', ['type' => 'error', 'heading' => 'Now', 'text' => ['value' => '<p>Go</p><table><tr><th>Fee for eCheck:</th><th>$1.50</th></tr><tr><td>Fee for cards:&nbsp;</td><td>2.5%</td></tr></table>']])]),
       $section([$block('subheading', ['heading' => '3', 'text' => 'Report']), $block('text', ['text' => ['value' => '<p><strong>How do I?</strong></p><p>So.</p><p><strong>And then?</strong></p><p>Then.</p>']], 1)]),
-      $section([$block('text', ['text' => ['value' => '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>2</strong></td></tr></tbody></table>']])]),
+      $section([$block('text', ['text' => ['value' => '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td><strong>1</strong></td><td class="x dollars y"><strong>2,340</strong></td></tr><tr><td><strong>N</strong></td><td class="dollars"> 670</td></tr><tr><td>&nbsp;Z</td><td class="dollars">N/A</td></tr></tbody></table>']])]),
     ]]);
     $made = [];
     foreach ($out['sections'] as $s) {
@@ -420,7 +420,7 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<p>Go</p><ul><li>Fee for eCheck: $1.50</li><li>Fee for cards: 2.5%</li></ul>', $made[0]['text']['value']);
     self::assertSame('2', $made[1]['heading_level']);
     self::assertSame('<h3>How do I?</h3><p>So.</p><h3>And then?</h3><p>Then.</p>', $made[2]['data']['text']['value']);
-    self::assertStringNotContainsString('strong', json_encode($made[3]));
+    self::assertSame([['<strong>1</strong>', '<strong>$2,340</strong>'], ['<strong>N</strong>', '$670'], ['Z', 'N/A']], array_map(static fn(array $r): array => array_column($r, 'text'), array_slice($made[3]['table']['rows'], 1)));
   }
 
   public function testNumberDates(): void {
