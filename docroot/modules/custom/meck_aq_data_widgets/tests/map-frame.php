@@ -22,7 +22,7 @@ test('map meta (initial and refresh source) omits routine lines but keeps timest
   foreach([AQW_S1,AQW_S2] as $x)if(str_contains($h,$x))throw new Exception("$disp has $x");
   if($disp==='source'&&str_contains($h,AQW_S0))throw new Exception('source note shown');
   if($disp!=='source'&&!str_contains($h,$t['note']))throw new Exception("$disp note lost");
-  foreach(['Last checked:','Last successful retrieval:','data-aqw-timing','data-disposition="'.$disp.'"'] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
+  foreach(['Last updated:','data-aqw-timing','data-disposition="'.$disp.'"'] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
   if($disp==='failed'&&!str_contains($h,'Previously retrieved readings'))throw new Exception('stale lost');
  }
 });

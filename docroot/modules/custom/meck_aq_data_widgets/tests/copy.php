@@ -12,15 +12,9 @@ function aqw_t(string $type,string $disp,string $state='ok'):string{
 test('current: both lines absent (source disposition), timestamps and refresh kept',function(){
  $h=aqw_t('maq_current','source');
  foreach([AQW_S0,AQW_S1,AQW_S2] as $s)if(str_contains($h,$s))throw new Exception("still has: $s");
- foreach(['Last checked:','Last successful retrieval:','Retrieval age at display update:','data-aqw-timing','data-disposition="source"','data-aqw-refresh','data-aqw-content',AQW_TEXT] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
+ foreach(['Last updated:','data-aqw-timing','data-disposition="source"','data-aqw-refresh','data-aqw-content',AQW_TEXT] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
 });
-test('current: meaningful non-source notes kept, boilerplate still gone',function(){
- foreach(['cache'=>'Using cached results','backoff'=>'five-minute backoff','failed'=>'Source request failed','busy'=>'Another source check'] as $d=>$k){
-  $h=aqw_t('maq_current',$d);if(!str_contains($h,$k))throw new Exception("lost $d note");
-  if(str_contains($h,AQW_S1)||str_contains($h,AQW_S2))throw new Exception("boilerplate with $d");
- }
- $h=aqw_t('maq_current','failed','stale');if(!str_contains($h,'Previously retrieved readings'))throw new Exception('stale label lost');
-});
-test('other blocks unchanged: both lines still present',function(){
- foreach(['maq_stations','maq_weather'] as $t){$h=aqw_t($t,'source');foreach([AQW_S0,AQW_S1,AQW_S2] as $s)if(!str_contains($h,$s))throw new Exception("$t lost $s");}
+test('no block shows technical wording to the public',function(){
+ foreach(['maq_current','maq_stations','maq_weather'] as $t)foreach(['source','cache','backoff','failed','busy'] as $d){$h=aqw_t($t,$d);foreach([AQW_S0,AQW_S1,AQW_S2,'backoff.','cached results','Retrieval age','unverified'] as $s)if(str_contains($h,$s))throw new Exception("$t shows $s");}
+ $h=aqw_t('maq_current','failed','stale');if(!str_contains($h,'These are earlier readings'))throw new Exception('stale label lost');
 });

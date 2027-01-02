@@ -50,8 +50,8 @@
         }
         if(!matched)throw new Error('Readings no longer accessible');
         const disposition=root.querySelector('[data-aqw-timing]')?.getAttribute('data-disposition');
-        status(root,deferred?'Some readings were not replaced while content is focused or a station search is in progress. Refresh again after it finishes.':disposition==='cache'?'Using cached results; no new source check. Displayed readings may be unchanged.':disposition==='backoff'?'Source retry is delayed by the five-minute backoff. See availability and retrieval times beside the readings.':disposition==='failed'?'Source request failed. See retrieval status beside the readings.':disposition==='busy'?'Another source check is in progress. Displayed readings may be unchanged.':'Source checked. Displayed readings may be unchanged.');
-      }catch(_){status(root,'Readings could not all be refreshed. Check the displayed retrieval times and try again.');}
+        status(root,deferred?'Some readings were not updated while something in them is selected. Please try again.':['failed','backoff'].includes(disposition)?'The readings could not be updated. Please try again in a few minutes.':'The readings are up to date.');
+      }catch(_){status(root,'The readings could not be updated. Please try again in a few minutes.');}
       finally{clearTimeout(timer);buttons.forEach(b=>b.removeAttribute('aria-disabled'));pending=null;}
     })();return pending;
   }

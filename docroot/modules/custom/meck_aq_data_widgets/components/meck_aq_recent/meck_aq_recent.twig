@@ -49,7 +49,7 @@
    {% elseif d.day_state in ['unavailable','invalid'] %}<p class="aqr__notice">{{ 'Site readings for this date are unavailable.'|t }}</p>
    {% else %}<p>{{ 'No site readings reported for this date.'|t }}</p>{% endif %}
   {% endif %}
-  <p class="aqr__meta">{% if d.selected %}{{ 'Data date:'|t }} {{ d.selected_long }} ({{ 'daily highest AQI'|t }}). {% endif %}{{ 'Last successful retrieval:'|t }} {{ d.timing.fetched_text ?: 'Not recorded yet'|t }}{% if d.timing.disposition in ['failed','backoff','busy'] %}<br>{{ d.timing.note }}{% endif %}</p>
+  <p class="aqr__meta">{% if d.selected %}{{ 'Data date:'|t }} {{ d.selected_long }} ({{ 'daily highest AQI'|t }}). {% endif %}{% if d.timing.fetched_text %}{{ 'Last updated:'|t }} {{ d.timing.fetched_text }}{% endif %}</p>
   <p class="aqr__meta">{{ 'Source: Mecklenburg County Air Quality public daily data.'|t }}</p>
  </div>
 </div>

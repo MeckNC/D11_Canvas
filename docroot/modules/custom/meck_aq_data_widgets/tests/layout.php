@@ -38,7 +38,7 @@ foreach(['bar','dial'] as $style){
   if(!str_contains($h,AQW_TEXT))throw new Exception('exact text missing');
   eq(substr_count($h,AQW_TEXT),1);
   if(!str_contains($h,$style==='dial'?'aqw__dial':'aqw__bar'))throw new Exception('style lost');
-  foreach(['Main pollutant:','Observed','About air pollutants and AQI','data-aqw-content','data-aqw-key="k1"','Last checked:','Last successful retrieval:','data-aqw-refresh'] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
+  foreach(['Main pollutant:','Observed','About air pollutants and AQI','data-aqw-content','data-aqw-key="k1"','Last updated:','data-aqw-refresh'] as $k)if(!str_contains($h,$k))throw new Exception("lost $k");
  });
  test("$style: no intro keeps 1.0.7 markup (no wrapper/modifier)",function()use($style){
   $h=aqw_render(aqw_vars($style));

@@ -1,1 +1,1 @@
-{% if timing.state == 'stale' %}<p class="aqw__notice">{{ 'Previously retrieved readings'|t }} — {{ 'retrieval age at display update:'|t }} {{ timing.age_text }} {{ '(not measurement age).'|t }}</p>{% endif %}
+{% if timing.state == 'stale' %}<p class="aqw__notice">{{ 'These are earlier readings. New ones are not available right now.'|t }}</p>{% endif %}

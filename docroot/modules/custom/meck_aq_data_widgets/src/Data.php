@@ -50,7 +50,9 @@ final class Data {
       try{$d=new \DateTimeImmutable($v,new \DateTimeZone('UTC'));$e=\DateTimeImmutable::getLastErrors();if($e&&($e['warning_count']||$e['error_count']))return NULL;}catch(\Exception){return NULL;}
       $times[$v]=TRUE;
     }
-    return count($times)===1?array_key_first($times):NULL;
+    if(count($times)!==1)return NULL;
+    // "Jan. 1, 8 p.m." The station's own clock, as supplied.
+    return \Drupal\meck_component_base\ApDate::stamp(new \DateTimeImmutable((string)array_key_first($times),new \DateTimeZone('UTC')),'UTC');
   }
   public static function weather(mixed $data): array {
     $defs=['TEMPOF'=>['Temperature','°F',1],'BP'=>['Pressure','mmHg',0],'PREC'=>['Precipitation','mm',1],'RH'=>['Humidity','%',0],'WSVMPH'=>['Wind speed','mph',0],'WD'=>['Wind direction','degrees',0],'SRAD'=>['Solar radiation','W/m²',0]];
