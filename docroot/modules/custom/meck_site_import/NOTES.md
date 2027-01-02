@@ -11,6 +11,15 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Ask whether the live site is about to change (BOCC: new committees the week of Jan. 4). Do not
   approve those pages until it has: an approved page is never changed by the import.
 
+## On Dev, Stage or production (not the sandbox)
+
+- First a full copy of production, then the import, site by site (Mike, Jan. 1, 2027).
+- Each site has its own address there, so its paths have no "/bocc" in front: set
+  `$settings['meck_site_import_own_site']` to the site's key.
+- Still to build: after that copy the old page already has the address, and the import skips it. It must become the
+  new page in place, with the same node ID (`TypeMover`).
+- Never correct an imported page by hand. Put the change in `src/Answers.php`, so that it comes along.
+
 ## Done by code for every site
 
 - Headings never skip a level, and keep their look.
@@ -67,7 +76,7 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Home: "View All Events" goes to the site's own list of events, or to the County calendar when it has none.
 - Committee pages: "Members" and "Committee Staff" were bold text above a list. They are headings (`Answers::LABELS`). Ask
   for each site which pages have such lines.
-- Subscribe: the title is "Subscribe to Mecklenburg County" (`Answers::TITLES`). Ask on each site.
+- Subscribe: the title is "Subscribe to Mecklenburg County" on every site (`Answers::title()`).
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of

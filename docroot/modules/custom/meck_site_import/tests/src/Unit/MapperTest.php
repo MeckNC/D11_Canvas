@@ -166,6 +166,15 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>', $html('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>'));
   }
 
+  public function testOwnSite(): void {
+    $nid = array_key_first(Source::load('bocc')->nodes());
+    $path = Source::load('bocc')->newPath($nid);
+    self::assertStringStartsWith('/bocc/', $path);
+    new Settings(['meck_site_import_folder' => $this->folder, 'meck_site_import_own_site' => 'bocc']);
+    self::assertSame(substr($path, 5), Source::load('bocc')->newPath($nid));
+    self::assertSame('Subscribe to Mecklenburg County', \Drupal\meck_site_import\Answers::title('health', 5, 'Subscribe to Receive Email'));
+  }
+
   public function testLabels(): void {
     $cleaner = new \Drupal\meck_site_import\Cleaner(Source::load('bocc'));
     $old = '<p>It meets.<br><br><strong>Members</strong>:</p><ul><li>Ann</li></ul><p><b>Committee Staff:</b></p><ul><li>Bo</li></ul><p><b>Note</b> this:</p><ul><li>Cy</li></ul>';
