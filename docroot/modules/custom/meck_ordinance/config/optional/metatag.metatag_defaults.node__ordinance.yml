@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: node__ordinance
+label: 'Content: Meck Ordinance'
+tags:
+  description: '[node:field_ord_summary]'

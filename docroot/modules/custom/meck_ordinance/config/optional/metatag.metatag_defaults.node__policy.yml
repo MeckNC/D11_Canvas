@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: node__policy
+label: 'Content: Meck Policy'
+tags:
+  description: '[node:field_ord_summary]'

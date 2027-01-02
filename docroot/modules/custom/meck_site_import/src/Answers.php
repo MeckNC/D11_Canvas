@@ -78,6 +78,23 @@ final class Answers {
     // The live one is "ewd". Mike, Jan. 1, 2027.
     'bocc' => [
       201 => 'Research and review Mecklenburg County ordinances.',
+      // Live: two typos, and too long for a search result.
+      16 => 'The Mecklenburg Board of County Commissioners is the governing body of Mecklenburg County. Its nine members are elected in November of even-numbered years.',
+      // The live one is "go".
+      166 => 'See what each committee of the Mecklenburg Board of County Commissioners does.',
+      // The live one is about the fiscal year 2022 budget.
+      176 => 'Responsible for recommending how to use the money budgeted for equity investments.',
+      // Commissioners: for search results only. The title band shows the
+      // office. No roles such as chair, and no population, which go out of date.
+      251 => 'George Dunlap represents District 3 on the Mecklenburg Board of County Commissioners. He was first elected in 2008.',
+      261 => 'Leigh Altman is an at-large member of the Mecklenburg Board of County Commissioners, representing all of Mecklenburg County.',
+      281 => 'Mark Jerrell represents District 4, in eastern Mecklenburg County, on the Board of County Commissioners. He was first elected in 2018.',
+      291 => 'Susan Rodriguez-McDowell represents District 6, in southern Mecklenburg County, on the Board of County Commissioners. She was first elected in 2018.',
+      321 => 'Yvette Townsend-Ingram is an at-large member of the Mecklenburg Board of County Commissioners. She was first elected in 2024.',
+      351 => 'Arthur Griffin is an at-large member of the Mecklenburg Board of County Commissioners. He was first elected in 2022.',
+      356 => 'Morris “Mac” McAdoo represents District 1, in northern Mecklenburg County, on the Board of County Commissioners. He was first elected in 2026.',
+      361 => 'Charles DeLoach represents District 5, in southern Mecklenburg County, on the Board of County Commissioners. He was first elected in 2026.',
+      366 => 'Monifa “Mo” Drayton represents District 2, in western Mecklenburg County, on the Board of County Commissioners. She was first elected in 2026.',
       // It was the same as the first paragraph.
       211 => 'Standards and a template for presentations to the Board.',
       326 => 'Recommendations to improve the health and well-being of Mecklenburg County seniors.',
@@ -132,7 +149,7 @@ final class Answers {
   private const TYPOS = [
     // Advisory Boards. Mike, Jan. 1, 2027.
     'bocc' => [
-      76 => ['suporting' => 'supporting'],
+      76 => ['suporting' => 'supporting', 'value value' => 'value'],
       // Contact: her address as on her own page.
       331 => [
         'Yvette.Townsend-Ingram@' => 'Yvette.TownsendIngram@',
