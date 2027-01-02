@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 – Jan. 1, 2027
+
+- A picture description that is only a file name ("Mow Green.png, Air Quality document") counts as none, so screen readers do not read it.
+
 ## 1.11.0 – Dec. 30, 2026
 
 - On pages with a hero photo, the scripts (Tag Manager too) also wait until it shows: four seconds at most, or until someone taps or types. A slow phone now shows the photo in under 2.5 seconds every time. A visitor who leaves before the photo shows is not counted in Google Analytics.

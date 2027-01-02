@@ -32,6 +32,26 @@ final class Importer {
   ) {}
 
   /**
+   * The title that YouTube has for a video, or "".
+   */
+  public static function videoTitle(string $url): string {
+    static $known = [];
+    if (!preg_match('~(?:embed/|v=|youtu\.be/)([\w-]{11})(?![\w-])~', $url, $m) || $m[1] === 'videoseries') {
+      return '';
+    }
+    if (!isset($known[$m[1]])) {
+      try {
+        $data = Json::decode((string) \Drupal::httpClient()->get('https://www.youtube.com/oembed', ['query' => ['format' => 'json', 'url' => "https://www.youtube.com/watch?v={$m[1]}"], 'timeout' => 10])->getBody());
+      }
+      catch (\Throwable) {
+        $data = [];
+      }
+      $known[$m[1]] = trim((string) ($data['title'] ?? ''));
+    }
+    return $known[$m[1]];
+  }
+
+  /**
    * Why a live page stays behind, or NULL when it comes over.
    */
   public static function staysBehind(Source $source, array $page): ?string {
@@ -89,7 +109,7 @@ final class Importer {
         return ['result' => 'skipped', 'row' => ['notes' => ["another page has the address $path ({$alias->getPath()})"]]];
       }
     }
-    $mapper = new Mapper($source, fn(string $id): ?string => $this->media($source, $id, $dry), $this->term(...));
+    $mapper = new Mapper($source, fn(string $id): ?string => $this->media($source, $id, $dry), $this->term(...), self::videoTitle(...));
     $mapped = $mapper->map($page);
     $front = $source->front();
     $card = $front && (int) $front['nid'] !== $old_nid ? Commissioner::card($mapper->map($front)['sections'], $path) : NULL;

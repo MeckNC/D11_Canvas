@@ -234,9 +234,12 @@ final class Cleaner {
   }
 
   /**
-   * "January 9, 2008" as "Jan. 9, 2008".
+   * "January 9, 2008" and "1/9/2008" as "Jan. 9, 2008".
    */
   public static function apDates(string $text): string {
+    $day = '(?<![\d\/.-])(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/((?:19|20)\d\d|[0-3]\d)(?![\d\/])';
+    $text = (string) preg_replace('~(\d/\d{1,2}/\d{2,4})\s?[-–]\s?(?=\d{1,2}/\d{1,2}/\d{2})~u', '$1 to ', $text);
+    $text = (string) preg_replace_callback("~$day~", static fn(array $m): string => ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'][(int) $m[1] - 1] . ' ' . (int) $m[2] . ', ' . (strlen($m[3]) === 2 ? "20$m[3]" : $m[3]), $text);
     return (string) preg_replace_callback('/\b(January|February|August|September|October|November|December)(\s+\d{1,2})(?:st|nd|rd|th)?\b(?!\d)/', static fn(array $m): string => ($m[1] === 'September' ? 'Sept' : substr($m[1], 0, 3)) . ".$m[2]", $text);
   }
 

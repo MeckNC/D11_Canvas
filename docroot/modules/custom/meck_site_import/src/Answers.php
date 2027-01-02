@@ -328,6 +328,8 @@ final class Answers {
       // For the director card.
       121 => ['Leslie Rhodes, Division Director' => 'Leslie Rhodes, Air Quality Director'],
       106 => ['launched an innovated air' => 'launched an innovative air'],
+      181 => ['has seen sustain improvement' => 'has seen sustained improvement'],
+      631 => ['Permitting ans Enforcement' => 'Permitting and Enforcement', 'Accidentally Prepared- A Workshop' => 'Accidentally Prepared: A Workshop'],
       216 => ['tracked in real-time and in communicated using' => 'tracked in real time and communicated using'],
       286 => ["receive the AQC's month agenda" => "receive the AQC's monthly agenda"],
       476 => ['on the basis of color, or national origin' => 'on the basis of race, color or national origin'],
@@ -531,6 +533,14 @@ final class Answers {
     'ze330m4fmi' => 'Portrait of Vilma D. Leake',
     // The same pictures by their asset number, when the DAM has no alt text here.
     'd8e28bf3-7786-42f1-a308-4d085018f1e4' => 'Fresh Air Rides, Aug. 3-30. Cartoon of a road and sidewalk with a bus, bicyclist, scooters, a carpool and walkers',
+    // Air Quality.
+    'jmxtjmjjzm' => 'Mecklenburg County Air Quality GRADE sticker: Funding for this equipment provided by Grants to Replace Aging Diesel Engines',
+    'd6qjasbq1m' => 'The Friendship Park air monitor inside a chain-link fence next to a baseball field',
+    'alszcpmqru' => 'The Garinger High School air monitoring station, a fenced shelter with instruments on the roof and a tall mast',
+    'riifkpe18z' => 'The Ramblewood Park air monitor in a chain-link cage in a grass field',
+    'qv6gxxl7kx' => 'The Remount air monitoring station, a fenced shelter with a tall mast next to a road',
+    'gulewcerrg' => 'The University Meadows air monitoring station, a white shelter in a fence on a grass field',
+    'howmxbb6gf' => 'People at long tables watch two speakers at the 2024 Air Quality Forum',
     'dno4gcxl7d' => 'A microphone in front of a room of people',
     '9ernerzrcd' => 'A microphone in front of a room of people',
     'exsew2trqa' => 'Portrait of Laura Meier',

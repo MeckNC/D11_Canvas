@@ -60,6 +60,18 @@ class AltTextTest extends UnitTestCase {
   }
 
   /**
+   * @covers ::isFileName
+   */
+  public function testFileName(): void {
+    foreach (['Mow Green.png, Air Quality document', 'mc-img-aq-industry.jpg', "Don't Drive at Lunch.png, Air Quality document"] as $alt) {
+      $this->assertTrue(AltText::isFileName($alt), $alt);
+    }
+    foreach (['', 'A solar panel. Photo by Ann.', 'Cards, Air Quality document', 'People at long tables'] as $alt) {
+      $this->assertFalse(AltText::isFileName($alt), $alt);
+    }
+  }
+
+  /**
    * @covers ::elements
    */
   public function testElementsDefaultToMediaForUnsetMode(): void {

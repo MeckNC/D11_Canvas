@@ -92,10 +92,11 @@ final class AltText {
       return '';
     }
     if (static::isDam($media)) {
-      return static::translated(static::plainField($media, self::DESCRIPTION_FIELD), $media);
+      $alt = static::plainField($media, self::DESCRIPTION_FIELD);
+      return static::isFileName($alt) ? '' : static::translated($alt, $media);
     }
     $alt = static::defaultMediaAlt($media);
-    return static::isTitle($alt, $media) ? '' : static::translated($alt, $media);
+    return static::isTitle($alt, $media) || static::isFileName($alt) ? '' : static::translated($alt, $media);
   }
 
   /**
@@ -160,6 +161,16 @@ final class AltText {
     $alt = mb_strtolower(trim($alt));
     $name = mb_strtolower(trim((string) $media->label()));
     return $alt !== '' && $name !== '' && ($alt === $name || $alt === trim(pathinfo($name, PATHINFO_FILENAME)));
+  }
+
+  /**
+   * Whether an alt text is only a file name (1.12.1).
+   *
+   * "Mow Green.png, Air Quality document" or "mc-img-aq-industry.jpg" says
+   * nothing about the picture, so it counts as no alt text.
+   */
+  public static function isFileName(string $alt): bool {
+    return (bool) preg_match('/^[^.,;:!?]{1,100}\.(?:jpe?g|png|gif|webp|svg|tiff?|bmp|ai|eps|psd|heic)(?:,[^.]{0,60}\bdocument)?$/i', trim($alt));
   }
 
   /**
