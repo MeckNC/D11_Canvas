@@ -26,6 +26,8 @@ final class Answers {
       '/education-engagement/air-pollution-reduction-tips' => '/education-engagement/sources-reduction-tips',
       '/data/aqi' => '/aqi',
       '/service/aqhelp' => '/service/get-help-air-quality-concern',
+      '/aqhelp' => '/service/get-help-air-quality-concern',
+      '/node/311' => '/service/get-help-air-quality-concern',
       '/regulated-industry/compliance-assistance' => '/compliance',
       '/node/531' => '',
     ],
@@ -66,6 +68,9 @@ final class Answers {
       76 => 'a 404, test or template page',
       116 => 'a 404, test or template page',
       641 => 'a 404, test or template page',
+      // "Odor, Dust, & Visible Emission Complaints": "Get Help with an Air
+      // Quality Concern" says the same and is newer. Mike, Jan. 1, 2027.
+      311 => 'an older copy of another page',
     ],
     // "Women, Infants and Children (WIC) - Cloned": a copy, hidden from search.
     // Mike, Jan. 1, 2027.
@@ -116,18 +121,6 @@ final class Answers {
    * Words for links that said only "here" or an address: site => part of the
    * address => words.
    */
-  /**
-   * Sites whose home page keeps the plain Hero: reviewed before the rule.
-   */
-  private const PLAIN_HOME = ['bocc'];
-
-  /**
-   * If a site's home page opens with "Hero, department home" (Jan. 1, 2027).
-   */
-  public static function departmentHero(string $site): bool {
-    return !in_array($site, self::PLAIN_HOME, TRUE);
-  }
-
   private const LINK_WORDS = [
     'aq' => [
       '/FAR' => 'on our Contests page',
@@ -484,7 +477,7 @@ final class Answers {
             ['Particulate matter (PM2.5)', '6%', '8%', '81%', '5%'],
             ['Volatile organic compounds (VOC)', '16%', '19%', '58%', '7%'],
             ['Sulfur dioxide (SO2)', '17%', '58%', '7%', '18%'],
-          ]),
+          ]) + ['chart' => 'stacked'],
           'width' => 'full',
           'heading_none' => TRUE,
         ]]]],

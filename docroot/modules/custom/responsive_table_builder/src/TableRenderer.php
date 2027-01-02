@@ -119,6 +119,7 @@ final class TableRenderer {
       }
     }
 
+    $chart = TableChart::build($table);
     return [
       '#type' => 'component',
       // Header styles come from site configuration.
@@ -129,12 +130,14 @@ final class TableRenderer {
       ],
       // Row alignment classes (a separate file: the component CSS is generated)
       // and, on the meck theme, the first header row link colors (1.6.3).
-      '#attached' => ['library' => static::libraries()],
+      '#attached' => ['library' => $chart ? [...static::libraries(), 'responsive_table_builder/chart'] : static::libraries()],
       '#component' => 'responsive_table_builder:responsive-table',
       '#props' => [
         'id' => $id,
         'caption' => $table['caption'],
-        'caption_hidden' => $table['caption_display'] === 'hidden',
+        'caption_hidden' => $table['caption_display'] === 'hidden' || $chart !== NULL,
+        'chart' => $chart ?? [],
+        'chart_title' => $table['caption_display'] === 'hidden' ? '' : $table['caption'],
         'description' => $table['description'],
         'mobile_mode' => $table['mobile_mode'],
         'breakpoint' => $table['breakpoint'],

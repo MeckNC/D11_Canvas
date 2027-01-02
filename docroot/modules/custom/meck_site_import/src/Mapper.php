@@ -805,7 +805,7 @@ final class Mapper {
     $level = preg_match('/^[1-6]$/', (string) ($v['heading'] ?? '')) ? (string) $v['heading'] : '1';
     $this->level = max(1, (int) $level);
     $this->heading = $title;
-    if ((int) $this->page['nid'] === (int) ($this->source->front()['nid'] ?? 0) && Answers::departmentHero($this->source->key)) {
+    if ((int) $this->page['nid'] === (int) ($this->source->front()['nid'] ?? 0)) {
       $this->row('hero', 'Hero, department home', '', $title);
       return [['meck_hero_dept', ['data' => [
         'heading' => $title,

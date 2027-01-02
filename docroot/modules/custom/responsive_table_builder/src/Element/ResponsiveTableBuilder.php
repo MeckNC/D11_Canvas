@@ -203,6 +203,17 @@ class ResponsiveTableBuilder extends FormElementBase {
       '#default_value' => $table['caption_display'],
       '#weight' => -89,
     ];
+    $element['chart'] = [
+      '#type' => 'select',
+      '#title' => new TranslatableMarkup('Chart above the table (optional)'),
+      '#description' => new TranslatableMarkup('Drawn from the numbers in the table, so the two always match. Each row becomes a bar and each column a part of it. It needs a header row, two to six columns of numbers and a number in every cell.'),
+      '#options' => [
+        '' => new TranslatableMarkup('No chart'),
+        'stacked' => new TranslatableMarkup('Bars split into parts'),
+      ],
+      '#default_value' => $table['chart'],
+      '#weight' => -87,
+    ];
     $element['description'] = [
       '#type' => 'textarea',
       '#title' => new TranslatableMarkup('Description (optional)'),
@@ -382,6 +393,7 @@ class ResponsiveTableBuilder extends FormElementBase {
       'caption' => $values['caption'] ?? $current['caption'],
       'caption_display' => $values['caption_display'] ?? $current['caption_display'],
       'description' => $values['description'] ?? $current['description'],
+      'chart' => $values['chart'] ?? $current['chart'] ?? '',
       'header_row' => !empty($values['headers']['header_row']),
       'header_col' => !empty($values['headers']['header_col']),
       'mobile_mode' => $values['mobile']['mobile_mode'] ?? $current['mobile_mode'],
