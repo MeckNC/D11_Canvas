@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Jan. 1, 2027
+
+- The description in search results is the page's summary, on ordinances and policies. It was empty.
+
 ## 1.5.0 – Jan. 1, 2027
 
 - All text follows MeckNC Typography: the title and headings (size, weight, line height and color of H1 to H4), paragraphs,

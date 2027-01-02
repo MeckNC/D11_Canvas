@@ -78,6 +78,9 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Committee pages: "Members" and "Committee Staff" were bold text above a list. They are headings (`Answers::LABELS`). Ask
   for each site which pages have such lines.
 - Subscribe: the title is "Subscribe to Mecklenburg County" on every site (`Answers::title()`).
+- Search descriptions: read every page's (they come from the live summary, which nobody sees on some pages). BOCC had
+  "go," "ewd," an old budget year, typos and a former chair. Keep them under about 155 characters, with no roles or figures that go
+  out of date (`Answers::SUMMARIES`). Policies and ordinances use their own summary (`meck_ordinance` 1.5.1).
 - Advisory Boards: a typo on the live page is corrected (`Answers::TYPOS`). Ask before each one, and never in official
   text. The live page needs the same correction.
 - Policies: when the live title band has a longer, formal name than the page, that name is the first heading. Code of

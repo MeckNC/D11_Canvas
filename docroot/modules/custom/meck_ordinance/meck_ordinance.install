@@ -189,3 +189,21 @@ function meck_ordinance_update_10116(): string {
   $config->set('policy_official_note', 'The policies on this site are the official text adopted by the Mecklenburg County Board of County Commissioners. Amendment notes appear under the sections they changed.')->save();
   return (string) t('Policies now show the official version note.');
 }
+
+/**
+ * Search results show the summary of ordinances and policies.
+ */
+function meck_ordinance_update_10117(): string {
+  $types = \Drupal::entityTypeManager();
+  if (!$types->hasDefinition('metatag_defaults')) {
+    return (string) t('Metatag is not on this site.');
+  }
+  $storage = $types->getStorage('metatag_defaults');
+  foreach (['ordinance', 'policy'] as $type) {
+    if (!$storage->load("node__$type") && $types->getStorage('node_type')->load($type)) {
+      $file = __DIR__ . "/config/optional/metatag.metatag_defaults.node__$type.yml";
+      $storage->create(\Drupal\Component\Serialization\Yaml::decode((string) file_get_contents($file)))->save();
+    }
+  }
+  return (string) t('Search results now show the summary of ordinances and policies.');
+}
