@@ -1147,7 +1147,8 @@ final class Mapper {
       'heading_level' => $level,
       'num_display' => max(1, (int) ($v['num_display'] ?? 4)),
       'event_categories' => $ids,
-      'display_images' => $full || !empty($v['display_images']),
+      // Some live pages hide the cards' pictures with CSS of their own.
+      'display_images' => ($full || !empty($v['display_images'])) && !preg_match('/\.meckco-card__img\s*\{\s*display:\s*none/', (string) json_encode($this->page['layout'] ?? [], JSON_UNESCAPED_SLASHES)),
       'display_address' => $full || !empty($v['display_address']),
       'empty_text' => Answers::noEvents($this->source->key),
       // The site's own list of events, or the County calendar.
