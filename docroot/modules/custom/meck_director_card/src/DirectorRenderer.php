@@ -90,7 +90,8 @@ final class DirectorRenderer {
       'email' => $d['email'] !== '' && filter_var($d['email'], FILTER_VALIDATE_EMAIL) ? $d['email'] : '',
       'phone' => $d['phone'],
       'tel' => $d['phone'] !== '' ? (ContactLinks::tel($d['phone']) ?? '') : '',
-      'icons' => CommissionerRenderer::contactIcons(['name' => $d['name'], 'email' => $d['email'], 'social' => []]),
+      // 1.1.0 (Mike, Jan. 1, 2027): the address in words beside the icon.
+      'icons' => array_map(static fn(array $i): array => $i + ['text' => $d['email']], CommissionerRenderer::contactIcons(['name' => $d['name'], 'email' => $d['email'], 'social' => []])),
       // The button gets the card color in css/director-card.css; the tone
       // class only makes it a Meck button.
       'tone' => 'purple',

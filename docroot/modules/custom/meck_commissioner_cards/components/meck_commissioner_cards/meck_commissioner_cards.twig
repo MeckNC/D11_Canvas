@@ -19,7 +19,8 @@
  * - chair: the featured card (own row, larger photo) when the block's
  *   "Chair gets its own row" option is on, otherwise NULL.
  * - cards: the other cards. Each: name, role, seat, district, email, phone,
- *   icons (1.6.0: Contact me icon links: href, label, title, icon, kind),
+ *   icons (1.6.0: Contact me icon links: href, label, title, icon, kind and,
+ *   1.12.0, text to show beside the icon),
  *   tel (digits for the tel: link, '' when the phone is not valid), party
  *   (key, label, icon, color) or NULL, tone (the Meck button tone), photo (src, srcset, width, height) or
  *   NULL, link (href, target, rel, suffix) or NULL.
@@ -48,7 +49,12 @@
       {% if card.icons %}
         <ul class="meck-cc__icons" role="list">
           {% for i in card.icons %}
+            {% if i.text|default('') %}
+              {# 1.12.0: the address in words beside its icon, one link. #}
+              <li class="meck-cc__icon-row"><a class="meck-cc__icon-link" href="{{ i.href }}"><span class="meck-cc__icon" aria-hidden="true">{{ i.icon }}</span><span class="meck-cc__icon-text">{% for part in i.text|split('@') %}{% if not loop.first %}<wbr>@{% endif %}{{ part }}{% endfor %}</span><span class="visually-hidden">, {{ i.label }}</span></a></li>
+            {% else %}
             <li><a class="meck-cc__icon meck-cc__icon--{{ i.kind }}" href="{{ i.href }}" aria-label="{{ i.label }}" title="{{ i.title }}">{{ i.icon }}</a></li>
+            {% endif %}
           {% endfor %}
         </ul>
       {% endif %}
