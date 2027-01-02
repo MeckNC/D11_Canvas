@@ -477,7 +477,7 @@ final class Mapper {
           $head = '';
         }
         $this->row($kind, 'Page alert', '', $head ?: $words($html));
-        return [['meck_page_alert', ['type' => 'info', 'heading' => $head ?: 'Notice', 'heading_level' => 'h2', 'heading_display' => '', 'text' => ['value' => $html, 'format' => 'simple']]]];
+        return [['meck_page_alert', ['type' => ['error' => 'warning', 'warning' => 'warning_yellow', 'success' => 'success'][(string) ($v['type'] ?? '')] ?? 'info', 'heading' => $head ?: 'Notice', 'heading_level' => 'h2', 'heading_display' => '', 'text' => ['value' => $html, 'format' => 'simple']]]];
 
       case 'cta-with-image':
         $uuid = $this->photo($v['image'][0] ?? []);
@@ -603,7 +603,9 @@ final class Mapper {
   private function text(string $html, string $kind): array {
     $out = [];
     $new = [];
+    $this->cleaner->mark = TRUE;
     $parts = $this->cleaner->parts($html);
+    $this->cleaner->mark = FALSE;
     $this->loose = [...$this->loose, ...$this->cleaner->loose];
     foreach ($parts as $part) {
       switch ($part['type']) {
@@ -612,8 +614,9 @@ final class Mapper {
             $part['html'] = preg_replace('/^<(\w+)>/', '<$1 id="' . array_shift($this->loose) . '">', $part['html'], 1);
           }
           $part['html'] = (string) preg_replace_callback('~<h([2-6])\b([^>]*>.*?)</h\1>~s', function (array $m): string {
-            $level = $this->fit((int) $m[1]);
-            return "<h$level$m[2]</h$level>";
+            $made = str_contains(strstr($m[2], '>', TRUE), ' data-made="1"');
+            $level = $made ? $this->fitMade() : $this->fit((int) $m[1]);
+            return "<h$level" . ($made ? str_replace(' data-made="1"', '', $m[2]) : $m[2]) . "</h$level>";
           }, $part['html']);
           if (preg_match_all('~<h([2-6])[^>]*>(.*?)</h\1>~s', $part['html'], $m)) {
             $this->level = (int) end($m[1]);
@@ -804,6 +807,18 @@ final class Mapper {
     }
     $new = min($old, ($this->outline ? end($this->outline)[1] : 1) + 1);
     $this->outline[] = [$old, $new];
+    return $new;
+  }
+
+  /**
+   * The level of a heading made from a bold line: one below the last real one.
+   */
+  private function fitMade(): int {
+    while ($this->outline && isset(end($this->outline)[2])) {
+      array_pop($this->outline);
+    }
+    $new = $this->fit(min(6, ($this->outline ? end($this->outline)[0] : 1) + 1));
+    $this->outline[array_key_last($this->outline)][2] = TRUE;
     return $new;
   }
 

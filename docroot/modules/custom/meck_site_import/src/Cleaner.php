@@ -41,6 +41,11 @@ final class Cleaner {
   public array $loose = [];
 
   /**
+   * Whether headings made from bold lines are marked with data-made.
+   */
+  public bool $mark = FALSE;
+
+  /**
    * Whether a bold line right above a list is a heading.
    */
   public bool $labels = FALSE;
@@ -287,6 +292,9 @@ final class Cleaner {
         continue;
       }
       $h = $dom->createElement('h3');
+      if ($this->mark) {
+        $h->setAttribute('data-made', '1');
+      }
       $h->appendChild($dom->createTextNode(rtrim($words, ': ')));
       $p->parentNode->replaceChild($h, $p);
     }
@@ -770,6 +778,19 @@ final class Cleaner {
     $rows = array_values(array_filter($rows));
     if ($rows === []) {
       return NULL;
+    }
+    // Bold in every cell is not bold.
+    $bold = static fn(string $t): bool => (bool) preg_match('~^<strong>(?:(?!</?strong>).)*</strong>$~s', $t);
+    $cells = array_filter(array_merge(...$rows), static fn(array $c): bool => $c['type'] === 'td' && self::words($c['text']) !== '');
+    if (count($cells) > 1 && array_filter($cells, static fn(array $c): bool => !$bold($c['text'])) === []) {
+      foreach ($rows as &$row) {
+        foreach ($row as &$cell) {
+          if ($cell['type'] === 'td' && $bold($cell['text'])) {
+            $cell['text'] = trim(substr($cell['text'], 8, -9));
+          }
+        }
+      }
+      unset($row, $cell);
     }
     $caption = self::words((string) $xp->query('./caption', $table)->item(0)?->textContent);
     $shown = $caption !== '';
