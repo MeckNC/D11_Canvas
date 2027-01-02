@@ -251,7 +251,7 @@ final class Mapper {
       $out = [];
       $items = [];
       foreach ($this->items($all, $per_row) as $item) {
-        if ($item[0] === 'meck_hero') {
+        if (in_array($item[0], ['meck_hero', 'meck_hero_dept'], TRUE)) {
           if ($items) {
             $out[] = ['layout' => 'meck_one_column', 'bg' => $bg, 'regions' => ['column_one' => $items]];
             $items = [];
@@ -780,6 +780,19 @@ final class Mapper {
     $level = preg_match('/^[1-6]$/', (string) ($v['heading'] ?? '')) ? (string) $v['heading'] : '1';
     $this->level = max(1, (int) $level);
     $this->heading = $title;
+    if ((int) $this->page['nid'] === (int) ($this->source->front()['nid'] ?? 0) && Answers::departmentHero($this->source->key)) {
+      $this->row('hero', 'Hero, department home', '', $title);
+      return [['meck_hero_dept', ['data' => [
+        'heading' => $title,
+        'heading_level' => $level,
+        'intro' => Cleaner::words($text),
+        'bg_media' => $this->photo($v['image'][0] ?? []),
+        'button1_text' => $first['url'] !== '' ? $first['title'] : '',
+        'button1_link' => $first['url'],
+        'button2_text' => $second['url'] !== '' ? $second['title'] : '',
+        'button2_link' => $second['url'],
+      ]]]];
+    }
     $this->row('hero', 'Hero', '', $title);
     return [['meck_hero', [
       'title' => $title,

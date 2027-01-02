@@ -34,14 +34,23 @@ final class HeroBreadcrumb implements TrustedCallbackInterface {
       return $markup;
     }
     // Only the hero that gives the page its H1, with nothing titled before it.
-    if (!preg_match('~<div class="meck-hero__inner">~', $html, $inner, PREG_OFFSET_CAPTURE, $main)) {
+    if (!preg_match('~<div class="meck-hero(?:__inner|-search__main)">~', $html, $inner, PREG_OFFSET_CAPTURE, $main)) {
       return $markup;
     }
     $at = $inner[0][1] + strlen($inner[0][0]);
+    // The department hero prints its own breadcrumb on a department site. On
+    // any page but the home page the page's own, fuller one takes its place.
+    if (preg_match('~\G\s*<nav class="[^"]*meck-hero-search__breadcrumb.*?</nav>~s', $html, $own, 0, $at)) {
+      $html = substr_replace($html, '', $at, strlen($own[0]));
+    }
     if (preg_match('~<h[1-6][\s>]~i', substr($html, $main, $at - $main)) || !preg_match('~\G(?:\s|<!--.*?-->)*<h1[\s>]~s', $html, $m, 0, $at)) {
       return $markup;
     }
-    $html = substr($html, 0, $at) . '<div class="meck-hero__breadcrumb">' . trim($crumb[0][0]) . '</div>' . substr($html, $at);
+    $nav = trim($crumb[0][0]);
+    $nav = str_contains($inner[0][0], 'search')
+      ? str_replace('class="usa-breadcrumb meck-breadcrumb', 'class="usa-breadcrumb meck-breadcrumb meck-hero-search__breadcrumb', $nav)
+      : '<div class="meck-hero__breadcrumb">' . $nav . '</div>';
+    $html = substr($html, 0, $at) . $nav . substr($html, $at);
     return Markup::create(substr_replace($html, '', $crumb[0][1], strlen($crumb[0][0])));
   }
 
