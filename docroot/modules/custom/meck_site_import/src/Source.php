@@ -192,6 +192,10 @@ final class Source {
       return [$url, 'This link is not complete'];
     }
     $host = strtolower($m[1]);
+    $moved = Answers::moved($url);
+    if ($moved !== NULL) {
+      return $this->link($moved);
+    }
     if (Answers::dead($url)) {
       return ['', ''];
     }
