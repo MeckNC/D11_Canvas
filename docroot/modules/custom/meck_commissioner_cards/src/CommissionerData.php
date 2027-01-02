@@ -172,6 +172,7 @@ final class CommissionerData {
     foreach (['name', 'role', 'seat', 'district', 'email', 'phone'] as $key) {
       $out[$key] = trim((string) preg_replace('/\s+/u', ' ', (string) ($card[$key] ?? '')));
     }
+    $out['email'] = \Drupal\meck_component_base\StaffEmail::format($out['email'], $out['name']);
     $out['party'] = Party::key((string) ($card['party'] ?? ''));
     $photo = trim((string) ($card['photo'] ?? ''));
     $out['photo'] = preg_match('/^[0-9a-f-]{36}$/i', $photo) ? strtolower($photo) : '';

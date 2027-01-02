@@ -22,6 +22,7 @@ final class StaffEmailTest extends UnitTestCase {
       'JANE.SMITH@MECKNC.GOV' => 'Jane.Smith@MeckNC.gov',
       'theresa.mcmanus@mecknc.gov' => 'Theresa.McManus@MeckNC.gov',
       'ann.smith-jones2@mecknc.gov' => 'Ann.Smith-Jones2@MeckNC.gov',
+      'susan.rodriguez-mcdowell@mecknc.gov' => 'Susan.Rodriguez-McDowell@MeckNC.gov',
       'AQ@mecknc.gov' => 'AQ@MeckNC.gov',
       'woodardcenter@mecknc.gov' => 'woodardcenter@MeckNC.gov',
       '<a href="mailto:jane.smith@mecknc.gov?subject=Hi">jane.smith@mecknc.gov</a>.' => '<a href="mailto:Jane.Smith@MeckNC.gov?subject=Hi">Jane.Smith@MeckNC.gov</a>.',

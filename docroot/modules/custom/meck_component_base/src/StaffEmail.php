@@ -60,7 +60,7 @@ final class StaffEmail implements TrustedCallbackInterface {
         $part = strtolower($part);
       }
       $part = preg_replace_callback('/(^|[-\'])([a-z])/', static fn(array $m): string => $m[1] . strtoupper($m[2]), $part);
-      $parts[] = preg_replace_callback('/^Mc([a-z])(?=[a-z]{2})/', static fn(array $m): string => 'Mc' . strtoupper($m[1]), $part);
+      $parts[] = preg_replace_callback('/(^|-)Mc([a-z])(?=[a-z]{2})/', static fn(array $m): string => $m[1] . 'Mc' . strtoupper($m[2]), $part);
     }
     return implode('.', $parts);
   }
