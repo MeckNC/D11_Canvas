@@ -7,6 +7,7 @@ namespace Drupal\meck_site_import;
 use Drupal\Component\Uuid\Php as Uuid;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
+use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\StaffEmail;
 
 /**
@@ -191,7 +192,7 @@ final class Mapper {
         });
       }
       foreach ($s['regions'] as $region => $items) {
-        foreach ($items as $w => [$plugin, $config]) {
+        foreach ($this->joinTexts($items) as $w => [$plugin, $config]) {
           $c = new SectionComponent($this->uuid->generate(), $region, ['id' => $plugin, 'label' => $plugin, 'label_display' => '0', 'provider' => $plugin] + $config);
           $section->appendComponent($c->setWeight($w));
         }
@@ -765,10 +766,13 @@ final class Mapper {
   /**
    * A picture in text, with alt text when someone wrote it for the DAM's.
    */
-  private function media(string $uuid, string $old): string {
+  private function media(string $uuid, string $old, string $live = ''): string {
     $external = str_starts_with($old, 'dam:') ? explode(':', $old)[1] : (string) ($this->source->media($old)['fields']['acquia_dam_asset_id'][0]['external_id'] ?? '');
     $alt = Answers::alt($external);
     $alt = $alt ?: Answers::alt((string) ($this->source->media($old)['fields']['acquia_dam_asset_id'][0]['asset_id'] ?? ''));
+    // The words of the live page, when they say what the picture shows.
+    $live = trim($live);
+    $alt = $alt ?: (mb_strlen($live) >= 15 && str_contains($live, ' ') && !AltText::isFileName($live) ? $live : '');
     return '<drupal-media ' . ($alt !== '' ? 'alt="' . htmlspecialchars($alt) . '" ' : '') . 'data-entity-type="media" data-entity-uuid="' . $uuid . '"></drupal-media>';
   }
 
@@ -850,7 +854,24 @@ final class Mapper {
     }
     $this->row('image', 'Meck Text with the picture from the DAM', '', $name);
     $old = $v['srcref'][0] ?? $v['image'][0] ?? [];
-    return [$this->textItem($this->media($uuid, (string) ($old['uuid'] ?? $old['id'] ?? '')))];
+    return [$this->textItem($this->media($uuid, (string) ($old['uuid'] ?? $old['id'] ?? ''), (string) ($v['alt'] ?? '')))];
+  }
+
+  /**
+   * Texts that follow each other are one, so that their paragraphs keep their
+   * space.
+   */
+  private function joinTexts(array $items): array {
+    $out = [];
+    foreach ($items as $item) {
+      $last = array_key_last($out);
+      if ($item[0] === 'meck_text' && $last !== NULL && $out[$last][0] === 'meck_text') {
+        $out[$last][1]['data']['text']['value'] .= "\n" . $item[1]['data']['text']['value'];
+        continue;
+      }
+      $out[] = $item;
+    }
+    return $out;
   }
 
   /**

@@ -137,3 +137,5 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Dates such as 11/1/2026 become Nov. 1, 2026, except in official text.
 - After each site, run `scripts/look.php` for weak alt text, repeated headings and dates.
 - Mike keeps the even tint on the department hero; he did not like it lighter on the right (Jan. 1, 2027).
+- Texts that follow each other become one, or their paragraphs touch (Air Pollutants).
+- The live page's own words for a picture are kept when they say what it shows.

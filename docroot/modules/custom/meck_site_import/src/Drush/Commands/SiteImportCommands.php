@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\meck_site_import\Drush\Commands;
 
 use Drupal\meck_publish_checks\Fingerprint;
+use Drupal\meck_site_import\Answers;
 use Drupal\meck_site_import\Importer;
 use Drupal\meck_site_import\Source;
 use Drupal\user\Entity\User;
@@ -112,6 +113,15 @@ final class SiteImportCommands extends DrushCommands {
       $latest = static fn() => $storage->loadRevision($storage->getLatestRevisionId($nid));
       $node = $storage->getLatestRevisionId($nid) ? $latest() : NULL;
       if (!$node) {
+        continue;
+      }
+      if (Answers::leave($site, (int) $old_nid) !== NULL) {
+        // It came over before someone said to leave it behind.
+        if ($node->isPublished()) {
+          $node->set('moderation_state', 'archived');
+          $node->save();
+          $this->output()->writeln("archived $old_nid {$node->label()}");
+        }
         continue;
       }
       // Only versions that this tool saved are its own to replace later.
