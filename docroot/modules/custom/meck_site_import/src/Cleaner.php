@@ -762,6 +762,22 @@ final class Cleaner {
   }
 
   /**
+   * A cell's text. A cell takes no paragraphs, lists or headings: each one
+   * becomes a line of its own, and a heading is bold.
+   */
+  private static function lines(string $html): string {
+    $html = (string) preg_replace('~<h([2-6])\b[^>]*>(.*?)</h\1>~s', '<p><strong>$2</strong></p>', $html);
+    $html = (string) preg_replace('~<p\b[^>]*>(?:\s|&nbsp;|\x{00A0})*</p>~u', '', $html);
+    // A blank line only between groups of lines.
+    $gap = preg_match('~<p\b[^>]*>(?:(?!</p>).)*<br\b~s', $html) && substr_count($html, '</p>') > 1 ? '<br><br>' : '<br>';
+    $html = (string) preg_replace('~</p>~', $gap, $html);
+    $html = (string) preg_replace('~</(?:li|div|ul|ol)>~', '<br>', $html);
+    $html = (string) preg_replace('~<(?:p|li|div|ul|ol)\b[^>]*>~', '', $html);
+    $html = (string) preg_replace('~(?:\s*<br\s*/?>\s*){3,}~', '<br><br>', $html);
+    return (string) preg_replace('~^(?:\s|<br\s*/?>)+|(?:\s|<br\s*/?>)+$~', '', $html);
+  }
+
+  /**
    * A table for the County responsive table component.
    */
   private function table(\DOMXPath $xp, \DOMElement $table): ?array {
@@ -779,7 +795,7 @@ final class Cleaner {
           $html .= $table->ownerDocument->saveHTML($child);
         }
         $html = (string) preg_replace('/[ \t\r\n]+/', ' ', $html);
-        $html = trim((string) preg_replace('~^<p>((?:(?!<p>).)*)</p>$~s', '$1', trim($html)));
+        $html = self::lines($html);
         $html = (string) preg_replace('/^(?:\x{00A0}|&nbsp;|\s)+|(?:\x{00A0}|&nbsp;|\s)+$/u', '', $html);
         $th = ($head || $cell->nodeName === 'th') && self::words($html) !== '';
         $rows[$r][$c] = ['text' => $html, 'type' => $th ? 'th' : 'td', 'scope' => $th ? ($r === 0 ? 'col' : 'row') : 'auto'];

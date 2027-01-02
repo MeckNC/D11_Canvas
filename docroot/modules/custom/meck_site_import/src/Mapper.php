@@ -1159,6 +1159,7 @@ final class Mapper {
   private function headingItem(string $text, string $level, string $display, bool $fit = TRUE): array {
     $this->tables = NULL;
     $level = preg_match('/^[2-6]$/', $level) ? $level : '2';
+    $level = (string) (Answers::level($this->source->key, (int) ($this->page['nid'] ?? 0), trim($text)) ?? $level);
     if ($fit && ($new = (string) $this->fit((int) $level)) !== $level) {
       // It keeps its look.
       $display = $display !== '' ? $display : $level;
