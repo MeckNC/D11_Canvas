@@ -62,12 +62,12 @@ final class Answers {
     // The title in the live banner. Mike, Jan. 1, 2027.
     'bocc' => [
       201 => 'County Ordinances',
-      // Mike, Jan. 1, 2027.
-      231 => 'Subscribe to Mecklenburg County',
     ],
   ];
 
   public static function title(string $site, int $nid, string $title): string {
+    // Subscribe, on every site. Mike, Jan. 1, 2027.
+    $title = preg_match('/^subscribe to receive e-?mails?$/i', $title) ? 'Subscribe to Mecklenburg County' : $title;
     return self::TITLES[$site][$nid] ?? $title;
   }
 

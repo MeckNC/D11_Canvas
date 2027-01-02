@@ -97,8 +97,14 @@ final class Source {
 
   /**
    * The path the site's pages are under here, such as "/bocc".
+   *
+   * None when this is the site itself and not the sandbox, which holds all:
+   * $settings['meck_site_import_own_site'] = 'bocc';
    */
   public function prefix(): string {
+    if (Settings::get('meck_site_import_own_site') === $this->key) {
+      return '';
+    }
     $p = self::PREFIX[$this->key] ?? $this->key;
     return $p === '' ? '' : "/$p";
   }
