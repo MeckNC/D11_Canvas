@@ -26,7 +26,9 @@ final class Mapper {
     'card-image-text' => 'Image card',
     'cta-with-image' => 'Call to action with a picture',
     'hero' => 'Hero',
+    'hero-with-textbox' => 'Hero with a text box',
     'image' => 'Picture',
+    'image-text' => 'Picture beside text',
     'js-widget' => 'Custom script',
     'meck-accordion' => 'Accordion',
     'page-title' => 'Title band',
@@ -39,6 +41,7 @@ final class Mapper {
     'event_components_views_block' => 'Events listing',
     'events_views_block' => 'Events listing',
     'latest_news_views_block' => 'News listing',
+    'news_views_block' => 'News listing',
   ];
 
   private const BACKGROUNDS = [
@@ -65,6 +68,17 @@ final class Mapper {
     '50/25/25' => ['meck_three_column', '50/25/25'],
     '25/25/50' => ['meck_three_column', '25/25/50'],
     '25/25/25/25' => ['meck_four_column', '25/25/25/25'],
+  ];
+
+  /**
+   * The bar beside a title in Image text, by its live color.
+   */
+  private const ACCENTS = [
+    'blue' => 'county_2027/bright_blue',
+    'purple' => 'county_2027/purple',
+    'teal' => 'county_2027/teal',
+    'green' => 'county_2027/green',
+    'gold' => 'county_2027/gold',
   ];
 
   /**
@@ -162,7 +176,7 @@ final class Mapper {
     }
     $end = end($a['regions']['column_one'])[0];
     $start = $b['regions']['column_one'][0][0];
-    return $a['bg'] !== '' || ($end === 'meck_heading' && $start !== 'meck_heading') || ($end === 'meck_accordion' && $start === 'meck_accordion');
+    return $a['bg'] !== '' || ($end === 'meck_heading' && $start !== 'meck_heading') || ($end === $start && in_array($end, ['meck_accordion', 'meck_image_text'], TRUE));
   }
 
   /**
@@ -312,6 +326,7 @@ final class Mapper {
         return [];
 
       case 'hero':
+      case 'hero-with-textbox':
         return $this->hero($v);
 
       case 'image':
@@ -353,6 +368,24 @@ final class Mapper {
           ['media_uuid' => $uuid, 'side' => 'left', 'title' => $title, 'text' => $words($v['details'] ?? $v['text'] ?? ''), 'link' => $link['url'], 'action_text' => $link['title'] ?: 'Learn more'],
         ]]]]];
 
+      case 'image-text':
+        $link = $this->link($v['button'] ?? []);
+        $title = $words($v['title'] ?? '') ?: $link['title'];
+        $color = (string) preg_replace('/^(?:(?:primary|secondary)-)?color-/', '', (string) ($v['highlight'] ?? ''));
+        $this->row($kind, 'Image text', '', $title);
+        $this->level = max($this->level, 2);
+        return [['meck_image_text', ['data' => ['item_level' => '2', 'items' => [
+          [
+            'media_uuid' => $this->photo($v['image'][0] ?? []),
+            'side' => ($v['imagePosition'] ?? '') === 'right' ? 'right' : 'left',
+            'title' => $title,
+            'accent' => self::ACCENTS[$color] ?? 'park_and_rec/light_orange_darker',
+            'text' => $words($v['details'] ?? ''),
+            'link' => $link['url'],
+            'action_text' => $link['url'] !== '' ? ($link['title'] ?: 'Learn more') : '',
+          ],
+        ]]]]];
+
       case 'resources-component':
         $cards = [];
         foreach ((array) ($v['card'] ?? []) as $card) {
@@ -368,6 +401,7 @@ final class Mapper {
       case 'event_components_views_block':
       case 'events_views_block':
       case 'latest_news_views_block':
+      case 'news_views_block':
         return $this->listing($kind, $v);
 
       case 'js-widget':
@@ -599,12 +633,16 @@ final class Mapper {
   }
 
   /**
-   * Accordions that follow each other with nothing between are one.
+   * Accordions, and pictures beside text, that follow each other are one.
    */
   private function joinAccordions(array $items): array {
     $out = [];
     foreach ($items as $item) {
       $last = array_key_last($out);
+      if ($item[0] === 'meck_image_text' && $last !== NULL && $out[$last][0] === 'meck_image_text') {
+        array_push($out[$last][1]['data']['items'], ...$item[1]['data']['items']);
+        continue;
+      }
       if ($item[0] === 'meck_accordion' && $last !== NULL && $out[$last][0] === 'meck_accordion' && $out[$last][1]['data']['heading_level'] === $item[1]['data']['heading_level'] && count($out[$last][1]['data']['panels']) + count($item[1]['data']['panels']) <= 25) {
         array_push($out[$last][1]['data']['panels'], ...$item[1]['data']['panels']);
         continue;
@@ -706,7 +744,7 @@ final class Mapper {
    * News and events listings, with the same categories.
    */
   private function listing(string $kind, array $v): array {
-    $news = $kind === 'latest_news_views_block';
+    $news = str_ends_with($kind, 'news_views_block');
     require_once dirname(__DIR__, 5) . '/scripts/lib/MeckImportRules.php';
     $ids = [];
     foreach ((array) ($v[$news ? 'news_categories' : 'event_categories'] ?? []) as $t) {
@@ -724,13 +762,18 @@ final class Mapper {
     }
     // The live listings always show a title, their own or this one. The full
     // list of events has none: the page's title is enough.
-    $full = $kind === 'events_views_block';
-    $title = Cleaner::words((string) ($v['title'] ?? '')) ?: ($news ? 'Latest News' : ($full ? '' : 'Events'));
+    $full = in_array($kind, ['events_views_block', 'news_views_block'], TRUE);
+    $title = Cleaner::words((string) ($v['title'] ?? '')) ?: ($full ? '' : ($news ? 'Latest News' : 'Events'));
     $shown = $title !== '';
     $level = (string) min(6, max(2, $this->level));
-    $this->row($kind, $news ? 'News listing' : 'Events listing', '', $title ?: 'All events');
+    $this->row($kind, $news ? 'News listing' : 'Events listing', '', $title ?: ($news ? 'All news' : 'All events'));
+    // The site's own page of news, or the County's.
+    $all = $this->source->link('/news')[0];
+    if ($news && $full) {
+      return [['meck_news_listing', ['display_title' => FALSE, 'title' => '', 'layout' => 'block_1', 'news_categories' => $ids, 'show_link' => FALSE, 'display_images' => TRUE, 'card_layout' => 'list', 'teaser_title_tag' => '2', 'per_page' => 9, 'show_count' => TRUE]]];
+    }
     if ($news) {
-      return [['meck_news_listing', ['display_title' => $shown, 'title' => $title, 'layout' => 'block_2', 'news_categories' => $ids, 'link_title' => 'View All News', 'link_url' => \MeckImportRules::INSTEAD['news'], 'display_images' => !empty($v['display_images'])]]];
+      return [['meck_news_listing', ['display_title' => $shown, 'title' => $title, 'layout' => 'block_2', 'news_categories' => $ids, 'link_title' => 'View All News', 'link_url' => str_starts_with($all, '/') ? $all : \MeckImportRules::INSTEAD['news'], 'display_images' => !empty($v['display_images'])]]];
     }
     return [['meck_events_listing', [
       'display_title' => $shown,

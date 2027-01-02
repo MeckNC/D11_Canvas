@@ -30,6 +30,8 @@ final class Answers {
     // Advisory Board Appointment Policy, Community Meeting Policy and Code of
     // Ethics. Mike, Jan. 1, 2027.
     'bocc' => [216 => 'policy', 226 => 'policy', 196 => 'policy'],
+    // The director's page was saved as a service.
+    'afm' => [166 => 'meck_page'],
   ];
 
   /**
@@ -45,6 +47,8 @@ final class Answers {
       276 => 'a former commissioner',
       286 => 'a former commissioner',
     ],
+    // Services: setup notes for staff, left from the template site.
+    'afm' => [76 => 'a 404, test or template page'],
   ];
 
   public static function leave(string $site, int $nid): ?string {
@@ -99,6 +103,11 @@ final class Answers {
       211 => 'Standards and a template for presentations to the Board.',
       326 => 'Recommendations to improve the health and well-being of Mecklenburg County seniors.',
     ],
+    'afm' => [
+      16 => 'Mecklenburg County Asset and Facility Management buys and manages County real estate and designs, builds and maintains County buildings.',
+      41 => 'What each part of Asset and Facility Management does.',
+      166 => 'Mark P. Hahn is the director of Mecklenburg County Asset and Facility Management.',
+    ],
   ];
 
   public static function summary(string $site, int $nid): ?string {
@@ -111,6 +120,7 @@ final class Answers {
   private const LABELS = [
     // "Members" and "Committee Staff." Mike, Jan. 1, 2027.
     'bocc' => '/\bCommittee\b/',
+    'afm' => '/\bHahn\b/',
   ];
 
   public static function labels(string $site, string $title): bool {
@@ -135,6 +145,7 @@ final class Answers {
   private const WHITE = [
     // Mike, Jan. 1, 2027.
     'bocc',
+    'afm',
   ];
 
   public static function white(string $site): bool {
@@ -180,6 +191,9 @@ final class Answers {
         'Dec.r 5, 1994' => 'Dec. 5, 1994',
         'Dec. 8, 2020 Dec. 5, 2022' => 'Dec. 8, 2020 - Dec. 5, 2022',
       ],
+    ],
+    'afm' => [
+      166 => ['American institute of Architects' => 'American Institute of Architects'],
     ],
   ];
 
