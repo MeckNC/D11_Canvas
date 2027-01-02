@@ -599,7 +599,12 @@ final class Mapper {
           break;
 
         case 'table':
-          if ($part['title'] !== '') {
+          if (str_ends_with($part['title'], '.')) {
+            // A sentence over the table, not its title.
+            $out[] = $this->textItem('<p>' . htmlspecialchars($part['title']) . '</p>');
+            $part['data']['caption'] = $part['data']['caption'] ?: $this->heading;
+          }
+          elseif ($part['title'] !== '') {
             // Tables in a row have titles of one level.
             $this->tables ??= min(6, $this->level + 1);
             $level = $this->tables;

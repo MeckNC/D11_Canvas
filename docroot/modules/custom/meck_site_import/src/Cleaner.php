@@ -139,6 +139,23 @@ final class Cleaner {
    */
   private function typedBullets(\DOMDocument $dom, \DOMXPath $xp): void {
     $is = static fn(?\DOMElement $n): bool => $n?->nodeName === 'p' && $n->firstChild instanceof \DOMText && preg_match('/^[\s\x{00A0}]*(?:o[\s\x{00A0}]|[•·▪])/u', $n->firstChild->nodeValue) === 1;
+    // Lines of one paragraph, with a line break before each bullet.
+    foreach (iterator_to_array($xp->query('//body/p[br]')) as $p) {
+      foreach (iterator_to_array($xp->query('./br', $p)) as $br) {
+        $after = $br->nextSibling;
+        if (!$after instanceof \DOMText || !preg_match('/^[\s\x{00A0}]*[•·▪]/u', $after->nodeValue)) {
+          continue;
+        }
+        $line = $dom->createElement('p');
+        while ($br->nextSibling) {
+          $line->appendChild($br->nextSibling);
+        }
+        $br->parentNode->insertBefore($line, NULL);
+        $owner = $br->parentNode;
+        $owner->removeChild($br);
+        $owner->parentNode->insertBefore($line, $owner->nextSibling);
+      }
+    }
     foreach (iterator_to_array($xp->query('//body/p')) as $p) {
       if (!$p->parentNode || !$is($p) || !$is($this->following($p))) {
         continue;
@@ -547,9 +564,81 @@ final class Cleaner {
   }
 
   /**
+   * Gives each place in a table a cell of its own.
+   *
+   * What was one cell over several rows is in each of them, so that every row
+   * says all of it by itself. One over several columns is in the first. Two rows
+   * of headings become one: "Group: heading".
+   */
+  private function unmerge(\DOMXPath $xp, \DOMElement $table): void {
+    if ($xp->query('.//table', $table)->length || !$xp->query('.//*[(@colspan and @colspan > 1) or (@rowspan and @rowspan > 1)]', $table)->length) {
+      return;
+    }
+    $rows = iterator_to_array($xp->query('./tr|./thead/tr|./tbody/tr|./tfoot/tr', $table));
+    $grid = $first = [];
+    foreach ($rows as $r => $tr) {
+      $c = 0;
+      foreach (iterator_to_array($xp->query('./th|./td', $tr)) as $cell) {
+        while (isset($grid[$r][$c])) {
+          $c++;
+        }
+        $down = max(1, (int) $cell->getAttribute('rowspan'));
+        $across = max(1, (int) $cell->getAttribute('colspan'));
+        if (!isset($rows[$r + $down - 1]) || $across > 30) {
+          return;
+        }
+        for ($y = 0; $y < $down; $y++) {
+          for ($x = 0; $x < $across; $x++) {
+            $grid[$r + $y][$c + $x] = $cell;
+            $first[$r + $y][$c + $x] = $x === 0;
+          }
+        }
+        $c += $across;
+      }
+    }
+    $width = max(array_map('count', $grid));
+    foreach ($grid as $cells) {
+      if (count($cells) !== $width) {
+        return;
+      }
+    }
+    $heads = count(array_filter($rows, static fn(\DOMElement $tr): bool => $tr->parentNode->nodeName === 'thead'));
+    foreach ($rows as $r => $tr) {
+      if ($r < $heads - 1) {
+        continue;
+      }
+      ksort($grid[$r]);
+      $new = [];
+      foreach ($grid[$r] as $c => $cell) {
+        $copy = $cell->cloneNode($first[$r][$c] || $r < $heads);
+        $copy->removeAttribute('rowspan');
+        $copy->removeAttribute('colspan');
+        if ($r === $heads - 1 && $heads > 1) {
+          $names = [];
+          for ($h = 0; $h < $heads; $h++) {
+            $names[] = self::words($table->ownerDocument->saveHTML($grid[$h][$c]));
+          }
+          $copy->textContent = implode(': ', array_unique(array_filter($names, static fn(string $n): bool => $n !== '')));
+        }
+        $new[] = $copy;
+      }
+      while ($tr->firstChild) {
+        $tr->removeChild($tr->firstChild);
+      }
+      foreach ($new as $copy) {
+        $tr->appendChild($copy);
+      }
+    }
+    for ($r = 0; $r < $heads - 1; $r++) {
+      $rows[$r]->parentNode->removeChild($rows[$r]);
+    }
+  }
+
+  /**
    * A table for the County responsive table component.
    */
   private function table(\DOMXPath $xp, \DOMElement $table): ?array {
+    $this->unmerge($xp, $table);
     if ($xp->query('.//*[(@colspan and @colspan > 1) or (@rowspan and @rowspan > 1)]|.//table', $table)->length) {
       $this->notes[] = 'A table with merged cells stayed in the text and needs to be made by hand';
       return NULL;
