@@ -26,6 +26,7 @@ final class Answers {
       '/education-engagement/air-pollution-reduction-tips' => '/education-engagement/sources-reduction-tips',
       '/data/aqi' => '/aqi',
       '/service/aqhelp' => '/service/get-help-air-quality-concern',
+      '/regulated-industry/compliance-assistance' => '/compliance',
       '/node/531' => '',
     ],
   ];
@@ -142,6 +143,23 @@ final class Answers {
       41 => 'What each part of Asset and Facility Management does.',
       166 => 'Mark P. Hahn is the director of Mecklenburg County Asset and Facility Management.',
     ],
+    // Live: empty, cut off, a list, or not a full sentence.
+    'aq' => [
+      121 => 'Leslie Rhodes is the director of Mecklenburg County Air Quality.',
+      186 => 'See the air quality in Mecklenburg County now, with readings from each monitoring station, weather, a camera and a map.',
+      246 => 'Where air pollution in Mecklenburg County comes from, and what you can do to reduce it.',
+      286 => 'The Air Quality Commission promotes the protection, preservation and enhancement of the air in Mecklenburg County.',
+      386 => 'Air Quality news and hot topics.',
+      406 => 'An annual meeting on how Mecklenburg County meets and maintains the health-based National Ambient Air Quality Standards.',
+      426 => 'Pay Air Quality fees online: annual administering invoices, asbestos NESHAP, registrations, applications and penalties.',
+      466 => 'Resources that may help with your air pollution needs and concerns.',
+      571 => 'The federal Risk Management Program requires facilities that use extremely hazardous substances to have a plan to prevent chemical accidents.',
+      581 => 'Title V air quality permits issued in the previous 12 months.',
+      591 => 'Forms for air quality permits, registration, notices and reports.',
+      606 => 'Mecklenburg County Air Quality monitors the air, runs programs to reduce emissions, and oversees permits and compliance.',
+      631 => 'Compliance assistance workshops and other training for industry from Mecklenburg County Air Quality.',
+      656 => 'Use MeckAIR to apply for air permits, submit compliance and emission reports, and pay air quality invoices online.',
+    ],
   ];
 
   public static function summary(string $site, int $nid): ?string {
@@ -155,6 +173,7 @@ final class Answers {
     // "Members" and "Committee Staff." Mike, Jan. 1, 2027.
     'bocc' => '/\bCommittee\b/',
     'afm' => '/\bHahn\b/',
+    'aq' => '/\bRhodes\b/',
   ];
 
   public static function labels(string $site, string $title): bool {
@@ -231,6 +250,14 @@ final class Answers {
       16 => ['parks, and greenways' => 'parks and greenways'],
       41 => ['service areas:.' => 'service areas:'],
       166 => ['American institute of Architects' => 'American Institute of Architects'],
+    ],
+    'aq' => [
+      // For the director card.
+      121 => ['Leslie Rhodes, Division Director' => 'Leslie Rhodes, Air Quality Director'],
+      106 => ['launched an innovated air' => 'launched an innovative air'],
+      216 => ['tracked in real-time and in communicated using' => 'tracked in real time and communicated using'],
+      286 => ["receive the AQC's month agenda" => "receive the AQC's monthly agenda"],
+      406 => ['November 19, 2024' => 'Nov. 19, 2024', 'North Carolina Division of Air Quality was provided' => 'North Carolina Division of Air Quality were provided'],
     ],
   ];
 

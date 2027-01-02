@@ -298,6 +298,18 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<ul><li><a href="https://a.org">A</a></li><li><a href="https://b.org">B</a></li></ul><p>of c</p>', $conf['meck_text'][4]['data']['text']['value']);
   }
 
+  /**
+   * Merged cells get cells of their own, and typed bullets become a list.
+   */
+  public function testMergedCells(): void {
+    $c = new Cleaner(Source::load('bocc'));
+    $table = $c->parts('<table><thead><tr><th colspan="3">Fees</th></tr><tr><th rowspan="2">Kind</th><th colspan="2">Annual</th></tr><tr><th>Facility</th><th>Other</th></tr></thead><tbody><tr><td rowspan="2">A</td><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr><tr><td>B</td><td colspan="2">Half</td></tr></tbody></table>')[0];
+    self::assertSame('Fees', $table['title']);
+    self::assertSame([['Kind', 'Annual: Facility', 'Annual: Other'], ['A', '1', '2'], ['A', '3', '4'], ['B', 'Half', '']], array_map(static fn(array $r): array => array_column($r, 'text'), $table['data']['rows']));
+    self::assertSame([], $c->notes);
+    self::assertSame('<p>You can:</p><ul><li>Pay;</li><li>And more.</li></ul>', $c->parts('<p>You can:<br>•&nbsp; Pay;<br>•&nbsp;And more.</p>')[0]['html']);
+  }
+
   public function testTitleRow(): void {
     $c = new Cleaner(Source::load('bocc'));
     $parts = $c->parts('<table><thead><tr><th colspan="2">Board Support</th></tr><tr><th>Name</th><th>Phone</th></tr></thead><tbody><tr><td>A</td><td>1</td></tr></tbody></table>');
