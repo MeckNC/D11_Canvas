@@ -32,6 +32,10 @@ responsive_table_builder.table:
       type: integer
       label: 'Breakpoint in pixels (container width)'
       requiredKey: false
+    chart:
+      type: string
+      label: 'Chart above the table (empty for none, or stacked)'
+      requiredKey: false
     header_style:
       type: string
       label: 'Header color style (key in responsive_table_builder.settings:header_styles, empty for the default)'

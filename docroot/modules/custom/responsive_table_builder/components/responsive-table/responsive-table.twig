@@ -21,6 +21,18 @@
   {% set rtb_attributes = rtb_attributes.setAttribute('style', '--rtb-hs-bg: ' ~ header_bg ~ '; --rtb-hs-fg: ' ~ header_fg ~ ';') %}
 {% endif %}
 <div{{ rtb_attributes.addClass(classes) }}>
+  {% if chart is not empty %}
+    {# The table below says the same, so screen readers skip the chart. #}
+    <div class="rtb-chart" aria-hidden="true">
+      {% if chart_title %}<p class="rtb-chart__title">{{ chart_title }}</p>{% endif %}
+      <ul class="rtb-chart__legend">{% for name in chart.names %}<li data-part="{{ loop.index }}">{{ name }}</li>{% endfor %}</ul>
+      <div class="rtb-chart__bars">
+        {% for bar in chart.bars %}
+          <div class="rtb-chart__item"><div class="rtb-chart__name">{{ bar.name }}</div><div class="rtb-chart__bar">{% for part in bar.parts %}<span class="rtb-chart__part" data-part="{{ part.n }}" style="--rtb-size: {{ part.size }}%" title="{{ part.title }}"><span{% if part.small %} class="rtb-chart__small"{% endif %}>{{ part.text }}</span></span>{% endfor %}</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
   {% if description is not empty %}
     <p id="{{ desc_id }}" class="rtb__description">{{ description }}</p>
   {% endif %}

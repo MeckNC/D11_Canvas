@@ -127,6 +127,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - On live, "Spray Painting" and "Coating and Printing" on Compliance Assistance open the same PDF. Air Quality must say
   which is right.
 - The forecast on the home page needs a free AirNow key in secrets.settings.php.
-- Home pages open with "Hero, department home" (Mike, Jan. 1, 2027), Air Quality, AFM and the sites after them.
+- Home pages open with "Hero, department home" (Mike, Jan. 1, 2027), on every site.
 - Air quality readings use plain words: "Last updated", never caches, retries or retrieval age.
 - County emails are First.Last@MeckNC.gov on every site (Mike's rule, Jan. 1, 2027).
+- A live chart becomes the responsive table with its chart (Mike, Jan. 1, 2027): bars and numbers, from one set of numbers.
+- Air Quality: the older complaint page (/AQHelp) stays behind.

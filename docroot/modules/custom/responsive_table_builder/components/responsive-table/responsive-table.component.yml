@@ -34,6 +34,13 @@ props:
       type: boolean
       title: Visually hide caption
       default: false
+    chart:
+      type: [array, object]
+      title: Chart
+      description: The bars and legend of the chart above the table (TableChart), or empty.
+    chart_title:
+      type: string
+      title: Chart title
     description:
       type: string
       title: Description

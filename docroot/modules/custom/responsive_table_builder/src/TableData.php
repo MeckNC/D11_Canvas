@@ -134,6 +134,7 @@ final class TableData {
       'breakpoint' => 640,
       'header_style' => '',
       'header_style_target' => 'both',
+      'chart' => '',
       'rows' => array_fill(0, $rows, array_fill(0, $cols, static::emptyCell())),
     ];
   }
@@ -161,6 +162,8 @@ final class TableData {
       'breakpoint' => static::breakpoint($data['breakpoint'] ?? $defaults['breakpoint']),
       'header_style' => is_string($data['header_style'] ?? NULL) && preg_match('/^[a-z0-9_-]{1,64}$/', $data['header_style']) ? $data['header_style'] : '',
       'header_style_target' => in_array($data['header_style_target'] ?? NULL, TableSettings::TARGETS, TRUE) ? $data['header_style_target'] : 'both',
+      // 1.8.0: a chart above the table, drawn from its numbers.
+      'chart' => in_array($data['chart'] ?? NULL, TableChart::TYPES, TRUE) ? $data['chart'] : '',
       'rows' => [],
     ];
 
@@ -214,6 +217,9 @@ final class TableData {
    */
   public static function compact(array $table): array {
     unset($table['rows_z']);
+    if (($table['chart'] ?? '') === '') {
+      unset($table['chart']);
+    }
     $counts = [];
     foreach ($table['rows'] ?? [] as $row) {
       foreach ($row as $cell) {

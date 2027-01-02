@@ -22,6 +22,12 @@ align:
     component:
       css/align.css: {}
 
+# The chart above a table (1.8.0).
+chart:
+  css:
+    component:
+      css/chart.css: {}
+
 # Settings page: the inline "saved" confirmation (1.5.4).
 settings:
   css:

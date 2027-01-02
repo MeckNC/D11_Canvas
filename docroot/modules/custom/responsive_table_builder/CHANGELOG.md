@@ -2,6 +2,11 @@
 
 
 
+## 1.8.0 – Jan. 1, 2027
+
+- A chart above the table, drawn from the table's own numbers: each row a bar, each column a part
+  of it. Standing bars, or lying bars on phones. Screen readers get the table.
+
 ## 1.7.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.
