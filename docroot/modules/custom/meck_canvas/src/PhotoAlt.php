@@ -103,7 +103,8 @@ final class PhotoAlt {
     // AltText::mediaAlt() translates for the current content language; the
     // queue needs the English text, so read the fields directly.
     if (AltText::isDam($media)) {
-      return $media->hasField(AltText::DESCRIPTION_FIELD) ? trim((string) $media->get(AltText::DESCRIPTION_FIELD)->value) : '';
+      $alt = $media->hasField(AltText::DESCRIPTION_FIELD) ? trim((string) $media->get(AltText::DESCRIPTION_FIELD)->value) : '';
+      return AltText::isFileName($alt) ? '' : $alt;
     }
     return '';
   }
