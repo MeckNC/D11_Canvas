@@ -96,6 +96,7 @@ final class Importer {
     if ($card) {
       $mapped['sections'] = Commissioner::page($mapped['sections'], $card);
     }
+    $office = $card ? Commissioner::office($card) : Director::page($mapped['sections']);
     $record = Style::isRecord($type) ? Policy::fields($mapped['sections'], $page, $type) : NULL;
     $made = $record === NULL ? $this->converter->convertSections($mapped['sections']) : ['tree' => [], 'problems' => $record['problems'], 'notes' => []];
     $notes = [...$mapped['notes'], ...array_map(static fn(string $p): string => "Not exact: $p", $made['problems']), ...array_map(ucfirst(...), $made['notes'])];
@@ -133,13 +134,13 @@ final class Importer {
     if ($summary !== NULL && $node->hasField('field_summary')) {
       $node->set('field_summary', ['value' => "<p>$summary</p>", 'format' => 'simple']);
     }
-    if ($card && $node->hasField('field_summary')) {
+    if ($office !== '' && $node->hasField('field_summary')) {
       // Search results keep the sentences that stood in the title band.
       $words = trim(strip_tags((string) $node->get('field_summary')->value));
       if ($words !== '' && $node->hasField('field_metatag')) {
         $node->set('field_metatag', Json::encode(['description' => Html::decodeEntities($words)]));
       }
-      $node->set('field_summary', ['value' => '<p>' . Commissioner::office($card) . '</p>', 'format' => 'simple']);
+      $node->set('field_summary', ['value' => "<p>$office</p>", 'format' => 'simple']);
     }
     if ($node->hasField('field_page_title_color')) {
       // A hero that gives the page its title takes the title band's place.
@@ -363,6 +364,7 @@ final class Importer {
   private const SAME_TERMS = [
     'events_category|bocc commissioner meeting' => 'Board of County Commissioners',
     'news_category|bocc news' => 'Board of County Commissioners',
+    'news_category|afm news' => 'Asset and Facility Management',
   ];
 
   /**

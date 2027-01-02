@@ -24,7 +24,8 @@ What was learned on each site, so that the next one starts right. Add a line wit
 
 - A page's own search and sharing settings come over, without the old addresses. The new page makes those from its path.
 - Headings never skip a level, and keep their look.
-- "View All News" goes to https://news.mecknc.gov.
+- "View All News" goes to the site's own News page, or to https://news.mecknc.gov when it has none.
+- A director's page gets the Department director card (`Director`), and is a Meck Page.
 - Table title rows become a heading. Quick links with a description become icon cards.
 - A link that was only an icon gets words.
 - Pictures are found in the DAM by address, then by file name.
@@ -107,3 +108,9 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Appointment Policy: a page whose name ends in Policy, Ordinance, Resolution, Bylaws, Charter or Code of Ethics is
   official text. The publishing checks never change its words (`Style::isOfficial()`); bold
   titles still become real headings. Dates had been changed.
+
+### Asset and Facility Management
+
+- Services was setup notes for staff from the template site, live for anyone to read (`Answers::LEAVE`). Look for it on every
+  site made from the template: "Services can only be created after a site is cloned."
+- The site's news category has another name here (`Importer::SAME_TERMS`).

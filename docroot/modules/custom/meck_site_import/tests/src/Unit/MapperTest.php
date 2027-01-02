@@ -166,6 +166,29 @@ final class MapperTest extends UnitTestCase {
     self::assertSame('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>', $html('<ul><li>One</li></ul><p>Words</p><ul><li>Two</li></ul>'));
   }
 
+  public function testDirector(): void {
+    $uuid = $this->createMock(\Drupal\Component\Uuid\UuidInterface::class);
+    $uuid->method('generate')->willReturn('new');
+    $container = new \Drupal\Core\DependencyInjection\ContainerBuilder();
+    $container->set('uuid', $uuid);
+    \Drupal::setContainer($container);
+    $make = static fn(string $heading): array => [new \Drupal\layout_builder\Section('meck_two_column', [], array_map(static fn(array $c): \Drupal\layout_builder\SectionComponent => (new \Drupal\layout_builder\SectionComponent($c[0], $c[1], $c[2]))->setWeight($c[3]), [
+      ['h', 'column_one', ['id' => 'meck_heading', 'heading' => $heading], 0],
+      ['t', 'column_one', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<p>Bio</p>']]], 1],
+      ['p', 'column_two', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<drupal-media alt="Ann &amp; Bo" data-entity-type="media" data-entity-uuid="u1"></drupal-media>']]], 0],
+      ['e', 'column_two', ['id' => 'meck_text', 'data' => ['text' => ['value' => '<p><a href="mailto:A@b.org">A@b.org</a></p>']]], 1],
+      ['q', 'column_two', ['id' => 'meck_quick_links', 'data' => ['tiles' => [['link' => 'https://a.org', 'label' => 'Data']]]], 2],
+    ]))];
+    $page = $make('Ann P. Lee, Parks and Trails Director');
+    self::assertSame('Director, Parks and Trails', \Drupal\meck_site_import\Director::page($page));
+    self::assertSame(['t', 'new'], array_keys($page[0]->getComponents()));
+    $card = $page[0]->getComponent('new')->get('configuration')['data'];
+    self::assertSame(['Ann P. Lee', 'u1', 'Ann & Bo', 'A@b.org', 'https://a.org', 'Data'], [$card['name'], $card['photo'], $card['photo_alt_text'], $card['email'], $card['workplan'], $card['workplan_text']]);
+    $page = $make('Our work');
+    self::assertSame('', \Drupal\meck_site_import\Director::page($page));
+    self::assertCount(5, $page[0]->getComponents());
+  }
+
   public function testOwnSite(): void {
     $nid = array_key_first(Source::load('bocc')->nodes());
     $path = Source::load('bocc')->newPath($nid);
