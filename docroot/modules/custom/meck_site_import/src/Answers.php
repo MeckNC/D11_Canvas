@@ -49,7 +49,24 @@ final class Answers {
     ],
     // Services: setup notes for staff, left from the template site.
     'afm' => [76 => 'a 404, test or template page'],
+    // "Women, Infants and Children (WIC) - Cloned": a copy, hidden from search.
+    // Mike, Jan. 1, 2027.
+    'health' => [3251 => 'a copy of another page'],
   ];
+
+  /**
+   * Pages on other websites that are gone: part of the address. The link or
+   * button comes off.
+   */
+  private const DEAD = [
+    // "Performance Data" on the page of the director of Asset and Facility
+    // Management. "Can't access this content?" on Jan. 1, 2027.
+    'hub.arcgis.com/pages/ba3774d3100e45ebb017f7d06c8a635f',
+  ];
+
+  public static function dead(string $url): bool {
+    return array_filter(self::DEAD, static fn(string $part): bool => str_contains($url, $part)) !== [];
+  }
 
   public static function leave(string $site, int $nid): ?string {
     return self::LEAVE[$site][$nid] ?? NULL;
@@ -193,6 +210,8 @@ final class Answers {
       ],
     ],
     'afm' => [
+      16 => ['parks, and greenways' => 'parks and greenways'],
+      41 => ['service areas:.' => 'service areas:'],
       166 => ['American institute of Architects' => 'American Institute of Architects'],
     ],
   ];

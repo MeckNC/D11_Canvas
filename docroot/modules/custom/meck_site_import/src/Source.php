@@ -188,6 +188,9 @@ final class Source {
       return [$url, 'This link is not complete'];
     }
     $host = strtolower($m[1]);
+    if (Answers::dead($url)) {
+      return ['', ''];
+    }
     if ($host !== '' && $host !== $this->host) {
       return [preg_replace('~^http://([a-z0-9.-]+\.)?mecknc\.gov~i', 'https://$1mecknc.gov', str_replace(' ', '%20', $url)), ''];
     }

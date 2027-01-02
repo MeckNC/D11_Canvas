@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 – Jan. 1, 2027
+
+- In a side column the photo is on top and the text below. They were side by side, with one letter on each line.
+
 ## 1.0.2 – Dec. 17, 2026
 
 - Drupal Canvas can offer this block (its settings are fully described). No change to pages.
