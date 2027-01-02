@@ -139,3 +139,4 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - Mike keeps the even tint on the department hero; he did not like it lighter on the right (Jan. 1, 2027).
 - Texts that follow each other become one, or their paragraphs touch (Air Pollutants).
 - The live page's own words for a picture are kept when they say what it shows.
+- A card's picture with no description, or only a file name, is set to Decorative: its title says it.

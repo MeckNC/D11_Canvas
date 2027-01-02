@@ -26,6 +26,7 @@ use Drupal\meck_component_base\FormattedText;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_cta\CtaData;
 use Drupal\meck_icon_card\IconCardData;
+use Drupal\meck_component_base\AltText;
 use Drupal\meck_image_text\ImageTextData;
 use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\meck_layouts\BlockStyle;
@@ -786,6 +787,7 @@ final class LayoutConverter {
       static::words($inputs, 'tag', $item['tag']);
       static::words($inputs, 'text', $item['text']);
       $this->photo($inputs, 'image', $item['media_uuid']);
+      $this->decorative($inputs, 'image_text_item', $item['media_uuid']);
       $this->choice($inputs, 'image_text_item', 'side', $item['side']);
       $this->choice($inputs, 'image_text_item', 'accent', $item['accent'] ?: 'none');
       foreach (ImageTextData::buttons($item) as $i => $button) {
@@ -795,6 +797,15 @@ final class LayoutConverter {
         $this->choice($inputs, 'image_text_item', "button_{$n}_style", str_replace(':', '_', $button['style']));
       }
       $this->add('sdc.meck_canvas.image_text_item', $inputs, $uuid, 'items');
+    }
+  }
+
+  /**
+   * A photo with no alt text beside a title is decorative, as it was before.
+   */
+  private function decorative(array &$inputs, string $component, string $uuid): void {
+    if (isset($inputs['image']) && AltText::mediaAlt(AltText::loadMedia($uuid)) === '') {
+      $this->choice($inputs, $component, 'image_alt_mode', PhotoAlt::DECORATIVE);
     }
   }
 
@@ -828,6 +839,7 @@ final class LayoutConverter {
       static::words($inputs, 'tag', $card['tag']);
       static::words($inputs, 'text', $card['text']);
       $this->photo($inputs, 'image', $card['media_uuid'] ?: $d['default_image']);
+      $this->decorative($inputs, 'image_card', $card['media_uuid'] ?: $d['default_image']);
       $this->choice($inputs, 'image_card', 'link_style', $d['buttons']);
       foreach (['1' => '', '2' => '2'] as $n => $key) {
         if ($card["link$key"] !== '') {
