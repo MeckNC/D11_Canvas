@@ -147,7 +147,7 @@ final class LocationMapCardSpec {
           'type' => 'email',
           'title' => 'Email (optional)',
           'maxlength' => 254,
-          'description' => 'For example woodardcenter@mecknc.gov. Shown as an email link.',
+          'description' => 'For example woodardcenter@MeckNC.gov. Shown as an email link.',
           'group' => 'hours',
         ],
         'contact_more_text' => [

@@ -302,7 +302,7 @@ final class MapperTest extends UnitTestCase {
     self::assertSame(['column_one meck_quick_links', 'column_one meck_image_text_card', 'column_one meck_text'], $seen[2]);
     self::assertSame([['column_one meck_text'], ['column_one meck_text', 'column_two meck_text']], array_slice($seen, -2));
     self::assertSame(['column_one staff_directory'], $seen[3]);
-    self::assertSame([['Ann', 'De Bee', 'Monitoring', 'a.b@mecknc.gov'], ['Cy', 'Dee', 'Admin', '']], array_map(static fn(array $p): array => [$p['first'], $p['last'], $p['division'], $p['email']], $conf['staff_directory'][0]['data']['people']));
+    self::assertSame([['Ann', 'De Bee', 'Monitoring', 'A.B@MeckNC.gov'], ['Cy', 'Dee', 'Admin', '']], array_map(static fn(array $p): array => [$p['first'], $p['last'], $p['division'], $p['email']], $conf['staff_directory'][0]['data']['people']));
     self::assertSame('<h2>Dates</h2><p>On Jan. 9, 2008, see it <a href="https://arcg.is/zXnrq3">on the historical stations map</a>.</p>', $conf['meck_text'][5]['data']['text']['value']);
     self::assertSame('<ul><li>Feb. 23, 2026</li><li>March 23, 2026</li><li>July 27, 2026</li></ul>', $conf['meck_text'][6]['data']['text']['value']);
     self::assertSame('mailto:webaq@mecklenburgcountync.gov', $conf['meck_banner_cta'][0]['data']['link']);

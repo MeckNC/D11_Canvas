@@ -370,3 +370,15 @@ function meck_component_base_form_views_exposed_form_alter(array &$form, FormSta
     $form['#attached']['library'][] = 'meck_component_base/dam_library';
   }
 }
+
+/**
+ * Implements hook_element_info_alter().
+ *
+ * County emails are First.Last@MeckNC.gov on every page (Mike's rule,
+ * Jan. 1, 2027).
+ */
+function meck_component_base_element_info_alter(array &$info): void {
+  if (isset($info['page'])) {
+    $info['page']['#post_render'][] = [\Drupal\meck_component_base\StaffEmail::class, 'page'];
+  }
+}

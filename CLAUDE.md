@@ -118,6 +118,9 @@ settings forms), new or changed.
   weight, line height and heading color come from its `--meck-type-*` values, with the current value only as
   the fallback (`font-size: var(--meck-type-body-size, 1.125rem)`), never typed in. That goes for components,
   templates and the theme. Run `python3 scripts/meck-typography-check.py NAME` on what you changed.
+- County staff emails are always `First.Last@MeckNC.gov`, with those capitals, on every site (Mike's rule, Jan. 1,
+  2027); never `@mecklenburgcountync.gov`. `StaffEmail` in `meck_component_base` formats every page for visitors.
+  Shared addresses keep their name (`AQ@MeckNC.gov`). Ordinances and policies stay letter for letter.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

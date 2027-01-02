@@ -250,7 +250,7 @@ final class CommissionerData {
     // 1.5.0: Email and Phone are checked, so only real addresses and
     // numbers become links.
     if ($card['email'] !== '' && !filter_var($card['email'], FILTER_VALIDATE_EMAIL)) {
-      $errors['email'] = new TranslatableMarkup('Card @n email: enter an address like name@mecknc.gov.', $args);
+      $errors['email'] = new TranslatableMarkup('Card @n email: enter an address like First.Last@MeckNC.gov.', $args);
     }
     if ($card['phone'] !== '' && ContactLinks::tel($card['phone']) === NULL) {
       $errors['phone'] = new TranslatableMarkup('Card @n phone: enter a 10-digit number like 980-314-2000.', $args);

@@ -346,7 +346,7 @@ final class LocationMapCardData {
 
       case 'email':
         if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {
-          return new TranslatableMarkup('@title: enter an email address, for example name@mecknc.gov.', ['@title' => $title]);
+          return new TranslatableMarkup('@title: enter an email address, for example First.Last@MeckNC.gov.', ['@title' => $title]);
         }
         break;
 

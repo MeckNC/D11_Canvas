@@ -162,6 +162,9 @@ final class StaffDirectoryData {
         foreach ($info['fields'] as $field => $def) {
           $row[$field] = static::normalizeValue($def, $item[$field] ?? NULL);
         }
+        if (is_string($row['email'] ?? NULL) && $row['email'] !== '') {
+          $row['email'] = \Drupal\meck_component_base\StaffEmail::format($row['email'], trim(($row['first'] ?? '') . ' ' . ($row['last'] ?? '')));
+        }
         if ($keep_empty || !static::isEmptyItem($list, $row)) {
           $clean[] = $row;
         }
@@ -388,7 +391,7 @@ final class StaffDirectoryData {
 
       case 'email':
         if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {
-          return new TranslatableMarkup('@title: enter an email address, for example name@mecknc.gov.', ['@title' => $title]);
+          return new TranslatableMarkup('@title: enter an email address, for example First.Last@MeckNC.gov.', ['@title' => $title]);
         }
         break;
 
