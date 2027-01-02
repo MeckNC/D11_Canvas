@@ -116,3 +116,14 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - "Performance Data" on the director's page goes to a page that is gone (`Answers::DEAD`). Other departments' directors may have
   the same button.
 - The site's news category has another name here (`Importer::SAME_TERMS`).
+
+## Air Quality
+
+- Staff tables (Name, Title, Phone) become one Staff Directory, grouped by division (Mike, Jan. 1, 2027). Also on
+  the sites after this one. The Commissioners' and Asset and Facility pages stay as approved.
+- Old scripts and EPA frames become the Meck air quality components (`Answers::instead()`).
+- Left behind: About, Services, MeckTV and Northwest Public Health Department, all from the template site.
+- Gone or moved links are in `Answers::DEAD` and `MOVED`; words for "here" links in `LINK_WORDS`.
+- On live, "Spray Painting" and "Coating and Printing" on Compliance Assistance open the same PDF. Air Quality must say
+  which is right.
+- The forecast on the home page needs a free AirNow key in secrets.settings.php.

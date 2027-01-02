@@ -146,6 +146,8 @@ final class Mapper {
   public function map(array $page): array {
     $this->page = $page;
     $this->cleaner->labels = Answers::labels($this->source->key, (string) ($page['title'] ?? ''));
+    $official = in_array($page['type'] ?? '', ['policy', 'ordinance', 'news'], TRUE) || preg_match('/\b(policy|policies|ordinances?|resolution|by-?laws|charter|code of (?:ethics|conduct))$/i', trim((string) ($page['title'] ?? '')));
+    $this->cleaner->plain = !$official && !Answers::tables($this->source->key);
     $this->map = $this->notes = $this->loose = [];
     $this->level = 1;
     $this->outline = [];
@@ -198,7 +200,7 @@ final class Mapper {
     }
     $end = end($a['regions']['column_one'])[0];
     $start = $b['regions']['column_one'][0][0];
-    return $a['bg'] !== '' || ($end === 'meck_heading' && $start !== 'meck_heading') || ($end === $start && in_array($end, ['meck_accordion', 'meck_image_text'], TRUE));
+    return $a['bg'] !== '' || ($end === 'meck_heading' && $start !== 'meck_heading') || ($end === $start && in_array($end, ['meck_accordion', 'meck_image_text', 'staff_directory'], TRUE));
   }
 
   /**
@@ -599,6 +601,17 @@ final class Mapper {
           break;
 
         case 'table':
+          if ($staff = $this->staff($part)) {
+            $out[] = $staff;
+            $new['Staff directory'] = TRUE;
+            break;
+          }
+          if ($list = $this->dates($part)) {
+            $out[] = $this->headingItem($part['title'], (string) min(6, $this->level + 1), '', FALSE);
+            $out[] = $this->textItem($list);
+            $new['Meck Heading'] = $new['Meck Text'] = TRUE;
+            break;
+          }
           if (str_ends_with($part['title'], '.')) {
             // A sentence over the table, not its title.
             $out[] = $this->textItem('<p>' . htmlspecialchars($part['title']) . '</p>');
@@ -642,6 +655,63 @@ final class Mapper {
       $this->row($kind, implode(', ', array_keys($new)), $new ? '' : ($parts ? 'It needs a person' : 'Left out: it held no words, only space or old styles'), $words);
     }
     return $out;
+  }
+
+  /**
+   * A table of people with their titles and phones, as a staff directory.
+   *
+   * Mike, Jan. 1, 2027. The table's title is their division.
+   */
+  private function staff(array $table): ?array {
+    $rows = $table['data']['rows'];
+    $head = array_map(static fn(array $c): string => mb_strtolower(Cleaner::words($c['text'])), $rows[0] ?? []);
+    if (Answers::tables($this->source->key) || count($rows) < 2 || count($head) !== 3 || $head[0] !== 'name' || !in_array($head[1], ['title', 'job title', 'position'], TRUE) || !str_starts_with($head[2], 'phone')) {
+      return NULL;
+    }
+    $people = [];
+    foreach (array_slice($rows, 1) as $row) {
+      [$name, $title, $phone] = array_map(static fn(array $c): string => Cleaner::words($c['text']), $row);
+      $names = explode(' ', $name);
+      if ($name === '' || count($names) < 2) {
+        return NULL;
+      }
+      $people[] = [
+        'first' => array_shift($names),
+        'last' => implode(' ', $names),
+        'title' => $title,
+        'division' => $table['title'],
+        'phone' => $phone,
+        'email' => preg_match('/href="mailto:([^"?]+)/i', $row[0]['text'], $m) ? trim($m[1]) : '',
+      ];
+    }
+    $this->level = max($this->level, 2);
+    return ['staff_directory', [
+      'heading' => 'Staff Directory',
+      'heading_level' => '2',
+      'organize' => 'division',
+      'show_division' => TRUE,
+      'people' => $people,
+    ]];
+  }
+
+  /**
+   * A table with a title and no headings: a list, one column after the other.
+   */
+  private function dates(array $table): string {
+    $cells = [];
+    foreach ($table['data']['rows'] as $row) {
+      foreach ($row as $c => $cell) {
+        if ($cell['type'] === 'th' || mb_strlen(Cleaner::words($cell['text'])) > 60) {
+          return '';
+        }
+        $cells[$c][] = $cell['text'];
+      }
+    }
+    if ($table['title'] === '' || str_ends_with($table['title'], '.') || count($cells) > 3) {
+      return '';
+    }
+    $cells = array_filter(array_merge(...$cells), static fn(string $html): bool => Cleaner::words($html) !== '');
+    return '<ul><li>' . implode('</li><li>', $cells) . '</li></ul>';
   }
 
   /**
@@ -741,7 +811,9 @@ final class Mapper {
       $added[] = ['title' => $title, 'text' => ['value' => $html]];
     }
     foreach ([...$added ?? [], ...array_values($items)] as $item) {
+      $this->cleaner->about = Cleaner::words((string) ($item['title'] ?? ''));
       $parts = $this->cleaner->parts((string) ($item['text']['value'] ?? ''), FALSE);
+      $this->cleaner->about = '';
       $html = '';
       foreach ($parts as $part) {
         if ($part['type'] === 'html') {
@@ -781,6 +853,10 @@ final class Mapper {
       $last = array_key_last($out);
       if ($item[0] === 'meck_image_text' && $last !== NULL && $out[$last][0] === 'meck_image_text') {
         array_push($out[$last][1]['data']['items'], ...$item[1]['data']['items']);
+        continue;
+      }
+      if ($item[0] === 'staff_directory' && $last !== NULL && $out[$last][0] === 'staff_directory') {
+        array_push($out[$last][1]['people'], ...$item[1]['people']);
         continue;
       }
       if ($item[0] === 'meck_accordion' && $last !== NULL && $out[$last][0] === 'meck_accordion' && $out[$last][1]['data']['heading_level'] === $item[1]['data']['heading_level'] && count($out[$last][1]['data']['panels']) + count($item[1]['data']['panels']) <= 25) {

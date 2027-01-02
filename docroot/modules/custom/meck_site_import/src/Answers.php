@@ -80,7 +80,74 @@ final class Answers {
     // "Performance Data" on the page of the director of Asset and Facility
     // Management. "Can't access this content?" on Jan. 1, 2027.
     'hub.arcgis.com/pages/ba3774d3100e45ebb017f7d06c8a635f',
+    // Air Quality, all "Content Unavailable" or 404 on Jan. 1, 2027: three
+    // presentations of the 2024 forum, and EPA's Advance Program.
+    'mecknc.widen.net/s/lv6xqc66lb/',
+    'mecknc.widen.net/s/h9xmv7kqpd/',
+    'mecknc.widen.net/s/q5wwrqfmqq/',
+    'www.epa.gov/advance/basic-information',
   ];
+
+  /**
+   * Addresses that changed: part of the old one => the new one. Checked on Jan.
+   * 1, 2027.
+   */
+  private const MOVED = [
+    'mecknc.widen.net/s/wgpmspgfns/' => 'https://mecknc.widen.net/s/5hg8rdkgmm/air-5yr-network-assessment',
+    'mecknc.widen.net/s/jmtxfvdknl/' => 'https://mecknc.widen.net/s/xzhtdh5bdd/air-annual-monitoring-network-plan',
+    'mecknc.widen.net/s/xtpgdjx8z9/' => 'https://mecknc.widen.net/s/hltjwbbcgn/2019-asbestos-neshapbrochure',
+    'www.scdhec.gov/HomeAndEnvironment/Air' => 'https://des.sc.gov/programs/bureau-air-quality',
+    'deq.nc.gov/about/divisions/energy-mineral-land-resources/weatherization-assistance-program' => 'https://www.deq.nc.gov/energy-climate/state-energy-office/weatherization-assistance-program',
+    'www.sharetheridenc.org/' => 'https://goperks.org/',
+    'epicweb.mecklenburgcountync.gov/Source/Map/ViewMap.aspx' => 'https://mcaq-public.govonlinesaas.com/pub/pub-rcd/home',
+    'www.mecknc.gov/LUESA/AirQuality/MobileSources/Pages/HeavyDutyIdling.aspx' => 'https://airquality.mecknc.gov/Vehicles-Equipment/idling',
+  ];
+
+  public static function moved(string $url): ?string {
+    foreach (self::MOVED as $old => $new) {
+      if (stripos($url, $old) !== FALSE) {
+        return $new;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Words for links that said only "here" or an address: site => part of the
+   * address => words.
+   */
+  private const LINK_WORDS = [
+    'aq' => [
+      '/FAR' => 'on our Contests page',
+      'servicerequest.charlottenc.gov' => 'on the city’s service request page',
+      '/education-engagement/asbestos' => 'on our Asbestos page',
+      '/node/186' => 'on our Air Quality Data page',
+      'arcg.is/zXnrq3' => 'on the historical stations map',
+      'epa.gov/ozone-pollution' => 'EPA’s ozone pollution page',
+      'epa.gov/pm-pollution' => 'EPA’s particulate matter pollution page',
+      'epa.gov/co-pollution' => 'EPA’s carbon monoxide pollution page',
+      'epa.gov/so2-pollution' => 'EPA’s sulfur dioxide pollution page',
+      'epa.gov/no2-pollution' => 'EPA’s nitrogen dioxide pollution page',
+      'epa.gov/lead-air-pollution' => 'EPA’s lead air pollution page',
+    ],
+  ];
+
+  public static function linkWords(string $site, string $href): string {
+    foreach (self::LINK_WORDS[$site] ?? [] as $part => $words) {
+      if (str_contains($href, $part)) {
+        return $words;
+      }
+    }
+    return '';
+  }
+
+  /**
+   * Sites approved before a rule came that changes tables of staff, dates and
+   * bold lines. They stay as approved.
+   */
+  public static function tables(string $site): bool {
+    return in_array($site, ['bocc', 'afm'], TRUE);
+  }
 
   public static function dead(string $url): bool {
     return array_filter(self::DEAD, static fn(string $part): bool => str_contains($url, $part)) !== [];
@@ -257,7 +324,8 @@ final class Answers {
       106 => ['launched an innovated air' => 'launched an innovative air'],
       216 => ['tracked in real-time and in communicated using' => 'tracked in real time and communicated using'],
       286 => ["receive the AQC's month agenda" => "receive the AQC's monthly agenda"],
-      406 => ['November 19, 2024' => 'Nov. 19, 2024', 'North Carolina Division of Air Quality was provided' => 'North Carolina Division of Air Quality were provided'],
+      476 => ['on the basis of color, or national origin' => 'on the basis of race, color or national origin'],
+      406 => ['North Carolina Division of Air Quality was provided' => 'North Carolina Division of Air Quality were provided'],
     ],
   ];
 

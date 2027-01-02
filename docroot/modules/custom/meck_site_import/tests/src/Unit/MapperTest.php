@@ -266,6 +266,15 @@ final class MapperTest extends UnitTestCase {
         $c('card-image-information', ['details' => ['value' => '<p>Never <a href="https://a.org/b">burn trash</a>.</p>']], w: 5),
         $c('text', ['text' => ['value' => '<p>o&nbsp;<a href="https://a.org">A</a></p><p>o <a href="https://b.org">B</a></p><p>of c</p>']], w: 6),
       ]],
+      ['layoutId' => 'datum_section:one_column', 'layoutSettings' => [], 'components' => [
+        $c('text', ['text' => ['value' => '<table><tr><th colspan="3">Monitoring</th></tr><tr><th>Name</th><th>Title</th><th>Phone Number</th></tr><tr><td><a href="mailto:a.b@mecknc.gov">Ann  De Bee</a></td><td>AQ Specialist</td><td><a href="tel:980">980-314-0000</a></td></tr></table>']]),
+      ]],
+      ['layoutId' => 'datum_section:one_column', 'layoutSettings' => [], 'components' => [
+        $c('text', ['text' => ['value' => '<table><tr><th colspan="3">Admin</th></tr><tr><th>Name</th><th>Title</th><th>Phone Number</th></tr><tr><td>Cy Dee</td><td>Clerk</td><td>980-314-0001</td></tr></table>']]),
+      ]],
+      ['layoutId' => 'datum_section:one_column', 'layoutSettings' => [], 'components' => [
+        $c('text', ['text' => ['value' => '<p><strong>Dates</strong></p><p>On January 9, 2008, see it <a href="https://arcg.is/zXnrq3">here.</a></p><table><tr><td colspan="2">2026 Schedule</td></tr><tr><td>February 23, 2026</td><td>July 27, 2026</td></tr><tr><td>March 23, 2026</td><td></td></tr></table>']]),
+      ]],
       ['layoutId' => 'datum_section:grid', 'layoutSettings' => [], 'components' => [
         $c('text', ['text' => ['value' => '<p>right</p>']], 'grid_2_2'),
         $c('text', ['text' => ['value' => '<p>left</p>']], 'grid_2_1'),
@@ -290,7 +299,11 @@ final class MapperTest extends UnitTestCase {
     self::assertSame(['column_one meck_air_quality', 'column_one meck_banner_cta'], $seen[0]);
     self::assertSame(['column_one meck_heading', 'column_one meck_text', 'column_one meck_text', 'column_two meck_heading', 'column_two meck_text', 'column_two meck_text'], $seen[1]);
     self::assertSame(['column_one meck_quick_links', 'column_one meck_image_text_card', 'column_one meck_text'], $seen[2]);
-    self::assertSame([['column_one meck_text'], ['column_one meck_text', 'column_two meck_text']], array_slice($seen, 3));
+    self::assertSame([['column_one meck_text'], ['column_one meck_text', 'column_two meck_text']], array_slice($seen, -2));
+    self::assertSame(['column_one staff_directory'], $seen[3]);
+    self::assertSame([['Ann', 'De Bee', 'Monitoring', 'a.b@mecknc.gov'], ['Cy', 'Dee', 'Admin', '']], array_map(static fn(array $p): array => [$p['first'], $p['last'], $p['division'], $p['email']], $conf['staff_directory'][0]['people']));
+    self::assertSame('<h2>Dates</h2><p>On Jan. 9, 2008, see it <a href="https://arcg.is/zXnrq3">on the historical stations map</a>.</p>', $conf['meck_text'][5]['data']['text']['value']);
+    self::assertSame('<ul><li>Feb. 23, 2026</li><li>March 23, 2026</li><li>July 27, 2026</li></ul>', $conf['meck_text'][6]['data']['text']['value']);
     self::assertSame('mailto:webaq@mecklenburgcountync.gov', $conf['meck_banner_cta'][0]['data']['link']);
     self::assertSame(['label' => 'Boiler', 'link' => 'https://mecknc.widen.net/s/x/boiler', 'icon' => 'file-lines', 'icon_style' => 'solid'], $conf['meck_quick_links'][0]['data']['tiles'][0]);
     self::assertSame(['Never Burn Trash', 'Burn trash'], [$conf['meck_image_text_card'][0]['data']['cards'][0]['title'], $conf['meck_image_text_card'][0]['data']['cards'][0]['action_text']]);

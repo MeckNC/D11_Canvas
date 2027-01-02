@@ -45,6 +45,18 @@ final class Cleaner {
    */
   public bool $labels = FALSE;
 
+  /**
+   * What the words are about, such as an accordion panel's title.
+   */
+  public string $about = '';
+
+  /**
+   * Whether wording can change: AP dates, and bold lines that are headings.
+   *
+   * Never in official text.
+   */
+  public bool $plain = FALSE;
+
   public function __construct(private readonly Source $source) {}
 
   /**
@@ -98,6 +110,12 @@ final class Cleaner {
     $this->lists($xp);
     if ($this->labels) {
       $this->labels($dom, $xp);
+    }
+    if ($this->plain) {
+      $this->boldLines($dom, $xp);
+      foreach ($xp->query('//body//text()') as $n) {
+        $n->nodeValue = self::apDates($n->nodeValue);
+      }
     }
     $out = [];
     $buffer = '';
@@ -212,6 +230,46 @@ final class Cleaner {
         $li->insertBefore($p->firstChild, $p);
       }
       $li->removeChild($p);
+    }
+  }
+
+  /**
+   * "January 9, 2008" as "Jan. 9, 2008".
+   */
+  public static function apDates(string $text): string {
+    return (string) preg_replace_callback('/\b(January|February|August|September|October|November|December)(\s+\d{1,2})(?:st|nd|rd|th)?\b(?!\d)/', static fn(array $m): string => ($m[1] === 'September' ? 'Sept' : substr($m[1], 0, 3)) . ".$m[2]", $text);
+  }
+
+  /**
+   * A paragraph that is one bold line is a heading. A bold address is not bold.
+   */
+  private function boldLines(\DOMDocument $dom, \DOMXPath $xp): void {
+    foreach (iterator_to_array($xp->query('//body/p[strong]')) as $p) {
+      $words = trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $p->textContent));
+      $bold = '';
+      foreach ($xp->query('./strong', $p) as $strong) {
+        $bold .= $strong->textContent;
+      }
+      $same = preg_replace('/[\s\x{00A0}]+/u', '', $p->textContent) === preg_replace('/[\s\x{00A0}]+/u', '', $bold);
+      if (!$same || $words === '' || $xp->query('.//a|.//drupal-media', $p)->length) {
+        continue;
+      }
+      if ($xp->query('./br', $p)->length) {
+        foreach (iterator_to_array($xp->query('./strong', $p)) as $strong) {
+          while ($strong->firstChild) {
+            $p->insertBefore($strong->firstChild, $strong);
+          }
+          $p->removeChild($strong);
+        }
+        continue;
+      }
+      $next = $this->following($p);
+      if (mb_strlen($words) > 60 || preg_match('/[.!]$/', $words) || !$next || preg_match('/^h[2-6]$/', $next->nodeName)) {
+        continue;
+      }
+      $h = $dom->createElement('h3');
+      $h->appendChild($dom->createTextNode(rtrim($words, ': ')));
+      $p->parentNode->replaceChild($h, $p);
     }
   }
 
@@ -480,6 +538,7 @@ final class Cleaner {
         $n->setAttribute('id', $id);
       }
       if ($tag === 'a') {
+        $this->vague($dom, $n);
         [$href, $note] = $this->source->link($n->getAttribute('href'));
         if (!$n->hasAttribute('href') || $href === '') {
           while ($n->firstChild) {
@@ -499,6 +558,30 @@ final class Cleaner {
           $n->setAttribute('class', 'meck-button ' . ($outline ? 'meck-button--white' : 'meck-button--solid') . ' meck-button--orange');
         }
       }
+    }
+  }
+
+  /**
+   * Better words for a link that says only "here", "Learn More" or an address.
+   */
+  private function vague(\DOMDocument $dom, \DOMElement $a): void {
+    $words = trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $a->textContent));
+    if (!preg_match('~^(?:(?:click |found )?here|this page|this link|learn more|read more|more|https?://\S+)\.?$~i', $words)) {
+      return;
+    }
+    $new = Answers::linkWords($this->source->key, $a->getAttribute('href'));
+    if ($new === '' && $this->about !== '' && preg_match('/^(learn|read) more/i', $words)) {
+      $new = "Learn more about $this->about";
+    }
+    if ($new === '') {
+      return;
+    }
+    while ($a->firstChild) {
+      $a->removeChild($a->firstChild);
+    }
+    $a->appendChild($dom->createTextNode($new));
+    if (str_ends_with($words, '.')) {
+      $a->parentNode->insertBefore($dom->createTextNode('.'), $a->nextSibling);
     }
   }
 
@@ -651,7 +734,8 @@ final class Cleaner {
         foreach ($cell->childNodes as $child) {
           $html .= $table->ownerDocument->saveHTML($child);
         }
-        $html = trim((string) preg_replace('~^<p>(.*)</p>$~s', '$1', trim($html)));
+        $html = (string) preg_replace('/[ \t\r\n]+/', ' ', $html);
+        $html = trim((string) preg_replace('~^<p>((?:(?!<p>).)*)</p>$~s', '$1', trim($html)));
         $th = ($head || $cell->nodeName === 'th') && self::words($html) !== '';
         $rows[$r][$c] = ['text' => $html, 'type' => $th ? 'th' : 'td', 'scope' => $th ? ($r === 0 ? 'col' : 'row') : 'auto'];
       }
