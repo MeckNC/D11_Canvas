@@ -127,5 +127,5 @@ What was learned on each site, so that the next one starts right. Add a line wit
 - On live, "Spray Painting" and "Coating and Printing" on Compliance Assistance open the same PDF. Air Quality must say
   which is right.
 - The forecast on the home page needs a free AirNow key in secrets.settings.php.
-- Home pages open with "Hero, department home" (Mike, Jan. 1, 2027), from Air Quality on.
+- Home pages open with "Hero, department home" (Mike, Jan. 1, 2027), Air Quality, AFM and the sites after them.
 - Air quality readings use plain words: "Last updated", never caches, retries or retrieval age.
